@@ -20,10 +20,10 @@ export const BARBERS_DATA = [
 ];
 
 export const SERVICES_DATA = [
-    { id: 1, name: "Classic Haircut", category: "Hair", duration: "30 min", price: "$25.00", status: "Active" },
-    { id: 2, name: "Beard Trim", category: "Beard", duration: "15 min", price: "$15.00", status: "Active" },
-    { id: 3, name: "Full Grooming", category: "Combo", duration: "60 min", price: "$50.00", status: "Active" },
-    { id: 4, name: "Kids Haircut", category: "Hair", duration: "20 min", price: "$15.00", status: "Disabled" },
+    { id: 1, name: "Classic Haircut", duration: "30 min", price: "$25.00", status: "Active" },
+    { id: 2, name: "Beard Trim", duration: "15 min", price: "$15.00", status: "Active" },
+    { id: 3, name: "Full Grooming", duration: "60 min", price: "$50.00", status: "Active" },
+    { id: 4, name: "Kids Haircut", duration: "20 min", price: "$15.00", status: "Disabled" },
 ];
 
 export const BRANCH_INFO = {

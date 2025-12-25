@@ -6,7 +6,6 @@ import ComponentCard from "@/components/common/ComponentCard";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import Link from "next/link";
-import { PhotoIcon } from "@/icons";
 import { useAddService } from "@/hooks/api/useServiceQueries";
 import { useRouter } from "next/navigation";
 
@@ -17,7 +16,6 @@ export default function AddService() {
     const [formData, setFormData] = useState({
         name: "",
         description: "",
-        category: "Haircuts",
         price: "",
         duration: "30 min",
         active: true
@@ -59,19 +57,6 @@ export default function AddService() {
                                     className="w-full p-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400"
                                 ></textarea>
                             </div>
-                            <div>
-                                <Label>Category</Label>
-                                <select
-                                    value={formData.category}
-                                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                                    className="w-full h-11 px-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400"
-                                >
-                                    <option>Haircuts</option>
-                                    <option>Beard & Shaving</option>
-                                    <option>Treatments</option>
-                                    <option>Combo Deals</option>
-                                </select>
-                            </div>
                         </div>
                     </ComponentCard>
 
@@ -107,25 +92,8 @@ export default function AddService() {
 
                 {/* Media */}
                 <div className="xl:col-span-1 space-y-6">
-                    <ComponentCard title="Media & Visibility">
+                    <ComponentCard title="Service Visibility">
                         <div className="space-y-6">
-                            <div>
-                                <Label>Display Image</Label>
-                                <div className="mt-2 flex justify-center rounded-xl border-2 border-dashed border-gray-200 px-6 py-10 dark:border-gray-800">
-                                    <div className="text-center">
-                                        <PhotoIcon className="mx-auto h-12 w-12 text-gray-300" />
-                                        <div className="mt-4 flex text-sm leading-6 text-gray-600 dark:text-gray-400">
-                                            <label className="relative cursor-pointer rounded-md font-semibold text-brand-500 hover:text-brand-600">
-                                                <span>Upload a file</span>
-                                                <input type="file" className="sr-only" />
-                                            </label>
-                                            <p className="pl-1">or drag and drop</p>
-                                        </div>
-                                        <p className="text-xs text-gray-400">PNG, JPG up to 5MB</p>
-                                    </div>
-                                </div>
-                            </div>
-
                             <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl dark:bg-white/5 border border-gray-100 dark:border-gray-800">
                                 <div>
                                     <p className="text-sm font-bold text-gray-800 dark:text-white">Active Service</p>

@@ -18,27 +18,14 @@ export default function AddBarber() {
         name: "",
         role: "",
         bio: "",
-        status: "active",
-        level: "senior"
+        status: "active"
     });
 
-    const [specialties, setSpecialties] = useState<string[]>([]);
-    const [newSpecialty, setNewSpecialty] = useState("");
 
-    const addSpecialty = () => {
-        if (newSpecialty && !specialties.includes(newSpecialty)) {
-            setSpecialties([...specialties, newSpecialty]);
-            setNewSpecialty("");
-        }
-    };
-
-    const removeSpecialty = (s: string) => {
-        setSpecialties(specialties.filter((item) => item !== s));
-    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        addBarber({ ...formData, specialties }, {
+        addBarber(formData, {
             onSuccess: () => {
                 router.push("/barbers");
             }
@@ -80,18 +67,6 @@ export default function AddBarber() {
                                     <option value="busy">Busy</option>
                                 </select>
                             </div>
-                            <div>
-                                <Label>Experience Level</Label>
-                                <select
-                                    value={formData.level}
-                                    onChange={(e) => setFormData({ ...formData, level: e.target.value })}
-                                    className="w-full h-11 px-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400"
-                                >
-                                    <option value="junior">Junior Barber</option>
-                                    <option value="senior">Senior Barber</option>
-                                    <option value="master">Master Barber</option>
-                                </select>
-                            </div>
                         </div>
                     </ComponentCard>
                 </div>
@@ -126,43 +101,14 @@ export default function AddBarber() {
                                     rows={4}
                                     value={formData.bio}
                                     onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                                    placeholder="Tell us about the barber's experience and style..."
+                                    placeholder="Tell us about the barber's background and style..."
                                     className="w-full p-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400"
                                 ></textarea>
                             </div>
                         </div>
                     </ComponentCard>
 
-                    <ComponentCard title="Specialties & Services">
-                        <div className="space-y-4">
-                            <div>
-                                <Label>Add Specialty</Label>
-                                <div className="flex gap-2">
-                                    <Input
-                                        type="text"
-                                        placeholder="e.g. Fade, Beard Design"
-                                        value={newSpecialty}
-                                        onChange={(e: any) => setNewSpecialty(e.target.value)}
-                                    />
-                                    <button
-                                        onClick={addSpecialty}
-                                        type="button"
-                                        className="h-11 px-4 bg-gray-100 rounded-lg text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 transition-colors"
-                                    >
-                                        Add
-                                    </button>
-                                </div>
-                                <div className="flex flex-wrap gap-2 mt-3">
-                                    {specialties.map(s => (
-                                        <span key={s} className="inline-flex items-center gap-1 px-3 py-1 bg-brand-50 text-brand-500 rounded-full text-xs font-medium">
-                                            {s}
-                                            <button type="button" onClick={() => removeSpecialty(s)} className="hover:text-brand-700 font-bold">&times;</button>
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </ComponentCard>
+
 
                     <div className="flex justify-end gap-3">
                         <Link
