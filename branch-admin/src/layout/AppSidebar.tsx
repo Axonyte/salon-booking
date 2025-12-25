@@ -84,11 +84,6 @@ const othersItems: NavItem[] = [
     name: "Notifications",
     path: "/notifications",
   },
-  {
-    icon: <HorizontaLDots />,
-    name: "History",
-    path: "/history",
-  },
 ];
 
 const AppSidebar: React.FC = () => {
