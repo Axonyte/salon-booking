@@ -1,0 +1,92 @@
+"use client";
+import Input from "@/components/form/input/InputField";
+import Label from "@/components/form/Label";
+import Button from "@/components/ui/button/Button";
+import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
+import Link from "next/link";
+import React, { useState } from "react";
+
+export default function SignInForm() {
+  const [showPassword, setShowPassword] = useState(false);
+
+  return (
+    <div className="flex flex-col flex-1 lg:w-1/2 w-full">
+      <div className="w-full max-w-md mx-auto mb-5 text-right">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-800">
+          <span className="text-xs font-bold text-brand-500 uppercase">EN</span>
+          <div className="w-px h-3 bg-gray-200"></div>
+          <span className="text-xs font-medium text-gray-400 uppercase">AR</span>
+        </div>
+      </div>
+
+      <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
+        <div>
+          <div className="mb-5 sm:mb-8 text-center">
+            <h1 className="mb-2 font-bold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
+              Branch Admin Portal
+            </h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Please enter your credentials to manage your salon
+            </p>
+          </div>
+          <div>
+            <form>
+              <div className="space-y-6">
+                <div>
+                  <Label>Email</Label>
+                  <Input placeholder="admin@salon.com" type="email" />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <Label className="mb-0">Password</Label>
+                    <Link
+                      href="/forgot-password"
+                      className="text-xs text-brand-500 hover:text-brand-600 font-medium"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
+                  <div className="relative">
+                    <Input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                    />
+                    <span
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2 text-gray-400"
+                    >
+                      {showPassword ? (
+                        <EyeIcon className="w-5 h-5" />
+                      ) : (
+                        <EyeCloseIcon className="w-5 h-5" />
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 py-2">
+                  <input type="checkbox" className="w-4 h-4 rounded text-brand-500 focus:ring-brand-500" />
+                  <span className="text-sm text-gray-600 dark:text-gray-400">Remember this device</span>
+                </div>
+
+                <div>
+                  <Link href="/">
+                    <Button className="w-full py-3" size="sm">
+                      Login to Dashboard
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </form>
+
+            <div className="mt-8 text-center border-t border-gray-100 pt-6 dark:border-gray-800">
+              <p className="text-xs text-gray-400">
+                By logging in, you agree to our <a href="#" className="underline">Terms of Service</a> and <a href="#" className="underline">Privacy Policy</a>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,361 @@
+This document defines the COMPLETE A–Z ARCHITECTURE for the BRANCH ADMIN PANEL (FRONTEND + FUNCTIONAL FLOW ONLY).
+
+⚠️ IMPORTANT:
+
+* ALL backend implementation details are intentionally REMOVED
+* The architecture is 100% BACKEND-COMPATIBLE with NestJS (REST or GraphQL)
+* No backend logic, DB schema, or API code is mentioned
+* This document is purely for UI, UX, permissions, flows, states, and frontend behavior
+
+The goal is: a developer/agent can build the Branch Admin Panel once, correctly, without rework, and it will cleanly plug into a NestJS backend later.
+
+====================================
+
+1. ROLE SCOPE & ACCESS BOUNDARY
+   ====================================
+
+Role: Branch Admin
+
+Scope:
+
+* Controls ONE assigned branch only
+* No visibility of other branches
+
+Can Access:
+
+* Branch profile
+* Barbers of this branch
+* Branch services & pricing
+* Bookings & calendar of this branch
+* Invoices & reports of this branch
+
+Cannot Access:
+
+* Other branches
+* System-wide settings
+* Global services
+* Super Admin features
+
+UI Rule:
+
+* Any restricted feature must be hidden (not disabled)
+* UI must be rich and profesional keep in mind dont make it funky
+* Theme Main color is this #235AFF and dont allow dark theme
+
+====================================
+2. AUTHENTICATION SCREENS & FLOW (UI ONLY)
+==========================================
+
+Login Screen:
+
+* Email
+* Password
+* Language toggle (EN / AR)
+* Login button
+
+Forgot Password Screen:
+
+* Email input
+* Submit button
+* Confirmation state
+
+Session UX:
+
+* Loading state on login
+* Error states (invalid credentials, blocked account)
+* Auto-logout UI handling on session expiry
+
+Supported Platforms:
+
+* Web Dashboard (full features)
+* Mobile App (limited, operational use)
+
+====================================
+3. MAIN LAYOUT STRUCTURE
+========================
+
+Web Layout:
+
+* Top bar:
+  • Branch name
+  • Language switch
+  • Profile menu
+
+* Side navigation:
+  • Dashboard
+  • Barbers
+  • Services
+  • Bookings
+  • Calendar
+  • Gallery
+  • Invoices
+  • Reports
+  • Settings
+
+Mobile Layout:
+
+* Bottom navigation
+* Quick actions (Invoice, Calendar)
+
+====================================
+4. DASHBOARD (BRANCH OVERVIEW)
+==============================
+
+Purpose:
+
+* Instant visibility of branch activity
+
+Components:
+
+* Today’s bookings count
+
+* Booking status cards:
+  • Upcoming
+  • Ongoing
+  • Completed
+  • Cancelled
+
+* Revenue cards:
+  • Today
+  • This week
+
+* Active barbers today
+
+* Next upcoming bookings list
+
+Charts (Visual Only):
+
+* Daily bookings
+* Barber-wise bookings
+* Service-wise distribution
+
+====================================
+5. BRANCH PROFILE SCREENS
+=========================
+
+Branch Info Screen:
+
+* Branch name (read-only if locked)
+* Address
+* Contact number
+* Google Maps link
+* Status (Open / Closed toggle)
+
+Working Hours Screen:
+
+* Set hours per weekday
+* Different timings per day supported
+
+Emergency Closure Screen:
+
+* Select date(s)
+* Optional reason
+* Confirmation modal
+
+====================================
+6. BARBER MANAGEMENT UI
+=======================
+
+Barber List Screen:
+
+* Barber card/table:
+  • Photo
+  • Name
+  • Status
+  • Today’s bookings count
+
+Add / Edit Barber Screen:
+
+* Name
+* Profile image upload
+* Bio
+* Specialties
+* Experience
+* Assigned services (multi-select)
+
+Barber Schedule Screen:
+
+* Weekly availability grid
+* Breaks
+
+Block Time Screen:
+
+* Select date & time
+* Optional reason
+* Confirm action
+
+Reassign Booking Flow:
+
+* Select booking
+* Select another barber
+* Confirm reassignment
+
+====================================
+7. SERVICE & PRICING UI
+=======================
+
+Service List Screen:
+
+* Service name
+* Duration
+* Price
+* Status toggle
+
+Add / Edit Service Screen:
+
+* Name
+* Duration selector
+* Price input
+* Enable / disable
+
+Packages & Promotions Screen:
+
+* Package name
+* Included services
+* Discounted price
+* Active date range
+
+UI Rule:
+
+* Disabled services are hidden from customer-facing views
+
+====================================
+8. GALLERY MANAGEMENT UI
+========================
+
+Branch Gallery Screen:
+
+* Upload images/videos
+* Preview grid
+* Drag & drop reorder
+
+Constraints (UI-level):
+* File type validation
+* File size validation
+
+====================================
+9. BOOKING MANAGEMENT UI
+========================
+
+Booking List Screen:
+
+* Filters:
+  • Date range
+  • Barber
+  • Status
+  • Service
+
+Booking Detail Screen:
+
+* Customer info
+* Selected services
+* Barber
+* Time slot
+* Payment status
+
+Actions:
+
+* Confirm booking
+* Reschedule booking
+* Cancel booking (with reason input)
+
+UI Rule:
+
+* Slot conflicts must show error state
+
+====================================
+10. CALENDAR UI
+===============
+
+Views:
+
+* Day view
+* Week view
+* Timeline view
+
+Features:
+
+* Color-coded booking states
+* Real-time refresh
+* Drag & drop booking (if allowed)
+
+====================================
+11. INVOICE & PAYMENT UI
+========================
+
+Invoice Screen:
+
+* Invoice preview
+* Invoice number
+* Services breakdown
+* Total amount
+* Payment status badge
+
+Actions:
+
+* Generate invoice
+* Print (WiFi printer selection UI)
+* Share via WhatsApp
+
+====================================
+12. REPORTS & EXPORT UI
+=======================
+
+Reports Screen:
+
+* Date range picker
+* Barber filter
+* Service filter
+
+Export Actions:
+
+* Export Excel
+* Export CSV
+
+====================================
+13. NOTIFICATIONS UI
+====================
+
+In-App Notification Center:
+
+* Booking created
+* Booking updated
+* Booking cancelled
+* Invoice shared
+
+Unread / read states supported
+
+====================================
+14. SETTINGS UI
+===============
+
+Language Settings:
+
+* English
+* Arabic (RTL support)
+
+Booking Rules Screen:
+
+* Slot duration selector
+* Cancellation window display
+
+Printer Settings Screen:
+
+* Default printer selection
+
+====================================
+15. HISTORY & ACTIVITY LOG UI
+=============================
+
+History Screens:
+
+* Booking history
+* Invoice history
+
+Activity Log:
+
+* Admin actions list
+
+====================================
+END OF FRONTEND ARCHITECTURE DOCUMENT
+=====================================

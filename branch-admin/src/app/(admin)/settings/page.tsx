@@ -1,0 +1,136 @@
+"use client";
+import React, { useState } from "react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import ComponentCard from "@/components/common/ComponentCard";
+import Label from "@/components/form/Label";
+import Input from "@/components/form/input/InputField";
+import { UserIcon, LockIcon, BellIcon, PhotoIcon } from "@/icons";
+
+export default function Settings() {
+    const [activeTab, setActiveTab] = useState("personal");
+
+    const tabs = [
+        { id: "personal", name: "Personal Info", icon: <UserIcon className="w-4 h-4" /> },
+        { id: "security", name: "Security", icon: <LockIcon className="w-4 h-4" /> },
+        { id: "notifications", name: "Notifications", icon: <BellIcon className="w-4 h-4" /> },
+    ];
+
+    return (
+        <div className="space-y-6">
+            <PageBreadcrumb pageTitle="Settings" />
+
+            <div className="flex flex-col lg:flex-row gap-6">
+                {/* Sidebar Tabs */}
+                <div className="lg:w-64 space-y-1">
+                    {tabs.map((tab) => (
+                        <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-colors ${activeTab === tab.id
+                                    ? "bg-brand-500 text-white shadow-lg shadow-brand-500/20"
+                                    : "text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5"
+                                }`}
+                        >
+                            {tab.icon}
+                            {tab.name}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Content Area */}
+                <div className="flex-1 space-y-6">
+                    {activeTab === "personal" && (
+                        <ComponentCard title="Personal Information">
+                            <div className="space-y-6">
+                                <div className="flex items-center gap-6">
+                                    <div className="relative w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm">
+                                        <UserIcon className="w-10 h-10 text-gray-400" />
+                                        <button className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                                            <PhotoIcon className="w-5 h-5 text-white" />
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-sm font-bold text-gray-800 dark:text-white">Profile Photo</h3>
+                                        <p className="text-xs text-gray-500 mt-1">PNG, JPG or GIF. Max 2MB.</p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <Label>Full Name</Label>
+                                        <Input type="text" defaultValue="Musharof Chowdhury" />
+                                    </div>
+                                    <div>
+                                        <Label>Email Address</Label>
+                                        <Input type="email" defaultValue="admin@salon.com" />
+                                    </div>
+                                    <div>
+                                        <Label>Phone Number</Label>
+                                        <Input type="text" defaultValue="+971 50 123 4567" />
+                                    </div>
+                                    <div>
+                                        <Label>Role</Label>
+                                        <Input type="text" defaultValue="Branch Manager" disabled />
+                                    </div>
+                                </div>
+
+                                <div className="flex justify-end border-t border-gray-100 pt-6 dark:border-gray-800">
+                                    <button className="px-6 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors font-medium">
+                                        Save Changes
+                                    </button>
+                                </div>
+                            </div>
+                        </ComponentCard>
+                    )}
+
+                    {activeTab === "security" && (
+                        <ComponentCard title="Change Password">
+                            <div className="space-y-6 max-w-md">
+                                <div>
+                                    <Label>Current Password</Label>
+                                    <Input type="password" placeholder="••••••••" />
+                                </div>
+                                <div>
+                                    <Label>New Password</Label>
+                                    <Input type="password" placeholder="••••••••" />
+                                </div>
+                                <div>
+                                    <Label>Confirm New Password</Label>
+                                    <Input type="password" placeholder="••••••••" />
+                                </div>
+                                <div className="flex justify-end pt-4">
+                                    <button className="px-6 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors font-medium">
+                                        Update Password
+                                    </button>
+                                </div>
+                            </div>
+                        </ComponentCard>
+                    )}
+
+                    {activeTab === "notifications" && (
+                        <ComponentCard title="Notification Preferences">
+                            <div className="space-y-4">
+                                {[
+                                    { id: "notif1", label: "Email Notifications", desc: "Receive booking updates via email" },
+                                    { id: "notif2", label: "Browser Notifications", desc: "Get real-time alerts in your browser" },
+                                    { id: "notif3", label: "SMS Alerts", desc: "Urgent cancellation notices via SMS" },
+                                ].map((item) => (
+                                    <div key={item.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 dark:bg-white/5 dark:border-gray-800">
+                                        <div>
+                                            <p className="text-sm font-bold text-gray-800 dark:text-white">{item.label}</p>
+                                            <p className="text-xs text-gray-500">{item.desc}</p>
+                                        </div>
+                                        <label className="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" className="sr-only peer" defaultChecked={item.id !== "notif3"} />
+                                            <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
+                                        </label>
+                                    </div>
+                                ))}
+                            </div>
+                        </ComponentCard>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
