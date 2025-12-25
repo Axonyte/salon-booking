@@ -55,3 +55,15 @@ export const useDeleteBarber = () => {
         },
     });
 };
+
+export const useResetBarberPassword = () => {
+    return useMutation({
+        mutationFn: async ({ id, password }: { id: string | number, password: string }) => {
+            await apiDelay(1500);
+            return { id, success: true };
+        },
+        onSuccess: () => {
+            toast.success("Password reset successfully!");
+        }
+    });
+};

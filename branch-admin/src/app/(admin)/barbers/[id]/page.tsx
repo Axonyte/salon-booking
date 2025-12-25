@@ -3,15 +3,35 @@
 import React from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
-import { UserCircleIcon, TimeIcon, ListIcon, PhotoIcon } from "@/icons";
-import { useBarber } from "@/hooks/api/useBarberQueries";
+import { UserCircleIcon, TimeIcon, ListIcon, PhotoIcon, LockIcon } from "@/icons";
+import { useBarber, useResetBarberPassword } from "@/hooks/api/useBarberQueries";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Badge from "@/components/ui/badge/Badge";
+import Input from "@/components/form/input/InputField";
+import Label from "@/components/form/Label";
 
 export default function BarberProfile() {
     const { id } = useParams();
     const { data: barber, isLoading, isError } = useBarber(id as string);
+    const { mutate: resetPassword, isPending: isResetting } = useResetBarberPassword();
+    const [newPassword, setNewPassword] = React.useState("");
+
+    const generatePassword = () => {
+        const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+        let password = "";
+        for (let i = 0; i < 12; i++) {
+            password += charset.charAt(Math.floor(Math.random() * charset.length));
+        }
+        setNewPassword(password);
+    };
+
+    const handleReset = () => {
+        if (!newPassword) return;
+        resetPassword({ id: id as string, password: newPassword }, {
+            onSuccess: () => setNewPassword("")
+        });
+    };
 
     if (isLoading) {
         return <div className="p-10 text-center">Loading barber profile...</div>;
@@ -52,6 +72,50 @@ export default function BarberProfile() {
                                     <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">{barber.experience}</span>
                                 </div>
                             </div>
+                        </div>
+                    </ComponentCard>
+
+                    <ComponentCard title="Account Security">
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-3 p-3 bg-orange-50 rounded-xl text-orange-600 dark:bg-orange-500/10 mb-4">
+                                <LockIcon className="w-5 h-5" />
+                                <p className="text-xs font-medium">Reset barber's login password</p>
+                            </div>
+
+                            <div>
+                                <Label>New Password</Label>
+                                <div className="flex gap-2">
+                                    <div className="flex-1">
+                                        <Input
+                                            type="text"
+                                            placeholder="Generate or enter"
+                                            value={newPassword}
+                                            onChange={(e: any) => setNewPassword(e.target.value)}
+                                        />
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={generatePassword}
+                                        className="px-3 py-2 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 transition-colors"
+                                    >
+                                        Gen
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button
+                                onClick={handleReset}
+                                disabled={!newPassword || isResetting}
+                                className={`w-full py-2.5 rounded-lg bg-orange-500 text-white text-sm font-bold hover:bg-orange-600 transition-all flex items-center justify-center gap-2 ${(!newPassword || isResetting) ? "opacity-50 cursor-not-allowed" : ""}`}
+                            >
+                                {isResetting ? (
+                                    <>
+                                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                        Resetting...
+                                    </>
+                                ) : "Reset Password"}
+                            </button>
+                            <p className="text-[10px] text-gray-400 text-center italic">This will update the barber's mobile app credentials.</p>
                         </div>
                     </ComponentCard>
 
