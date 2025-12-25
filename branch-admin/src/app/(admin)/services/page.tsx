@@ -39,12 +39,6 @@ export default function ServiceList() {
                 </div>
                 <div className="flex gap-3">
                     <Link
-                        href="/services/packages"
-                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-                    >
-                        Packages & Deals
-                    </Link>
-                    <Link
                         href="/services/add"
                         className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-colors"
                     >

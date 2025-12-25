@@ -114,5 +114,24 @@ export const HISTORY_DATA = [
     { id: 2, user: "Musharof C.", action: "Added service", time: "2 hours ago" },
 ];
 
+export const PACKAGES_DATA = [
+    {
+        id: 1,
+        name: "Full Grooming Special",
+        description: "Includes a classic haircut and professional beard trim.",
+        services: ["Classic Haircut", "Beard Trim"],
+        price: "$35.00",
+        status: "Active"
+    },
+    {
+        id: 2,
+        name: "Royal Treatment",
+        description: "The ultimate salon experience with full grooming and styling.",
+        services: ["Classic Haircut", "Full Grooming", "Wash & Style"],
+        price: "$65.00",
+        status: "Active"
+    }
+];
+
 // Utility to simulate API delay
 export const apiDelay = (ms: number = 800) => new Promise(resolve => setTimeout(resolve, ms));

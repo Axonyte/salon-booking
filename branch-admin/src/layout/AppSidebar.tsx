@@ -47,6 +47,11 @@ const navItems: NavItem[] = [
     path: "/services",
   },
   {
+    icon: <PlugInIcon />,
+    name: "Packages",
+    path: "/packages",
+  },
+  {
     icon: <CalenderIcon />,
     name: "Bookings",
     path: "/bookings",
