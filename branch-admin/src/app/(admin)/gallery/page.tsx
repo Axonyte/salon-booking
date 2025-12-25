@@ -2,14 +2,13 @@
 
 import React from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import { PlusIcon, TrashBinIcon, EyeIcon } from "@/icons";
-import { useGallery, useDeletePhoto, useTogglePhotoVisibility } from "@/hooks/api/useGalleryQueries";
+import { PlusIcon, TrashBinIcon } from "@/icons";
+import { useGallery, useDeletePhoto } from "@/hooks/api/useGalleryQueries";
 import CardSkeleton from "@/components/ui/skeleton/CardSkeleton";
 
 export default function Gallery() {
     const { data: images, isLoading, isError } = useGallery();
     const { mutate: deletePhoto } = useDeletePhoto();
-    const { mutate: toggleVisibility } = useTogglePhotoVisibility();
 
     if (isLoading) {
         return (
@@ -45,7 +44,7 @@ export default function Gallery() {
                         <div className="aspect-[4/3] relative overflow-hidden">
                             <img
                                 src={img.src}
-                                alt={img.title}
+                                alt="Gallery image"
                                 className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                             />
                             <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -58,33 +57,7 @@ export default function Gallery() {
                             </div>
                         </div>
 
-                        <div className="p-4">
-                            <div className="flex justify-between items-center mb-3">
-                                <h3 className="text-sm font-bold text-gray-800 dark:text-white">{img.title}</h3>
-                                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${img.visible ? "bg-green-50 text-green-600" : "bg-gray-100 text-gray-400"
-                                    }`}>
-                                    {img.visible ? "Visible" : "Hidden"}
-                                </span>
-                            </div>
 
-                            <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">
-                                <button className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-brand-500">
-                                    <EyeIcon className="w-4 h-4" /> Preview
-                                </button>
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                    <span className="text-xs text-gray-400">Show in App</span>
-                                    <div className="relative inline-flex items-center cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            className="sr-only peer"
-                                            checked={img.visible}
-                                            onChange={(e) => toggleVisibility({ id: img.id, visible: e.target.checked })}
-                                        />
-                                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
                     </div>
                 ))}
 
