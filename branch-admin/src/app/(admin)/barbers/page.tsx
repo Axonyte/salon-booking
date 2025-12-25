@@ -1,55 +1,32 @@
 "use client";
+
 import React from "react";
 import Badge from "@/components/ui/badge/Badge";
-import Image from "next/image";
 import Link from "next/link";
-import { PlusIcon, TimeIcon, UserCircleIcon, CalenderIcon } from "@/icons";
-
-interface Barber {
-    id: number;
-    name: string;
-    image: string;
-    status: "Active" | "Off-duty" | "Busy";
-    todayBookings: number;
-    specialties: string[];
-}
-
-const barbersData: Barber[] = [
-    {
-        id: 1,
-        name: "Fadi Al-Amin",
-        image: "/images/user/user-01.jpg",
-        status: "Active",
-        todayBookings: 8,
-        specialties: ["Fade", "Beard Trim"],
-    },
-    {
-        id: 2,
-        name: "Omar Sharif",
-        image: "/images/user/user-02.jpg",
-        status: "Busy",
-        todayBookings: 12,
-        specialties: ["Classic Cut", "Styling"],
-    },
-    {
-        id: 3,
-        name: "Said Hassan",
-        image: "/images/user/user-03.jpg",
-        status: "Off-duty",
-        todayBookings: 0,
-        specialties: ["Coloring", "Long Hair"],
-    },
-    {
-        id: 4,
-        name: "Ali Raza",
-        image: "/images/user/user-04.jpg",
-        status: "Active",
-        todayBookings: 5,
-        specialties: ["Shaving", "Facial"],
-    },
-];
+import { PlusIcon, TimeIcon, UserCircleIcon } from "@/icons";
+import { useBarbers } from "@/hooks/api/useBarberQueries";
+import CardSkeleton from "@/components/ui/skeleton/CardSkeleton";
 
 export default function BarberList() {
+    const { data: barbers, isLoading, isError } = useBarbers();
+
+    if (isLoading) {
+        return (
+            <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                    <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-6">
+                    {[...Array(4)].map((_, i) => <CardSkeleton key={i} />)}
+                </div>
+            </div>
+        );
+    }
+
+    if (isError) {
+        return <div className="p-10 text-center text-red-500">Error loading barbers. Please try again.</div>;
+    }
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -67,11 +44,11 @@ export default function BarberList() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-6">
-                {barbersData.map((barber) => (
+                {barbers?.map((barber: any) => (
                     <div key={barber.id} className="group relative rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] transition-all hover:shadow-theme-md">
                         <div className="flex flex-col items-center text-center">
                             <div className="relative h-20 w-20 mb-4">
-                                <div className="w-full h-full rounded-full bg-gray-100 flex items-center justify-center text-gray-400 overflow-hidden border-2 border-white shadow-sm dark:border-gray-800">
+                                <div className="w-full h-full rounded-full bg-brand-50 flex items-center justify-center text-brand-500 overflow-hidden border-2 border-white shadow-sm dark:border-gray-800">
                                     <UserCircleIcon className="w-12 h-12" />
                                 </div>
                                 <span className={`absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-white dark:border-gray-900 ${barber.status === "Active" ? "bg-green-500" : barber.status === "Busy" ? "bg-orange-500" : "bg-gray-400"
@@ -79,7 +56,7 @@ export default function BarberList() {
                             </div>
 
                             <h3 className="text-lg font-bold text-gray-800 dark:text-white capitalize">{barber.name}</h3>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">{barber.specialties.join(" • ")}</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">{barber.role}</p>
 
                             <div className="flex items-center gap-2 mb-4">
                                 <Badge color={barber.status === "Active" ? "success" : barber.status === "Busy" ? "warning" : "light"}>
@@ -90,11 +67,11 @@ export default function BarberList() {
                             <div className="w-full grid grid-cols-2 gap-2 pt-4 border-t border-gray-100 dark:border-gray-800">
                                 <div className="text-center">
                                     <span className="block text-xs text-gray-400 uppercase font-semibold">Today</span>
-                                    <span className="text-sm font-bold text-gray-700 dark:text-gray-300">{barber.todayBookings} Bookings</span>
+                                    <span className="text-sm font-bold text-gray-700 dark:text-gray-300">{barber.bookings || 0} Bookings</span>
                                 </div>
                                 <div className="text-center border-l border-gray-100 dark:border-gray-800">
                                     <span className="block text-xs text-gray-400 uppercase font-semibold">Rating</span>
-                                    <span className="text-sm font-bold text-gray-700 dark:text-gray-300">4.9/5</span>
+                                    <span className="text-sm font-bold text-gray-700 dark:text-gray-300">{barber.rating}/5</span>
                                 </div>
                             </div>
 

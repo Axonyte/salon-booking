@@ -1,13 +1,26 @@
 "use client";
-import React from "react";
+
+import React, { useMemo } from "react";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
+import { useDashboardCharts } from "@/hooks/api/useDashboardQueries";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), {
     ssr: false,
 });
 
 export const SalonCharts = () => {
+    const { data: charts, isLoading } = useDashboardCharts();
+
+    if (isLoading) {
+        return (
+            <div className="grid grid-cols-12 gap-4 md:gap-6">
+                <div className="col-span-12 xl:col-span-7 h-[380px] animate-pulse bg-gray-50 rounded-2xl dark:bg-white/5"></div>
+                <div className="col-span-12 xl:col-span-5 h-[380px] animate-pulse bg-gray-50 rounded-2xl dark:bg-white/5"></div>
+            </div>
+        );
+    }
+
     // Bookings Trend (Weekly)
     const trendOptions: ApexOptions = {
         legend: { show: false },
@@ -42,7 +55,7 @@ export const SalonCharts = () => {
         }
     };
 
-    const trendSeries = [{ name: "Bookings", data: [15, 22, 18, 25, 30, 45, 38] }];
+    const trendSeries = [{ name: "Bookings", data: charts?.bookingTrends || [] }];
 
     // Barber Distribution (Bar Chart)
     const barberOptions: ApexOptions = {
@@ -56,11 +69,11 @@ export const SalonCharts = () => {
         },
         dataLabels: { enabled: false },
         xaxis: {
-            categories: ["Fadi", "Omar", "Said", "Ali", "Ziad"],
+            categories: ["Fadi", "Omar", "Said", "Ali", "Ziad", "Habib"], // Should ideally come from labels in chart data
         },
     };
 
-    const barberSeries = [{ name: "Bookings Today", data: [8, 6, 5, 4, 3] }];
+    const barberSeries = [{ name: "Bookings Today", data: charts?.barberActivity || [] }];
 
     return (
         <div className="grid grid-cols-12 gap-4 md:gap-6">

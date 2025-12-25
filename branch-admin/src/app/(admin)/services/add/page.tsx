@@ -1,15 +1,37 @@
 "use client";
-import React from "react";
+
+import React, { useState } from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { PhotoIcon } from "@/icons";
+import { useAddService } from "@/hooks/api/useServiceQueries";
+import { useRouter } from "next/navigation";
 
 export default function AddService() {
+    const router = useRouter();
+    const { mutate: createService, isPending } = useAddService();
+
+    const [formData, setFormData] = useState({
+        name: "",
+        description: "",
+        category: "Haircuts",
+        price: "",
+        duration: "30 min",
+        active: true
+    });
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        createService(formData, {
+            onSuccess: () => router.push("/services")
+        });
+    };
+
     return (
-        <div className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-6">
             <PageBreadcrumb pageTitle="Add New Service" />
 
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -19,28 +41,36 @@ export default function AddService() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="md:col-span-2">
                                 <Label>Service Name</Label>
-                                <Input type="text" placeholder="e.g. Master Beard Grooming" />
+                                <Input
+                                    type="text"
+                                    placeholder="e.g. Master Beard Grooming"
+                                    value={formData.name}
+                                    onChange={(e: any) => setFormData({ ...formData, name: e.target.value })}
+                                    required
+                                />
                             </div>
                             <div className="md:col-span-2">
                                 <Label>Description</Label>
                                 <textarea
                                     rows={4}
+                                    value={formData.description}
+                                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                     placeholder="Describe the service in detail..."
                                     className="w-full p-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400"
                                 ></textarea>
                             </div>
                             <div>
                                 <Label>Category</Label>
-                                <select className="w-full h-11 px-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400">
+                                <select
+                                    value={formData.category}
+                                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                                    className="w-full h-11 px-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400"
+                                >
                                     <option>Haircuts</option>
                                     <option>Beard & Shaving</option>
                                     <option>Treatments</option>
                                     <option>Combo Deals</option>
                                 </select>
-                            </div>
-                            <div>
-                                <Label>Rank / Order</Label>
-                                <Input type="number" placeholder="1" />
                             </div>
                         </div>
                     </ComponentCard>
@@ -49,11 +79,21 @@ export default function AddService() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <Label>Price ($)</Label>
-                                <Input type="text" placeholder="30.00" />
+                                <Input
+                                    type="text"
+                                    placeholder="30.00"
+                                    value={formData.price}
+                                    onChange={(e: any) => setFormData({ ...formData, price: e.target.value })}
+                                    required
+                                />
                             </div>
                             <div>
                                 <Label>Duration</Label>
-                                <select className="w-full h-11 px-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400">
+                                <select
+                                    value={formData.duration}
+                                    onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
+                                    className="w-full h-11 px-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400"
+                                >
                                     <option>15 min</option>
                                     <option>30 min</option>
                                     <option>45 min</option>
@@ -92,7 +132,12 @@ export default function AddService() {
                                     <p className="text-xs text-gray-500">Enable for customer booking</p>
                                 </div>
                                 <div className="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" className="sr-only peer" defaultChecked />
+                                    <input
+                                        type="checkbox"
+                                        className="sr-only peer"
+                                        checked={formData.active}
+                                        onChange={(e) => setFormData({ ...formData, active: e.target.checked })}
+                                    />
                                     <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
                                 </div>
                             </div>
@@ -108,10 +153,19 @@ export default function AddService() {
                 >
                     Cancel
                 </Link>
-                <button className="px-8 py-2.5 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors font-medium">
-                    Create Service
+                <button
+                    type="submit"
+                    disabled={isPending}
+                    className={`px-8 py-2.5 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-all font-medium flex items-center gap-2 ${isPending ? "opacity-70 cursor-not-allowed" : ""}`}
+                >
+                    {isPending ? (
+                        <>
+                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                            Creating...
+                        </>
+                    ) : "Create Service"}
                 </button>
             </div>
-        </div>
+        </form>
     );
 }

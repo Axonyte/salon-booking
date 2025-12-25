@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+
 import Badge from "@/components/ui/badge/Badge";
 import {
     Table,
@@ -11,31 +11,32 @@ import {
 import { SearchIcon, FilterIcon, MoreIcon } from "@/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-interface Booking {
-    id: string;
-    customer: string;
-    service: string;
-    barber: string;
-    date: string;
-    time: string;
-    price: string;
-    status: "Completed" | "Soon" | "Ongoing" | "Cancelled";
-}
-
-const bookingsData: Booking[] = [
-    { id: "#BK-8492", customer: "Ahmed Mansour", service: "Haircut", barber: "Fadi", date: "2025-05-20", time: "10:30 AM", price: "$30.00", status: "Soon" },
-    { id: "#BK-8491", customer: "John Doe", service: "Wash & Style", barber: "Omar", date: "2025-05-20", time: "11:15 AM", price: "$25.00", status: "Ongoing" },
-    { id: "#BK-8490", customer: "Sami Al-Ali", service: "Full Grooming", barber: "Fadi", date: "2025-05-19", time: "05:00 PM", price: "$55.00", status: "Completed" },
-    { id: "#BK-8489", customer: "Robert Wilson", service: "Hair Dye", barber: "Said", date: "2025-05-19", time: "02:00 PM", price: "$40.00", status: "Cancelled" },
-];
+import { useBookings } from "@/hooks/api/useBookingQueries";
+import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 
 export default function BookingsList() {
     const pathname = usePathname();
+    const { data: bookings, isLoading, isError } = useBookings();
+
     const tabs = [
         { name: "List View", path: "/bookings" },
         { name: "Calendar View", path: "/bookings/calendar" },
     ];
+
+    if (isLoading) {
+        return (
+            <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                    <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
+                </div>
+                <TableSkeleton rows={5} cols={7} />
+            </div>
+        );
+    }
+
+    if (isError) {
+        return <div className="p-10 text-center text-red-500">Error loading bookings. Please try again.</div>;
+    }
 
     return (
         <div className="space-y-6">
@@ -110,7 +111,7 @@ export default function BookingsList() {
                         </TableRow>
                     </TableHeader>
                     <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-                        {bookingsData.map((booking) => (
+                        {bookings?.map((booking: any) => (
                             <TableRow key={booking.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
                                 <TableCell className="py-4 px-4">
                                     <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.id}</span>

@@ -1,4 +1,5 @@
 "use client";
+
 import React from "react";
 import Badge from "@/components/ui/badge/Badge";
 import {
@@ -10,24 +11,25 @@ import {
 } from "@/components/ui/table";
 import { PlusIcon, PencilIcon, TrashBinIcon } from "@/icons";
 import Link from "next/link";
-
-interface Service {
-    id: number;
-    name: string;
-    duration: string;
-    price: string;
-    status: "Active" | "Disabled";
-}
-
-const servicesData: Service[] = [
-    { id: 1, name: "Classic Haircut", duration: "30 min", price: "$30.00", status: "Active" },
-    { id: 2, name: "Beard Trim", duration: "20 min", price: "$15.00", status: "Active" },
-    { id: 3, name: "Luxury Shave", duration: "45 min", price: "$45.00", status: "Active" },
-    { id: 4, name: "Hair Coloring", duration: "60 min", price: "$60.00", status: "Disabled" },
-    { id: 5, name: "Head Massage", duration: "15 min", price: "$20.00", status: "Active" },
-];
+import { useServices } from "@/hooks/api/useServiceQueries";
+import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 
 export default function ServiceList() {
+    const { data: services, isLoading, isError } = useServices();
+
+    if (isLoading) {
+        return (
+            <div className="space-y-6">
+                <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
+                <TableSkeleton rows={5} cols={5} />
+            </div>
+        );
+    }
+
+    if (isError) {
+        return <div className="p-10 text-center text-red-500">Error loading services. Please try again.</div>;
+    }
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -74,7 +76,7 @@ export default function ServiceList() {
                         </TableRow>
                     </TableHeader>
                     <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-                        {servicesData.map((service) => (
+                        {services?.map((service: any) => (
                             <TableRow key={service.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
                                 <TableCell className="py-4 px-4">
                                     <span className="font-bold text-gray-800 dark:text-white">{service.name}</span>

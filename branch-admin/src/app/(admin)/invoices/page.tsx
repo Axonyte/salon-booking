@@ -1,4 +1,5 @@
 "use client";
+
 import React from "react";
 import Badge from "@/components/ui/badge/Badge";
 import {
@@ -9,24 +10,27 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { DownloadIcon, EyeIcon, SearchIcon } from "@/icons";
-
-interface Invoice {
-    id: string;
-    customer: string;
-    date: string;
-    amount: string;
-    method: string;
-    status: "Paid" | "Pending" | "Failed";
-}
-
-const invoicesData: Invoice[] = [
-    { id: "#INV-9201", customer: "Ahmed Mansour", date: "2025-05-20", amount: "$30.00", method: "Cash", status: "Paid" },
-    { id: "#INV-9200", customer: "John Doe", date: "2025-05-20", amount: "$25.00", method: "Credit Card", status: "Paid" },
-    { id: "#INV-9199", customer: "Sami Al-Ali", date: "2025-05-19", amount: "$55.00", method: "Apple Pay", status: "Paid" },
-    { id: "#INV-9198", customer: "Robert Wilson", date: "2025-05-19", amount: "$15.00", method: "Cash", status: "Pending" },
-];
+import { useInvoices } from "@/hooks/api/useInvoiceQueries";
+import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 
 export default function InvoiceList() {
+    const { data: invoices, isLoading, isError } = useInvoices();
+
+    if (isLoading) {
+        return (
+            <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                    <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
+                </div>
+                <TableSkeleton rows={5} cols={7} />
+            </div>
+        );
+    }
+
+    if (isError) {
+        return <div className="p-10 text-center text-red-500">Error loading invoices. Please try again.</div>;
+    }
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -79,7 +83,7 @@ export default function InvoiceList() {
                         </TableRow>
                     </TableHeader>
                     <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-                        {invoicesData.map((invoice) => (
+                        {invoices?.map((invoice) => (
                             <TableRow key={invoice.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
                                 <TableCell className="py-4 px-4 font-bold text-gray-800 dark:text-white">
                                     {invoice.id}

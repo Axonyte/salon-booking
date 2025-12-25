@@ -1,4 +1,5 @@
 "use client";
+
 import React from "react";
 import {
     Table,
@@ -8,56 +9,14 @@ import {
     TableRow,
 } from "../ui/table";
 import Badge from "../ui/badge/Badge";
-import Image from "next/image";
-
-interface Booking {
-    id: number;
-    customer: {
-        name: string;
-        image: string;
-    };
-    barber: string;
-    service: string;
-    time: string;
-    status: "Upcoming" | "Ongoing" | "Completed";
-}
-
-const bookingsData: Booking[] = [
-    {
-        id: 1,
-        customer: { name: "Ahmed Mansour", image: "/images/user/user-01.jpg" },
-        barber: "Fadi",
-        service: "Haircut & Beard",
-        time: "10:30 AM",
-        status: "Upcoming",
-    },
-    {
-        id: 2,
-        customer: { name: "John Doe", image: "/images/user/user-02.jpg" },
-        barber: "Omar",
-        service: "Regular Haircut",
-        time: "11:15 AM",
-        status: "Ongoing",
-    },
-    {
-        id: 3,
-        customer: { name: "Sami Al-Ali", image: "/images/user/user-03.jpg" },
-        barber: "Fadi",
-        service: "Full Grooming",
-        time: "12:00 PM",
-        status: "Upcoming",
-    },
-    {
-        id: 4,
-        customer: { name: "Robert Wilson", image: "/images/user/user-04.jpg" },
-        barber: "Said",
-        service: "Hair Color",
-        time: "01:30 PM",
-        status: "Upcoming",
-    },
-];
+import { useUpcomingBookings } from "@/hooks/api/useDashboardQueries";
+import TableSkeleton from "../ui/skeleton/TableSkeleton";
 
 export const UpcomingBookings = () => {
+    const { data: bookings, isLoading } = useUpcomingBookings();
+
+    if (isLoading) return <TableSkeleton rows={4} cols={5} />;
+
     return (
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white px-4 pb-3 pt-4 dark:border-gray-800 dark:bg-white/[0.03] sm:px-6">
             <div className="flex flex-col gap-2 mb-4 sm:flex-row sm:items-center sm:justify-between">
@@ -92,19 +51,18 @@ export const UpcomingBookings = () => {
                         </TableRow>
                     </TableHeader>
                     <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-                        {bookingsData.map((booking) => (
+                        {bookings?.map((booking: any) => (
                             <TableRow key={booking.id}>
                                 <TableCell className="py-3">
                                     <div className="flex items-center gap-3">
                                         <div className="h-10 w-10 overflow-hidden rounded-full">
-                                            {/* Note: In a real app we'd check if image exists, for now using placeholder logic */}
-                                            <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-500 text-xs font-bold uppercase">
-                                                {booking.customer.name.split(' ').map(n => n[0]).join('')}
+                                            <div className="w-full h-full bg-brand-50 flex items-center justify-center text-brand-500 text-xs font-bold uppercase transition-colors hover:bg-brand-100">
+                                                {booking.customer.split(' ').map((n: string) => n[0]).join('')}
                                             </div>
                                         </div>
                                         <div>
                                             <p className="font-medium text-gray-800 text-theme-sm dark:text-white/90">
-                                                {booking.customer.name}
+                                                {booking.customer}
                                             </p>
                                         </div>
                                     </div>
@@ -125,7 +83,7 @@ export const UpcomingBookings = () => {
                                             booking.status === "Completed"
                                                 ? "success"
                                                 : booking.status === "Ongoing"
-                                                    ? "brand"
+                                                    ? "primary"
                                                     : "warning"
                                         }
                                     >

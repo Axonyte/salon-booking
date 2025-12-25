@@ -1,16 +1,30 @@
 "use client";
+
 import React from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { PlusIcon, TrashBinIcon, EyeIcon } from "@/icons";
-import Image from "next/image";
+import { useGallery, useDeletePhoto, useTogglePhotoVisibility } from "@/hooks/api/useGalleryQueries";
+import CardSkeleton from "@/components/ui/skeleton/CardSkeleton";
 
 export default function Gallery() {
-    const images = [
-        { id: 1, src: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=500", title: "Modern Fade", visible: true },
-        { id: 2, src: "https://images.unsplash.com/photo-1599351431247-f579338af7d2?q=80&w=500", title: "Beard Trim", visible: true },
-        { id: 3, src: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=500", title: "Classic Cut", visible: false },
-        { id: 4, src: "https://images.unsplash.com/photo-1621605815841-2dddbaa20b2a?q=80&w=500", title: "Hair Styling", visible: true },
-    ];
+    const { data: images, isLoading, isError } = useGallery();
+    const { mutate: deletePhoto } = useDeletePhoto();
+    const { mutate: toggleVisibility } = useTogglePhotoVisibility();
+
+    if (isLoading) {
+        return (
+            <div className="space-y-6">
+                <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {[...Array(4)].map((_, i) => <CardSkeleton key={i} />)}
+                </div>
+            </div>
+        );
+    }
+
+    if (isError) {
+        return <div className="p-10 text-center text-red-500">Error loading gallery. Please try again.</div>;
+    }
 
     return (
         <div className="space-y-6">
@@ -26,7 +40,7 @@ export default function Gallery() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {images.map((img) => (
+                {images?.map((img) => (
                     <div key={img.id} className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
                         <div className="aspect-[4/3] relative overflow-hidden">
                             <img
@@ -35,7 +49,10 @@ export default function Gallery() {
                                 className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                             />
                             <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button className="p-2 bg-white/90 rounded-full text-red-500 shadow-sm hover:bg-red-50">
+                                <button
+                                    onClick={() => deletePhoto(img.id)}
+                                    className="p-2 bg-white/90 rounded-full text-red-500 shadow-sm hover:bg-red-50"
+                                >
                                     <TrashBinIcon className="w-5 h-5" />
                                 </button>
                             </div>
@@ -57,7 +74,12 @@ export default function Gallery() {
                                 <label className="flex items-center gap-2 cursor-pointer">
                                     <span className="text-xs text-gray-400">Show in App</span>
                                     <div className="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" className="sr-only peer" defaultChecked={img.visible} />
+                                        <input
+                                            type="checkbox"
+                                            className="sr-only peer"
+                                            checked={img.visible}
+                                            onChange={(e) => toggleVisibility({ id: img.id, visible: e.target.checked })}
+                                        />
                                         <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
                                     </div>
                                 </label>
