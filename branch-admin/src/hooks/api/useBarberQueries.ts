@@ -14,6 +14,16 @@ export const useBarbers = () => {
     });
 };
 
+export const useBarber = (id: string | number) => {
+    return useQuery({
+        queryKey: ["barber", id],
+        queryFn: async () => {
+            await apiDelay();
+            return BARBERS_DATA.find(b => b.id.toString() === id.toString());
+        },
+    });
+};
+
 export const useAddBarber = () => {
     const queryClient = useQueryClient();
     return useMutation({

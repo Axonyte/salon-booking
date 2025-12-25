@@ -14,9 +14,60 @@ export const UPCOMING_BOOKINGS = [
 ];
 
 export const BARBERS_DATA = [
-    { id: 1, name: "Fadi Al-Amin", role: "Senior Stylist", rating: 4.9, bookings: 1240, status: "Active", image: "/images/user/user-01.jpg" },
-    { id: 2, name: "Omar Said", role: "Barber", rating: 4.8, bookings: 850, status: "Busy", image: "/images/user/user-02.jpg" },
-    { id: 3, name: "Said Ibrahim", role: "Trainee Barber", rating: 4.5, bookings: 120, status: "Active", image: "/images/user/user-03.jpg" },
+    {
+        id: 1,
+        name: "Fadi Al-Amin",
+        email: "fadi@salon.com",
+        role: "Senior Stylist",
+        rating: 4.9,
+        bookings: 1240,
+        status: "Active",
+        image: "/images/user/user-01.jpg",
+        bio: "Master of contemporary fades and classic beard sculpting. 10+ years in the industry with a focus on precision and detail.",
+        experience: "10 Years",
+        workingHours: { start: "09:00 AM", end: "06:00 PM" },
+        services: ["Classic Haircut", "Beard Trim", "Full Grooming"],
+        gallery: [
+            "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=500",
+            "https://images.unsplash.com/photo-1599351431247-f579338af7d2?q=80&w=500",
+            "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=500"
+        ]
+    },
+    {
+        id: 2,
+        name: "Omar Said",
+        email: "omar@salon.com",
+        role: "Barber",
+        rating: 4.8,
+        bookings: 850,
+        status: "Busy",
+        image: "/images/user/user-02.jpg",
+        bio: "Specialist in traditional straight-razor shaves and hot towel treatments. Passionate about preserving the heritage of barbering.",
+        experience: "6 Years",
+        workingHours: { start: "10:00 AM", end: "07:00 PM" },
+        services: ["Classic Haircut", "Beard Trim", "Shaving"],
+        gallery: [
+            "https://images.unsplash.com/photo-1621605815841-2dddbaa20b2a?q=80&w=500",
+            "https://images.unsplash.com/photo-1593702295094-172c69a15444?q=80&w=500"
+        ]
+    },
+    {
+        id: 3,
+        name: "Said Ibrahim",
+        email: "said@salon.com",
+        role: "Trainee Barber",
+        rating: 4.5,
+        bookings: 120,
+        status: "Active",
+        image: "/images/user/user-03.jpg",
+        bio: "Rising talent with a sharp eye for modern trends. Dedicated to perfecting every cut and building lasting customer relationships.",
+        experience: "2 Years",
+        workingHours: { start: "11:00 AM", end: "08:00 PM" },
+        services: ["Classic Haircut", "Wash & Style"],
+        gallery: [
+            "https://images.unsplash.com/photo-1592647425447-11e1f37c3742?q=80&w=500"
+        ]
+    },
 ];
 
 export const SERVICES_DATA = [

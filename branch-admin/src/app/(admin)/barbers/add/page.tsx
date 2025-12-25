@@ -16,10 +16,18 @@ export default function AddBarber() {
 
     const [formData, setFormData] = useState({
         name: "",
-        role: "",
-        bio: "",
-        status: "active"
+        email: "",
+        password: ""
     });
+
+    const generatePassword = () => {
+        const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+        let password = "";
+        for (let i = 0; i < 12; i++) {
+            password += charset.charAt(Math.floor(Math.random() * charset.length));
+        }
+        setFormData(prev => ({ ...prev, password }));
+    };
 
 
 
@@ -36,100 +44,91 @@ export default function AddBarber() {
         <form onSubmit={handleSubmit} className="space-y-6">
             <PageBreadcrumb pageTitle="Add New Barber" />
 
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-                {/* Left Column - Profile Photo & Basic Info */}
-                <div className="xl:col-span-1 space-y-6">
-                    <ComponentCard title="Profile Photo">
-                        <div className="flex flex-col items-center py-6">
-                            <div className="relative h-32 w-32 mb-4 group cursor-pointer">
-                                <div className="w-full h-full rounded-full bg-brand-50 flex items-center justify-center text-brand-500 overflow-hidden border-4 border-white shadow-sm dark:border-gray-800 dark:bg-gray-800">
-                                    <UserCircleIcon className="w-20 h-20" />
-                                </div>
-                                <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <span className="text-white text-xs font-medium uppercase">Change</span>
-                                </div>
-                            </div>
-                            <p className="text-xs text-gray-400 text-center">Allowed JPG, GIF or PNG. Max size of 2MB</p>
+            {/* Content */}
+            <div className="xl:col-span-3 space-y-6">
+                <ComponentCard title="Barber Credentials">
+                    <div className="space-y-6 max-w-2xl mx-auto py-4">
+                        <div>
+                            <Label>Full Name</Label>
+                            <Input
+                                type="text"
+                                placeholder="e.g. Fadi Al-Amin"
+                                value={formData.name}
+                                onChange={(e: any) => setFormData({ ...formData, name: e.target.value })}
+                                required
+                            />
                         </div>
-                    </ComponentCard>
 
-                    <ComponentCard title="Status & Rank">
-                        <div className="space-y-4">
-                            <div>
-                                <Label>Work Status</Label>
-                                <select
-                                    value={formData.status}
-                                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                                    className="w-full h-11 px-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400"
-                                >
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
-                                    <option value="busy">Busy</option>
-                                </select>
-                            </div>
+                        <div>
+                            <Label>Email Address</Label>
+                            <Input
+                                type="email"
+                                placeholder="barber@salon.com"
+                                value={formData.email}
+                                onChange={(e: any) => setFormData({ ...formData, email: e.target.value })}
+                                required
+                            />
+                            <p className="mt-1 text-xs text-gray-400">Barber will use this email to log in to the mobile app.</p>
                         </div>
-                    </ComponentCard>
+
+                        <div>
+                            <Label>Initial Password</Label>
+                            <div className="flex gap-2">
+                                <div className="flex-1">
+                                    <Input
+                                        type="text"
+                                        placeholder="Enter or generate password"
+                                        value={formData.password}
+                                        onChange={(e: any) => setFormData({ ...formData, password: e.target.value })}
+                                        required
+                                    />
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={generatePassword}
+                                    className="inline-flex items-center px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 bg-white shadow-sm dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300 transition-colors"
+                                >
+                                    Generate
+                                </button>
+                            </div>
+                            <p className="mt-1 text-xs text-gray-400">Share these credentials with the barber securely.</p>
+                        </div>
+                    </div>
+                </ComponentCard>
+
+                <div className="flex items-start gap-4 p-4 bg-blue-50 rounded-xl border border-blue-100 dark:bg-blue-500/10 dark:border-blue-500/20 max-w-2xl mx-auto">
+                    <div className="p-2 bg-blue-500 rounded-lg text-white">
+                        <UserCircleIcon className="w-5 h-5" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-bold text-blue-900 dark:text-blue-400">What's Next?</p>
+                        <p className="text-xs text-blue-700 dark:text-blue-500 mt-1 leading-relaxed">
+                            Once created, you can provide these credentials to the barber. They will be able to complete their full profile (Bio, Experience, Working Hours) directly through the Barber Mobile App.
+                        </p>
+                    </div>
                 </div>
 
-                {/* Right Column - Detailed Form */}
-                <div className="xl:col-span-2 space-y-6">
-                    <ComponentCard title="Personal Information">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <Label>Full Name</Label>
-                                <Input
-                                    type="text"
-                                    placeholder="e.g. Fadi Al-Amin"
-                                    value={formData.name}
-                                    onChange={(e: any) => setFormData({ ...formData, name: e.target.value })}
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <Label>Title / Role</Label>
-                                <Input
-                                    type="text"
-                                    placeholder="e.g. Master Stylist"
-                                    value={formData.role}
-                                    onChange={(e: any) => setFormData({ ...formData, role: e.target.value })}
-                                    required
-                                />
-                            </div>
-                            <div className="md:col-span-2">
-                                <Label>Short Bio</Label>
-                                <textarea
-                                    rows={4}
-                                    value={formData.bio}
-                                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                                    placeholder="Tell us about the barber's background and style..."
-                                    className="w-full p-4 border border-gray-200 rounded-lg bg-transparent text-sm focus:border-brand-500 focus:outline-none dark:border-gray-800 dark:text-gray-400"
-                                ></textarea>
-                            </div>
-                        </div>
-                    </ComponentCard>
 
 
-
-                    <div className="flex justify-end gap-3">
-                        <Link
-                            href="/barbers"
-                            className="px-6 py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300"
-                        >
-                            Cancel
-                        </Link>
-                        <button
-                            type="submit"
-                            disabled={isPending}
-                            className={`px-6 py-2.5 rounded-lg bg-brand-500 text-white hover:bg-brand-600 transition-all flex items-center gap-2 ${isPending ? "opacity-70 cursor-not-allowed" : ""}`}
-                        >
-                            {isPending ? (
-                                <>
-                                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                                    Saving...
-                                </>
-                            ) : "Save Barber"}
-                        </button>
-                    </div>
+                <div className="flex justify-end gap-3">
+                    <Link
+                        href="/barbers"
+                        className="px-6 py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300"
+                    >
+                        Cancel
+                    </Link>
+                    <button
+                        type="submit"
+                        disabled={isPending}
+                        className={`px-6 py-2.5 rounded-lg bg-brand-500 text-white hover:bg-brand-600 transition-all flex items-center gap-2 ${isPending ? "opacity-70 cursor-not-allowed" : ""}`}
+                    >
+                        {isPending ? (
+                            <>
+                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                Saving...
+                            </>
+                        ) : "Save Barber"}
+                    </button>
                 </div>
             </div>
         </form>
