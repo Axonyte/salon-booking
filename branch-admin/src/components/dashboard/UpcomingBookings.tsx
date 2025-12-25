@@ -11,6 +11,7 @@ import {
 import Badge from "../ui/badge/Badge";
 import { useUpcomingBookings } from "@/hooks/api/useDashboardQueries";
 import TableSkeleton from "../ui/skeleton/TableSkeleton";
+import Link from "next/link";
 
 export const UpcomingBookings = () => {
     const { data: bookings, isLoading } = useUpcomingBookings();
@@ -25,9 +26,9 @@ export const UpcomingBookings = () => {
                         Upcoming Bookings
                     </h3>
                 </div>
-                <button className="text-sm font-medium text-brand-500 hover:text-brand-600">
-                    See all calendar
-                </button>
+                <Link href="/bookings" className="text-sm font-medium text-brand-500 hover:text-brand-600 transition-colors">
+                    See all bookings
+                </Link>
             </div>
             <div className="max-w-full overflow-x-auto">
                 <Table>
