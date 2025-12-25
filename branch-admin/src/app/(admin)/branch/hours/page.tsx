@@ -43,7 +43,6 @@ export default function BranchHours() {
     const tabs = [
         { name: "Information", path: "/branch/info" },
         { name: "Working Hours", path: "/branch/hours" },
-        { name: "Emergency Closure", path: "/branch/closure" },
     ];
 
     return (

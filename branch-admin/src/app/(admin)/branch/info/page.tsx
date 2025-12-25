@@ -46,7 +46,6 @@ export default function BranchInfo() {
     const tabs = [
         { name: "Information", path: "/branch/info" },
         { name: "Working Hours", path: "/branch/hours" },
-        { name: "Emergency Closure", path: "/branch/closure" },
     ];
 
     return (
@@ -132,9 +131,6 @@ export default function BranchInfo() {
 
                         <div className="space-y-4">
                             <p className="text-sm text-gray-500">To temporarily close the branch, toggle the switch above. This will hide the branch from customer discovery immediately.</p>
-                            <button type="button" className="w-full py-2.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-sm font-medium transition-colors">
-                                Force Close All Slots Today
-                            </button>
                         </div>
                     </ComponentCard>
                 </div>

@@ -21,7 +21,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         <QueryClientProvider client={queryClient}>
             {children}
             <Toaster
-                position="top-right"
+                position="bottom-right"
                 toastOptions={{
                     duration: 3000,
                     style: {
