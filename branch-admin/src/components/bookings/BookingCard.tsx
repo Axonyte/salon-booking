@@ -8,7 +8,8 @@ interface BookingCardProps {
         id: string;
         customer: string;
         service: string;
-        time: string;
+        startTime: string;
+        endTime: string;
         status: string;
         price: string;
     };
@@ -33,11 +34,17 @@ const BookingCard: React.FC<BookingCardProps> = ({ booking, index }) => {
                             : "border-gray-100 dark:border-gray-700 hover:border-brand-200"
                         }`}
                 >
-                    {/* Time Badge */}
+                    {/* Time Badge - Start to End */}
                     <div className="flex items-center justify-between mb-3">
-                        <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 rounded-md">
-                            {booking.time}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                            <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 rounded-md">
+                                {booking.startTime}
+                            </span>
+                            <span className="text-gray-400 text-xs">→</span>
+                            <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-md">
+                                {booking.endTime}
+                            </span>
+                        </div>
                         <Badge color={statusColor} size="sm">
                             {booking.status}
                         </Badge>

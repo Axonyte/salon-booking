@@ -8,9 +8,22 @@ export const DASHBOARD_METRICS = [
 ];
 
 export const UPCOMING_BOOKINGS = [
-    { id: "#BK-8492", customer: "Ahmed Mansour", service: "Haircut", barber: "Fadi", date: "2025-05-20", time: "10:30", amount: "$30", status: "Confirmed" },
-    { id: "#BK-8491", customer: "John Doe", service: "Wash & Style", barber: "Omar", date: "2025-05-20", time: "11:15", amount: "$25", status: "Ongoing" },
-    { id: "#BK-8490", customer: "Sami Al-Ali", service: "Full Grooming", barber: "Fadi", date: "2025-05-21", time: "12:00", amount: "$50", status: "Confirmed" },
+    // Today's bookings for testing the board
+    { id: "#BK-8500", customer: "Ahmed Mansour", service: "Haircut", barber: "Fadi Al-Amin", date: "2025-12-26", startTime: "09:00", endTime: "09:30", price: "$30", status: "Soon" },
+    { id: "#BK-8501", customer: "Mohammed Ali", service: "Beard Trim", barber: "Fadi Al-Amin", date: "2025-12-26", startTime: "10:00", endTime: "10:15", price: "$15", status: "Soon" },
+    { id: "#BK-8502", customer: "Khalid Hassan", service: "Full Grooming", barber: "Fadi Al-Amin", date: "2025-12-26", startTime: "11:30", endTime: "12:30", price: "$50", status: "Ongoing" },
+    { id: "#BK-8503", customer: "John Doe", service: "Wash & Style", barber: "Omar Said", date: "2025-12-26", startTime: "09:30", endTime: "10:00", price: "$25", status: "Soon" },
+    { id: "#BK-8504", customer: "Sami Al-Ali", service: "Haircut", barber: "Omar Said", date: "2025-12-26", startTime: "11:00", endTime: "11:30", price: "$30", status: "Soon" },
+    { id: "#BK-8505", customer: "Youssef Karim", service: "Classic Haircut", barber: "Said Ibrahim", date: "2025-12-26", startTime: "10:30", endTime: "11:00", price: "$25", status: "Soon" },
+    { id: "#BK-8506", customer: "Rami Nasser", service: "Kids Haircut", barber: "Said Ibrahim", date: "2025-12-26", startTime: "12:00", endTime: "12:20", price: "$15", status: "Soon" },
+    // Tomorrow's bookings
+    { id: "#BK-8507", customer: "Omar Farooq", service: "Haircut", barber: "Fadi Al-Amin", date: "2025-12-27", startTime: "10:00", endTime: "10:30", price: "$30", status: "Soon" },
+    { id: "#BK-8508", customer: "Ali Raza", service: "Beard Trim", barber: "Omar Said", date: "2025-12-27", startTime: "11:00", endTime: "11:15", price: "$15", status: "Soon" },
+    // Past bookings for history
+    { id: "#BK-8492", customer: "Ahmed Hassan", service: "Haircut", barber: "Fadi Al-Amin", date: "2025-12-25", startTime: "10:30", endTime: "11:00", price: "$30", status: "Completed" },
+    { id: "#BK-8491", customer: "Tariq Mahmoud", service: "Wash & Style", barber: "Omar Said", date: "2025-12-25", startTime: "11:15", endTime: "11:45", price: "$25", status: "Completed" },
+    { id: "#BK-8490", customer: "Bilal Nawaz", service: "Full Grooming", barber: "Fadi Al-Amin", date: "2025-12-24", startTime: "12:00", endTime: "13:00", price: "$50", status: "Completed" },
+    { id: "#BK-8489", customer: "Hamza Shah", service: "Beard Trim", barber: "Said Ibrahim", date: "2025-12-24", startTime: "14:00", endTime: "14:15", price: "$15", status: "Cancelled" },
 ];
 
 export const BARBERS_DATA = [

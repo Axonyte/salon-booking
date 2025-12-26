@@ -192,7 +192,7 @@ export default function BookingsHistory() {
                                 <TableCell className="py-4 px-6">
                                     <div className="flex flex-col text-sm">
                                         <span className="text-gray-800 dark:text-white font-medium">{booking.date}</span>
-                                        <span className="text-gray-500 text-xs font-normal">{booking.time}</span>
+                                        <span className="text-gray-500 text-xs font-normal">{booking.startTime} - {booking.endTime}</span>
                                     </div>
                                 </TableCell>
                                 <TableCell className="py-4 px-6">

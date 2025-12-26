@@ -1,20 +1,39 @@
 "use client";
 import React from "react";
-import { DragDropContext, Droppable, DropResult } from "@hello-pangea/dnd";
+import { DragDropContext, Droppable, DropResult, DragStart } from "@hello-pangea/dnd";
 import { useBookings, useReassignBooking } from "@/hooks/api/useBookingQueries";
 import { useBarbers } from "@/hooks/api/useBarberQueries";
 import BookingCard from "./BookingCard";
 import { ChevronLeftIcon } from "@/icons";
+import toast from "react-hot-toast";
 
 interface BookingBoardProps {
     selectedDate: string;
     onDateChange: (date: string) => void;
 }
 
+// Helper to convert time string to minutes for comparison
+const timeToMinutes = (time: string): number => {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
+};
+
+// Check if two time ranges overlap
+const hasTimeConflict = (start1: string, end1: string, start2: string, end2: string): boolean => {
+    const s1 = timeToMinutes(start1);
+    const e1 = timeToMinutes(end1);
+    const s2 = timeToMinutes(start2);
+    const e2 = timeToMinutes(end2);
+    return s1 < e2 && e1 > s2;
+};
+
 const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange }) => {
     const { data: bookings, isLoading: bookingsLoading } = useBookings();
     const { data: barbers, isLoading: barbersLoading } = useBarbers();
     const { mutate: reassignBooking } = useReassignBooking();
+
+    const [draggingBooking, setDraggingBooking] = React.useState<any>(null);
+    const [conflictingBarbers, setConflictingBarbers] = React.useState<string[]>([]);
 
     const isLoading = bookingsLoading || barbersLoading;
 
@@ -33,11 +52,50 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
         return grouped;
     }, [barbers, filteredBookings]);
 
+    // Calculate which barbers have conflicts with the dragging booking
+    const calculateConflicts = React.useCallback((booking: any) => {
+        if (!booking || !barbers) return [];
+
+        const conflicts: string[] = [];
+        barbers.forEach((barber: any) => {
+            // Skip the current barber (booking's original barber)
+            if (barber.name === booking.barber) return;
+
+            const barberBookings = bookingsByBarber[barber.name] || [];
+            const hasConflict = barberBookings.some((b: any) =>
+                hasTimeConflict(booking.startTime, booking.endTime, b.startTime, b.endTime)
+            );
+
+            if (hasConflict) {
+                conflicts.push(barber.name);
+            }
+        });
+
+        return conflicts;
+    }, [barbers, bookingsByBarber]);
+
+    const handleDragStart = (start: DragStart) => {
+        const booking = filteredBookings.find((b: any) => b.id === start.draggableId);
+        if (booking) {
+            setDraggingBooking(booking);
+            setConflictingBarbers(calculateConflicts(booking));
+        }
+    };
+
     const handleDragEnd = (result: DropResult) => {
+        setDraggingBooking(null);
+        setConflictingBarbers([]);
+
         const { destination, source, draggableId } = result;
 
         if (!destination) return;
         if (destination.droppableId === source.droppableId && destination.index === source.index) return;
+
+        // Check if this is a conflicting drop
+        if (conflictingBarbers.includes(destination.droppableId)) {
+            toast.error("Time conflict! This barber has another booking at this time.");
+            return;
+        }
 
         const targetBarber = barbers?.find((b: any) => b.name === destination.droppableId);
         if (targetBarber) {
@@ -94,49 +152,78 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
                 </button>
             </div>
 
+            {/* Conflict Legend */}
+            {draggingBooking && (
+                <div className="flex items-center gap-4 p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl text-sm">
+                    <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 bg-red-500 rounded"></div>
+                        <span className="text-amber-800 dark:text-amber-200">Time Conflict - Cannot drop here</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 bg-brand-500 rounded"></div>
+                        <span className="text-amber-800 dark:text-amber-200">Available</span>
+                    </div>
+                </div>
+            )}
+
             {/* Kanban Board */}
-            <DragDropContext onDragEnd={handleDragEnd}>
+            <DragDropContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
                 <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700">
-                    {barbers?.map((barber: any) => (
-                        <Droppable key={barber.id} droppableId={barber.name}>
-                            {(provided, snapshot) => (
-                                <div
-                                    ref={provided.innerRef}
-                                    {...provided.droppableProps}
-                                    className={`min-w-[300px] max-w-[300px] flex-shrink-0 rounded-2xl border transition-all ${snapshot.isDraggingOver
-                                            ? "border-brand-500 bg-brand-50 dark:bg-brand-500/10"
-                                            : "border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-white/[0.02]"
-                                        }`}
-                                >
-                                    {/* Column Header */}
-                                    <div className="p-4 border-b border-gray-200 dark:border-gray-800">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold text-sm">
-                                                {barber.name.charAt(0)}
-                                            </div>
-                                            <div>
-                                                <h3 className="text-sm font-bold text-gray-800 dark:text-white">{barber.name}</h3>
-                                                <p className="text-xs text-gray-400">{bookingsByBarber[barber.name]?.length || 0} bookings</p>
+                    {barbers?.map((barber: any) => {
+                        const isConflicting = conflictingBarbers.includes(barber.name);
+                        const isOriginalBarber = draggingBooking?.barber === barber.name;
+
+                        return (
+                            <Droppable key={barber.id} droppableId={barber.name} isDropDisabled={isConflicting}>
+                                {(provided, snapshot) => (
+                                    <div
+                                        ref={provided.innerRef}
+                                        {...provided.droppableProps}
+                                        className={`min-w-[300px] max-w-[300px] flex-shrink-0 rounded-2xl border-2 transition-all ${isConflicting
+                                                ? "border-red-400 bg-red-50 dark:bg-red-500/10"
+                                                : snapshot.isDraggingOver && !isOriginalBarber
+                                                    ? "border-brand-500 bg-brand-50 dark:bg-brand-500/10"
+                                                    : "border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-white/[0.02]"
+                                            }`}
+                                    >
+                                        {/* Column Header */}
+                                        <div className={`p-4 border-b transition-all ${isConflicting
+                                                ? "border-red-200 dark:border-red-500/30"
+                                                : "border-gray-200 dark:border-gray-800"
+                                            }`}>
+                                            <div className="flex items-center gap-3">
+                                                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ${isConflicting
+                                                        ? "bg-red-500"
+                                                        : "bg-gradient-to-br from-brand-400 to-brand-600"
+                                                    }`}>
+                                                    {barber.name.charAt(0)}
+                                                </div>
+                                                <div>
+                                                    <h3 className="text-sm font-bold text-gray-800 dark:text-white">{barber.name}</h3>
+                                                    <p className={`text-xs ${isConflicting ? "text-red-500 font-medium" : "text-gray-400"}`}>
+                                                        {isConflicting ? "⚠️ Time Conflict" : `${bookingsByBarber[barber.name]?.length || 0} bookings`}
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
 
-                                    {/* Bookings List */}
-                                    <div className="p-3 space-y-3 min-h-[400px]">
-                                        {bookingsByBarber[barber.name]?.map((booking: any, index: number) => (
-                                            <BookingCard key={booking.id} booking={booking} index={index} />
-                                        ))}
-                                        {provided.placeholder}
-                                        {bookingsByBarber[barber.name]?.length === 0 && (
-                                            <div className="h-full flex items-center justify-center text-center p-6">
-                                                <p className="text-xs text-gray-400">No bookings for this day</p>
-                                            </div>
-                                        )}
+                                        {/* Bookings List */}
+                                        <div className="p-3 space-y-3 min-h-[400px]">
+                                            {bookingsByBarber[barber.name]?.map((booking: any, index: number) => (
+                                                <BookingCard key={booking.id} booking={booking} index={index} />
+                                            ))}
+                                            {provided.placeholder}
+                                            {bookingsByBarber[barber.name]?.length === 0 && (
+                                                <div className="h-full flex items-center justify-center text-center p-6">
+                                                    <p className="text-xs text-gray-400">No bookings for this day</p>
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            )}
-                        </Droppable>
-                    ))}
+                                )}
+                            </Droppable>
+                        );
+                    })}
                 </div>
             </DragDropContext>
         </div>
