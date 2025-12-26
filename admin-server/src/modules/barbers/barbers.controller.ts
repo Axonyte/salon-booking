@@ -5,6 +5,9 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../users/schemas/user.schema';
 import { ReqUser } from '../../common/decorators/user.decorator';
+import { CreateBarberDto } from './dto/create-barber.dto';
+import { UpdateBarberDto } from './dto/update-barber.dto';
+import { Barber } from './schemas/barber.schema';
 
 @Controller('barbers')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -13,7 +16,7 @@ export class BarbersController {
 
     @Post()
     @Roles(UserRole.BRANCH_ADMIN)
-    async create(@ReqUser() user: any, @Body() createBarberDto: any) {
+    async create(@ReqUser() user: any, @Body() createBarberDto: CreateBarberDto): Promise<Barber> {
         if (!user.branchId) {
             throw new ForbiddenException('Branch Admin must have a branch assigned');
         }
@@ -24,8 +27,12 @@ export class BarbersController {
     }
 
     @Get()
-    @Roles(UserRole.BRANCH_ADMIN)
-    async findAll(@ReqUser() user: any) {
+    @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_ADMIN)
+    async findAll(@ReqUser() user: any): Promise<Barber[]> {
+        if (user.role === UserRole.SUPER_ADMIN) {
+            return this.barbersService.findAll(); // Assuming this exists or I'll add it
+        }
+
         if (!user.branchId) {
             throw new ForbiddenException('Branch Admin must have a branch assigned');
         }
@@ -34,7 +41,7 @@ export class BarbersController {
 
     @Get(':id')
     @Roles(UserRole.BRANCH_ADMIN)
-    async findOne(@ReqUser() user: any, @Param('id') id: string) {
+    async findOne(@ReqUser() user: any, @Param('id') id: string): Promise<Barber> {
         return this.barbersService.findOne(id, user.branchId);
     }
 
@@ -43,8 +50,8 @@ export class BarbersController {
     async update(
         @ReqUser() user: any,
         @Param('id') id: string,
-        @Body() updateBarberDto: any,
-    ) {
+        @Body() updateBarberDto: UpdateBarberDto,
+    ): Promise<Barber> {
         return this.barbersService.update(id, user.branchId, updateBarberDto);
     }
 

@@ -9,6 +9,14 @@ export abstract class BaseRepository<T extends Document> {
         return await createdEntity.save();
     }
 
+    async findAll(
+        projection?: any,
+        options?: QueryOptions,
+        populate?: PopulateOptions | PopulateOptions[],
+    ): Promise<T[]> {
+        return await this.find({}, projection, options, populate);
+    }
+
     async findOne(
         filter: any,
         projection?: any,

@@ -133,7 +133,7 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
         if (targetBarber) {
             reassignBooking({
                 bookingId: draggableId,
-                newBarberId: targetBarber.id,
+                newBarberId: targetBarber._id,
                 newBarberName: targetBarber.name,
             });
         }

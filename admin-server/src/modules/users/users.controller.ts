@@ -1,33 +1,48 @@
-import { Controller, Post, Body, UseGuards, Put, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Put, UseInterceptors, UploadedFile, Get, Patch, Param, Delete } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ReqUser } from '../../common/decorators/user.decorator';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
-import { UserRole } from './schemas/user.schema';
+import { UserRole, User } from './schemas/user.schema';
+import { CreateBranchAdminDto } from './dto/create-branch-admin.dto';
+import { UpdateBranchAdminDto } from './dto/update-branch-admin.dto';
 
 @Controller('users')
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class UsersController {
     constructor(private readonly usersService: UsersService) { }
 
     @Post('branch-admin')
-    @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(UserRole.SUPER_ADMIN)
-    async createBranchAdmin(@Body() createUserDto: any) {
+    async createBranchAdmin(@Body() createDto: CreateBranchAdminDto): Promise<User> {
         return this.usersService.create({
-            ...createUserDto,
+            ...createDto,
             role: UserRole.BRANCH_ADMIN,
         });
     }
 
-    // Optional: Super Admin might also want to create other Super Admins
-    @Post('super-admin')
-    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Get('branch-admins')
     @Roles(UserRole.SUPER_ADMIN)
-    async createSuperAdmin(@Body() createUserDto: any) {
+    async findAllBranchAdmins(): Promise<User[]> {
+        return this.usersService.findAllBranchAdmins();
+    }
+
+    @Patch('branch-admin/:id')
+    @Roles(UserRole.SUPER_ADMIN)
+    async updateBranchAdmin(
+        @Param('id') id: string,
+        @Body() updateDto: UpdateBranchAdminDto,
+    ): Promise<User | null> {
+        return this.usersService.update(id, updateDto);
+    }
+
+    @Post('super-admin')
+    @Roles(UserRole.SUPER_ADMIN)
+    async createSuperAdmin(@Body() createDto: CreateBranchAdminDto): Promise<User> {
         return this.usersService.create({
-            ...createUserDto,
+            ...createDto,
             role: UserRole.SUPER_ADMIN,
         });
     }

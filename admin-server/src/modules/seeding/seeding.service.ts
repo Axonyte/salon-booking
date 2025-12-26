@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { BranchesService } from '../branches/branches.service';
+import { ServicesService } from '../services/services.service';
+import { BarbersService } from '../barbers/barbers.service';
 import { UserRole } from '../users/schemas/user.schema';
 
 @Injectable()
@@ -10,64 +12,114 @@ export class SeedingService {
     constructor(
         private readonly usersService: UsersService,
         private readonly branchesService: BranchesService,
+        private readonly servicesService: ServicesService,
+        private readonly barbersService: BarbersService,
     ) { }
 
     async seed() {
-        this.logger.log('Starting seeding process...');
+        this.logger.log('🚀 Starting "Perfect" Seeding Process...');
 
-        // 1. Create Super Admin
+        // 1. Create Super Admin (Root)
         const superAdminEmail = 'superadmin@salon.com';
-        const existingSuperAdmin = await this.usersService.findByEmail(superAdminEmail);
-
-        if (!existingSuperAdmin) {
-            await this.usersService.create({
+        let superAdmin = await this.usersService.findByEmail(superAdminEmail);
+        if (!superAdmin) {
+            superAdmin = await this.usersService.create({
                 name: 'Super Admin',
                 email: superAdminEmail,
                 password: 'password123',
                 role: UserRole.SUPER_ADMIN,
             });
-            this.logger.log('Super Admin created.');
-        } else {
-            this.logger.log('Super Admin already exists.');
+            this.logger.log('✅ Super Admin created.');
         }
 
-        // 2. Create Branches
-        const branchData = [
-            { name: 'Downtown Salon', location: '123 Main St, City Center', contactNumber: '555-0101' },
-            { name: 'Westside Salon', location: '456 West Ave, Suburbia', contactNumber: '555-0102' },
+        // 2. Create Global Services (Simulated Super Admin Action)
+        const globalServicesData = [
+            { name: 'Classic Haircut', description: 'Basic professional haircut', price: 25, duration: '30 mins', isGlobal: true },
+            { name: 'Beard Trim', description: 'Sculpting and trimming', price: 15, duration: '15 mins', isGlobal: true },
+            { name: 'Full Grooming', description: 'Haircut + Beard + Wash', price: 45, duration: '60 mins', isGlobal: true },
         ];
 
-        const seededBranches: any[] = [];
-        for (const data of branchData) {
-            let branch = (await this.branchesService.findAll()).find(b => b.name === data.name);
+        const globalServices: any[] = [];
+        for (const data of globalServicesData) {
+            let service = (await this.servicesService.findAllForBranch(null)).find(s => s.name === data.name && s.isGlobal);
+            if (!service) {
+                service = await this.servicesService.create(data);
+                this.logger.log(`✅ Global Service "${data.name}" created.`);
+            }
+            globalServices.push(service);
+        }
+
+        // 3. Create Branches
+        const branchesInfo = [
+            { name: 'The Premium Cut - Downtown', location: '789 Broadway Ave, Downtown', contactNumber: '555-1001' },
+            { name: 'Urban Styles - Westside', location: '123 Sunset Blvd, Westside', contactNumber: '555-2002' },
+        ];
+
+        for (const branchInfo of branchesInfo) {
+            let branch = (await this.branchesService.findAll()).find(b => b.name === branchInfo.name);
             if (!branch) {
-                branch = await this.branchesService.create(data);
-                this.logger.log(`Branch "${data.name}" created.`);
-            } else {
-                this.logger.log(`Branch "${data.name}" already exists.`);
+                branch = await this.branchesService.create(branchInfo);
+                this.logger.log(`✅ Branch "${branchInfo.name}" created.`);
             }
-            seededBranches.push(branch);
-        }
 
-        // 3. Create Branch Admins and assign to branches
-        const branchAdminData = [
-            { name: 'Branch Admin 1', email: 'admin1@salon.com', password: 'password123', branchId: seededBranches[0]._id.toString() },
-            { name: 'Branch Admin 2', email: 'admin2@salon.com', password: 'password123', branchId: seededBranches[1]._id.toString() },
-        ];
+            const branchId = (branch as any)._id.toString();
 
-        for (const data of branchAdminData) {
-            const existingAdmin = await this.usersService.findByEmail(data.email);
-            if (!existingAdmin) {
-                await this.usersService.create({
-                    ...data,
+            // 4. Create Branch Admin and Link to Branch
+            const adminEmail = branchInfo.name.toLowerCase().includes('downtown') ? 'downtown@salon.com' : 'westside@salon.com';
+            let admin = await this.usersService.findByEmail(adminEmail);
+            if (!admin) {
+                admin = await this.usersService.create({
+                    name: `${branchInfo.name} Admin`,
+                    email: adminEmail,
+                    password: 'password123',
                     role: UserRole.BRANCH_ADMIN,
+                    branchId: branchId
                 });
-                this.logger.log(`Branch Admin for "${data.email}" created and assigned to branch.`);
-            } else {
-                this.logger.log(`Branch Admin "${data.email}" already exists.`);
+                this.logger.log(`✅ Admin for "${branchInfo.name}" created.`);
+            }
+
+            // 5. Create Branch-Specific Services (Simulated Branch Admin Action)
+            const branchServiceData = branchInfo.name.toLowerCase().includes('downtown')
+                ? [{ name: 'Downtown Luxury Facial', description: 'Premium facial treatment', price: 60, duration: '45 mins', isGlobal: false, branchId }]
+                : [{ name: 'Westside Skate Fade', description: 'Edgy modern fade', price: 30, duration: '30 mins', isGlobal: false, branchId }];
+
+            const branchServices: any[] = [];
+            for (const sData of branchServiceData) {
+                let s = (await this.servicesService.findAllForBranch(branchId)).find(svc => svc.name === sData.name && !svc.isGlobal);
+                if (!s) {
+                    s = await this.servicesService.create(sData);
+                    this.logger.log(`✅ Branch Service "${sData.name}" created.`);
+                }
+                branchServices.push(s);
+            }
+
+            // 6. Create Barbers for this branch
+            const allLinkableServices = [...globalServices, ...branchServices].map(s => s._id.toString());
+            const barberNames = branchInfo.name.toLowerCase().includes('downtown')
+                ? ['John Doe', 'Alex Reed']
+                : ['Mike Stylos', 'Sam Sharp'];
+
+            for (const bName of barberNames) {
+                const bEmail = `${bName.toLowerCase().replace(' ', '.')}@salon.com`;
+                let barber = (await this.barbersService.findByBranch(branchId)).find(b => b.email === bEmail);
+                if (!barber) {
+                    await this.barbersService.create({
+                        name: bName,
+                        email: bEmail,
+                        password: 'password123',
+                        phone: '555-9999',
+                        specialization: 'Master Barber',
+                        branchId: branchId,
+                        bio: `Expert barber at ${branchInfo.name}`,
+                        experience: '5+ years',
+                        services: allLinkableServices,
+                        status: 'active'
+                    });
+                    this.logger.log(`✅ Barber "${bName}" created at ${branchInfo.name}.`);
+                }
             }
         }
 
-        this.logger.log('Seeding process completed.');
+        this.logger.log('🏁 Seeding Process Completed Perfectly.');
     }
 }

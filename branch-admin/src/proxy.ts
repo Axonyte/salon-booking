@@ -1,7 +1,22 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-export function proxy(request: NextRequest) {
+const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+
+async function validateToken(token: string): Promise<boolean> {
+    try {
+        const response = await fetch(`${BACKEND_URL}/auth/validate`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+        return response.ok;
+    } catch {
+        return false;
+    }
+}
+
+export async function proxy(request: NextRequest) {
     const token = request.cookies.get("auth_token")?.value;
     const { pathname } = request.nextUrl;
 
@@ -13,6 +28,18 @@ export function proxy(request: NextRequest) {
     if (!token && !isAuthPage) {
         // Redirect to signin if no token and trying to access private page
         return NextResponse.redirect(new URL("/signin", request.url));
+    }
+
+    if (token && !isAuthPage) {
+        // Validate token with backend for protected routes
+        const isValid = await validateToken(token);
+
+        if (!isValid) {
+            // Token is invalid - clear cookie and redirect to signin
+            const response = NextResponse.redirect(new URL("/signin", request.url));
+            response.cookies.delete("auth_token");
+            return response;
+        }
     }
 
     if (token && isAuthPage && !pathname.startsWith("/api/auth")) {
@@ -36,3 +63,4 @@ export const config = {
         "/((?!_next/static|_next/image|favicon.ico|images).*)",
     ],
 };
+

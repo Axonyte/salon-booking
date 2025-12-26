@@ -5,6 +5,9 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../users/schemas/user.schema';
 import { ReqUser } from '../../common/decorators/user.decorator';
+import { CreateServiceDto } from './dto/create-service.dto';
+import { UpdateServiceDto } from './dto/update-service.dto';
+import { Service } from './schemas/service.schema';
 
 @Controller('services')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -13,12 +16,12 @@ export class ServicesController {
 
     @Post()
     @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_ADMIN)
-    async create(@ReqUser() user: any, @Body() createServiceDto: any) {
+    async create(@ReqUser() user: any, @Body() createServiceDto: CreateServiceDto): Promise<Service> {
         const serviceData = { ...createServiceDto };
 
         if (user.role === UserRole.SUPER_ADMIN) {
             serviceData.isGlobal = true;
-            serviceData.branchId = null;
+            serviceData.branchId = undefined;
         } else {
             if (!user.branchId) {
                 throw new ForbiddenException('Branch Admin must have a branch assigned');
@@ -32,7 +35,7 @@ export class ServicesController {
 
     @Get()
     @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_ADMIN)
-    async findAll(@ReqUser() user: any) {
+    async findAll(@ReqUser() user: any): Promise<Service[]> {
         if (user.role === UserRole.SUPER_ADMIN) {
             // Super Admin might want to see all or just globals, 
             // but for now let's return all if it's super admin
@@ -43,7 +46,7 @@ export class ServicesController {
     }
 
     @Get(':id')
-    async findOne(@Param('id') id: string) {
+    async findOne(@Param('id') id: string): Promise<Service> {
         return this.servicesService.findById(id);
     }
 
@@ -52,8 +55,8 @@ export class ServicesController {
     async update(
         @ReqUser() user: any,
         @Param('id') id: string,
-        @Body() updateServiceDto: any,
-    ) {
+        @Body() updateServiceDto: UpdateServiceDto,
+    ): Promise<Service> {
         const service = await this.servicesService.findById(id);
 
         // Restriction: Branch Admin can only update their own services, not globals

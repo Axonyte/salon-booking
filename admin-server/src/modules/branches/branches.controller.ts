@@ -4,6 +4,9 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { UserRole } from '../users/schemas/user.schema';
+import { CreateBranchDto } from './dto/create-branch.dto';
+import { UpdateBranchDto } from './dto/update-branch.dto';
+import { Branch } from './schemas/branch.schema';
 
 @Controller('branches')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -12,31 +15,34 @@ export class BranchesController {
 
     @Post()
     @Roles(UserRole.SUPER_ADMIN)
-    async create(@Body() createBranchDto: any) {
+    async create(@Body() createBranchDto: CreateBranchDto): Promise<Branch> {
         return this.branchesService.create(createBranchDto);
     }
 
     @Get()
     @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_ADMIN)
-    async findAll() {
+    async findAll(): Promise<Branch[]> {
         return this.branchesService.findAll();
     }
 
     @Get(':id')
     @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_ADMIN)
-    async findOne(@Param('id') id: string) {
+    async findOne(@Param('id') id: string): Promise<Branch> {
         return this.branchesService.findOne(id);
     }
 
     @Patch(':id')
     @Roles(UserRole.SUPER_ADMIN)
-    async update(@Param('id') id: string, @Body() updateBranchDto: any) {
+    async update(
+        @Param('id') id: string,
+        @Body() updateBranchDto: UpdateBranchDto,
+    ): Promise<Branch> {
         return this.branchesService.update(id, updateBranchDto);
     }
 
     @Delete(':id')
     @Roles(UserRole.SUPER_ADMIN)
-    async remove(@Param('id') id: string) {
-        return this.branchesService.remove(id);
+    async remove(@Param('id') id: string): Promise<void> {
+        await this.branchesService.remove(id);
     }
 }

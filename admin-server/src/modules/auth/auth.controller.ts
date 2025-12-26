@@ -24,6 +24,13 @@ export class AuthController {
         return this.authService.login(loginDto, UserRole.BRANCH_ADMIN);
     }
 
+    @Get('validate')
+    @UseGuards(JwtAuthGuard)
+    async validateToken() {
+        // Lightweight endpoint - if we reach here, token is valid
+        return { valid: true };
+    }
+
     @Get('profile')
     @UseGuards(JwtAuthGuard)
     async getProfile(@ReqUser() user: any) {

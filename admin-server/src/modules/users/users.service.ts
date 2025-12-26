@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { UsersRepository } from './repositories/users.repository';
-import { User } from './schemas/user.schema';
+import { User, UserRole } from './schemas/user.schema';
 import { hashPassword } from '../utils/password.util';
 
 @Injectable()
@@ -27,5 +27,9 @@ export class UsersService {
             updateData.password = await hashPassword(updateData.password);
         }
         return this.usersRepository.update({ _id: id }, updateData);
+    }
+
+    async findAllBranchAdmins(): Promise<User[]> {
+        return this.usersRepository.find({ role: UserRole.BRANCH_ADMIN });
     }
 }

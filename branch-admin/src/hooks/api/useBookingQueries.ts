@@ -59,7 +59,7 @@ export const useCalendarEvents = () => {
 export const useReassignBooking = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async ({ bookingId, newBarberId, newBarberName }: { bookingId: string; newBarberId: number; newBarberName: string }) => {
+        mutationFn: async ({ bookingId, newBarberId, newBarberName }: { bookingId: string; newBarberId: string; newBarberName: string }) => {
             await apiDelay(500);
             return { bookingId, newBarberId, newBarberName };
         },

@@ -1,0 +1,40 @@
+import axiosInstance from "@/api/axios";
+
+export interface Branch {
+    _id: string;
+    name: string;
+    location: string;
+    contactNumber: string;
+    isActive: boolean;
+    metadata?: Record<string, any>;
+    createdAt: string;
+    updatedAt: string;
+}
+
+class BranchService {
+    async getAll(): Promise<Branch[]> {
+        const response = await axiosInstance.get<Branch[]>("/branches");
+        return response.data;
+    }
+
+    async getById(id: string): Promise<Branch> {
+        const response = await axiosInstance.get<Branch>(`/branches/${id}`);
+        return response.data;
+    }
+
+    async create(data: Partial<Branch>): Promise<Branch> {
+        const response = await axiosInstance.post<Branch>("/branches", data);
+        return response.data;
+    }
+
+    async update(id: string, data: Partial<Branch>): Promise<Branch> {
+        const response = await axiosInstance.patch<Branch>(`/branches/${id}`, data);
+        return response.data;
+    }
+
+    async delete(id: string): Promise<void> {
+        await axiosInstance.delete(`/branches/${id}`);
+    }
+}
+
+export const branchService = new BranchService();

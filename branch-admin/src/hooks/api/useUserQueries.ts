@@ -1,20 +1,55 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiDelay } from "@/api/mockData";
 import toast from "react-hot-toast";
-
 import { authService } from "@/services/auth.service";
+import { userService } from "@/services/user.service";
 
 export const useUserProfile = () => {
     return useQuery({
         queryKey: ["userProfile"],
-        queryFn: async () => {
-            return authService.getProfile();
-        },
+        queryFn: () => authService.getProfile(),
         retry: false,
     });
 };
 
+export const useBranchAdmins = () => {
+    return useQuery({
+        queryKey: ["branchAdmins"],
+        queryFn: () => userService.getBranchAdmins(),
+    });
+};
+
+export const useCreateBranchAdmin = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (data: any) => userService.createBranchAdmin(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["branchAdmins"] });
+            toast.success("Branch admin created!");
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to create admin");
+        }
+    });
+};
+
+export const useUpdateBranchAdmin = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ id, data }: { id: string, data: any }) =>
+            userService.updateBranchAdmin(id, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["branchAdmins"] });
+            toast.success("Admin updated!");
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to update admin");
+        }
+    });
+};
+
 export const useUpdateProfile = () => {
+    // ... existing
     const queryClient = useQueryClient();
 
     return useMutation({

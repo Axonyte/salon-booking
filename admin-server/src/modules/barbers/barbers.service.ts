@@ -19,6 +19,10 @@ export class BarbersService {
         return this.barbersRepository.create(barberData);
     }
 
+    async findAll(): Promise<Barber[]> {
+        return this.barbersRepository.findAll();
+    }
+
     async findByBranch(branchId: string): Promise<Barber[]> {
         return this.barbersRepository.find({ branchId });
     }

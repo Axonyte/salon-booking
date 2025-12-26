@@ -7,11 +7,11 @@ import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useBranchInfo, useUpdateBranchInfo } from "@/hooks/api/useBranchQueries";
+import { useBranchAdminInfo, useUpdateBranchInfo } from "@/hooks/api/useBranchQueries";
 
 export default function BranchInfo() {
     const pathname = usePathname();
-    const { data: branch, isLoading } = useBranchInfo();
+    const { data: branch, isLoading } = useBranchAdminInfo();
     const { mutate: updateBranch, isPending } = useUpdateBranchInfo();
 
     const [formData, setFormData] = useState({

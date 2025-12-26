@@ -2,9 +2,11 @@ import { Module } from '@nestjs/common';
 import { SeedingService } from './seeding.service';
 import { UsersModule } from '../users/users.module';
 import { BranchesModule } from '../branches/branches.module';
+import { ServicesModule } from '../services/services.module';
+import { BarbersModule } from '../barbers/barbers.module';
 
 @Module({
-  imports: [UsersModule, BranchesModule],
+  imports: [UsersModule, BranchesModule, ServicesModule, BarbersModule],
   providers: [SeedingService],
   exports: [SeedingService],
 })
