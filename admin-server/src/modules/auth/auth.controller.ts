@@ -1,5 +1,6 @@
 import { Controller, Post, Body, HttpCode, HttpStatus, Get, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { UsersService } from '../users/users.service';
 import { UserRole } from '../users/schemas/user.schema';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { ReqUser } from '../../common/decorators/user.decorator';
@@ -7,7 +8,8 @@ import { ReqUser } from '../../common/decorators/user.decorator';
 @Controller('auth')
 export class AuthController {
     constructor(
-        private readonly authService: AuthService
+        private readonly authService: AuthService,
+        private readonly usersService: UsersService
     ) { }
 
     @Post('super-admin/login')
@@ -25,6 +27,6 @@ export class AuthController {
     @Get('profile')
     @UseGuards(JwtAuthGuard)
     async getProfile(@ReqUser() user: any) {
-        return user;
+        return this.usersService.findById(user.userId);
     }
 }
