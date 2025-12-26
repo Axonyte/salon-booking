@@ -4,9 +4,10 @@ import { UsersModule } from '../users/users.module';
 import { BranchesModule } from '../branches/branches.module';
 import { ServicesModule } from '../services/services.module';
 import { BarbersModule } from '../barbers/barbers.module';
+import { CustomersModule } from '../customers/customers.module';
 
 @Module({
-  imports: [UsersModule, BranchesModule, ServicesModule, BarbersModule],
+  imports: [UsersModule, BranchesModule, ServicesModule, BarbersModule, CustomersModule],
   providers: [SeedingService],
   exports: [SeedingService],
 })

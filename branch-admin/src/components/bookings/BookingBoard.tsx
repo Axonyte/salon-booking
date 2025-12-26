@@ -204,7 +204,7 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
                                 const bookingCount = bookingsByBarber[barber.name]?.length || 0;
 
                                 return (
-                                    <Droppable key={barber.id} droppableId={barber.name} isDropDisabled={isConflicting}>
+                                    <Droppable key={barber._id} droppableId={barber.name} isDropDisabled={isConflicting}>
                                         {(provided, snapshot) => (
                                             <div
                                                 ref={provided.innerRef}

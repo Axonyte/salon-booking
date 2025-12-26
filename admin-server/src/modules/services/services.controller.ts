@@ -1,8 +1,8 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, ForbiddenException } from '@nestjs/common';
 import { ServicesService } from './services.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { Roles } from '../../common/decorators/roles.decorator';
+import { UserTypeGuard } from '../../common/guards/user-type.guard';
+import { UserType, AdminRole, Auth } from '../../common/decorators/user-type.decorator';
 import { UserRole } from '../users/schemas/user.schema';
 import { ReqUser } from '../../common/decorators/user.decorator';
 import { CreateServiceDto } from './dto/create-service.dto';
@@ -10,12 +10,12 @@ import { UpdateServiceDto } from './dto/update-service.dto';
 import { Service } from './schemas/service.schema';
 
 @Controller('services')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, UserTypeGuard)
 export class ServicesController {
     constructor(private readonly servicesService: ServicesService) { }
 
     @Post()
-    @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_ADMIN)
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN] }])
     async create(@ReqUser() user: any, @Body() createServiceDto: CreateServiceDto): Promise<Service> {
         const serviceData = { ...createServiceDto };
 
@@ -34,7 +34,7 @@ export class ServicesController {
     }
 
     @Get()
-    @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_ADMIN)
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN] }])
     async findAll(@ReqUser() user: any): Promise<Service[]> {
         if (user.role === UserRole.SUPER_ADMIN) {
             // Super Admin might want to see all or just globals, 
@@ -51,7 +51,7 @@ export class ServicesController {
     }
 
     @Put(':id')
-    @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_ADMIN)
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN] }])
     async update(
         @ReqUser() user: any,
         @Param('id') id: string,
@@ -70,7 +70,7 @@ export class ServicesController {
     }
 
     @Delete(':id')
-    @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_ADMIN)
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN] }])
     async remove(@ReqUser() user: any, @Param('id') id: string) {
         const service = await this.servicesService.findById(id);
 

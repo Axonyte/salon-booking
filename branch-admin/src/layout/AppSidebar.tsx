@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -33,7 +33,7 @@ const AppSidebar: React.FC = () => {
 
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
 
-  const mainNavItems: NavItem[] = [
+  const mainNavItems: NavItem[] = useMemo(() => [
     {
       icon: <GridIcon />,
       name: "Dashboard",
@@ -102,9 +102,9 @@ const AppSidebar: React.FC = () => {
           path: "/reports",
         },
       ]),
-  ];
+  ], [isSuperAdmin]);
 
-  const othersNavItems: NavItem[] = [
+  const othersNavItems: NavItem[] = useMemo(() => [
     {
       icon: <PlugInIcon />,
       name: "Settings",
@@ -115,7 +115,7 @@ const AppSidebar: React.FC = () => {
       name: "Notifications",
       path: "/notifications",
     },
-  ];
+  ], []);
 
   const renderMenuItems = (
     items: NavItem[],
@@ -128,8 +128,8 @@ const AppSidebar: React.FC = () => {
             <button
               onClick={() => handleSubmenuToggle(index, menuType)}
               className={`menu-item group ${openSubmenu?.type === menuType && openSubmenu?.index === index
-                  ? "menu-item-active"
-                  : "menu-item-inactive"
+                ? "menu-item-active"
+                : "menu-item-inactive"
                 } cursor-pointer ${!isExpanded && !isHovered ? "lg:justify-center" : "lg:justify-start"
                 }`}
             >

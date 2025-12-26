@@ -27,6 +27,14 @@ export class BarbersService {
         return this.barbersRepository.find({ branchId });
     }
 
+    async findById(id: string): Promise<Barber | null> {
+        return this.barbersRepository.findById(id);
+    }
+
+    async findByEmail(email: string): Promise<Barber | null> {
+        return this.barbersRepository.findOne({ email });
+    }
+
     async findOne(id: string, branchId: string): Promise<Barber> {
         const barber = await this.barbersRepository.findOne({ _id: id, branchId });
         if (!barber) {

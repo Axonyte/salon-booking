@@ -3,19 +3,19 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ReqUser } from '../../common/decorators/user.decorator';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { Roles } from '../../common/decorators/roles.decorator';
+import { UserTypeGuard } from '../../common/guards/user-type.guard';
+import { UserType, AdminRole, Auth } from '../../common/decorators/user-type.decorator';
 import { UserRole, User } from './schemas/user.schema';
 import { CreateBranchAdminDto } from './dto/create-branch-admin.dto';
 import { UpdateBranchAdminDto } from './dto/update-branch-admin.dto';
 
 @Controller('users')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, UserTypeGuard)
 export class UsersController {
     constructor(private readonly usersService: UsersService) { }
 
     @Post('branch-admin')
-    @Roles(UserRole.SUPER_ADMIN)
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN] }])
     async createBranchAdmin(@Body() createDto: CreateBranchAdminDto): Promise<User> {
         return this.usersService.create({
             ...createDto,
@@ -24,13 +24,13 @@ export class UsersController {
     }
 
     @Get('branch-admins')
-    @Roles(UserRole.SUPER_ADMIN)
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN] }])
     async findAllBranchAdmins(): Promise<User[]> {
         return this.usersService.findAllBranchAdmins();
     }
 
     @Patch('branch-admin/:id')
-    @Roles(UserRole.SUPER_ADMIN)
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN] }])
     async updateBranchAdmin(
         @Param('id') id: string,
         @Body() updateDto: UpdateBranchAdminDto,
@@ -39,7 +39,7 @@ export class UsersController {
     }
 
     @Post('super-admin')
-    @Roles(UserRole.SUPER_ADMIN)
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN] }])
     async createSuperAdmin(@Body() createDto: CreateBranchAdminDto): Promise<User> {
         return this.usersService.create({
             ...createDto,
@@ -48,7 +48,7 @@ export class UsersController {
     }
 
     @Put('branch-admin/profile')
-    @UseGuards(JwtAuthGuard)
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.BRANCH_ADMIN] }])
     @UseInterceptors(FileInterceptor('avatar'))
     async updateBranchAdminProfile(
         @ReqUser() user: any,

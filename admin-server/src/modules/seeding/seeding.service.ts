@@ -3,6 +3,7 @@ import { UsersService } from '../users/users.service';
 import { BranchesService } from '../branches/branches.service';
 import { ServicesService } from '../services/services.service';
 import { BarbersService } from '../barbers/barbers.service';
+import { CustomersService } from '../customers/customers.service';
 import { UserRole } from '../users/schemas/user.schema';
 
 @Injectable()
@@ -14,6 +15,7 @@ export class SeedingService {
         private readonly branchesService: BranchesService,
         private readonly servicesService: ServicesService,
         private readonly barbersService: BarbersService,
+        private readonly customersService: CustomersService,
     ) { }
 
     async seed() {
@@ -118,6 +120,19 @@ export class SeedingService {
                     this.logger.log(`✅ Barber "${bName}" created at ${branchInfo.name}.`);
                 }
             }
+        }
+
+        // 7. Create Test Customer
+        const customerEmail = 'customer@example.com';
+        let customer = await this.customersService.findByEmail(customerEmail);
+        if (!customer) {
+            await this.customersService.create({
+                name: 'Test Customer',
+                email: customerEmail,
+                password: 'password123',
+                phone: '555-0000',
+            });
+            this.logger.log('✅ Test Customer created.');
         }
 
         this.logger.log('🏁 Seeding Process Completed Perfectly.');
