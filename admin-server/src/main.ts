@@ -7,10 +7,18 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   const isProduction = configService.get<string>('NODE_ENV') === 'production';
+  const branchAdminClientUrl = configService.get<string>('BRANCH_ADMIN_CLIENT_URL');
+  const superAdminClientUrl = configService.get<string>('SUPER_ADMIN_CLIENT_URL');
+
+  const allowedOrigins = [
+    branchAdminClientUrl,
+    superAdminClientUrl,
+    !isProduction && 'http://localhost:3000',
+    !isProduction && 'http://localhost:3001',
+  ].filter(Boolean) as string[];
+
   app.enableCors({
-    origin: isProduction
-      ? 'https://branch.admin.salon.aexonyte.com'
-      : ['http://localhost:3000', 'http://localhost:3001'],
+    origin: allowedOrigins,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });

@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
-import { comparePasswords } from '../../utils/password.util';
+import { comparePasswords } from '../utils/password.util';
 import { UserRole } from '../users/schemas/user.schema';
 
 @Injectable()

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { UsersRepository } from './repositories/users.repository';
 import { User } from './schemas/user.schema';
-import { hashPassword } from '../../utils/password.util';
+import { hashPassword } from '../utils/password.util';
 
 @Injectable()
 export class UsersService {
