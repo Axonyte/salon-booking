@@ -47,7 +47,7 @@ const Calendar: React.FC = () => {
     return bookings.map(b => ({
       id: b.id,
       title: `${b.customer} - ${b.service}`,
-      start: `${b.date}T${b.time}`,
+      start: `${b.date}T${b.startTime}`,
       extendedProps: {
         calendar: b.status === "Confirmed" ? "Success" : b.status === "Pending" ? "Warning" : "Danger",
         bookingId: b.id
