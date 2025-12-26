@@ -196,11 +196,12 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
             {/* Kanban Board - Scrollable Container */}
             <div className="w-full">
                 <DragDropContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-                    <div className="overflow-x-auto pb-4" style={{ scrollbarWidth: 'thin' }}>
-                        <div className="flex gap-4 w-max">
+                    <div className="overflow-x-auto pb-4 booking-board-scroll">
+                        <div className="flex gap-5 w-max py-2">
                             {barbers?.map((barber: any) => {
                                 const isConflicting = conflictingBarbers.includes(barber.name);
                                 const isOriginalBarber = draggingBooking?.barber === barber.name;
+                                const bookingCount = bookingsByBarber[barber.name]?.length || 0;
 
                                 return (
                                     <Droppable key={barber.id} droppableId={barber.name} isDropDisabled={isConflicting}>
@@ -208,36 +209,44 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
                                             <div
                                                 ref={provided.innerRef}
                                                 {...provided.droppableProps}
-                                                className={`min-w-[300px] max-w-[300px] flex-shrink-0 rounded-2xl border-2 transition-all ${isConflicting
-                                                    ? "border-red-400 bg-red-50 dark:bg-red-500/10"
+                                                className={`min-w-[320px] max-w-[320px] flex-shrink-0 rounded-2xl border-2 transition-all shadow-sm hover:shadow-md ${isConflicting
+                                                    ? "border-red-400 bg-gradient-to-b from-red-50 to-white dark:from-red-500/10 dark:to-gray-900"
                                                     : snapshot.isDraggingOver && !isOriginalBarber
-                                                        ? "border-brand-500 bg-brand-50 dark:bg-brand-500/10"
-                                                        : "border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-white/[0.02]"
+                                                        ? "border-brand-500 bg-gradient-to-b from-brand-50 to-white dark:from-brand-500/10 dark:to-gray-900 shadow-brand-500/20"
+                                                        : "border-gray-200 dark:border-gray-700 bg-gradient-to-b from-white to-gray-50/50 dark:from-gray-800/50 dark:to-gray-900/50"
                                                     }`}
                                             >
                                                 {/* Column Header */}
-                                                <div className={`p-4 border-b transition-all ${isConflicting
+                                                <div className={`barber-column-header p-4 border-b transition-all ${isConflicting
                                                     ? "border-red-200 dark:border-red-500/30"
-                                                    : "border-gray-200 dark:border-gray-800"
+                                                    : "border-gray-100 dark:border-gray-700"
                                                     }`}>
-                                                    <div className="flex items-center gap-3">
-                                                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ${isConflicting
-                                                            ? "bg-red-500"
-                                                            : "bg-gradient-to-br from-brand-400 to-brand-600"
-                                                            }`}>
-                                                            {barber.name.charAt(0)}
+                                                    <div className="flex items-center justify-between">
+                                                        <div className="flex items-center gap-3">
+                                                            <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-lg ${isConflicting
+                                                                ? "bg-gradient-to-br from-red-400 to-red-600"
+                                                                : "bg-gradient-to-br from-brand-400 to-brand-600"
+                                                                }`}>
+                                                                {barber.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
+                                                            </div>
+                                                            <div>
+                                                                <h3 className="text-sm font-bold text-gray-800 dark:text-white">{barber.name}</h3>
+                                                                <p className={`text-xs ${isConflicting ? "text-red-500 font-medium" : "text-gray-400"}`}>
+                                                                    {isConflicting ? "⚠️ Time Conflict" : barber.role}
+                                                                </p>
+                                                            </div>
                                                         </div>
-                                                        <div>
-                                                            <h3 className="text-sm font-bold text-gray-800 dark:text-white">{barber.name}</h3>
-                                                            <p className={`text-xs ${isConflicting ? "text-red-500 font-medium" : "text-gray-400"}`}>
-                                                                {isConflicting ? "⚠️ Time Conflict" : `${bookingsByBarber[barber.name]?.length || 0} bookings`}
-                                                            </p>
+                                                        <div className={`px-2.5 py-1 rounded-full text-xs font-bold ${bookingCount === 0
+                                                            ? "bg-gray-100 text-gray-400 dark:bg-gray-700"
+                                                            : "bg-brand-100 text-brand-600 dark:bg-brand-500/20 dark:text-brand-400"
+                                                            }`}>
+                                                            {bookingCount}
                                                         </div>
                                                     </div>
                                                 </div>
 
                                                 {/* Bookings List */}
-                                                <div className="p-3 space-y-3 min-h-[400px]">
+                                                <div className="p-3 space-y-3 min-h-[420px]">
                                                     {bookingsByBarber[barber.name]?.map((booking: any, index: number) => (
                                                         <BookingCard key={booking.id} booking={booking} index={index} onOpenOptions={handleOpenOptions} />
                                                     ))}
