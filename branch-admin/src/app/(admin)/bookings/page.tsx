@@ -14,7 +14,7 @@ import { useBarbers } from "@/hooks/api/useBarberQueries";
 import { useServices } from "@/hooks/api/useServiceQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 
-export default function BookingsList() {
+export default function BookingsHistory() {
     const { data: bookings, isLoading, isError } = useBookings();
     const { data: barbers } = useBarbers();
     const { data: services } = useServices();
@@ -64,7 +64,10 @@ export default function BookingsList() {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Bookings</h2>
+                <div>
+                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Booking History</h2>
+                    <p className="text-sm text-gray-500 mt-1">View and filter past appointments</p>
+                </div>
                 <button
                     onClick={resetFilters}
                     className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
@@ -73,7 +76,7 @@ export default function BookingsList() {
                 </button>
             </div>
 
-            {/* Filters Section - Structured Grid */}
+            {/* Filters Section */}
             <div className="p-6 border border-gray-200 rounded-2xl bg-white dark:bg-white/5 dark:border-gray-800 shadow-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                     {/* Status */}

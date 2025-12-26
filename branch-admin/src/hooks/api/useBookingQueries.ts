@@ -55,3 +55,17 @@ export const useCalendarEvents = () => {
         },
     });
 };
+
+export const useReassignBooking = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ bookingId, newBarberId, newBarberName }: { bookingId: string; newBarberId: number; newBarberName: string }) => {
+            await apiDelay(500);
+            return { bookingId, newBarberId, newBarberName };
+        },
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({ queryKey: ["bookings"] });
+            toast.success(`Booking reassigned to ${data.newBarberName}`);
+        },
+    });
+};

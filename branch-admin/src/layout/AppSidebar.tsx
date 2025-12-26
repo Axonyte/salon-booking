@@ -54,7 +54,10 @@ const navItems: NavItem[] = [
   {
     icon: <CalenderIcon />,
     name: "Bookings",
-    path: "/bookings",
+    subItems: [
+      { name: "Board", path: "/bookings/board" },
+      { name: "History", path: "/bookings" },
+    ],
   },
   {
     icon: <BoxIcon />,
