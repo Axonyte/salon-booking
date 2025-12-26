@@ -69,4 +69,8 @@ export abstract class BaseRepository<T extends Document> {
     async delete(filter: any): Promise<any> {
         return await this.model.deleteOne(filter).exec();
     }
+
+    async deleteMany(filter: any): Promise<any> {
+        return await this.model.deleteMany(filter).exec();
+    }
 }

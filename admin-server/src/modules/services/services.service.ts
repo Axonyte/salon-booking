@@ -42,4 +42,8 @@ export class ServicesService {
             throw new NotFoundException('Service not found');
         }
     }
+
+    async deleteAll(): Promise<void> {
+        await this.servicesRepository.deleteMany({});
+    }
 }

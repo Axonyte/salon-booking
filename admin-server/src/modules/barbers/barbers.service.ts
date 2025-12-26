@@ -65,4 +65,8 @@ export class BarbersService {
             throw new NotFoundException('Barber not found in this branch');
         }
     }
+
+    async deleteAll(): Promise<void> {
+        await this.barbersRepository.deleteMany({});
+    }
 }

@@ -42,7 +42,7 @@ export default function BarberProfile() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 max-w-7xl mx-auto pb-10">
             <PageBreadcrumb pageTitle={`${barber.name}'s Profile`} />
 
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">

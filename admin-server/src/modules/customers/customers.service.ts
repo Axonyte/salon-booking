@@ -25,4 +25,8 @@ export class CustomersService {
     async findAll(): Promise<Customer[]> {
         return this.customersRepository.findAll();
     }
+
+    async deleteAll(): Promise<void> {
+        await this.customersRepository.deleteMany({});
+    }
 }

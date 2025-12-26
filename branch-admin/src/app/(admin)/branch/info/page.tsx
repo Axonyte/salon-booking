@@ -7,40 +7,44 @@ import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useUserProfile } from "@/hooks/api/useUserQueries";
 import { useBranchAdminInfo, useUpdateBranchInfo } from "@/hooks/api/useBranchQueries";
 
 export default function BranchInfo() {
     const pathname = usePathname();
-    const { data: branch, isLoading } = useBranchAdminInfo();
+    const { data: user } = useUserProfile();
+    const { data: branch, isLoading } = useBranchAdminInfo(user?.branchId);
     const { mutate: updateBranch, isPending } = useUpdateBranchInfo();
 
     const [formData, setFormData] = useState({
-        name: "",
         phone: "",
         address: "",
         mapsUrl: "",
-        isOpen: true
     });
 
     useEffect(() => {
         if (branch) {
             setFormData({
-                name: branch.name,
-                phone: branch.phone,
-                address: branch.address,
-                mapsUrl: branch.mapsUrl,
-                isOpen: branch.isOpen
+                phone: branch.phone || "",
+                address: branch.address || "",
+                mapsUrl: branch.mapsUrl || "",
             });
         }
     }, [branch]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        updateBranch(formData);
+        if (!user?.branchId) return;
+        updateBranch({ id: user.branchId, data: formData });
     };
 
     if (isLoading) {
-        return <div className="p-10 text-center animate-pulse">Loading branch information...</div>;
+        return (
+            <div className="flex flex-col items-center justify-center p-20 space-y-4">
+                <div className="w-10 h-10 border-4 border-brand-500/20 border-t-brand-500 rounded-full animate-spin"></div>
+                <p className="text-gray-500 font-medium animate-pulse">Loading branch information...</p>
+            </div>
+        );
     }
 
     const tabs = [
@@ -49,7 +53,7 @@ export default function BranchInfo() {
     ];
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-6 max-w-7xl mx-auto pb-10">
             <PageBreadcrumb pageTitle="Branch Profile" />
 
             {/* Tabs */}
@@ -58,96 +62,81 @@ export default function BranchInfo() {
                     <Link
                         key={tab.path}
                         href={tab.path}
-                        className={`px-6 py-3 text-sm font-medium transition-colors border-b-2 ${pathname === tab.path
-                            ? "border-brand-500 text-brand-500"
-                            : "border-transparent text-gray-500 hover:text-gray-700"
+                        className={`px-8 py-4 text-sm font-bold transition-all relative ${pathname === tab.path
+                            ? "text-brand-500"
+                            : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
                             }`}
                     >
                         {tab.name}
+                        {pathname === tab.path && (
+                            <span className="absolute bottom-0 left-0 w-full h-0.5 bg-brand-500 rounded-t-full shadow-[0_-2px_10px_rgba(var(--brand-500),0.4)]"></span>
+                        )}
                     </Link>
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-                {/* Main Info */}
-                <div className="xl:col-span-2 space-y-6">
-                    <ComponentCard title="General Details">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <Label>Branch Name</Label>
-                                <Input type="text" value={formData.name} disabled />
-                                <p className="mt-1 text-xs text-gray-400">Name is locked by system admin.</p>
+            <div className="grid grid-cols-1">
+                {/* Information Card */}
+                <div className="space-y-6">
+                    <ComponentCard title="Branch Information" desc="Public details that customers see in the booking app.">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="md:col-span-2">
+                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">Branch Name</label>
+                                <input
+                                    type="text"
+                                    value={branch?.name || ""}
+                                    disabled
+                                    className="w-full h-12 px-4 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-xl text-sm text-gray-400 cursor-not-allowed transition-all"
+                                />
+                                <p className="mt-1.5 ml-1 text-[10px] text-gray-400 italic">Branch name can only be changed by a Super Admin.</p>
                             </div>
+
                             <div>
-                                <Label>Contact Number</Label>
-                                <Input
+                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">Contact Number</label>
+                                <input
                                     type="text"
                                     value={formData.phone}
-                                    onChange={(e: any) => setFormData({ ...formData, phone: e.target.value })}
+                                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                    className="w-full h-12 px-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all"
                                 />
                             </div>
+
                             <div className="md:col-span-2">
-                                <Label>Address</Label>
-                                <Input
+                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">Full Address</label>
+                                <input
                                     type="text"
                                     value={formData.address}
-                                    onChange={(e: any) => setFormData({ ...formData, address: e.target.value })}
+                                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                                    className="w-full h-12 px-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all"
                                 />
                             </div>
+
                             <div className="md:col-span-2">
-                                <Label>Google Maps Link</Label>
-                                <Input
+                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">Google Maps URL</label>
+                                <input
                                     type="text"
                                     value={formData.mapsUrl}
-                                    onChange={(e: any) => setFormData({ ...formData, mapsUrl: e.target.value })}
+                                    onChange={(e) => setFormData({ ...formData, mapsUrl: e.target.value })}
+                                    className="w-full h-12 px-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all"
                                 />
                             </div>
-                        </div>
-                    </ComponentCard>
-                </div>
-
-                {/* Status Card */}
-                <div className="xl:col-span-1 space-y-6">
-                    <ComponentCard title="Operational Status">
-                        <div className={`flex items-center justify-between p-4 rounded-xl mb-4 ${formData.isOpen ? 'bg-green-50 dark:bg-green-500/10' : 'bg-red-50 dark:bg-red-500/10'}`}>
-                            <div>
-                                <p className={`text-sm font-bold ${formData.isOpen ? 'text-green-700 dark:text-green-500' : 'text-red-700 dark:text-red-500'}`}>
-                                    {formData.isOpen ? 'Currently Open' : 'Currently Closed'}
-                                </p>
-                                <p className={`text-xs ${formData.isOpen ? 'text-green-600/80 dark:text-green-500/80' : 'text-red-600/80 dark:text-red-500/80'}`}>
-                                    {formData.isOpen ? 'Customers can book slots' : 'Booking is disabled'}
-                                </p>
-                            </div>
-                            <div className="relative inline-flex items-center cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    className="sr-only peer"
-                                    checked={formData.isOpen}
-                                    onChange={(e) => setFormData({ ...formData, isOpen: e.target.checked })}
-                                />
-                                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
-                            </div>
-                        </div>
-
-                        <div className="space-y-4">
-                            <p className="text-sm text-gray-500">To temporarily close the branch, toggle the switch above. This will hide the branch from customer discovery immediately.</p>
                         </div>
                     </ComponentCard>
                 </div>
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-3 pt-6">
                 <button
                     type="submit"
                     disabled={isPending}
-                    className={`px-8 py-2.5 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-all font-medium flex items-center gap-2 ${isPending ? "opacity-70 cursor-not-allowed" : ""}`}
+                    className={`px-10 py-4 bg-brand-500 text-white rounded-2xl hover:bg-brand-600 shadow-xl shadow-brand-500/25 transition-all font-bold flex items-center gap-3 active:scale-95 ${isPending ? "opacity-70 cursor-not-allowed" : ""}`}
                 >
                     {isPending ? (
                         <>
-                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                            Updating...
+                            <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                            Saving...
                         </>
-                    ) : "Update Information"}
+                    ) : "Save Changes"}
                 </button>
             </div>
         </form>

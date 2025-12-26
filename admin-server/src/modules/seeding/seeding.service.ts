@@ -53,21 +53,52 @@ export class SeedingService {
 
         // 3. Create Branches
         const branchesInfo = [
-            { name: 'The Premium Cut - Downtown', location: '789 Broadway Ave, Downtown', contactNumber: '555-1001' },
-            { name: 'Urban Styles - Westside', location: '123 Sunset Blvd, Westside', contactNumber: '555-2002' },
+            {
+                name: 'The Premium Cut - Downtown',
+                address: '789 Broadway Ave, Downtown, Dubai',
+                phone: '+971 4 555 1001',
+                mapsUrl: 'https://maps.google.com/?q=Dubai+Mall',
+                isOpen: true,
+                workingHours: [
+                    { day: 'Monday', open: '09:00 AM', close: '10:00 PM', closed: false },
+                    { day: 'Tuesday', open: '09:00 AM', close: '10:00 PM', closed: false },
+                    { day: 'Wednesday', open: '09:00 AM', close: '10:00 PM', closed: false },
+                    { day: 'Thursday', open: '09:00 AM', close: '11:00 PM', closed: false },
+                    { day: 'Friday', open: '01:00 PM', close: '11:00 PM', closed: false },
+                    { day: 'Saturday', open: '09:00 AM', close: '11:00 PM', closed: false },
+                    { day: 'Sunday', open: '09:00 AM', close: '09:00 PM', closed: false },
+                ]
+            },
+            {
+                name: 'Urban Styles - Westside',
+                address: '123 Sunset Blvd, Westside, Dubai',
+                phone: '+971 4 555 2002',
+                mapsUrl: 'https://maps.google.com/?q=Palm+Jumeirah',
+                isOpen: true,
+                workingHours: [
+                    { day: 'Monday', open: '10:00 AM', close: '08:00 PM', closed: false },
+                    { day: 'Tuesday', open: '10:00 AM', close: '08:00 PM', closed: false },
+                    { day: 'Wednesday', open: '10:00 AM', close: '08:00 PM', closed: false },
+                    { day: 'Thursday', open: '10:00 AM', close: '10:00 PM', closed: false },
+                    { day: 'Friday', open: '02:00 PM', close: '10:00 PM', closed: false },
+                    { day: 'Saturday', open: '10:00 AM', close: '10:00 PM', closed: false },
+                    { day: 'Sunday', open: '10:00 AM', close: '06:00 PM', closed: true },
+                ]
+            },
         ];
 
-        for (const branchInfo of branchesInfo) {
+        for (let i = 0; i < branchesInfo.length; i++) {
+            const branchInfo = branchesInfo[i];
             let branch = (await this.branchesService.findAll()).find(b => b.name === branchInfo.name);
             if (!branch) {
                 branch = await this.branchesService.create(branchInfo);
-                this.logger.log(`✅ Branch "${branchInfo.name}" created.`);
+                this.logger.log(`✅ Branch "${branchInfo.name}" created with working hours.`);
             }
 
             const branchId = (branch as any)._id.toString();
 
             // 4. Create Branch Admin and Link to Branch
-            const adminEmail = branchInfo.name.toLowerCase().includes('downtown') ? 'downtown@salon.com' : 'westside@salon.com';
+            const adminEmail = `admin${i + 1}@salon.com`;
             let admin = await this.usersService.findByEmail(adminEmail);
             if (!admin) {
                 admin = await this.usersService.create({
@@ -136,5 +167,17 @@ export class SeedingService {
         }
 
         this.logger.log('🏁 Seeding Process Completed Perfectly.');
+    }
+
+    async clearDatabase() {
+        this.logger.log('🧹 Clearing all database collections...');
+
+        await this.barbersService.deleteAll();
+        await this.customersService.deleteAll();
+        await this.servicesService.deleteAll();
+        await this.branchesService.deleteAll();
+        await this.usersService.deleteAll();
+
+        this.logger.log('✅ Database cleared successfully.');
     }
 }

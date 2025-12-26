@@ -32,4 +32,8 @@ export class UsersService {
     async findAllBranchAdmins(): Promise<User[]> {
         return this.usersRepository.find({ role: UserRole.BRANCH_ADMIN });
     }
+
+    async deleteAll(): Promise<void> {
+        await this.usersRepository.deleteMany({});
+    }
 }
