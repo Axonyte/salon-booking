@@ -56,10 +56,10 @@ const BranchesPage = () => {
                                         {branch.name}
                                     </td>
                                     <td className="px-4 py-4 text-gray-600 dark:text-gray-400 text-sm">
-                                        {branch.location}
+                                        {branch.address}
                                     </td>
                                     <td className="px-4 py-4 text-gray-600 dark:text-gray-400 text-sm">
-                                        {branch.contactNumber}
+                                        {branch.phone}
                                     </td>
                                     <td className="px-4 py-4">
                                         <button onClick={() => handleToggleStatus(branch)}>
