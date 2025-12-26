@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, Logger } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AppController } from './app.controller';
@@ -20,6 +20,23 @@ import { SeedingModule } from './modules/seeding/seeding.module';
         uri: configService.get<string>('MONGO_DATABASE_URL'),
         serverSelectionTimeoutMS: 5000,
         connectTimeoutMS: 10000,
+        connectionFactory: (connection) => {
+          const logger = new Logger('MongooseModule');
+
+          connection.on('connected', () => {
+            logger.log('Successfully connected to MongoDB');
+          });
+
+          connection.on('error', (error) => {
+            logger.error(`MongoDB connection error: ${error.message}`);
+          });
+
+          connection.on('disconnected', () => {
+            logger.warn('MongoDB disconnected');
+          });
+
+          return connection;
+        },
       }),
       inject: [ConfigService],
     }),

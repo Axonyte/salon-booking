@@ -6,8 +6,47 @@ import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import Link from "next/link";
 import React, { useState } from "react";
 
+import { useAuth } from "@/context/AuthContext";
+import axiosInstance from "@/api/axios";
+import toast from "react-hot-toast";
+
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const { login } = useAuth();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const response = await axiosInstance.post("/auth/login", {
+        email,
+        password,
+      });
+
+      const { accessToken, user } = response.data.data;
+
+      // Check if user is branch admin
+      if (user.role !== "BRANCH_ADMIN") {
+        toast.error("Access denied. Branch Admin only.");
+        return;
+      }
+
+      await login(accessToken, user);
+    } catch (error: any) {
+      const message = error.response?.data?.message || "Login failed";
+      toast.error(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full">
@@ -30,11 +69,16 @@ export default function SignInForm() {
             </p>
           </div>
           <div>
-            <form>
+            <form onSubmit={handleSubmit}>
               <div className="space-y-6">
                 <div>
                   <Label>Email</Label>
-                  <Input placeholder="admin@salon.com" type="email" />
+                  <Input
+                    placeholder="admin@salon.com"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
@@ -50,6 +94,8 @@ export default function SignInForm() {
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
                     />
                     <span
                       onClick={() => setShowPassword(!showPassword)}
@@ -70,11 +116,9 @@ export default function SignInForm() {
                 </div>
 
                 <div>
-                  <Link href="/">
-                    <Button className="w-full py-3" size="sm">
-                      Login to Dashboard
-                    </Button>
-                  </Link>
+                  <Button className="w-full py-3" size="sm" type="submit" disabled={isLoading}>
+                    {isLoading ? "Logging in..." : "Login to Dashboard"}
+                  </Button>
                 </div>
               </div>
             </form>
