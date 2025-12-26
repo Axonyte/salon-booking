@@ -6,6 +6,13 @@ export interface User {
     name: string;
     role: string;
     branchId?: string;
+    phone?: string;
+    avatar?: string;
+    notifications?: {
+        email: boolean;
+        browser: boolean;
+        sms: boolean;
+    };
 }
 
 export interface AuthResponse {

@@ -15,7 +15,7 @@ export default function Settings() {
     const { mutate: changePassword, isPending: isChangingPassword } = useChangePassword();
 
     const [formData, setFormData] = useState({
-        fullName: "",
+        name: "",
         email: "",
         phone: "",
     });
@@ -23,9 +23,9 @@ export default function Settings() {
     useEffect(() => {
         if (profile) {
             setFormData({
-                fullName: profile.fullName,
-                email: profile.email,
-                phone: profile.phone,
+                name: profile.name || "",
+                email: profile.email || "",
+                phone: profile.phone || "",
             });
         }
     }, [profile]);
@@ -100,8 +100,8 @@ export default function Settings() {
                                         <Label>Full Name</Label>
                                         <Input
                                             type="text"
-                                            value={formData.fullName}
-                                            onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                                            value={formData.name}
+                                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                         />
                                     </div>
                                     <div>
@@ -187,7 +187,7 @@ export default function Settings() {
                                             <p className="text-xs text-gray-500">{item.desc}</p>
                                         </div>
                                         <label className="relative inline-flex items-center cursor-pointer">
-                                            <input type="checkbox" className="sr-only peer" defaultChecked={profile?.notifications[item.id as keyof typeof profile.notifications]} />
+                                            <input type="checkbox" className="sr-only peer" defaultChecked={profile?.notifications?.[item.id as keyof typeof profile.notifications]} />
                                             <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
                                         </label>
                                     </div>
