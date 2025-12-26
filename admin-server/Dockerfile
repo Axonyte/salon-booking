@@ -4,7 +4,6 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --legacy-peer-deps
 COPY . .
-RUN npx prisma generate
 RUN npm run build
 # Remove devDependencies to reduce image size
 # RUN npm prune --production --legacy-peer-deps
@@ -15,13 +14,12 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
-# Install curl for healthcheck and openssl for Prisma
-RUN apk add --no-cache curl openssl
+# Install curl for healthcheck
+RUN apk add --no-cache curl
 
 COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/prisma ./prisma
 
 EXPOSE 3000
 
