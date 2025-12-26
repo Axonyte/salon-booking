@@ -16,6 +16,13 @@ export const UPCOMING_BOOKINGS = [
     { id: "#BK-8504", customer: "Sami Al-Ali", service: "Haircut", barber: "Omar Said", date: "2025-12-26", startTime: "11:00", endTime: "11:30", price: "$30", status: "Soon" },
     { id: "#BK-8505", customer: "Youssef Karim", service: "Classic Haircut", barber: "Said Ibrahim", date: "2025-12-26", startTime: "10:30", endTime: "11:00", price: "$25", status: "Soon" },
     { id: "#BK-8506", customer: "Rami Nasser", service: "Kids Haircut", barber: "Said Ibrahim", date: "2025-12-26", startTime: "12:00", endTime: "12:20", price: "$15", status: "Soon" },
+    // New barbers' bookings for today
+    { id: "#BK-8509", customer: "Faisal Rahman", service: "Classic Haircut", barber: "Hassan Malik", date: "2025-12-26", startTime: "09:00", endTime: "09:30", price: "$25", status: "Soon" },
+    { id: "#BK-8510", customer: "Imran Sheikh", service: "Beard Trim", barber: "Hassan Malik", date: "2025-12-26", startTime: "10:30", endTime: "10:45", price: "$15", status: "Soon" },
+    { id: "#BK-8511", customer: "Zain Abbas", service: "Full Grooming", barber: "Tariq Ahmed", date: "2025-12-26", startTime: "10:00", endTime: "11:00", price: "$50", status: "Ongoing" },
+    { id: "#BK-8512", customer: "Adeel Qureshi", service: "Haircut", barber: "Tariq Ahmed", date: "2025-12-26", startTime: "11:30", endTime: "12:00", price: "$30", status: "Soon" },
+    { id: "#BK-8513", customer: "Kamran Iqbal", service: "Kids Haircut", barber: "Bilal Khan", date: "2025-12-26", startTime: "12:30", endTime: "12:50", price: "$15", status: "Soon" },
+    { id: "#BK-8514", customer: "Usman Farooq", service: "Classic Haircut", barber: "Bilal Khan", date: "2025-12-26", startTime: "14:00", endTime: "14:30", price: "$25", status: "Soon" },
     // Tomorrow's bookings
     { id: "#BK-8507", customer: "Omar Farooq", service: "Haircut", barber: "Fadi Al-Amin", date: "2025-12-27", startTime: "10:00", endTime: "10:30", price: "$30", status: "Soon" },
     { id: "#BK-8508", customer: "Ali Raza", service: "Beard Trim", barber: "Omar Said", date: "2025-12-27", startTime: "11:00", endTime: "11:15", price: "$15", status: "Soon" },
@@ -80,6 +87,51 @@ export const BARBERS_DATA = [
         gallery: [
             "https://images.unsplash.com/photo-1592647425447-11e1f37c3742?q=80&w=500"
         ]
+    },
+    {
+        id: 4,
+        name: "Hassan Malik",
+        email: "hassan@salon.com",
+        role: "Senior Barber",
+        rating: 4.7,
+        bookings: 920,
+        status: "Active",
+        image: "/images/user/user-04.jpg",
+        bio: "Expert in classic cuts and modern styling. Known for attention to detail and customer satisfaction.",
+        experience: "8 Years",
+        workingHours: { start: "09:00 AM", end: "05:00 PM" },
+        services: ["Classic Haircut", "Beard Trim", "Hair Coloring"],
+        gallery: []
+    },
+    {
+        id: 5,
+        name: "Tariq Ahmed",
+        email: "tariq@salon.com",
+        role: "Barber",
+        rating: 4.6,
+        bookings: 650,
+        status: "Active",
+        image: "/images/user/user-05.jpg",
+        bio: "Specializes in trendy haircuts and beard designs. Creative and always up-to-date with the latest styles.",
+        experience: "4 Years",
+        workingHours: { start: "10:00 AM", end: "07:00 PM" },
+        services: ["Classic Haircut", "Beard Trim", "Full Grooming"],
+        gallery: []
+    },
+    {
+        id: 6,
+        name: "Bilal Khan",
+        email: "bilal@salon.com",
+        role: "Junior Barber",
+        rating: 4.4,
+        bookings: 280,
+        status: "Active",
+        image: "/images/user/user-01.jpg",
+        bio: "Enthusiastic and fast learner. Focused on delivering quality cuts at affordable prices.",
+        experience: "1 Year",
+        workingHours: { start: "12:00 PM", end: "08:00 PM" },
+        services: ["Classic Haircut", "Kids Haircut"],
+        gallery: []
     },
 ];
 

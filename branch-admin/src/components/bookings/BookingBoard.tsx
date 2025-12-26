@@ -126,29 +126,24 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
     return (
         <div className="space-y-6">
             {/* Date Navigation */}
-            <div className="flex items-center justify-between p-4 bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm">
+            <div className="inline-flex items-center gap-2 p-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm">
                 <button
                     onClick={() => navigateDate(-1)}
-                    className="p-2 text-gray-500 hover:text-brand-500 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-all"
+                    className="p-1.5 text-gray-500 hover:text-brand-500 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-all"
                 >
-                    <ChevronLeftIcon className="w-5 h-5" />
+                    <ChevronLeftIcon className="w-4 h-4" />
                 </button>
-                <div className="flex items-center gap-4">
-                    <input
-                        type="date"
-                        value={selectedDate}
-                        onChange={(e) => onDateChange(e.target.value)}
-                        className="px-4 py-2 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl text-sm font-medium text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20"
-                    />
-                    <span className="text-sm text-gray-500">
-                        {new Date(selectedDate).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
-                    </span>
-                </div>
+                <input
+                    type="date"
+                    value={selectedDate}
+                    onChange={(e) => onDateChange(e.target.value)}
+                    className="px-3 py-1.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-lg text-sm font-medium text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20"
+                />
                 <button
                     onClick={() => navigateDate(1)}
-                    className="p-2 text-gray-500 hover:text-brand-500 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-all rotate-180"
+                    className="p-1.5 text-gray-500 hover:text-brand-500 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-all rotate-180"
                 >
-                    <ChevronLeftIcon className="w-5 h-5" />
+                    <ChevronLeftIcon className="w-4 h-4" />
                 </button>
             </div>
 
@@ -166,66 +161,70 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
                 </div>
             )}
 
-            {/* Kanban Board */}
-            <DragDropContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-                <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700">
-                    {barbers?.map((barber: any) => {
-                        const isConflicting = conflictingBarbers.includes(barber.name);
-                        const isOriginalBarber = draggingBooking?.barber === barber.name;
+            {/* Kanban Board - Scrollable Container */}
+            <div className="w-full">
+                <DragDropContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+                    <div className="overflow-x-auto pb-4" style={{ scrollbarWidth: 'thin' }}>
+                        <div className="flex gap-4 w-max">
+                            {barbers?.map((barber: any) => {
+                                const isConflicting = conflictingBarbers.includes(barber.name);
+                                const isOriginalBarber = draggingBooking?.barber === barber.name;
 
-                        return (
-                            <Droppable key={barber.id} droppableId={barber.name} isDropDisabled={isConflicting}>
-                                {(provided, snapshot) => (
-                                    <div
-                                        ref={provided.innerRef}
-                                        {...provided.droppableProps}
-                                        className={`min-w-[300px] max-w-[300px] flex-shrink-0 rounded-2xl border-2 transition-all ${isConflicting
-                                                ? "border-red-400 bg-red-50 dark:bg-red-500/10"
-                                                : snapshot.isDraggingOver && !isOriginalBarber
-                                                    ? "border-brand-500 bg-brand-50 dark:bg-brand-500/10"
-                                                    : "border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-white/[0.02]"
-                                            }`}
-                                    >
-                                        {/* Column Header */}
-                                        <div className={`p-4 border-b transition-all ${isConflicting
-                                                ? "border-red-200 dark:border-red-500/30"
-                                                : "border-gray-200 dark:border-gray-800"
-                                            }`}>
-                                            <div className="flex items-center gap-3">
-                                                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ${isConflicting
-                                                        ? "bg-red-500"
-                                                        : "bg-gradient-to-br from-brand-400 to-brand-600"
+                                return (
+                                    <Droppable key={barber.id} droppableId={barber.name} isDropDisabled={isConflicting}>
+                                        {(provided, snapshot) => (
+                                            <div
+                                                ref={provided.innerRef}
+                                                {...provided.droppableProps}
+                                                className={`min-w-[300px] max-w-[300px] flex-shrink-0 rounded-2xl border-2 transition-all ${isConflicting
+                                                    ? "border-red-400 bg-red-50 dark:bg-red-500/10"
+                                                    : snapshot.isDraggingOver && !isOriginalBarber
+                                                        ? "border-brand-500 bg-brand-50 dark:bg-brand-500/10"
+                                                        : "border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-white/[0.02]"
+                                                    }`}
+                                            >
+                                                {/* Column Header */}
+                                                <div className={`p-4 border-b transition-all ${isConflicting
+                                                    ? "border-red-200 dark:border-red-500/30"
+                                                    : "border-gray-200 dark:border-gray-800"
                                                     }`}>
-                                                    {barber.name.charAt(0)}
+                                                    <div className="flex items-center gap-3">
+                                                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ${isConflicting
+                                                            ? "bg-red-500"
+                                                            : "bg-gradient-to-br from-brand-400 to-brand-600"
+                                                            }`}>
+                                                            {barber.name.charAt(0)}
+                                                        </div>
+                                                        <div>
+                                                            <h3 className="text-sm font-bold text-gray-800 dark:text-white">{barber.name}</h3>
+                                                            <p className={`text-xs ${isConflicting ? "text-red-500 font-medium" : "text-gray-400"}`}>
+                                                                {isConflicting ? "⚠️ Time Conflict" : `${bookingsByBarber[barber.name]?.length || 0} bookings`}
+                                                            </p>
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                                <div>
-                                                    <h3 className="text-sm font-bold text-gray-800 dark:text-white">{barber.name}</h3>
-                                                    <p className={`text-xs ${isConflicting ? "text-red-500 font-medium" : "text-gray-400"}`}>
-                                                        {isConflicting ? "⚠️ Time Conflict" : `${bookingsByBarber[barber.name]?.length || 0} bookings`}
-                                                    </p>
+
+                                                {/* Bookings List */}
+                                                <div className="p-3 space-y-3 min-h-[400px]">
+                                                    {bookingsByBarber[barber.name]?.map((booking: any, index: number) => (
+                                                        <BookingCard key={booking.id} booking={booking} index={index} />
+                                                    ))}
+                                                    {provided.placeholder}
+                                                    {bookingsByBarber[barber.name]?.length === 0 && (
+                                                        <div className="h-full flex items-center justify-center text-center p-6">
+                                                            <p className="text-xs text-gray-400">No bookings for this day</p>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
-                                        </div>
-
-                                        {/* Bookings List */}
-                                        <div className="p-3 space-y-3 min-h-[400px]">
-                                            {bookingsByBarber[barber.name]?.map((booking: any, index: number) => (
-                                                <BookingCard key={booking.id} booking={booking} index={index} />
-                                            ))}
-                                            {provided.placeholder}
-                                            {bookingsByBarber[barber.name]?.length === 0 && (
-                                                <div className="h-full flex items-center justify-center text-center p-6">
-                                                    <p className="text-xs text-gray-400">No bookings for this day</p>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
-                            </Droppable>
-                        );
-                    })}
-                </div>
-            </DragDropContext>
+                                        )}
+                                    </Droppable>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </DragDropContext>
+            </div>
         </div>
     );
 };
