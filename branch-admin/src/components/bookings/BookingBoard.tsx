@@ -1,9 +1,10 @@
 "use client";
 import React from "react";
 import { DragDropContext, Droppable, DropResult, DragStart } from "@hello-pangea/dnd";
-import { useBookings, useReassignBooking } from "@/hooks/api/useBookingQueries";
+import { useBookings, useReassignBooking, useUpdateBookingStatus } from "@/hooks/api/useBookingQueries";
 import { useBarbers } from "@/hooks/api/useBarberQueries";
 import BookingCard from "./BookingCard";
+import BookingOptionsModal from "./BookingOptionsModal";
 import { ChevronLeftIcon } from "@/icons";
 import toast from "react-hot-toast";
 
@@ -34,6 +35,37 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
 
     const [draggingBooking, setDraggingBooking] = React.useState<any>(null);
     const [conflictingBarbers, setConflictingBarbers] = React.useState<string[]>([]);
+    const [selectedBooking, setSelectedBooking] = React.useState<any>(null);
+    const [isModalOpen, setIsModalOpen] = React.useState(false);
+    const { mutate: updateStatus } = useUpdateBookingStatus();
+
+    const handleOpenOptions = (booking: any) => {
+        setSelectedBooking(booking);
+        setIsModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        setSelectedBooking(null);
+    };
+
+    const handleAction = (action: string, booking: any) => {
+        switch (action) {
+            case "complete":
+                updateStatus({ id: booking.id, status: "Completed" });
+                break;
+            case "cancel":
+                updateStatus({ id: booking.id, status: "Cancelled" });
+                break;
+            case "view":
+                toast.success(`Viewing details for ${booking.customer}`);
+                break;
+            case "reschedule":
+                toast.success(`Reschedule feature coming soon!`);
+                break;
+        }
+        handleCloseModal();
+    };
 
     const isLoading = bookingsLoading || barbersLoading;
 
@@ -207,7 +239,7 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
                                                 {/* Bookings List */}
                                                 <div className="p-3 space-y-3 min-h-[400px]">
                                                     {bookingsByBarber[barber.name]?.map((booking: any, index: number) => (
-                                                        <BookingCard key={booking.id} booking={booking} index={index} />
+                                                        <BookingCard key={booking.id} booking={booking} index={index} onOpenOptions={handleOpenOptions} />
                                                     ))}
                                                     {provided.placeholder}
                                                     {bookingsByBarber[barber.name]?.length === 0 && (
@@ -225,6 +257,14 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
                     </div>
                 </DragDropContext>
             </div>
+
+            {/* Booking Options Modal */}
+            <BookingOptionsModal
+                isOpen={isModalOpen}
+                booking={selectedBooking}
+                onClose={handleCloseModal}
+                onAction={handleAction}
+            />
         </div>
     );
 };
