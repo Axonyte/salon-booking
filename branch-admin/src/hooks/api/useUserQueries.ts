@@ -2,27 +2,15 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiDelay } from "@/api/mockData";
 import toast from "react-hot-toast";
 
-// Mock User Data
-const USER_PROFILE = {
-    fullName: "Musharof Chowdhury",
-    email: "admin@salon.com",
-    phone: "+971 50 123 4567",
-    role: "Branch Manager",
-    avatar: "/images/user/user-01.jpg",
-    notifications: {
-        email: true,
-        browser: true,
-        sms: false
-    }
-};
+import { authService } from "@/services/auth.service";
 
 export const useUserProfile = () => {
     return useQuery({
         queryKey: ["userProfile"],
         queryFn: async () => {
-            await apiDelay(1000);
-            return USER_PROFILE;
+            return authService.getProfile();
         },
+        retry: false,
     });
 };
 

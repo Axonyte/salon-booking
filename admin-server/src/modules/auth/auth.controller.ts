@@ -1,6 +1,8 @@
-import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, HttpStatus, Get, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { UserRole } from '../users/schemas/user.schema';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { ReqUser } from '../../common/decorators/user.decorator';
 
 @Controller('auth')
 export class AuthController {
@@ -16,5 +18,11 @@ export class AuthController {
     @HttpCode(HttpStatus.OK)
     async branchAdminLogin(@Body() loginDto: any) {
         return this.authService.login(loginDto, UserRole.BRANCH_ADMIN);
+    }
+
+    @Get('profile')
+    @UseGuards(JwtAuthGuard)
+    async getProfile(@ReqUser() user: any) {
+        return user;
     }
 }

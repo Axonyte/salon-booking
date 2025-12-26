@@ -6,8 +6,8 @@ import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import Link from "next/link";
 import React, { useState } from "react";
 
-import { useAuth } from "@/context/AuthContext";
-import axiosInstance from "@/api/axios";
+import { useRouter } from "next/navigation";
+import { authService } from "@/services/auth.service";
 import toast from "react-hot-toast";
 
 export default function SignInForm() {
@@ -15,7 +15,7 @@ export default function SignInForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,20 +26,11 @@ export default function SignInForm() {
 
     setIsLoading(true);
     try {
-      const response = await axiosInstance.post("/auth/login", {
-        email,
-        password,
-      });
-
-      const { accessToken, user } = response.data.data;
-
-      // Check if user is branch admin
-      if (user.role !== "BRANCH_ADMIN") {
-        toast.error("Access denied. Branch Admin only.");
-        return;
-      }
-
-      await login(accessToken, user);
+      const data = await authService.login({ email, password });
+      authService.saveToken(data.access_token);
+      await authService.setAuthCookie(data.access_token);
+      toast.success("Logged in successfully");
+      router.push("/");
     } catch (error: any) {
       const message = error.response?.data?.message || "Login failed";
       toast.error(message);
