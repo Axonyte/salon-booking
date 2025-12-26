@@ -1,4 +1,6 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Put, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ReqUser } from '../../common/decorators/user.decorator';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -28,5 +30,19 @@ export class UsersController {
             ...createUserDto,
             role: UserRole.SUPER_ADMIN,
         });
+    }
+
+    @Put('branch-admin/profile')
+    @UseGuards(JwtAuthGuard)
+    @UseInterceptors(FileInterceptor('avatar'))
+    async updateBranchAdminProfile(
+        @ReqUser() user: any,
+        @Body() body: { name?: string },
+        @UploadedFile() file: any,
+    ) {
+        const updateData: any = {};
+        if (body.name) updateData.name = body.name;
+        // Photo handling logic would go here
+        return this.usersService.update(user.userId, updateData);
     }
 }

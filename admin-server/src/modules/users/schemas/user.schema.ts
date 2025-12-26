@@ -21,6 +21,9 @@ export class User extends Document {
     name: string;
 
     @Prop({ type: String, default: null })
+    avatar?: string;
+
+    @Prop({ type: String, default: null })
     branchId?: string; // Only for BRANCH_ADMIN
 }
 

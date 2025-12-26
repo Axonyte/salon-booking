@@ -16,15 +16,19 @@ export const useUserProfile = () => {
 
 export const useUpdateProfile = () => {
     const queryClient = useQueryClient();
+
     return useMutation({
-        mutationFn: async (updatedData: any) => {
-            await apiDelay(1200);
-            return updatedData;
+        mutationFn: async (data: FormData) => {
+            return authService.updateProfile(data);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["userProfile"] });
-            toast.success("Profile updated successfully!");
-        }
+            toast.success("Profile updated successfully");
+        },
+        onError: (error: any) => {
+            const message = error.response?.data?.message || "Failed to update profile";
+            toast.error(message);
+        },
     });
 };
 

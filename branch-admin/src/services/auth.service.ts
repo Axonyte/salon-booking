@@ -66,6 +66,22 @@ class AuthService {
     }
 
     /**
+     * Update branch admin profile
+     */
+    async updateProfile(formData: FormData): Promise<User> {
+        const response = await axiosInstance.put<User>(
+            "/users/branch-admin/profile",
+            formData,
+            {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            }
+        );
+        return response.data;
+    }
+
+    /**
      * Handle logout logic
      */
     async logout(): Promise<void> {

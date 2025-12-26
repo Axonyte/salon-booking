@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import Label from "@/components/form/Label";
@@ -17,22 +18,42 @@ export default function Settings() {
     const [formData, setFormData] = useState({
         name: "",
         email: "",
-        phone: "",
     });
+    const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+    const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
     useEffect(() => {
         if (profile) {
             setFormData({
                 name: profile.name || "",
                 email: profile.email || "",
-                phone: profile.phone || "",
             });
+            if (profile.avatar) {
+                setPhotoPreview(profile.avatar);
+            }
         }
     }, [profile]);
 
+    const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setSelectedPhoto(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPhotoPreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     const handleProfileSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        updateProfile(formData);
+        const data = new FormData();
+        data.append("name", formData.name);
+        if (selectedPhoto) {
+            data.append("avatar", selectedPhoto);
+        }
+        updateProfile(data);
     };
 
     const tabs = [
@@ -84,10 +105,25 @@ export default function Settings() {
                             <form onSubmit={handleProfileSubmit} className="space-y-6">
                                 <div className="flex items-center gap-6">
                                     <div className="relative w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm">
-                                        <UserIcon className="w-10 h-10 text-gray-400" />
-                                        <button type="button" className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                                        {photoPreview ? (
+                                            <Image
+                                                src={photoPreview}
+                                                alt="Profile"
+                                                fill
+                                                className="object-cover"
+                                            />
+                                        ) : (
+                                            <UserIcon className="w-10 h-10 text-gray-400" />
+                                        )}
+                                        <label className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer">
                                             <PhotoIcon className="w-5 h-5 text-white" />
-                                        </button>
+                                            <input
+                                                type="file"
+                                                className="hidden"
+                                                accept="image/*"
+                                                onChange={handlePhotoChange}
+                                            />
+                                        </label>
                                     </div>
                                     <div>
                                         <h3 className="text-sm font-bold text-gray-800 dark:text-white">Profile Photo</h3>
@@ -109,15 +145,7 @@ export default function Settings() {
                                         <Input
                                             type="email"
                                             value={formData.email}
-                                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                        />
-                                    </div>
-                                    <div>
-                                        <Label>Phone Number</Label>
-                                        <Input
-                                            type="text"
-                                            value={formData.phone}
-                                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                            disabled
                                         />
                                     </div>
                                     <div>

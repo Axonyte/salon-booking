@@ -21,4 +21,11 @@ export class UsersService {
         }
         return this.usersRepository.create(userData);
     }
+
+    async update(id: string, updateData: any): Promise<User | null> {
+        if (updateData.password) {
+            updateData.password = await hashPassword(updateData.password);
+        }
+        return this.usersRepository.update({ _id: id }, updateData);
+    }
 }
