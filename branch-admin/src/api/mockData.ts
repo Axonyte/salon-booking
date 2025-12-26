@@ -78,10 +78,10 @@ export const SERVICES_DATA = [
 ];
 
 export const BRANCH_INFO = {
-    name: "Axonyte Downtown Branch",
+    name: "Salon Downtown Branch",
     address: "Dubai Mall, Fashion Avenue, UAE",
     phone: "+971 4 123 4567",
-    email: "downtown@axonyte.com",
+    email: "downtown@salon.com",
     status: "Open",
     rating: 4.9,
     mapsUrl: "https://maps.google.com/?q=Dubai+Mall",

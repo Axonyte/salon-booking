@@ -5,8 +5,8 @@ import { UpcomingBookings } from "@/components/dashboard/UpcomingBookings";
 import { SalonCharts } from "@/components/dashboard/SalonCharts";
 
 export const metadata: Metadata = {
-  title: "Branch Admin Dashboard | Salon Booking",
-  description: "Salon Branch Administration Panel",
+  title: "Dashboard | Salon Branch Admin",
+  description: "Advanced Salon Branch Management Panel",
 };
 
 export default function SalonDashboard() {
