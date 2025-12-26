@@ -104,16 +104,16 @@ export default function Settings() {
                         <ComponentCard title="Personal Information">
                             <form onSubmit={handleProfileSubmit} className="space-y-6">
                                 <div className="flex items-center gap-6">
-                                    <div className="relative w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm">
+                                    <div className="relative w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm dark:border-gray-800 flex-shrink-0 p-0 leading-none">
                                         {photoPreview ? (
                                             <Image
                                                 src={photoPreview}
                                                 alt="Profile"
                                                 fill
-                                                className="object-cover"
+                                                className="object-cover object-center block m-0"
                                             />
                                         ) : (
-                                            <UserIcon className="w-10 h-10 text-gray-400" />
+                                            <UserIcon className="w-10 h-10 text-gray-400 block m-0" />
                                         )}
                                         <label className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer">
                                             <PhotoIcon className="w-5 h-5 text-white" />

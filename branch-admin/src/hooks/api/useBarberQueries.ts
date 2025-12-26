@@ -1,26 +1,25 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { BARBERS_DATA, apiDelay } from "@/api/mockData";
 import { toast } from "react-hot-toast";
+import { barberService } from "@/services/barber.service";
 
 export const useBarbers = () => {
     return useQuery({
         queryKey: ["barbers"],
         queryFn: async () => {
-            await apiDelay();
-            return BARBERS_DATA;
+            return barberService.getAll();
         },
     });
 };
 
-export const useBarber = (id: string | number) => {
+export const useBarber = (id: string) => {
     return useQuery({
         queryKey: ["barber", id],
         queryFn: async () => {
-            await apiDelay();
-            return BARBERS_DATA.find(b => b.id.toString() === id.toString());
+            return barberService.getById(id);
         },
+        enabled: !!id,
     });
 };
 
@@ -28,16 +27,33 @@ export const useAddBarber = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: async (newBarber: any) => {
-            await apiDelay(1500);
-            // In real app, this would be an axios.post
-            return { ...newBarber, id: Math.random() };
+            return barberService.create(newBarber);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["barbers"] });
             toast.success("Barber added successfully!");
         },
-        onError: () => {
-            toast.error("Failed to add barber. Please try again.");
+        onError: (error: any) => {
+            const message = error.response?.data?.message || "Failed to add barber";
+            toast.error(message);
+        },
+    });
+};
+
+export const useUpdateBarber = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ id, data }: { id: string, data: any }) => {
+            return barberService.update(id, data);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["barbers"] });
+            queryClient.invalidateQueries({ queryKey: ["barber"] });
+            toast.success("Barber updated successfully!");
+        },
+        onError: (error: any) => {
+            const message = error.response?.data?.message || "Failed to update barber";
+            toast.error(message);
         },
     });
 };
@@ -45,9 +61,8 @@ export const useAddBarber = () => {
 export const useDeleteBarber = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async (id: number) => {
-            await apiDelay(1000);
-            return id;
+        mutationFn: async (id: string) => {
+            return barberService.delete(id);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["barbers"] });
@@ -57,13 +72,17 @@ export const useDeleteBarber = () => {
 };
 
 export const useResetBarberPassword = () => {
+    const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async ({ id, password }: { id: string | number, password: string }) => {
-            await apiDelay(1500);
-            return { id, success: true };
+        mutationFn: async ({ id, password }: { id: string, password: string }) => {
+            return barberService.update(id, { password });
         },
         onSuccess: () => {
             toast.success("Password reset successfully!");
-        }
+        },
+        onError: (error: any) => {
+            const message = error.response?.data?.message || "Failed to reset password";
+            toast.error(message);
+        },
     });
 };

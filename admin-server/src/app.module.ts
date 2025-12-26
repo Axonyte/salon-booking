@@ -7,6 +7,8 @@ import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BranchesModule } from './modules/branches/branches.module';
 import { SeedingModule } from './modules/seeding/seeding.module';
+import { BarbersModule } from './modules/barbers/barbers.module';
+import { ServicesModule } from './modules/services/services.module';
 
 @Module({
   imports: [
@@ -44,6 +46,8 @@ import { SeedingModule } from './modules/seeding/seeding.module';
     AuthModule,
     BranchesModule,
     SeedingModule,
+    BarbersModule,
+    ServicesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -4,6 +4,7 @@ import { Document, Types } from 'mongoose';
 export enum UserRole {
     SUPER_ADMIN = 'SUPER_ADMIN',
     BRANCH_ADMIN = 'BRANCH_ADMIN',
+    BARBER = 'BARBER',
 }
 
 @Schema({ timestamps: true })

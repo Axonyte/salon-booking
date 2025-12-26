@@ -51,15 +51,19 @@ export default function BarberProfile() {
                     <ComponentCard title="Basic Info">
                         <div className="flex flex-col items-center py-6">
                             <div className="relative h-32 w-32 mb-4">
-                                <div className="w-full h-full rounded-full bg-brand-50 flex items-center justify-center text-brand-500 overflow-hidden border-4 border-white shadow-sm dark:border-gray-800 dark:bg-gray-800">
-                                    <UserCircleIcon className="w-20 h-20" />
+                                <div className="w-32 h-32 rounded-full bg-brand-50 flex items-center justify-center text-brand-500 overflow-hidden border-4 border-white shadow-sm dark:border-gray-800 dark:bg-gray-800 flex-shrink-0 p-0 leading-none">
+                                    {barber.avatar ? (
+                                        <img src={barber.avatar} alt={barber.name} className="w-full h-full object-cover block m-0" />
+                                    ) : (
+                                        <UserCircleIcon className="w-20 h-20 block m-0" />
+                                    )}
                                 </div>
-                                <span className={`absolute bottom-2 right-2 h-5 w-5 rounded-full border-4 border-white dark:border-gray-800 ${barber.status === "Active" ? "bg-green-500" : "bg-orange-500"}`}></span>
+                                <span className={`absolute bottom-2 right-2 h-5 w-5 rounded-full border-4 border-white dark:border-gray-800 ${barber.status === "active" ? "bg-green-500" : "bg-gray-400"}`}></span>
                             </div>
                             <h3 className="text-xl font-bold text-gray-800 dark:text-white">{barber.name}</h3>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">{barber.role}</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">{barber.specialization}</p>
                             <div className="mt-3">
-                                <Badge color={barber.status === "Active" ? "success" : "warning"}>{barber.status}</Badge>
+                                <Badge color={barber.status === "active" ? "success" : "light"}>{barber.status}</Badge>
                             </div>
 
                             <div className="w-full mt-6 pt-6 border-t border-gray-100 dark:border-gray-800 space-y-4">
@@ -69,7 +73,7 @@ export default function BarberProfile() {
                                 </div>
                                 <div className="flex justify-between items-center px-4">
                                     <span className="text-xs text-gray-400 uppercase font-bold">Experience</span>
-                                    <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">{barber.experience}</span>
+                                    <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">{barber.experience || "Not set"}</span>
                                 </div>
                             </div>
                         </div>
