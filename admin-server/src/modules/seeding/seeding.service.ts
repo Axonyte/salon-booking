@@ -23,49 +23,39 @@ export class SeedingService {
     ) { }
 
     async seed() {
-        this.logger.log('🚀 Starting "Perfect" Seeding Process...');
+        this.logger.log('🚀 Starting Custom Seeding Process...');
 
         // 0. Clear Database
         await this.clearDatabase();
 
-        // 1. Create Super Admin (Root)
-        const superAdminEmail = 'superadmin@salon.com';
-        let superAdmin = await this.usersService.findByEmail(superAdminEmail);
-        if (!superAdmin) {
-            superAdmin = await this.usersService.create({
-                name: 'Super Admin',
-                email: superAdminEmail,
-                password: 'password123',
-                role: UserRole.SUPER_ADMIN,
-            });
-            this.logger.log('✅ Super Admin created.');
-        }
+        // 1. Create Super Admin
+        const superAdmin = await this.usersService.create({
+            name: 'Super Admin',
+            email: 'superadmin@salon.com',
+            password: 'password123',
+            role: UserRole.SUPER_ADMIN,
+        });
+        this.logger.log('✅ Super Admin created.');
 
-        // 2. Create Global Services (Simulated Super Admin Action)
+        // 2. Create Global Services
         const globalServicesData = [
             { name: 'Classic Haircut', description: 'Basic professional haircut', price: 25, duration: '30 mins', isGlobal: true },
             { name: 'Beard Trim', description: 'Sculpting and trimming', price: 15, duration: '15 mins', isGlobal: true },
-            { name: 'Full Grooming', description: 'Haircut + Beard + Wash', price: 45, duration: '60 mins', isGlobal: true },
         ];
 
         const globalServices: any[] = [];
         for (const data of globalServicesData) {
-            let service = (await this.servicesService.findAllForBranch(null)).find(s => s.name === data.name && s.isGlobal);
-            if (!service) {
-                service = await this.servicesService.create(data);
-                this.logger.log(`✅ Global Service "${data.name}" created.`);
-            }
+            const service = await this.servicesService.create(data);
             globalServices.push(service);
+            this.logger.log(`✅ Global Service "${data.name}" created.`);
         }
 
-        // 3. Create Branches
-        const branchesInfo = [
+        // 3. Define 2 Branches
+        const branchesData = [
             {
-                name: 'The Premium Cut - Downtown',
-                address: '789 Broadway Ave, Downtown, Dubai',
+                name: 'Elite Salon - Downtown',
+                address: '123 Downtown St, Dubai',
                 phone: '+971 4 555 1001',
-                mapsUrl: 'https://maps.google.com/?q=Dubai+Mall',
-                isOpen: true,
                 workingHours: [
                     { day: 'Monday', open: '09:00 AM', close: '10:00 PM', closed: false },
                     { day: 'Tuesday', open: '09:00 AM', close: '10:00 PM', closed: false },
@@ -77,11 +67,9 @@ export class SeedingService {
                 ]
             },
             {
-                name: 'Urban Styles - Westside',
-                address: '123 Sunset Blvd, Westside, Dubai',
+                name: 'Elite Salon - Westside',
+                address: '456 Westside Rd, Dubai',
                 phone: '+971 4 555 2002',
-                mapsUrl: 'https://maps.google.com/?q=Palm+Jumeirah',
-                isOpen: true,
                 workingHours: [
                     { day: 'Monday', open: '10:00 AM', close: '08:00 PM', closed: false },
                     { day: 'Tuesday', open: '10:00 AM', close: '08:00 PM', closed: false },
@@ -94,155 +82,100 @@ export class SeedingService {
             },
         ];
 
-        for (let i = 0; i < branchesInfo.length; i++) {
-            const branchInfo = branchesInfo[i];
-            let branch = (await this.branchesService.findAll()).find(b => b.name === branchInfo.name);
-            if (!branch) {
-                branch = await this.branchesService.create(branchInfo);
-                this.logger.log(`✅ Branch "${branchInfo.name}" created with working hours.`);
-            }
+        // 4. Create Customers
+        const customersData = [
+            { name: 'Customer One', email: 'customer1@salon.com', password: 'password123', phone: '555-0001' },
+            { name: 'Customer Two', email: 'customer2@salon.com', password: 'password123', phone: '555-0002' },
+        ];
 
+        const customers: any[] = [];
+        for (const cData of customersData) {
+            const customer = await this.customersService.create(cData);
+            customers.push(customer);
+            this.logger.log(`✅ Customer "${cData.name}" created.`);
+        }
+
+        let barberIdx = 1;
+        for (let i = 0; i < branchesData.length; i++) {
+            const branch = await this.branchesService.create(branchesData[i]);
             const branchId = (branch as any)._id.toString();
+            this.logger.log(`✅ Branch "${branch.name}" created.`);
 
-            // 4. Create Branch Admin and Link to Branch
-            const adminEmail = `admin${i + 1}@salon.com`;
-            let admin = await this.usersService.findByEmail(adminEmail);
-            if (!admin) {
-                admin = await this.usersService.create({
-                    name: `${branchInfo.name} Admin`,
-                    email: adminEmail,
+            // Create Branch Admin
+            await this.usersService.create({
+                name: `Admin ${i + 1}`,
+                email: `admin${i + 1}@salon.com`,
+                password: 'password123',
+                role: UserRole.BRANCH_ADMIN,
+                branchId: branchId
+            });
+            this.logger.log(`✅ Admin ${i + 1} for ${branch.name} created.`);
+
+            // Create 2 Barbers per branch
+            const branchBarbers: any[] = [];
+            for (let j = 0; j < 2; j++) {
+                const bName = `Barber ${barberIdx}`;
+                const bEmail = `barber${barberIdx}@salon.com`;
+                const barber = await this.barbersService.create({
+                    name: bName,
+                    email: bEmail,
                     password: 'password123',
-                    role: UserRole.BRANCH_ADMIN,
-                    branchId: branchId
+                    phone: `555-900${barberIdx}`,
+                    branchId: branchId,
+                    specialization: 'Master Barber',
+                    services: globalServices.map(s => s._id.toString()),
+                    status: 'active'
                 });
-                this.logger.log(`✅ Admin for "${branchInfo.name}" created.`);
+                branchBarbers.push(barber);
+                this.logger.log(`✅ Barber ${barberIdx} created at ${branch.name}.`);
+                barberIdx++;
             }
 
-            // 5. Create Branch-Specific Services (Simulated Branch Admin Action)
-            const branchServiceData = branchInfo.name.toLowerCase().includes('downtown')
-                ? [{ name: 'Downtown Luxury Facial', description: 'Premium facial treatment', price: 60, duration: '45 mins', isGlobal: false, branchId }]
-                : [{ name: 'Westside Skate Fade', description: 'Edgy modern fade', price: 30, duration: '30 mins', isGlobal: false, branchId }];
+            // Create Bookings: each customer gets one booking in this branch
+            for (let k = 0; k < customers.length; k++) {
+                const customer = customers[k];
+                const barber = branchBarbers[k % 2]; // Give Customer 1 to Barber 1, Customer 2 to Barber 2
+                const service = globalServices[0];
 
-            const branchServices: any[] = [];
-            for (const sData of branchServiceData) {
-                let s = (await this.servicesService.findAllForBranch(branchId)).find(svc => svc.name === sData.name && !svc.isGlobal);
-                if (!s) {
-                    s = await this.servicesService.create(sData);
-                    this.logger.log(`✅ Branch Service "${sData.name}" created.`);
-                }
-                branchServices.push(s);
-            }
+                const bookingDate = new Date();
+                bookingDate.setDate(bookingDate.getDate() + 1); // Tomorrow
+                bookingDate.setHours(0, 0, 0, 0);
 
-            // 6. Create Barbers for this branch
-            const allLinkableServices = [...globalServices, ...branchServices].map(s => s._id.toString());
-            const barberNames = branchInfo.name.toLowerCase().includes('downtown')
-                ? ['John Doe', 'Alex Reed']
-                : ['Mike Stylos', 'Sam Sharp'];
+                const booking = await this.bookingsService.create({
+                    customer_id: (customer as any)._id,
+                    branch_id: branchId,
+                    barber_id: (barber as any)._id,
+                    services: [{
+                        service_id: (service as any)._id,
+                        name: service.name,
+                        price: service.price,
+                        duration_minutes: 30
+                    }],
+                    booking_date: bookingDate,
+                    start_time: k === 0 ? '10:00 AM' : '11:00 AM',
+                    end_time: k === 0 ? '10:30 AM' : '11:30 AM',
+                    total_duration: 30,
+                    booking_status: 'confirmed',
+                    notes: `Seeded booking for ${customer.name} at ${branch.name}`
+                });
 
-            for (const bName of barberNames) {
-                const bEmail = `${bName.toLowerCase().replace(' ', '.')}@salon.com`;
-                let barber = (await this.barbersService.findByBranch(branchId)).find(b => b.email === bEmail);
-                if (!barber) {
-                    await this.barbersService.create({
-                        name: bName,
-                        email: bEmail,
-                        password: 'password123',
-                        phone: '555-9999',
-                        specialization: 'Master Barber',
-                        branchId: branchId,
-                        bio: `Expert barber at ${branchInfo.name}`,
-                        experience: '5+ years',
-                        services: allLinkableServices,
-                        status: 'active'
-                    });
-                    this.logger.log(`✅ Barber "${bName}" created at ${branchInfo.name}.`);
-                }
-            }
-        }
+                // Create Payment
+                const payment = await this.paymentsService.create({
+                    booking_id: booking._id,
+                    customer_id: booking.customer_id,
+                    amount: service.price,
+                    status: 'completed',
+                    method: 'cash',
+                    notes: 'Seeded payment'
+                });
 
-        // 7. Create Test Customer
-        const customerEmail = 'customer@example.com';
-        let customer = await this.customersService.findByEmail(customerEmail);
-        if (!customer) {
-            customer = await this.customersService.create({
-                name: 'Test Customer',
-                email: customerEmail,
-                password: 'password123',
-                phone: '555-0000',
-            });
-            this.logger.log('✅ Test Customer created.');
-        }
-
-        // 8. Create Demo Customer for constant testing
-        const demoCustomerEmail = 'demo@customer.com';
-        let demoCustomer = await this.customersService.findByEmail(demoCustomerEmail);
-        if (!demoCustomer) {
-            await this.customersService.create({
-                name: 'Demo Customer',
-                email: demoCustomerEmail,
-                password: 'password123',
-                phone: '555-1111',
-            });
-            this.logger.log('✅ Demo Customer created.');
-        }
-
-        // 9. Create Bookings for Dec 27, 28, 29 for test
-        const dates = ['2025-12-27', '2025-12-28', '2025-12-29'];
-        const branches = await this.branchesService.findAll();
-
-        for (const branch of branches) {
-            const branchId = (branch as any)._id.toString();
-            const branchBarbers = await this.barbersService.findByBranch(branchId);
-            const branchServices = await this.servicesService.findAllForBranch(branchId);
-
-            if (branchBarbers.length > 0 && branchServices.length > 0) {
-                for (const dateStr of dates) {
-                    const bookingDate = new Date(dateStr);
-                    // Create one booking per barber on each date
-                    for (let j = 0; j < Math.min(branchBarbers.length, 2); j++) {
-                        const barber = branchBarbers[j];
-                        const service = branchServices[0];
-
-                        const startHours = 10 + j;
-                        const startTime = `${startHours}:00 AM`;
-                        const endTime = `${startHours}:30 AM`;
-
-                        const booking = await this.bookingsService.create({
-                            customer_id: (demoCustomer as any)?._id || (customer as any)._id,
-                            branch_id: branchId,
-                            barber_id: (barber as any)._id,
-                            services: [{
-                                service_id: (service as any)._id,
-                                name: service.name,
-                                price: service.price,
-                                duration_minutes: 30
-                            }],
-                            booking_date: bookingDate,
-                            start_time: startTime,
-                            end_time: endTime,
-                            total_duration: 30,
-                            booking_status: 'confirmed',
-                            notes: `Seeded booking for ${dateStr}`
-                        });
-
-                        // Create Payment
-                        const payment = await this.paymentsService.create({
-                            booking_id: booking._id,
-                            customer_id: booking.customer_id,
-                            amount: service.price,
-                            status: 'completed',
-                            method: 'cash',
-                            notes: 'Seeded payment'
-                        });
-
-                        // Link payment
-                        await this.bookingsService.bookingsRepository.update({ _id: booking._id.toString() }, { payment_id: payment._id });
-                    }
-                }
+                // Link payment to booking
+                await this.bookingsService.bookingsRepository.update({ _id: booking._id.toString() }, { payment_id: payment._id });
+                this.logger.log(`✅ Booking created for ${customer.name} at ${branch.name}.`);
             }
         }
 
-        this.logger.log('🏁 Seeding Process Completed Perfectly.');
+        this.logger.log('🏁 Custom Seeding Process Completed Successfully.');
     }
 
     async clearDatabase() {
