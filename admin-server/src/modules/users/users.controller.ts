@@ -8,6 +8,7 @@ import { UserType, AdminRole, Auth } from '../../common/decorators/user-type.dec
 import { UserRole, User } from './schemas/user.schema';
 import { CreateBranchAdminDto } from './dto/create-branch-admin.dto';
 import { UpdateBranchAdminDto } from './dto/update-branch-admin.dto';
+import { UpdateProfileDto, ChangePasswordDto } from './dto/update-profile.dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard, UserTypeGuard)
@@ -59,5 +60,24 @@ export class UsersController {
         if (body.name) updateData.name = body.name;
         // Photo handling logic would go here
         return this.usersService.update(user.userId, updateData);
+    }
+
+    @Put('profile')
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN] }])
+    async updateProfile(
+        @ReqUser() user: any,
+        @Body() updateDto: UpdateProfileDto,
+    ): Promise<User | null> {
+        return this.usersService.update(user.userId, updateDto);
+    }
+
+    @Post('change-password')
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN] }])
+    async changePassword(
+        @ReqUser() user: any,
+        @Body() changePasswordDto: ChangePasswordDto,
+    ): Promise<{ message: string }> {
+        await this.usersService.changePassword(user.userId, changePasswordDto);
+        return { message: 'Password changed successfully' };
     }
 }

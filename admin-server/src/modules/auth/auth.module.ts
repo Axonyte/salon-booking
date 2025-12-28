@@ -8,6 +8,9 @@ import { UsersModule } from '../users/users.module';
 import { BarbersModule } from '../barbers/barbers.module';
 import { CustomersModule } from '../customers/customers.module';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { MongooseModule } from '@nestjs/mongoose';
+import { BranchAccessSecret, BranchAccessSecretSchema } from './schemas/branch-access-secret.schema';
+
 
 @Module({
   imports: [
@@ -15,6 +18,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     BarbersModule,
     CustomersModule,
     PassportModule,
+    MongooseModule.forFeature([{ name: BranchAccessSecret.name, schema: BranchAccessSecretSchema }]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({

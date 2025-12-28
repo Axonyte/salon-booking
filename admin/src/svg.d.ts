@@ -1,9 +1,6 @@
-// svg.d.ts
+import * as React from "react";
+
 declare module "*.svg" {
-  import * as React from "react";
-  export const ReactComponent: React.FunctionComponent<
-    React.SVGProps<SVGSVGElement> & { title?: string }
-  >;
-  const src: string;
-  export default src;
+  const content: React.FunctionComponent<React.SVGProps<SVGSVGElement> & { className?: string }>;
+  export default content;
 }

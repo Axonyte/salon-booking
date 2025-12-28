@@ -1,4 +1,4 @@
-import { Controller, Post, Body, HttpCode, HttpStatus, Get, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, HttpStatus, Get, UseGuards, Param } from '@nestjs/common';
 import { UserTypeGuard } from '../../common/guards/user-type.guard';
 import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
@@ -41,6 +41,21 @@ export class AuthController {
     async customerLogin(@Body() loginDto: any) {
         return this.authService.login(loginDto, UserType.CUSTOMER);
     }
+
+    @Post('generate-branch-access/:branchId')
+    @UseGuards(JwtAuthGuard, UserTypeGuard)
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN] }])
+    @HttpCode(HttpStatus.OK)
+    async generateBranchAccess(@Param('branchId') branchId: string, @ReqUser() user: any) {
+        return this.authService.generateBranchAccessToken(branchId, user.userId);
+    }
+
+    @Post('branch-admin/token-login')
+    @HttpCode(HttpStatus.OK)
+    async tokenLogin(@Body('token') token: string) {
+        return this.authService.loginWithBranchToken(token);
+    }
+
 
     @Get('validate')
     @UseGuards(JwtAuthGuard, UserTypeGuard)

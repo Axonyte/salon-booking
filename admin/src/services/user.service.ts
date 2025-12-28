@@ -1,0 +1,40 @@
+import axiosInstance from "@/api/axios";
+
+export interface User {
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+    branchId?: string;
+}
+
+export interface CreateBranchAdminRequest {
+    name: string;
+    email: string;
+    password?: string;
+    branchId?: string;
+}
+
+class UserService {
+    async getAllBranchAdmins(): Promise<User[]> {
+        const response = await axiosInstance.get<User[]>("/users/branch-admins");
+        return response.data;
+    }
+
+    async createBranchAdmin(data: CreateBranchAdminRequest): Promise<User> {
+        const response = await axiosInstance.post<User>("/users/branch-admin", data);
+        return response.data;
+    }
+
+    async updateBranchAdmin(id: string, data: Partial<CreateBranchAdminRequest>): Promise<User> {
+        const response = await axiosInstance.patch<User>(`/users/branch-admin/${id}`, data);
+        return response.data;
+    }
+
+    async deleteUser(id: string): Promise<void> {
+        await axiosInstance.delete(`/users/${id}`);
+    }
+}
+
+export const userService = new UserService();
+export default userService;

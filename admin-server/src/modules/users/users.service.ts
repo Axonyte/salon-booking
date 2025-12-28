@@ -33,6 +33,29 @@ export class UsersService {
         return this.usersRepository.find({ role: UserRole.BRANCH_ADMIN });
     }
 
+    async findBranchAdminByBranchId(branchId: string): Promise<User | null> {
+        return this.usersRepository.findOne({ role: UserRole.BRANCH_ADMIN, branchId });
+    }
+
+
+    async changePassword(userId: string, changePasswordDto: { currentPassword: string; newPassword: string }): Promise<void> {
+        const user = await this.findById(userId);
+        if (!user) {
+            throw new Error('User not found');
+        }
+
+        // Verify current password
+        const bcrypt = require('bcrypt');
+        const isPasswordValid = await bcrypt.compare(changePasswordDto.currentPassword, user.password);
+        if (!isPasswordValid) {
+            throw new Error('Current password is incorrect');
+        }
+
+        // Update to new password
+        const hashedNewPassword = await hashPassword(changePasswordDto.newPassword);
+        await this.usersRepository.update({ _id: userId }, { password: hashedNewPassword });
+    }
+
     async deleteAll(): Promise<void> {
         await this.usersRepository.deleteMany({});
     }

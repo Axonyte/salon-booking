@@ -134,6 +134,9 @@
 
   --color-theme-purple-500: #7a5af8;
 
+  --color-vip-bg: #fcfdfe;
+  --color-vip-card: #feffff;
+
   --shadow-theme-md:
     0px 4px 8px -2px rgba(16, 24, 40, 0.1),
     0px 2px 4px -2px rgba(16, 24, 40, 0.06);
@@ -188,7 +191,7 @@
     cursor: pointer;
   }
   body {
-    @apply relative font-normal font-outfit z-1 bg-gray-50;
+    @apply relative font-normal font-outfit z-1 bg-[#fcfdfe] dark:bg-gray-950 transition-colors duration-300;
   }
 }
 

@@ -16,6 +16,7 @@ async function bootstrap() {
     superAdminClientUrl,
     !isProduction && 'http://localhost:3000',
     !isProduction && 'http://localhost:3001',
+    !isProduction && 'http://localhost:3002',
   ].filter(Boolean) as string[];
 
   app.useGlobalPipes(
