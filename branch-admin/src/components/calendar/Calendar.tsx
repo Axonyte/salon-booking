@@ -12,7 +12,7 @@ import {
 } from "@fullcalendar/core";
 import { useModal } from "@/hooks/useModal";
 import { Modal } from "@/components/ui/modal";
-import { useBookings, useAddBooking } from "@/hooks/api/useBookingQueries";
+import { useBookings } from "@/hooks/api/useBookingQueries";
 
 interface CalendarEvent extends EventInput {
   extendedProps: {
@@ -23,7 +23,6 @@ interface CalendarEvent extends EventInput {
 
 const Calendar: React.FC = () => {
   const { data: bookings, isLoading } = useBookings();
-  const { mutate: addBooking, isPending: isAdding } = useAddBooking();
 
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(
     null
@@ -44,7 +43,7 @@ const Calendar: React.FC = () => {
 
   const events: CalendarEvent[] = useMemo(() => {
     if (!bookings) return [];
-    return bookings.map(b => ({
+    return bookings.map((b: any) => ({
       id: b.id,
       title: `${b.customer} - ${b.service}`,
       start: `${b.date}T${b.startTime}`,
@@ -76,20 +75,6 @@ const Calendar: React.FC = () => {
     if (selectedEvent) {
       // Mock update logic
       closeModal();
-    } else {
-      addBooking({
-        customer: eventTitle,
-        service: "Manual Entry",
-        date: eventStartDate,
-        time: "10:00",
-        amount: "$0",
-        status: "Confirmed"
-      }, {
-        onSuccess: () => {
-          closeModal();
-          resetModalFields();
-        }
-      });
     }
   };
 
@@ -126,12 +111,12 @@ const Calendar: React.FC = () => {
           select={handleDateSelect}
           eventClick={handleEventClick}
           eventContent={renderEventContent}
-          customButtons={{
-            addEventButton: {
-              text: "Add Booking +",
-              click: openModal,
-            },
-          }}
+        // customButtons={{
+        //   addEventButton: {
+        //     text: "Add Booking +",
+        //     click: openModal,
+        //   },
+        // }}
         />
       </div>
       <Modal
@@ -142,10 +127,10 @@ const Calendar: React.FC = () => {
         <div className="flex flex-col px-2 overflow-y-auto custom-scrollbar">
           <div>
             <h5 className="mb-2 font-semibold text-gray-800 modal-title text-theme-xl dark:text-white/90 lg:text-2xl">
-              {selectedEvent ? "View Booking" : "New Quick Booking"}
+              Booking Details
             </h5>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              {selectedEvent ? "View details of this appointment." : "Quickly add a manual booking to the calendar."}
+              View details of this appointment.
             </p>
           </div>
           <div className="mt-8">
@@ -187,16 +172,6 @@ const Calendar: React.FC = () => {
             >
               Close
             </button>
-            {!selectedEvent && (
-              <button
-                onClick={handleAddOrUpdateEvent}
-                disabled={isAdding}
-                type="button"
-                className="btn btn-success btn-update-event flex w-full justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 sm:w-auto disabled:opacity-70"
-              >
-                {isAdding ? "Adding..." : "Add Booking"}
-              </button>
-            )}
           </div>
         </div>
       </Modal>
