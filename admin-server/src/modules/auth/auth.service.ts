@@ -98,7 +98,7 @@ export class AuthService {
             expiresAt,
         });
 
-        const branchAdminUrl = this.configService.get<string>('BRANCH_ADMIN_URL') || 'http://localhost:3002';
+        const branchAdminUrl = this.configService.get<string>('BRANCH_ADMIN_CLIENT_URL') || 'http://localhost:3002';
         return {
             url: `${branchAdminUrl}/token-login?token=${secretToken}`,
         };
