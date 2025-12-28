@@ -57,6 +57,13 @@ export class AuthController {
     }
 
 
+    @Get('verify-secret/:token')
+    @HttpCode(HttpStatus.OK)
+    async verifySecret(@Param('token') token: string) {
+        return this.authService.verifySecret(token);
+    }
+
+
     @Get('validate')
     @UseGuards(JwtAuthGuard, UserTypeGuard)
     @Auth([{ type: UserType.BARBER }, { type: UserType.CUSTOMER }, { type: UserType.ADMIN }])

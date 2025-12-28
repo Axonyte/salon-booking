@@ -2,8 +2,8 @@ import SignInForm from "@/components/auth/SignInForm";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Next.js SignIn Page | TailAdmin - Next.js Dashboard Template",
-  description: "This is Next.js Signin Page TailAdmin Dashboard Template",
+  title: "Super Admin Sign In | Salon Management",
+  description: "Sign in to the Super Admin Portal to manage branches and system-wide settings.",
 };
 
 export default function SignIn() {

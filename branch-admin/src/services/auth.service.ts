@@ -49,6 +49,17 @@ class AuthService {
     }
 
     /**
+     * Set secret cookie via Next.js API
+     */
+    async setSecretCookie(secret: string): Promise<void> {
+        await fetch("/api/auth/set-secret", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ secret }),
+        });
+    }
+
+    /**
      * Clear authentication cookie via Next.js API
      */
     async clearAuthCookie(): Promise<void> {

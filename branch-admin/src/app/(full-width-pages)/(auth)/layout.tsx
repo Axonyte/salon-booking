@@ -25,12 +25,20 @@ export default function AuthLayout({
                   <Image
                     width={231}
                     height={48}
-                    src="./images/logo/auth-logo.svg"
-                    alt="Logo"
+                    src="/images/logo/logo-salon.png"
+                    alt="Salon Logo"
+                    className="dark:hidden"
+                  />
+                  <Image
+                    width={231}
+                    height={48}
+                    src="/images/logo/logo-salon-dark.png"
+                    alt="Salon Logo"
+                    className="hidden dark:block"
                   />
                 </Link>
                 <p className="text-center text-gray-400 dark:text-white/60">
-                  Free and Open-Source Tailwind CSS Admin Dashboard Template
+                  Professional Salon Management System for Branches
                 </p>
               </div>
             </div>

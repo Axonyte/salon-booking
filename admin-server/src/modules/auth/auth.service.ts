@@ -155,4 +155,20 @@ export class AuthService {
             },
         };
     }
+
+    async verifySecret(token: string) {
+        const secret = await this.branchAccessSecretModel.findOne({
+            secretToken: token,
+        });
+
+        if (!secret) {
+            return { valid: false, message: 'Invalid secret' };
+        }
+
+        if (secret.expiresAt < new Date()) {
+            return { valid: false, message: 'Secret has expired' };
+        }
+
+        return { valid: true };
+    }
 }
