@@ -181,9 +181,9 @@ export default function BranchDetailPage({ params }: PageProps) {
                                     onClick={handleConnectToDashboard}
                                     className="w-full !py-4 shadow-xl shadow-brand-500/20"
                                     startIcon={<ExternalLink size={18} />}
-                                    disabled={isConnecting}
+                                    loading={isConnecting}
                                 >
-                                    {isConnecting ? "Connecting..." : "Connect to Dashboard"}
+                                    Connect to Dashboard
                                 </Button>
                             </div>
                         </div>
@@ -336,9 +336,10 @@ export default function BranchDetailPage({ params }: PageProps) {
                                 <Button
                                     className="w-full"
                                     onClick={handleAssignAdmin}
-                                    disabled={!selectedAdminId || assignAdminMutation.isPending}
+                                    loading={assignAdminMutation.isPending}
+                                    disabled={!selectedAdminId}
                                 >
-                                    {assignAdminMutation.isPending ? "Assigning..." : "Assign to Branch"}
+                                    Assign to Branch
                                 </Button>
                             </div>
                         </>
@@ -368,9 +369,9 @@ export default function BranchDetailPage({ params }: PageProps) {
                         <Button
                             className="w-full !bg-error hover:!bg-error/90"
                             onClick={handleUnassignAdmin}
-                            disabled={assignAdminMutation.isPending}
+                            loading={assignAdminMutation.isPending}
                         >
-                            {assignAdminMutation.isPending ? "Removing..." : "Remove Admin"}
+                            Remove Admin
                         </Button>
                     </div>
                 </div>

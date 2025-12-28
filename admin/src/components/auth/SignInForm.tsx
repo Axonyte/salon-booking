@@ -111,8 +111,8 @@ export default function SignInForm() {
                   </Link>
                 </div>
                 <div>
-                  <Button className="w-full py-3" size="sm" type="submit" disabled={isLoading}>
-                    {isLoading ? "Signing in..." : "Sign in to Dashboard"}
+                  <Button className="w-full py-3" size="sm" type="submit" loading={isLoading}>
+                    Sign in to Dashboard
                   </Button>
                 </div>
               </div>

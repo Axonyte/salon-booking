@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3001";
 
-async function validateToken(token: string): Promise<boolean> {
+async function validateToken(token: string): Promise<{ valid: boolean; user?: any }> {
     try {
         const response = await fetch(`${BACKEND_URL}/auth/validate?t=${Date.now()}`, {
             headers: {
@@ -11,9 +11,11 @@ async function validateToken(token: string): Promise<boolean> {
             },
             cache: "no-store",
         });
-        return response.ok;
+        if (!response.ok) return { valid: false };
+        const data = await response.json();
+        return { valid: true, user: data.user };
     } catch {
-        return false;
+        return { valid: false };
     }
 }
 
@@ -33,10 +35,10 @@ export async function proxy(request: NextRequest) {
 
     if (token && !isAuthPage) {
         // Validate token with backend for protected routes
-        const isValid = await validateToken(token);
+        const { valid, user } = await validateToken(token);
 
-        if (!isValid) {
-            // Token is invalid - clear cookie and redirect to signin
+        if (!valid || user?.role !== "BRANCH_ADMIN") {
+            // Token is invalid OR not a Branch Admin - clear cookie and redirect to signin
             const response = NextResponse.redirect(new URL("/signin", request.url));
             response.cookies.delete("auth_token");
             return response;

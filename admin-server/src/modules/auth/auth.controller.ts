@@ -60,9 +60,9 @@ export class AuthController {
     @Get('validate')
     @UseGuards(JwtAuthGuard, UserTypeGuard)
     @Auth([{ type: UserType.BARBER }, { type: UserType.CUSTOMER }, { type: UserType.ADMIN }])
-    async validateToken() {
+    async validateToken(@ReqUser() user: any) {
         // Lightweight endpoint - if we reach here, token is valid
-        return { valid: true };
+        return { valid: true, user };
     }
 
     @Get('profile')

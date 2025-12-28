@@ -168,6 +168,7 @@ export default function BranchAdminsPage() {
                                 placeholder="John Doe"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
+                                required
                             />
                         </div>
                         <div>
@@ -177,6 +178,7 @@ export default function BranchAdminsPage() {
                                 placeholder="admin@salon.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
+                                required
                             />
                         </div>
                         <div>
@@ -186,6 +188,7 @@ export default function BranchAdminsPage() {
                                 placeholder="••••••••"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
+                                required
                             />
                         </div>
                         <div>
@@ -209,11 +212,12 @@ export default function BranchAdminsPage() {
                                 className="w-full"
                                 onClick={closeModal}
                                 type="button"
+                                disabled={isSubmitting}
                             >
                                 Cancel
                             </Button>
-                            <Button className="w-full" type="submit" disabled={isSubmitting}>
-                                {isSubmitting ? "Creating..." : "Create Admin"}
+                            <Button className="w-full" type="submit" loading={isSubmitting}>
+                                Create Admin
                             </Button>
                         </div>
                     </div>

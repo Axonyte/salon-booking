@@ -214,8 +214,8 @@ export default function BranchesPage() {
                             <Button type="button" variant="outline" className="w-full" onClick={closeModal} disabled={createBranchMutation.isPending}>
                                 Cancel
                             </Button>
-                            <Button type="submit" className="w-full" disabled={createBranchMutation.isPending}>
-                                {createBranchMutation.isPending ? "Creating..." : "Create Branch"}
+                            <Button type="submit" className="w-full" loading={createBranchMutation.isPending}>
+                                Create Branch
                             </Button>
                         </div>
                     </form>
