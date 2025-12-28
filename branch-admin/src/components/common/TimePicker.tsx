@@ -32,7 +32,7 @@ export default function TimePicker({ value, onChange, disabled, placeholder, lab
     };
 
     const hours = Array.from({ length: 12 }, (_, i) => (i + 1).toString().padStart(2, '0'));
-    const minutes = ["00", "15", "30", "45"];
+    const minutes = Array.from({ length: 12 }, (_, i) => (i * 5).toString().padStart(2, '0'));
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -86,7 +86,7 @@ export default function TimePicker({ value, onChange, disabled, placeholder, lab
                         </div>
 
                         {/* Minutes */}
-                        <div className="flex-1 space-y-1">
+                        <div className="flex-1 space-y-1 max-h-48 overflow-y-auto custom-scrollbar pr-1">
                             <p className="text-[10px] font-bold text-gray-400 uppercase text-center mb-2">Min</p>
                             {minutes.map((m) => (
                                 <button
