@@ -1,27 +1,29 @@
 "use client";
-
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { UPCOMING_BOOKINGS, apiDelay } from "@/api/mockData";
 import { toast } from "react-hot-toast";
+import { bookingService } from "@/services/booking.service";
 
-export const useBookings = (status?: string) => {
+export const useBookings = (branchId?: string) => {
     return useQuery({
-        queryKey: ["bookings", status],
-        queryFn: async () => {
-            await apiDelay();
-            // In real app, filter would happen in API
-            return UPCOMING_BOOKINGS;
-        },
+        queryKey: ["bookings", branchId],
+        queryFn: () => bookingService.getAll(branchId),
     });
 };
+
+export const useBooking = (id: string) => {
+    return useQuery({
+        queryKey: ["booking", id],
+        queryFn: () => bookingService.getOne(id),
+        enabled: !!id,
+    });
+};
+
 
 export const useUpdateBookingStatus = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async ({ id, status }: { id: string; status: string }) => {
-            await apiDelay(800);
-            return { id, status };
-        },
+        mutationFn: ({ id, status }: { id: string; status: string }) =>
+            bookingService.updateStatus(id, status),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["bookings"] });
             toast.success("Booking status updated.");
@@ -29,43 +31,32 @@ export const useUpdateBookingStatus = () => {
     });
 };
 
-export const useAddBooking = () => {
+export const useReassignBooking = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async (newBooking: any) => {
-            await apiDelay(1000);
-            return { id: Math.random().toString(), ...newBooking };
-        },
+        mutationFn: ({ id, newBarberId, note }: { id: string; newBarberId: string; note?: string }) =>
+            bookingService.reassign(id, newBarberId, note),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["bookings"] });
-            toast.success("Booking added successfully!");
+            toast.success("Booking reassigned successfully");
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to reassign booking");
         }
     });
 };
 
-export const useCalendarEvents = () => {
-    return useQuery({
-        queryKey: ["calendar-events"],
-        queryFn: async () => {
-            await apiDelay();
-            return [
-                { id: "1", title: "Ahmed Mansour", start: "2025-05-20T10:30:00", end: "2025-05-20T11:00:00", extendedProps: { barber: "Fadi" } },
-                { id: "2", title: "John Doe", start: "2025-05-20T11:15:00", end: "2025-05-20T11:45:00", extendedProps: { barber: "Omar" } },
-            ];
-        },
-    });
-};
-
-export const useReassignBooking = () => {
+export const useRescheduleBooking = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async ({ bookingId, newBarberId, newBarberName }: { bookingId: string; newBarberId: string; newBarberName: string }) => {
-            await apiDelay(500);
-            return { bookingId, newBarberId, newBarberName };
-        },
-        onSuccess: (data) => {
+        mutationFn: ({ id, data }: { id: string; data: any }) =>
+            bookingService.reschedule(id, data),
+        onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["bookings"] });
-            toast.success(`Booking reassigned to ${data.newBarberName}`);
+            toast.success("Booking rescheduled successfully");
         },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to reschedule booking");
+        }
     });
 };

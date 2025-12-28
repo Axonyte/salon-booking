@@ -1,0 +1,34 @@
+import axiosInstance from "@/api/axios";
+
+export const bookingService = {
+    getAll: async (branchId?: string) => {
+        const response = await axiosInstance.get(`/bookings`, {
+            params: { branchId }
+        });
+        return response.data;
+    },
+
+    getOne: async (id: string) => {
+        const response = await axiosInstance.get(`/bookings/${id}`);
+        return response.data;
+    },
+
+
+    updateStatus: async (id: string, status: string) => {
+        const response = await axiosInstance.patch(`/bookings/${id}/status`, { status });
+        return response.data;
+    },
+
+    reassign: async (id: string, newBarberId: string, note?: string) => {
+        const response = await axiosInstance.patch(`/bookings/${id}/reassign`, {
+            newBarberId,
+            note
+        });
+        return response.data;
+    },
+
+    reschedule: async (id: string, data: any) => {
+        const response = await axiosInstance.patch(`/bookings/${id}/reschedule`, data);
+        return response.data;
+    }
+};

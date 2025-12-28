@@ -9,6 +9,8 @@ import { BranchesModule } from './modules/branches/branches.module';
 import { SeedingModule } from './modules/seeding/seeding.module';
 import { BarbersModule } from './modules/barbers/barbers.module';
 import { ServicesModule } from './modules/services/services.module';
+import { BookingsModule } from './modules/bookings/bookings.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 
 @Module({
   imports: [
@@ -48,6 +50,8 @@ import { ServicesModule } from './modules/services/services.module';
     SeedingModule,
     BarbersModule,
     ServicesModule,
+    BookingsModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
