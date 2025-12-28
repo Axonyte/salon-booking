@@ -5,10 +5,11 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3001
 
 async function validateToken(token: string): Promise<boolean> {
     try {
-        const response = await fetch(`${BACKEND_URL}/auth/validate`, {
+        const response = await fetch(`${BACKEND_URL}/auth/validate?t=${Date.now()}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
+            cache: "no-store",
         });
         return response.ok;
     } catch {
