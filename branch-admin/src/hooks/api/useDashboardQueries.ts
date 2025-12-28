@@ -1,37 +1,63 @@
-"use client";
-
 import { useQuery } from "@tanstack/react-query";
-import { DASHBOARD_METRICS, UPCOMING_BOOKINGS, apiDelay } from "@/api/mockData";
+import { dashboardService } from "@/services/dashboard.service";
+
+export const useDashboardStats = () => {
+    return useQuery({
+        queryKey: ["dashboard", "stats"],
+        queryFn: () => dashboardService.getBranchStats(),
+        refetchInterval: 60000, // Refresh every minute
+    });
+};
 
 export const useDashboardMetrics = () => {
-    return useQuery({
-        queryKey: ["dashboard", "metrics"],
-        queryFn: async () => {
-            await apiDelay();
-            return DASHBOARD_METRICS;
+    const { data, ...rest } = useDashboardStats();
+
+    // Transform API data into UI metric format
+    const metrics = data ? [
+        {
+            title: "Today's Revenue",
+            value: `$${data.stats.todayRevenue}`,
+            icon: "DollarLineIcon",
+            color: "success",
+            change: "+12.5%", // These could be calculated if we had historical data
         },
-    });
+        {
+            title: "Today's Bookings",
+            value: data.stats.todayBookings.toString(),
+            icon: "CalenderIcon",
+            color: "brand",
+            change: "+5.2%",
+        },
+        {
+            title: "Active Barbers",
+            value: data.stats.activeBarbers.toString(),
+            icon: "GroupIcon",
+            color: "blue",
+        },
+        {
+            title: "Total Customers",
+            value: data.stats.totalCustomers.toString(),
+            icon: "GroupIcon",
+            color: "orange",
+        },
+    ] : [];
+
+    return { ...rest, data: metrics };
 };
 
 export const useUpcomingBookings = () => {
-    return useQuery({
-        queryKey: ["dashboard", "upcoming-bookings"],
-        queryFn: async () => {
-            await apiDelay();
-            return UPCOMING_BOOKINGS;
-        },
-    });
+    const { data, ...rest } = useDashboardStats();
+    return { ...rest, data: data?.activity || [] };
 };
 
 export const useDashboardCharts = () => {
-    return useQuery({
-        queryKey: ["dashboard", "charts"],
-        queryFn: async () => {
-            await apiDelay();
-            return {
-                bookingTrends: [30, 40, 35, 50, 49, 60, 70],
-                barberActivity: [12, 19, 3, 5, 2, 3],
-            };
-        },
-    });
+    const { data, ...rest } = useDashboardStats();
+
+    return {
+        ...rest,
+        data: data?.charts || {
+            bookingTrends: [0, 0, 0, 0, 0, 0, 0],
+            barberActivity: [0, 0, 0, 0, 0, 0],
+        }
+    };
 };

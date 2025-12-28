@@ -6,6 +6,7 @@ import { Branch, BranchSchema } from '../branches/schemas/branch.schema';
 import { User, UserSchema } from '../users/schemas/user.schema';
 import { Booking, BookingSchema } from '../bookings/schemas/booking.schema';
 import { Payment, PaymentSchema } from '../payments/schemas/payment.schema';
+import { Barber, BarberSchema } from '../barbers/schemas/barber.schema';
 
 @Module({
     imports: [
@@ -14,6 +15,7 @@ import { Payment, PaymentSchema } from '../payments/schemas/payment.schema';
             { name: User.name, schema: UserSchema },
             { name: Booking.name, schema: BookingSchema },
             { name: Payment.name, schema: PaymentSchema },
+            { name: Barber.name, schema: BarberSchema },
         ]),
     ],
     providers: [DashboardService],

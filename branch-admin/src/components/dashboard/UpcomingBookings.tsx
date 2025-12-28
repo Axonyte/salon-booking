@@ -58,7 +58,7 @@ export const UpcomingBookings = () => {
                                     <div className="flex items-center gap-3">
                                         <div className="h-10 w-10 overflow-hidden rounded-full">
                                             <div className="w-full h-full bg-brand-50 flex items-center justify-center text-brand-500 text-xs font-bold uppercase transition-colors hover:bg-brand-100">
-                                                {booking.customer.split(' ').map((n: string) => n[0]).join('')}
+                                                {booking.customer ? booking.customer.split(' ').map((n: string) => n[0]).join('') : 'G'}
                                             </div>
                                         </div>
                                         <div>
@@ -75,17 +75,19 @@ export const UpcomingBookings = () => {
                                     {booking.service}
                                 </TableCell>
                                 <TableCell className="py-3 text-gray-500 text-theme-sm dark:text-gray-400">
-                                    {booking.time}
+                                    {new Date(booking.time).toLocaleDateString()} {booking.start_time}
                                 </TableCell>
                                 <TableCell className="py-3 text-gray-500 text-theme-sm dark:text-gray-400">
                                     <Badge
                                         size="sm"
                                         color={
-                                            booking.status === "Completed"
+                                            booking.status === "completed" || booking.status === "paid"
                                                 ? "success"
-                                                : booking.status === "Ongoing"
+                                                : booking.status === "start"
                                                     ? "primary"
-                                                    : "warning"
+                                                    : booking.status === "cancelled"
+                                                        ? "error"
+                                                        : "warning"
                                         }
                                     >
                                         {booking.status}

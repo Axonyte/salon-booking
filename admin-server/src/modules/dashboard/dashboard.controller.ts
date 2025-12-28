@@ -1,4 +1,4 @@
-import { Controller, Get, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, UseGuards, HttpCode, HttpStatus, Req } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { UserTypeGuard } from '../../common/guards/user-type.guard';
@@ -19,6 +19,21 @@ export class DashboardController {
         return {
             stats,
             activity,
+        };
+    }
+
+    @Get('branch/stats')
+    @Auth([{ type: UserType.ADMIN, roles: [AdminRole.BRANCH_ADMIN] }])
+    @HttpCode(HttpStatus.OK)
+    async getBranchStats(@Req() req: any) {
+        const branchId = req.user.branchId;
+        const stats = await this.dashboardService.getBranchAdminStats(branchId);
+        const activity = await this.dashboardService.getBranchRecentActivity(branchId);
+        const charts = await this.dashboardService.getBranchChartData(branchId);
+        return {
+            stats,
+            activity,
+            charts,
         };
     }
 }
