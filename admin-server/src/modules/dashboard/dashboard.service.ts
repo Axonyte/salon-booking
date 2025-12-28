@@ -149,7 +149,7 @@ export class DashboardService {
         ]);
 
         // Fill in missing days with 0
-        const bookingTrends = [];
+        const bookingTrends: number[] = [];
         for (let i = 0; i < 7; i++) {
             const date = new Date(sevenDaysAgo);
             date.setDate(date.getDate() + i);
