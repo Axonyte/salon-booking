@@ -42,10 +42,10 @@ export function useUpdateAdmin() {
             userService.updateBranchAdmin(id, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: adminKeys.lists() });
-            toast.success("Admin updated successfully!");
+            toast.success("Admin information updated!");
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.message || "Failed to update admin");
+            toast.error(error.response?.data?.message || "Update failed");
         },
     });
 }
@@ -88,8 +88,8 @@ export function useAssignAdmin() {
         onSuccess: (_, variables) => {
             toast.success(
                 variables.branchId
-                    ? "Admin assigned successfully!"
-                    : "Admin removed from branch successfully!"
+                    ? "Administrator assigned to branch!"
+                    : "Administrator removed from branch!"
             );
         },
         onSettled: () => {

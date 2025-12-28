@@ -1,9 +1,10 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import ComponentCard from "@/components/common/ComponentCard";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import { userService, User } from "@/services/user.service";
-import { branchService, Branch } from "@/services/branch.service";
+import { Branch } from "@/services/branch.service";
+import { useBranches } from "@/hooks/useBranches";
+import { useAdmins, useCreateAdmin } from "@/hooks/useAdmins";
 import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
@@ -12,9 +13,9 @@ import Label from "@/components/form/Label";
 import toast from "react-hot-toast";
 
 export default function BranchAdminsPage() {
-    const [admins, setAdmins] = useState<User[]>([]);
-    const [branches, setBranches] = useState<Branch[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const { data: admins = [], isLoading: isAdminLoading } = useAdmins();
+    const { data: branches = [], isLoading: isBranchesLoading } = useBranches();
+    const createAdminMutation = useCreateAdmin();
     const { isOpen, openModal, closeModal } = useModal();
 
     // Form state
@@ -22,26 +23,8 @@ export default function BranchAdminsPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [branchId, setBranchId] = useState("");
-    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    useEffect(() => {
-        fetchData();
-    }, []);
-
-    const fetchData = async () => {
-        try {
-            const [adminsData, branchesData] = await Promise.all([
-                userService.getAllBranchAdmins(),
-                branchService.getAll(),
-            ]);
-            setAdmins(adminsData || []);
-            setBranches(branchesData || []);
-        } catch (error) {
-            toast.error("Failed to fetch data");
-        } finally {
-            setIsLoading(false);
-        }
-    };
+    const isLoading = isAdminLoading || isBranchesLoading;
 
     const handleCreateAdmin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -50,17 +33,12 @@ export default function BranchAdminsPage() {
             return;
         }
 
-        setIsSubmitting(true);
         try {
-            await userService.createBranchAdmin({ name, email, password, branchId: branchId || undefined });
-            toast.success("Branch admin created successfully");
+            await createAdminMutation.mutateAsync({ name, email, password, branchId: branchId || undefined });
             closeModal();
             resetForm();
-            fetchData();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to create admin");
-        } finally {
-            setIsSubmitting(false);
+            // Error is handled in the hook
         }
     };
 
@@ -71,9 +49,9 @@ export default function BranchAdminsPage() {
         setBranchId("");
     };
 
-    const getBranchName = (bid?: string) => {
+    const getBranchName = (bid?: string | null) => {
         if (!bid) return "Not Assigned";
-        const branch = branches.find((b) => b.id === bid);
+        const branch = branches.find((b: Branch) => (b.id === bid || (b as any)._id === bid));
         return branch ? branch.name : "Unknown Branch";
     };
 
@@ -109,8 +87,10 @@ export default function BranchAdminsPage() {
                             <tbody>
                                 {isLoading ? (
                                     <tr>
-                                        <td colSpan={4} className="text-center py-5">
-                                            Loading...
+                                        <td colSpan={4} className="text-center py-10">
+                                            <div className="flex justify-center">
+                                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-500"></div>
+                                            </div>
                                         </td>
                                     </tr>
                                 ) : !admins || admins.length === 0 ? (
@@ -121,7 +101,7 @@ export default function BranchAdminsPage() {
                                     </tr>
                                 ) : (
                                     admins.map((admin) => (
-                                        <tr key={admin.id}>
+                                        <tr key={admin.id || (admin as any)._id}>
                                             <td className="border-b border-[#eee] py-5 px-4 pl-9 dark:border-strokedark xl:pl-11">
                                                 <h5 className="font-medium text-black dark:text-white">
                                                     {admin.name}
@@ -199,8 +179,8 @@ export default function BranchAdminsPage() {
                                 className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2 text-sm focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
                             >
                                 <option value="">Select a branch</option>
-                                {branches.map((branch) => (
-                                    <option key={branch.id} value={branch.id}>
+                                {branches.map((branch: Branch) => (
+                                    <option key={branch.id || (branch as any)._id} value={branch.id || (branch as any)._id}>
                                         {branch.name}
                                     </option>
                                 ))}
@@ -212,11 +192,11 @@ export default function BranchAdminsPage() {
                                 className="w-full"
                                 onClick={closeModal}
                                 type="button"
-                                disabled={isSubmitting}
+                                disabled={createAdminMutation.isPending}
                             >
                                 Cancel
                             </Button>
-                            <Button className="w-full" type="submit" loading={isSubmitting}>
+                            <Button className="w-full" type="submit" loading={createAdminMutation.isPending}>
                                 Create Admin
                             </Button>
                         </div>

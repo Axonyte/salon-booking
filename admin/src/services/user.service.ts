@@ -5,14 +5,14 @@ export interface User {
     email: string;
     name: string;
     role: string;
-    branchId?: string;
+    branchId?: string | null;
 }
 
 export interface CreateBranchAdminRequest {
     name: string;
     email: string;
     password?: string;
-    branchId?: string;
+    branchId?: string | null;
 }
 
 class UserService {
