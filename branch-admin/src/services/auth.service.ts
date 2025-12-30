@@ -1,3 +1,4 @@
+import { logoutAction, setAuthCookieAction, setSecretCookieAction } from "@/actions/auth.actions";
 import axiosInstance from "@/api/axios";
 
 export interface User {
@@ -38,34 +39,24 @@ class AuthService {
     }
 
     /**
-     * Set authentication cookie via Next.js API
+     * Set authentication cookie via Server Action
      */
     async setAuthCookie(token: string): Promise<void> {
-        await fetch("/api/auth/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token }),
-        });
+        await setAuthCookieAction(token);
     }
 
     /**
-     * Set secret cookie via Next.js API
+     * Set secret cookie via Server Action
      */
     async setSecretCookie(secret: string): Promise<void> {
-        await fetch("/api/auth/set-secret", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ secret }),
-        });
+        await setSecretCookieAction(secret);
     }
 
     /**
-     * Clear authentication cookie via Next.js API
+     * Clear authentication cookie via Server Action
      */
     async clearAuthCookie(): Promise<void> {
-        await fetch("/api/auth/logout", {
-            method: "POST",
-        });
+        await logoutAction();
     }
 
     /**
