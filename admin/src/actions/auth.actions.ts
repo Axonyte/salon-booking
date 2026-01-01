@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 /**
- * Server Action to set the auth_token cookie and redirect to the dashboard.
+ * Server Action to set the auth_token cookie.
  * @param token The JWT access token.
  */
 export async function setAuthCookieAction(token: string) {
@@ -25,8 +25,8 @@ export async function setAuthCookieAction(token: string) {
         maxAge: 60 * 60 * 24 * 7, // 1 week
     });
 
-    // Redirect to the dashboard
-    redirect("/");
+    // Note: Do not redirect here - let the client handle navigation
+    // to avoid the NEXT_REDIRECT error being caught by client catch blocks
 }
 
 /**
