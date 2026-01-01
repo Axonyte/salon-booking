@@ -3,6 +3,8 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
+import { useBranch } from "@/context/BranchContext";
+import { Building2 } from "lucide-react";
 import {
   ChevronDownIcon,
   GridIcon,
@@ -60,10 +62,104 @@ const navItems: NavItem[] = [
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const pathname = usePathname();
+  const { selectedBranch } = useBranch();
+
+  const branchId = selectedBranch?.id || (selectedBranch as any)?._id;
+  const branchNavItems: NavItem[] = selectedBranch && branchId ? [
+    {
+      name: selectedBranch.name,
+      icon: <Building2 size={24} />,
+      subItems: [
+        { name: "Dashboard", path: `/branch/${branchId}` },
+        { name: "Branch Profile", path: `/branch/${branchId}/branch/info` },
+        { name: "Barbers", path: `/branch/${branchId}/barbers` },
+        { name: "Services", path: `/branch/${branchId}/services` },
+        { name: "Packages", path: `/branch/${branchId}/packages` },
+        { name: "Bookings Board", path: `/branch/${branchId}/bookings/board` },
+        { name: "Bookings History", path: `/branch/${branchId}/bookings` },
+        { name: "Gallery", path: `/branch/${branchId}/gallery` },
+        { name: "Invoices", path: `/branch/${branchId}/invoices` },
+        { name: "Reports", path: `/branch/${branchId}/reports` },
+        { name: "Settings", path: `/branch/${branchId}/settings` },
+        { name: "Notifications", path: `/branch/${branchId}/notifications` },
+      ],
+    },
+  ] : [];
+
+  const [openSubmenu, setOpenSubmenu] = useState<{
+    type: "main" | "others" | "branch";
+    index: number;
+  } | null>(null);
+  const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>(
+    {}
+  );
+  const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const isActive = useCallback((path: string) => path === pathname || (pathname.startsWith(path) && path !== "/"), [pathname]);
+
+  useEffect(() => {
+    let submenuMatched = false;
+
+    // Auto expand branch menu if selected and not already set
+    if (selectedBranch && !openSubmenu) {
+      setOpenSubmenu({ type: "branch", index: 0 });
+    }
+
+    ["main", "others", "branch"].forEach((menuType) => {
+      let items: NavItem[] = [];
+      if (menuType === "main") items = navItems;
+      if (menuType === "branch") items = branchNavItems;
+
+      items.forEach((nav, index) => {
+        if (nav.subItems) {
+          nav.subItems.forEach((subItem) => {
+            if (isActive(subItem.path)) {
+              setOpenSubmenu({
+                type: menuType as "main" | "others" | "branch",
+                index,
+              });
+              submenuMatched = true;
+            }
+          });
+        }
+      });
+    });
+
+    if (!submenuMatched && !selectedBranch) {
+      setOpenSubmenu(null);
+    }
+  }, [pathname, isActive, selectedBranch]); // Added selectedBranch as dependency but careful about loop.
+
+  useEffect(() => {
+    if (openSubmenu !== null) {
+      const key = `${openSubmenu.type}-${openSubmenu.index}`;
+      setTimeout(() => {
+        if (subMenuRefs.current[key]) {
+          setSubMenuHeight((prevHeights) => ({
+            ...prevHeights,
+            [key]: subMenuRefs.current[key]?.scrollHeight || 0,
+          }));
+        }
+      }, 50);
+    }
+  }, [openSubmenu, selectedBranch]); // dependencies
+
+  const handleSubmenuToggle = (index: number, menuType: "main" | "others" | "branch") => {
+    setOpenSubmenu((prevOpenSubmenu) => {
+      if (
+        prevOpenSubmenu &&
+        prevOpenSubmenu.type === menuType &&
+        prevOpenSubmenu.index === index
+      ) {
+        return null;
+      }
+      return { type: menuType, index };
+    });
+  };
 
   const renderMenuItems = (
     navItems: NavItem[],
-    menuType: "main" | "others"
+    menuType: "main" | "others" | "branch"
   ) => (
     <ul className="flex flex-col gap-2">
       {navItems.map((nav, index) => (
@@ -178,66 +274,6 @@ const AppSidebar: React.FC = () => {
     </ul>
   );
 
-  const [openSubmenu, setOpenSubmenu] = useState<{
-    type: "main" | "others";
-    index: number;
-  } | null>(null);
-  const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>(
-    {}
-  );
-  const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
-
-  const isActive = useCallback((path: string) => path === pathname, [pathname]);
-
-  useEffect(() => {
-    let submenuMatched = false;
-    ["main", "others"].forEach((menuType) => {
-      const items = menuType === "main" ? navItems : [];
-      items.forEach((nav, index) => {
-        if (nav.subItems) {
-          nav.subItems.forEach((subItem) => {
-            if (isActive(subItem.path)) {
-              setOpenSubmenu({
-                type: menuType as "main" | "others",
-                index,
-              });
-              submenuMatched = true;
-            }
-          });
-        }
-      });
-    });
-
-    if (!submenuMatched) {
-      setOpenSubmenu(null);
-    }
-  }, [pathname, isActive]);
-
-  useEffect(() => {
-    if (openSubmenu !== null) {
-      const key = `${openSubmenu.type}-${openSubmenu.index}`;
-      if (subMenuRefs.current[key]) {
-        setSubMenuHeight((prevHeights) => ({
-          ...prevHeights,
-          [key]: subMenuRefs.current[key]?.scrollHeight || 0,
-        }));
-      }
-    }
-  }, [openSubmenu]);
-
-  const handleSubmenuToggle = (index: number, menuType: "main" | "others") => {
-    setOpenSubmenu((prevOpenSubmenu) => {
-      if (
-        prevOpenSubmenu &&
-        prevOpenSubmenu.type === menuType &&
-        prevOpenSubmenu.index === index
-      ) {
-        return null;
-      }
-      return { type: menuType, index };
-    });
-  };
-
   return (
     <aside
       className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
@@ -281,6 +317,23 @@ const AppSidebar: React.FC = () => {
       <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar flex-1">
         <nav className="mb-6">
           <div className="flex flex-col gap-4">
+            {selectedBranch && (
+              <div>
+                <h2
+                  className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 font-bold tracking-widest ${!isExpanded && !isHovered
+                    ? "lg:justify-center"
+                    : "justify-start"
+                    }`}
+                >
+                  {isExpanded || isHovered || isMobileOpen ? (
+                    "Branch"
+                  ) : (
+                    <HorizontaLDots />
+                  )}
+                </h2>
+                {renderMenuItems(branchNavItems, "branch")}
+              </div>
+            )}
             <div>
               <h2
                 className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 font-bold tracking-widest ${!isExpanded && !isHovered

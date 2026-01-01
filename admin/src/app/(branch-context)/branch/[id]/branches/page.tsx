@@ -1,0 +1,119 @@
+"use client";
+import React, { useState } from "react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import { useBranches, useUpdateBranch, useDeleteBranch } from "@/hooks/api/useBranchQueries";
+import { Branch } from "@/services/branch.service";
+import ComponentCard from "@/components/common/ComponentCard";
+import Badge from "@/components/ui/badge/Badge";
+import { TrashBinIcon, PlusIcon, PencilIcon } from "@/icons";
+import { Modal } from "@/components/ui/modal";
+import { useModal } from "@/hooks/useModal";
+import Button from "@/components/ui/button/Button";
+
+const BranchesPage = () => {
+    const { data: branches, isLoading } = useBranches();
+    const updateBranchMutation = useUpdateBranch();
+    const deleteBranchMutation = useDeleteBranch();
+    const { isOpen, openModal, closeModal } = useModal();
+    const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
+
+    const handleToggleStatus = (branch: Branch) => {
+        updateBranchMutation.mutate({
+            id: branch._id,
+            data: { isActive: !branch.isActive }
+        });
+    };
+
+    if (isLoading) return <div className="p-8">Loading branches...</div>;
+
+    return (
+        <div className="p-4 md:p-6">
+            <PageBreadcrumb pageTitle="Branches Management" />
+
+            <div className="flex justify-end mb-6">
+                <Button variant="primary" onClick={() => { setSelectedBranch(null); openModal(); }}>
+                    <PlusIcon className="w-5 h-5 mr-2" />
+                    Create New Branch
+                </Button>
+            </div>
+
+            <ComponentCard title="All System Branches">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                        <thead>
+                            <tr className="border-b border-gray-100 dark:border-gray-800">
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400">Branch Name</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400">Location</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400">Contact</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400">Status</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {branches?.map((branch) => (
+                                <tr key={branch._id} className="border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                                    <td className="px-4 py-4 text-gray-900 dark:text-gray-100 font-medium">
+                                        {branch.name}
+                                    </td>
+                                    <td className="px-4 py-4 text-gray-600 dark:text-gray-400 text-sm">
+                                        {branch.address}
+                                    </td>
+                                    <td className="px-4 py-4 text-gray-600 dark:text-gray-400 text-sm">
+                                        {branch.phone}
+                                    </td>
+                                    <td className="px-4 py-4">
+                                        <button onClick={() => handleToggleStatus(branch)}>
+                                            <Badge color={branch.isActive ? "success" : "error"}>
+                                                {branch.isActive ? "Active" : "Inactive"}
+                                            </Badge>
+                                        </button>
+                                    </td>
+                                    <td className="px-4 py-4 text-right">
+                                        <div className="flex justify-end gap-2">
+                                            <button
+                                                className="p-2 text-gray-400 hover:text-brand-500 transition-colors"
+                                                onClick={() => { setSelectedBranch(branch); openModal(); }}
+                                            >
+                                                <PencilIcon className="w-5 h-5" />
+                                            </button>
+                                            <button
+                                                className="p-2 text-gray-400 hover:text-error-500 transition-colors"
+                                                onClick={() => {
+                                                    if (window.confirm("Are you sure you want to delete this branch?")) {
+                                                        deleteBranchMutation.mutate(branch._id);
+                                                    }
+                                                }}
+                                            >
+                                                <TrashBinIcon className="w-5 h-5" />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </ComponentCard>
+
+            {/* Modal for Create/Edit would go here */}
+            {isOpen && (
+                <Modal isOpen={isOpen} onClose={closeModal} className="max-w-lg">
+                    <div className="p-6">
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            {selectedBranch ? "Edit Branch" : "Add New Branch"}
+                        </h3>
+                        <p className="text-gray-500 dark:text-gray-400 mb-4">
+                            Full implementation of the branch {selectedBranch ? "update" : "creation"} form using the new strongly-typed DTOs.
+                        </p>
+                        <div className="flex justify-end gap-3 mt-6">
+                            <Button variant="outline" onClick={closeModal}>Cancel</Button>
+                            <Button variant="primary">Save Changes</Button>
+                        </div>
+                    </div>
+                </Modal>
+            )}
+        </div>
+    );
+};
+
+export default BranchesPage;

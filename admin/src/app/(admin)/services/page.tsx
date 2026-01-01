@@ -286,7 +286,8 @@ export default function ServicesPage() {
                                 minLength: { value: 2, message: "Name must be at least 2 characters" },
                                 maxLength: { value: 100, message: "Name must not exceed 100 characters" }
                             })}
-                            error={errors.name?.message}
+                            error={!!errors.name}
+                            hint={errors.name?.message}
                         />
                     </div>
 
@@ -317,7 +318,8 @@ export default function ServicesPage() {
                                     max: { value: 100000, message: "Price cannot exceed 100,000" },
                                     valueAsNumber: true
                                 })}
-                                error={errors.price?.message}
+                                error={!!errors.price}
+                                hint={errors.price?.message}
                             />
                         </div>
                         <div>
@@ -331,7 +333,8 @@ export default function ServicesPage() {
                                     max: { value: 480, message: "Duration cannot exceed 480 minutes" },
                                     valueAsNumber: true
                                 })}
-                                error={errors.duration?.message}
+                                error={!!errors.duration}
+                                hint={errors.duration?.message}
                             />
                         </div>
                     </div>
@@ -370,7 +373,8 @@ export default function ServicesPage() {
                                 minLength: { value: 2, message: "Name must be at least 2 characters" },
                                 maxLength: { value: 100, message: "Name must not exceed 100 characters" }
                             })}
-                            error={errors.name?.message}
+                            error={!!errors.name}
+                            hint={errors.name?.message}
                         />
                     </div>
 
@@ -401,7 +405,8 @@ export default function ServicesPage() {
                                     max: { value: 100000, message: "Price cannot exceed 100,000" },
                                     valueAsNumber: true
                                 })}
-                                error={errors.price?.message}
+                                error={!!errors.price}
+                                hint={errors.price?.message}
                             />
                         </div>
                         <div>
@@ -415,7 +420,8 @@ export default function ServicesPage() {
                                     max: { value: 480, message: "Duration cannot exceed 480 minutes" },
                                     valueAsNumber: true
                                 })}
-                                error={errors.duration?.message}
+                                error={!!errors.duration}
+                                hint={errors.duration?.message}
                             />
                         </div>
                     </div>

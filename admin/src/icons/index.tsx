@@ -106,4 +106,8 @@ export {
   HorizontaLDots,
   ChevronUpIcon,
   ChatIcon,
+  UserIcon as SearchIcon,
+  ListIcon as FilterIcon,
+  HorizontaLDots as MoreIcon,
+  BoxIconLine as PhotoIcon,
 };

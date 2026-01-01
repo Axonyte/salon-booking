@@ -1,0 +1,220 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import ComponentCard from "@/components/common/ComponentCard";
+import Link from "next/link";
+import { usePathname, useParams } from "next/navigation";
+import { useWorkingHours, useUpdateWorkingHours } from "@/hooks/api/useBranchQueries";
+import TimePicker from "@/components/common/TimePicker";
+import { toast } from "react-hot-toast";
+
+export default function BranchHours() {
+    const pathname = usePathname();
+    const params = useParams();
+    const branchId = params?.id as string;
+
+    const { data: initialHours, isLoading } = useWorkingHours(branchId);
+    const { mutate: updateHours, isPending } = useUpdateWorkingHours();
+
+    const [hours, setHours] = useState<any[]>([]);
+
+    useEffect(() => {
+        if (initialHours) {
+            setHours(JSON.parse(JSON.stringify(initialHours))); // Deep clone to avoid mutation
+        }
+    }, [initialHours]);
+
+    const timeToMinutes = (timeStr: string) => {
+        const match = timeStr.match(/^(\d{2}):(\d{2})\s(AM|PM)$/);
+        if (!match) return 0;
+        let [_, hh, mm, period] = match;
+        let hoursNum = parseInt(hh);
+        const minutes = parseInt(mm);
+        if (period === "PM" && hoursNum !== 12) hoursNum += 12;
+        if (period === "AM" && hoursNum === 12) hoursNum = 0;
+        return hoursNum * 60 + minutes;
+    };
+
+    const handleToggleDay = (index: number) => {
+        const newHours = [...hours];
+        newHours[index].closed = !newHours[index].closed;
+        setHours(newHours);
+    };
+
+    const handleTimeChange = (index: number, field: 'open' | 'close', value: string) => {
+        const newHours = [...hours];
+        newHours[index][field] = value;
+        setHours(newHours);
+    };
+
+    const handleSubmit = () => {
+        if (!branchId) return;
+
+        // Validation: Close time must be after Open time
+        for (const item of hours) {
+            if (!item.closed) {
+                const openVal = timeToMinutes(item.open);
+                const closeVal = timeToMinutes(item.close);
+                if (closeVal <= openVal) {
+                    toast.error(`${item.day}: Closing time must be after opening time.`);
+                    return;
+                }
+            }
+        }
+
+        // Strip _id and other unwanted fields for validation
+        const cleanHours = hours.map(({ day, open, close, closed }) => ({
+            day,
+            open,
+            close,
+            closed: !!closed
+        }));
+
+        updateHours({ id: branchId, data: { workingHours: cleanHours } });
+    };
+
+    if (isLoading) {
+        return (
+            <div className="flex flex-col items-center justify-center p-20 space-y-4">
+                <div className="w-10 h-10 border-4 border-brand-500/20 border-t-brand-500 rounded-full animate-spin"></div>
+                <p className="text-gray-500 font-medium animate-pulse">Loading working hours...</p>
+            </div>
+        );
+    }
+
+    const tabs = [
+        { name: "Information", path: `/branch/${branchId}/branch/info` },
+        { name: "Working Hours", path: `/branch/${branchId}/branch/hours` },
+    ];
+
+    return (
+        <div className="space-y-6 max-w-7xl mx-auto pb-10 px-4 sm:px-0">
+            <PageBreadcrumb pageTitle="Working Hours" />
+
+            {/* Tabs */}
+            <div className="flex border-b border-gray-200 dark:border-gray-800">
+                {tabs.map((tab) => (
+                    <Link
+                        key={tab.path}
+                        href={tab.path}
+                        className={`px-8 py-4 text-sm font-bold transition-all relative ${pathname === tab.path
+                            ? "text-brand-500"
+                            : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
+                            }`}
+                    >
+                        {tab.name}
+                        {pathname === tab.path && (
+                            <span className="absolute bottom-0 left-0 w-full h-0.5 bg-brand-500 rounded-t-full shadow-[0_-2px_10px_rgba(var(--brand-500),0.4)]"></span>
+                        )}
+                    </Link>
+                ))}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2 space-y-4">
+                    <ComponentCard title="Weekly Availability" desc="Set your branch opening and closing times for each day.">
+                        <div className="divide-y divide-gray-50 dark:divide-gray-800/50">
+                            {hours.map((item, index) => (
+                                <div
+                                    key={item.day}
+                                    className={`group flex flex-col sm:flex-row items-start sm:items-center gap-6 py-8 first:pt-0 last:pb-0 transition-opacity duration-300 ${item.closed ? "opacity-60" : "opacity-100"}`}
+                                >
+                                    <div className="w-full sm:w-32">
+                                        <span className={`text-base font-black tracking-tight ${item.closed ? "text-gray-400" : "text-gray-900 dark:text-gray-100"}`}>
+                                            {item.day}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex-shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleToggleDay(index)}
+                                            className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none ${!item.closed ? 'bg-brand-500 shadow-lg shadow-brand-500/20' : 'bg-gray-200 dark:bg-gray-700'}`}
+                                        >
+                                            <span
+                                                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${!item.closed ? 'translate-x-[22px]' : 'translate-x-1'}`}
+                                            />
+                                        </button>
+                                    </div>
+
+                                    <div className="flex-1 flex flex-col gap-2 w-full sm:w-auto">
+                                        <div className="flex items-center gap-4">
+                                            <TimePicker
+                                                value={item.open}
+                                                onChange={(val) => handleTimeChange(index, "open", val)}
+                                                disabled={item.closed}
+                                                placeholder="09:00 AM"
+                                                error={!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open)}
+                                            />
+
+                                            <span className={`text-[10px] font-black uppercase tracking-widest ${item.closed ? "text-gray-300" : "text-gray-400"}`}>to</span>
+
+                                            <TimePicker
+                                                value={item.close}
+                                                onChange={(val) => handleTimeChange(index, "close", val)}
+                                                disabled={item.closed}
+                                                placeholder="10:00 PM"
+                                                error={!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open)}
+                                            />
+                                        </div>
+
+                                        {!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open) && (
+                                            <p className="text-[10px] font-bold text-red-500 animate-in fade-in slide-in-from-left-2 duration-300">
+                                                * Closing time must be after opening time.
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </ComponentCard>
+                </div>
+
+                <div className="space-y-6">
+                    <ComponentCard title="Summary" desc="Quick overview of your schedule.">
+                        <div className="space-y-4">
+                            <div className="p-5 bg-brand-50/50 dark:bg-brand-500/5 rounded-2xl border border-brand-100 dark:border-brand-500/20">
+                                <p className="text-[10px] font-black text-brand-600 dark:text-brand-400 uppercase tracking-[0.2em] mb-2">Total Open Days</p>
+                                <p className="text-3xl font-black text-brand-900 dark:text-brand-100">
+                                    {hours.filter(h => !h.closed).length} <span className="text-lg text-brand-400 dark:text-brand-600">/ 7</span>
+                                </p>
+                            </div>
+
+                            <div className="space-y-3 pt-2">
+                                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 ml-1">Business Tips</h4>
+                                <div className="p-4 rounded-2xl bg-gray-50/50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800">
+                                    <p className="text-xs text-gray-500 leading-relaxed font-medium italic">
+                                        "Consistent hours build customer trust. Try to keep your weekend hours prominently displayed."
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </ComponentCard>
+
+                    <div className="flex flex-col gap-3">
+                        <button
+                            onClick={handleSubmit}
+                            disabled={isPending || hours.some(h => !h.closed && timeToMinutes(h.close) <= timeToMinutes(h.open))}
+                            className={`w-full py-4 bg-brand-500 text-white rounded-2xl hover:bg-brand-600 shadow-xl shadow-brand-500/25 transition-all font-black flex items-center justify-center gap-3 active:scale-[0.98] ${isPending || hours.some(h => !h.closed && timeToMinutes(h.close) <= timeToMinutes(h.open)) ? "opacity-70 cursor-not-allowed" : ""}`}
+                        >
+                            {isPending ? (
+                                <>
+                                    <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                                    Saving...
+                                </>
+                            ) : "Save Timeline"}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setHours(JSON.parse(JSON.stringify(initialHours || [])))}
+                            className="w-full py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-2xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all font-bold active:scale-[0.98]"
+                        >
+                            Reset to Default
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

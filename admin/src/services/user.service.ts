@@ -16,8 +16,9 @@ export interface CreateBranchAdminRequest {
 }
 
 class UserService {
-    async getAllBranchAdmins(): Promise<User[]> {
-        const response = await axiosInstance.get<User[]>("/users/branch-admins");
+    async getBranchAdmins(branchId?: string): Promise<User[]> {
+        const url = branchId ? `/users/branch-admins?branchId=${branchId}` : "/users/branch-admins";
+        const response = await axiosInstance.get<User[]>(url);
         return response.data;
     }
 

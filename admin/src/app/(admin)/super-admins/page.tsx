@@ -466,7 +466,7 @@ export default function SuperAdminsPage() {
             <Modal isOpen={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} className="max-w-[420px] !p-0 overflow-hidden">
                 <div className="bg-gradient-to-r from-error to-red-600 px-6 py-5">
                     <h4 className="text-xl font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-white/20 rounded-lg">
+                        <div className="pin -2 bg-white/20 rounded-lg">
                             <AlertTriangle size={20} />
                         </div>
                         Delete Admin

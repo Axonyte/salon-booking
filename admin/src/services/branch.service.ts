@@ -1,12 +1,27 @@
 import axiosInstance from "@/api/axios";
 
+export interface WorkingHours {
+    day: string;
+    open: string;
+    close: string;
+    closed: boolean;
+}
+
 export interface Branch {
     id: string;
+    _id?: string;
     name: string;
     address: string;
     phone: string;
     email: string;
     status: "active" | "inactive";
+    isOpen?: boolean;
+    workingHours?: WorkingHours[];
+    mapsUrl?: string;
+    isActive?: boolean;
+    metadata?: Record<string, any>;
+    createdAt?: string;
+    updatedAt?: string;
 }
 
 export interface CreateBranchRequest {
@@ -37,11 +52,21 @@ class BranchService {
         return response.data;
     }
 
+    async updateOperational(id: string, data: {
+        address?: string;
+        phone?: string;
+        mapsUrl?: string;
+        isOpen?: boolean;
+        workingHours?: WorkingHours[];
+    }): Promise<Branch> {
+        const response = await axiosInstance.patch<Branch>(`/branches/${id}/operational`, data);
+        return response.data;
+    }
+
     async delete(id: string): Promise<void> {
         await axiosInstance.delete(`/branches/${id}`);
     }
 }
-
 
 export const branchService = new BranchService();
 export default branchService;

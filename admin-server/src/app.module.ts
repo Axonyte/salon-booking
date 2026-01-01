@@ -11,6 +11,7 @@ import { BookingsModule } from './modules/bookings/bookings.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { PackagesModule } from './modules/packages/packages.module';
+import { BarbersModule } from './modules/barbers/barbers.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { PackagesModule } from './modules/packages/packages.module';
     PaymentsModule,
     DashboardModule,
     PackagesModule,
+    BarbersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
