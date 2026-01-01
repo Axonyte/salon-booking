@@ -116,8 +116,8 @@ export default function BranchSelector() {
                             </div>
                         ) : filteredBranches.length > 0 ? (
                             filteredBranches.map((branch) => {
-                                const branchId = branch.id || branch._id;
-                                const selectedBranchId = selectedBranch ? (selectedBranch.id || selectedBranch._id) : null;
+                                const branchId = branch.id;
+                                const selectedBranchId = selectedBranch?.id || null;
                                 const isSelected = Boolean(selectedBranchId && branchId && String(selectedBranchId) === String(branchId));
 
                                 return (

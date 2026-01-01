@@ -1,7 +1,6 @@
 import { Module, Global } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
 import { UsersService } from './users.service';
-import { UsersController } from './users.controller';
 
 @Global()
 @Module({
@@ -10,6 +9,6 @@ import { UsersController } from './users.controller';
   ],
   providers: [UsersService],
   exports: [UsersService],
-  controllers: [UsersController],
+  controllers: [],
 })
 export class UsersModule { }

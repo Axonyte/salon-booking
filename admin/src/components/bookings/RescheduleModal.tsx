@@ -55,13 +55,13 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
     const [startTime, setStartTime] = useState("");
     const [note, setNote] = useState("");
 
-    const branchId = booking?.branch_id?._id || booking?.branch_id;
+    const branchId = booking?.branch_id?.id || booking?.branch_id;
     const { data: bookings } = useBookings(branchId);
 
     useEffect(() => {
         if (booking && isOpen) {
             setSelectedDate(new Date(booking.booking_date).toISOString().split("T")[0]);
-            setSelectedBarberId(booking.barber_id?._id || booking.barber_id);
+            setSelectedBarberId(booking.barber_id?.id || booking.barber_id);
             setStartTime(booking.start_time);
             setNote("");
         }
@@ -71,7 +71,7 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
         if (!bookings || !selectedDate) return [];
         return bookings.filter((b: any) => {
             const bDate = new Date(b.booking_date).toISOString().split("T")[0];
-            return bDate === selectedDate && (b.barber_id?._id === selectedBarberId || b.barber_id === selectedBarberId) && b._id !== booking?._id;
+            return bDate === selectedDate && (b.barber_id?.id === selectedBarberId || b.barber_id === selectedBarberId) && b.id !== booking?.id;
         });
     }, [bookings, selectedDate, selectedBarberId, booking]);
 
@@ -143,7 +143,7 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                                     className="w-full h-12 px-5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all outline-none appearance-none cursor-pointer"
                                 >
                                     {barbers?.map(b => (
-                                        <option key={b._id} value={b._id}>{b.name}</option>
+                                        <option key={b.id} value={b.id}>{b.name}</option>
                                     ))}
                                 </select>
                             </div>
@@ -196,7 +196,7 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                                         <div className="flex items-start gap-2 p-3 bg-red-500/10 rounded-xl border border-red-500/20">
                                             <AlertIcon className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
                                             <p className="text-[10px] text-red-600 dark:text-red-400 font-bold leading-relaxed">
-                                                This barber already has a booking with <span className="underline">{conflict.customer_id?.name || 'someone'}</span> at this time.
+                                                This barber already has a booking with <span className="underline">{conflict.customer_id?.id || 'someone'}</span> at this time.
                                             </p>
                                         </div>
                                     )}

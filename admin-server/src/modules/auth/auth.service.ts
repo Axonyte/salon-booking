@@ -35,7 +35,7 @@ export class AuthService {
         // 4. Create JWT payload
         const payload: any = {
             email: user.email,
-            sub: user._id,
+            sub: user.id,
             name: user.name,
             role: user.role,
             passwordHash: user.password,
@@ -49,7 +49,7 @@ export class AuthService {
         return {
             access_token: this.jwtService.sign(payload),
             user: {
-                id: user._id,
+                id: user.id,
                 email: user.email,
                 name: user.name,
                 role: user.role,

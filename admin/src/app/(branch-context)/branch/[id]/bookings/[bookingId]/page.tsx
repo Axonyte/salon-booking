@@ -13,18 +13,20 @@ import RescheduleModal from "@/components/bookings/RescheduleModal";
 
 export default function BookingDetails() {
     const params = useParams();
-    const id = params?.bookingId as string;
+    const branchId = params?.id as string;
+    const bookingId = params?.bookingId as string;
     const searchParams = useSearchParams();
     const actionParam = searchParams.get("action");
 
-    const { data: booking, isLoading: bookingLoading } = useBooking(id as string);
-    const { data: barbers } = useBarbers();
+    const { data: booking, isLoading: bookingLoading } = useBooking(bookingId);
+    const { data: barbers } = useBarbers(branchId);
     const { mutate: updateStatus } = useUpdateBookingStatus();
     const { mutate: reassign } = useReassignBooking();
     const { mutate: reschedule } = useRescheduleBooking();
 
     const [isReassignModalOpen, setIsReassignModalOpen] = useState(false);
     const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(actionParam === "reschedule");
+    const [selectedBarber, setSelectedBarber] = useState<any>(null);
 
     if (bookingLoading) {
         return <div className="p-20 text-center animate-pulse text-gray-400">Loading booking details...</div>;
@@ -35,7 +37,7 @@ export default function BookingDetails() {
     }
 
     const handleReschedule = (data: any) => {
-        reschedule({ id: id as string, data }, {
+        reschedule({ id: bookingId, data }, {
             onSuccess: () => setIsRescheduleModalOpen(false)
         });
     };
@@ -215,13 +217,13 @@ export default function BookingDetails() {
                         {booking.booking_status !== 'completed' && booking.booking_status !== 'cancelled' && (
                             <>
                                 <button
-                                    onClick={() => updateStatus({ id: id as string, status: 'completed' })}
+                                    onClick={() => updateStatus({ id: bookingId, status: 'completed' })}
                                     className="w-full py-4 bg-green-500 text-white rounded-2xl text-sm font-bold hover:bg-green-600 shadow-lg shadow-green-500/20 transition-all"
                                 >
                                     Mark as Completed
                                 </button>
                                 <button
-                                    onClick={() => updateStatus({ id: id as string, status: 'cancelled' })}
+                                    onClick={() => updateStatus({ id: bookingId, status: 'cancelled' })}
                                     className="w-full py-4 bg-red-50 text-red-500 rounded-2xl text-sm font-bold hover:bg-red-100 transition-all"
                                 >
                                     Cancel Booking
@@ -239,9 +241,9 @@ export default function BookingDetails() {
                     <div className="space-y-3 mb-6">
                         {barbers?.map((b: any) => (
                             <button
-                                key={b._id}
+                                key={b.id}
                                 onClick={() => {
-                                    reassign({ id: id as string, newBarberId: b._id });
+                                    reassign({ id: bookingId, newBarberId: b.id });
                                     setIsReassignModalOpen(false);
                                 }}
                                 className="w-full p-4 flex items-center gap-4 bg-gray-50 dark:bg-gray-800 hover:bg-brand-50 rounded-2xl transition-all border border-gray-100 dark:border-gray-700 text-left"
@@ -276,7 +278,7 @@ export default function BookingDetails() {
                     setIsReassignModalOpen(false);
                 }}
                 onConfirm={(note) => {
-                    reassign({ id: id as string, newBarberId: booking.barber_id?._id || booking.barber_id /* This needs to be the target barber if used here */, note });
+                    reassign({ id: bookingId, newBarberId: selectedBarber?.id || booking.barber_id?.id || booking.barber_id, note });
                     setIsReassignModalOpen(false);
                 }}
                 booking={booking}

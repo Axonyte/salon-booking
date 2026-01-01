@@ -2,24 +2,24 @@ import axiosInstance from "@/api/axios";
 
 export const bookingService = {
     getAll: async (branchId?: string) => {
-        const response = await axiosInstance.get(`/bookings`, {
+        const response = await axiosInstance.get(`/super-admin/bookings`, {
             params: { branchId }
         });
         return response.data;
     },
 
     getOne: async (id: string) => {
-        const response = await axiosInstance.get(`/bookings/${id}`);
+        const response = await axiosInstance.get(`/super-admin/bookings/${id}`);
         return response.data;
     },
 
     updateStatus: async (id: string, status: string) => {
-        const response = await axiosInstance.patch(`/bookings/${id}/status`, { status });
+        const response = await axiosInstance.patch(`/super-admin/bookings/${id}/status`, { status });
         return response.data;
     },
 
     reassign: async (id: string, newBarberId: string, note?: string) => {
-        const response = await axiosInstance.patch(`/bookings/${id}/reassign`, {
+        const response = await axiosInstance.patch(`/super-admin/bookings/${id}/reassign`, {
             newBarberId,
             note
         });
@@ -27,7 +27,7 @@ export const bookingService = {
     },
 
     reschedule: async (id: string, data: any) => {
-        const response = await axiosInstance.patch(`/bookings/${id}/reschedule`, data);
+        const response = await axiosInstance.patch(`/super-admin/bookings/${id}/reschedule`, data);
         return response.data;
     }
 };

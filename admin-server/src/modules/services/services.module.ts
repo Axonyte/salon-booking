@@ -1,13 +1,12 @@
 import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
-import { ServicesController } from './services.controller';
 import { ServicesService } from './services.service';
 
 @Module({
     imports: [
         HttpModule,
     ],
-    controllers: [ServicesController],
+    controllers: [],
     providers: [ServicesService],
     exports: [ServicesService],
 })

@@ -62,7 +62,7 @@ export class UserTypeGuard implements CanActivate {
 
         // 7. Update request.user with the fresh DB data
         request.user = {
-            userId: user._id.toString(),
+            userId: user.id,
             email: user.email,
             name: user.name,
             role: dbAdminRole,

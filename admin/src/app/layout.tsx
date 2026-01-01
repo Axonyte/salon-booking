@@ -24,7 +24,7 @@ export default function RootLayout({
             <SidebarProvider>
               <BranchProvider>
                 {children}
-                <Toaster position="top-right" />
+                <Toaster position="bottom-right" />
               </BranchProvider>
             </SidebarProvider>
           </ThemeProvider>

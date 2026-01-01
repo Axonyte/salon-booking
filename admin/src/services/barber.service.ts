@@ -1,14 +1,15 @@
 import axiosInstance from "@/api/axios";
 
 export interface Barber {
-    _id: string;
+    id: string;
     name: string;
     email: string;
-    phone?: string;
-    specialization?: string;
-    avatar?: string;
-    bio?: string;
-    experience?: string;
+    phone: string;
+    branch_id: {
+        id: string;
+        name: string;
+    } | string;
+    isActive: boolean;
     services?: string[];
     gallery?: string[];
     workingHours: {
@@ -33,31 +34,31 @@ export interface CreateBarberDto {
 class BarberService {
     async getAll(branchId?: string): Promise<Barber[]> {
         const params = branchId ? { branchId } : {};
-        const response = await axiosInstance.get<Barber[]>("/barbers", { params });
+        const response = await axiosInstance.get<Barber[]>("/super-admin/barbers", { params });
         return response.data;
     }
 
     async getById(id: string): Promise<Barber> {
-        const response = await axiosInstance.get<Barber>(`/barbers/${id}`);
+        const response = await axiosInstance.get<Barber>(`/super-admin/barbers/${id}`);
         return response.data;
     }
 
     async create(data: CreateBarberDto): Promise<Barber> {
-        const response = await axiosInstance.post<Barber>("/barbers", data);
+        const response = await axiosInstance.post<Barber>("/super-admin/barbers", data);
         return response.data;
     }
 
     async update(id: string, data: Partial<CreateBarberDto>): Promise<Barber> {
-        const response = await axiosInstance.put<Barber>(`/barbers/${id}`, data);
+        const response = await axiosInstance.patch<Barber>(`/super-admin/barbers/${id}`, data);
         return response.data;
     }
 
     async delete(id: string): Promise<void> {
-        await axiosInstance.delete(`/barbers/${id}`);
+        await axiosInstance.delete(`/super-admin/barbers/${id}`);
     }
 
     async resetPassword(id: string, password: string): Promise<void> {
-        await axiosInstance.post(`/barbers/${id}/reset-password`, { password });
+        await axiosInstance.post(`/super-admin/barbers/${id}/reset-password`, { password });
     }
 }
 

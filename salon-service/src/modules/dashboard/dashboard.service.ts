@@ -85,6 +85,15 @@ export class DashboardService {
 
     // --- Branch Admin Dashboard ---
     async getBranchAdminDashboard(branchId: string) {
+        // Validate branchId
+        if (!branchId || !Types.ObjectId.isValid(branchId)) {
+            return {
+                stats: { todayBookings: 0, todayRevenue: 0, activeBarbers: 0, totalCustomers: 0 },
+                charts: { bookingTrends: [0, 0, 0, 0, 0, 0, 0], barberActivity: [] },
+                activity: []
+            };
+        }
+
         const bid = new Types.ObjectId(branchId);
         const todayStart = startOfDay(new Date());
         const todayEnd = endOfDay(new Date());
@@ -150,9 +159,9 @@ export class DashboardService {
 
         return {
             stats: {
-                todayBookings,
+                todayBookings: todayBookings.length,
                 todayRevenue,
-                totalBarbers,
+                activeBarbers: totalBarbers,
                 totalCustomers: branchCustomers.length
             },
             charts: {

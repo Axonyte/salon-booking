@@ -28,4 +28,8 @@ export class UsersService extends BaseProxyService {
     async changePassword(id: string, dto: any): Promise<void> {
         await this.update(id, dto);
     }
+
+    async getPermissions(): Promise<any> {
+        return this.getCustom('admins/permissions');
+    }
 }

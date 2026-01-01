@@ -110,7 +110,7 @@ export class SeedingService {
         let barberIdx = 1;
         for (let i = 0; i < branchesData.length; i++) {
             const branch = await this.branchesService.create(branchesData[i]);
-            const branchId = (branch as any)._id.toString();
+            const branchId = branch.id.toString();
             this.logger.log(`✅ Branch "${branch.name}" created.`);
 
             // Create Branch Admin
@@ -136,7 +136,7 @@ export class SeedingService {
                         phone: `555-900${barberIdx}`,
                         branchId: branchId,
                         specialization: 'Master Barber',
-                        services: globalServices.map(s => s._id.toString()),
+                        services: globalServices.map(s => s.id.toString()),
                         status: 'active'
                     });
                     branchBarbers.push(response.data);
@@ -159,11 +159,11 @@ export class SeedingService {
                     bookingDate.setHours(0, 0, 0, 0);
 
                     const booking = await this.bookingsService.create({
-                        customer_id: customer._id.toString(),
+                        customer_id: customer.id.toString(),
                         branch_id: branchId.toString(),
-                        barber_id: barber._id.toString(),
+                        barber_id: barber.id.toString(),
                         services: [{
-                            service_id: (service as any)._id.toString(),
+                            service_id: service.id.toString(),
                             name: service.name,
                             price: service.price,
                             duration_minutes: 30
@@ -176,7 +176,7 @@ export class SeedingService {
                     });
 
                     const payment = await this.paymentsService.create({
-                        booking_id: booking._id,
+                        booking_id: booking.id,
                         customer_id: booking.customer_id,
                         amount: service.price,
                         status: 'completed',

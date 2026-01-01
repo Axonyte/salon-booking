@@ -1,8 +1,11 @@
 "use client";
 import React from "react";
+import { useParams } from "next/navigation";
 import BookingBoard from "@/components/bookings/BookingBoard";
 
 export default function BookingBoardPage() {
+    const params = useParams();
+    const branchId = params?.id as string;
     const [selectedDate, setSelectedDate] = React.useState(() => new Date().toISOString().split("T")[0]);
 
     return (
@@ -14,7 +17,7 @@ export default function BookingBoardPage() {
             </div>
 
             {/* Board */}
-            <BookingBoard selectedDate={selectedDate} onDateChange={setSelectedDate} />
+            <BookingBoard selectedDate={selectedDate} onDateChange={setSelectedDate} branchId={branchId} />
         </div>
     );
 }

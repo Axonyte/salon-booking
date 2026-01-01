@@ -73,8 +73,8 @@ export default function BranchesPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {branches.map((branch) => (
                         <Link
-                            key={branch.id || (branch as any)._id}
-                            href={`/branches/${branch.id || (branch as any)._id}`}
+                            key={branch.id}
+                            href={`/branches/${branch.id}`}
                             className="group relative overflow-hidden rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm hover:shadow-xl hover:shadow-brand-500/10 transition-all duration-300 hover:-translate-y-1"
                         >
                             <div className="absolute top-0 right-0 w-32 h-32 bg-brand-500/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>

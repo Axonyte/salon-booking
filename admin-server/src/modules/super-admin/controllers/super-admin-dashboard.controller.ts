@@ -1,0 +1,28 @@
+import { Controller, Get, Param, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { DashboardService } from '../../dashboard/dashboard.service';
+import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
+import { UserTypeGuard } from '../../../common/guards/user-type.guard';
+import { SuperAdminAccessGuard } from '../../../common/guards/super-admin-access.guard';
+import { SuperAdminAccess } from '../../../common/decorators/super-admin-access.decorator';
+import { AdminRole, Auth } from '../../../common/decorators/user-type.decorator';
+
+@Controller('super-admin/dashboard')
+@UseGuards(JwtAuthGuard, UserTypeGuard, SuperAdminAccessGuard)
+@Auth([AdminRole.SUPER_ADMIN])
+export class SuperAdminDashboardController {
+    constructor(private readonly dashboardService: DashboardService) { }
+
+    @Get('stats')
+    @SuperAdminAccess({ permission: 'reports' })
+    @HttpCode(HttpStatus.OK)
+    async getStats() {
+        return this.dashboardService.getSuperAdminDashboard();
+    }
+
+    @Get('branch/:branchId')
+    @SuperAdminAccess({ permission: 'reports_view' })
+    @HttpCode(HttpStatus.OK)
+    async getBranchDashboard(@Param('branchId') branchId: string) {
+        return this.dashboardService.getBranchAdminDashboard(branchId);
+    }
+}

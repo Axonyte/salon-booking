@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
-import { branchService, Branch } from "@/services/branch.service";
+import { branchService, Branch, CreateBranchRequest } from "@/services/branch.service";
 import { BRANCH_INFO, WORKING_HOURS, apiDelay } from "@/api/mockData";
 
 // ========== New API-Based Hooks ==========
@@ -22,7 +22,7 @@ export const useBranchInfo = (id?: string) => {
 export const useCreateBranch = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (data: Partial<Branch>) => branchService.create(data),
+        mutationFn: (data: Partial<Branch>) => branchService.create(data as CreateBranchRequest),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["branches"] });
             toast.success("Branch created successfully!");
@@ -90,8 +90,8 @@ export const useUpdateBranchOperational = () => {
         mutationFn: ({ id, data }: { id: string; data: { address?: string; phone?: string; mapsUrl?: string; isOpen?: boolean; workingHours?: any[] } }) =>
             branchService.updateOperational(id, data),
         onSuccess: (data) => {
-            queryClient.invalidateQueries({ queryKey: ["branch", "info", data._id] });
-            queryClient.invalidateQueries({ queryKey: ["branch", "hours", data._id] });
+            queryClient.invalidateQueries({ queryKey: ["branch", "info", data.id] });
+            queryClient.invalidateQueries({ queryKey: ["branch", "hours", data.id] });
             toast.success("Branch status updated successfully!");
         },
         onError: (error: any) => {

@@ -89,7 +89,7 @@ export default function ServiceList() {
                     </TableHeader>
                     <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
                         {services?.map((service: any) => (
-                            <TableRow key={service._id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                            <TableRow key={service.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
                                 <TableCell className="py-4 px-4">
                                     <div className="flex flex-col">
                                         <span className="font-bold text-gray-800 dark:text-white">{service.name}</span>
@@ -107,7 +107,7 @@ export default function ServiceList() {
                                 <TableCell className="py-4 px-4 text-end">
                                     <div className="flex justify-end gap-2">
                                         <Link
-                                            href={`/services/edit/${service._id}`}
+                                            href={`/services/edit/${service.id}`}
                                             className={`p-2 text-gray-400 hover:text-brand-500 transition-colors ${service.isGlobal ? "pointer-events-none opacity-30" : ""}`}
                                         >
                                             <PencilIcon className="w-5 h-5" />
@@ -115,7 +115,7 @@ export default function ServiceList() {
                                         <button
                                             className="p-2 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-30"
                                             disabled={service.isGlobal}
-                                            onClick={() => handleDeleteClick(service._id)}
+                                            onClick={() => handleDeleteClick(service.id)}
                                         >
                                             <TrashBinIcon className="w-5 h-5" />
                                         </button>

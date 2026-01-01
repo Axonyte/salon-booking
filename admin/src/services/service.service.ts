@@ -1,8 +1,7 @@
 import axiosInstance from "@/api/axios";
 
 export interface Service {
-    id?: string;
-    _id?: string;
+    id: string;
     name: string;
     description?: string;
     price: number;
@@ -28,27 +27,27 @@ export interface UpdateServiceDto {
 
 class ServiceService {
     async getAll(): Promise<Service[]> {
-        const response = await axiosInstance.get<Service[]>("/services");
+        const response = await axiosInstance.get<Service[]>("/super-admin/services");
         return response.data;
     }
 
     async getById(id: string): Promise<Service> {
-        const response = await axiosInstance.get<Service>(`/services/${id}`);
+        const response = await axiosInstance.get<Service>(`/super-admin/services/${id}`);
         return response.data;
     }
 
     async create(data: CreateServiceDto): Promise<Service> {
-        const response = await axiosInstance.post<Service>("/services", data);
+        const response = await axiosInstance.post<Service>("/super-admin/services", data);
         return response.data;
     }
 
     async update(id: string, data: UpdateServiceDto): Promise<Service> {
-        const response = await axiosInstance.put<Service>(`/services/${id}`, data);
+        const response = await axiosInstance.patch<Service>(`/super-admin/services/${id}`, data);
         return response.data;
     }
 
     async delete(id: string): Promise<void> {
-        await axiosInstance.delete(`/services/${id}`);
+        await axiosInstance.delete(`/super-admin/services/${id}`);
     }
 }
 

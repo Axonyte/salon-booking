@@ -37,6 +37,62 @@ export class BookingPackageDto {
     duration_minutes: number;
 }
 
+export class ReassignHistoryDto {
+    @IsMongoId()
+    @IsNotEmpty()
+    old_barber_id: string;
+
+    @IsMongoId()
+    @IsNotEmpty()
+    new_barber_id: string;
+
+    @IsString()
+    @IsOptional()
+    note?: string;
+
+    @IsDateString()
+    @IsOptional()
+    timestamp?: string;
+}
+
+export class RescheduleHistoryDto {
+    @IsDateString()
+    @IsNotEmpty()
+    old_date: string;
+
+    @IsString()
+    @IsNotEmpty()
+    old_start_time: string;
+
+    @IsString()
+    @IsNotEmpty()
+    old_end_time: string;
+
+    @IsDateString()
+    @IsNotEmpty()
+    new_date: string;
+
+    @IsString()
+    @IsNotEmpty()
+    new_start_time: string;
+
+    @IsString()
+    @IsNotEmpty()
+    new_end_time: string;
+
+    @IsMongoId()
+    @IsNotEmpty()
+    barber_id: string;
+
+    @IsString()
+    @IsOptional()
+    note?: string;
+
+    @IsDateString()
+    @IsOptional()
+    timestamp?: string;
+}
+
 export class CreateBookingDto {
     @IsMongoId()
     @IsNotEmpty()
@@ -81,6 +137,18 @@ export class CreateBookingDto {
     @IsString()
     @IsOptional()
     notes?: string;
+
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => ReassignHistoryDto)
+    @IsOptional()
+    reassign_history?: ReassignHistoryDto[];
+
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => RescheduleHistoryDto)
+    @IsOptional()
+    reschedule_history?: RescheduleHistoryDto[];
 }
 
 export class UpdateBookingDto extends CreateBookingDto { }

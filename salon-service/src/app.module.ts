@@ -30,6 +30,25 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
           connection.on('connected', () => logger.log('Successfully connected to MongoDB'));
           connection.on('error', (error: any) => logger.error(`MongoDB connection error: ${error.message}`));
           connection.on('disconnected', () => logger.warn('MongoDB disconnected'));
+
+          // Global Mongoose plugin to transform _id to id
+          connection.plugin((schema: any) => {
+            schema.set('toJSON', {
+              virtuals: true,
+              versionKey: false,
+              transform: (doc: any, ret: any) => {
+                delete ret._id;
+              },
+            });
+            schema.set('toObject', {
+              virtuals: true,
+              versionKey: false,
+              transform: (doc: any, ret: any) => {
+                delete ret._id;
+              },
+            });
+          });
+
           return connection;
         },
       }),

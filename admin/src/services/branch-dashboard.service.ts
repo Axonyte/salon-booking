@@ -26,10 +26,10 @@ export interface DashboardData {
 
 export const branchDashboardService = {
     async getBranchStats(branchId?: string): Promise<DashboardData> {
-        // Use the new branch-specific endpoint if branchId is provided
+        // Use the new super-admin dashboard endpoint
         const url = branchId
-            ? `/dashboard/branch/${branchId}`
-            : "/dashboard/branch-admin";
+            ? `/super-admin/dashboard/branch/${branchId}`
+            : "/super-admin/dashboard/stats";
 
         const response = await axiosInstance.get(url);
         return response.data;

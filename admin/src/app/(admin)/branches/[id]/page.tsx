@@ -33,7 +33,7 @@ export default function BranchDetailPage({ params }: PageProps) {
 
 
     // Computed values
-    const branchId = branch?.id || (branch as any)?._id;
+    const branchId = branch?.id;
     const admins = useMemo(() =>
         allAdmins.filter(a => a.branchId === branchId),
         [allAdmins, branchId]
@@ -48,7 +48,7 @@ export default function BranchDetailPage({ params }: PageProps) {
 
         await assignAdminMutation.mutateAsync({
             adminId: selectedAdminId,
-            branchId: branchId,
+            branchId: branchId ?? null,
         });
 
         closeModal();
@@ -68,7 +68,7 @@ export default function BranchDetailPage({ params }: PageProps) {
     const handleUnassignAdmin = async () => {
         if (!adminToUnassign) return;
 
-        const adminId = adminToUnassign.id || (adminToUnassign as any)._id;
+        const adminId = adminToUnassign.id;
         await assignAdminMutation.mutateAsync({
             adminId,
             branchId: null,
@@ -211,7 +211,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                             <div className="space-y-4">
                                 {admins.map((admin) => (
                                     <div
-                                        key={admin.id || (admin as any)._id}
+                                        key={admin.id}
                                         className="flex items-center justify-between p-5 bg-gray-50/50 dark:bg-gray-800/30 rounded-2xl border border-gray-100/50 dark:border-gray-800 group hover:bg-brand-50/30 transition-colors"
                                     >
                                         <div className="flex items-center gap-4">
@@ -278,14 +278,14 @@ export default function BranchDetailPage({ params }: PageProps) {
                             <div className="space-y-3 max-h-[300px] overflow-y-auto custom-scrollbar">
                                 {unassignedAdmins.map((admin) => (
                                     <button
-                                        key={admin.id || (admin as any)._id}
-                                        onClick={() => setSelectedAdminId(admin.id || (admin as any)._id)}
-                                        className={`w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all text-left ${selectedAdminId === (admin.id || (admin as any)._id)
+                                        key={admin.id}
+                                        onClick={() => setSelectedAdminId(admin.id)}
+                                        className={`w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all text-left ${selectedAdminId === admin.id
                                             ? "border-brand-500 bg-brand-50/50"
                                             : "border-gray-100 hover:border-gray-200 bg-gray-50/30"
                                             }`}
                                     >
-                                        <div className={`h-11 w-11 rounded-xl flex items-center justify-center font-bold text-sm transition-colors ${selectedAdminId === (admin.id || (admin as any)._id)
+                                        <div className={`h-11 w-11 rounded-xl flex items-center justify-center font-bold text-sm transition-colors ${selectedAdminId === admin.id
                                             ? "bg-brand-500 text-white"
                                             : "bg-gray-100 text-gray-500"
                                             }`}>

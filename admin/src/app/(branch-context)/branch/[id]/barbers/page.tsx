@@ -3,12 +3,15 @@
 import React from "react";
 import Badge from "@/components/ui/badge/Badge";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { PlusIcon, TimeIcon, UserCircleIcon } from "@/icons";
 import { useBarbers } from "@/hooks/api/useBarberQueries";
 import CardSkeleton from "@/components/ui/skeleton/CardSkeleton";
 
 export default function BarberList() {
-    const { data: barbers, isLoading, isError } = useBarbers();
+    const params = useParams();
+    const branchId = params?.id as string;
+    const { data: barbers, isLoading, isError } = useBarbers(branchId);
 
     if (isLoading) {
         return (
@@ -35,7 +38,7 @@ export default function BarberList() {
                     <p className="text-sm text-gray-500 dark:text-gray-400">Manage your branch barbers and their schedules</p>
                 </div>
                 <Link
-                    href="/barbers/add"
+                    href={`/branch/${branchId}/barbers/add`}
                     className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-colors"
                 >
                     <PlusIcon />
@@ -45,7 +48,7 @@ export default function BarberList() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-6">
                 {barbers?.map((barber: any) => (
-                    <div key={barber._id} className="group relative rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] transition-all hover:shadow-theme-md">
+                    <div key={barber.id} className="group relative rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] transition-all hover:shadow-theme-md">
                         <div className="flex flex-col items-center text-center">
                             <div className="relative h-20 w-20 mb-4">
                                 <div className="w-20 h-20 rounded-full bg-brand-50 flex items-center justify-center text-brand-500 overflow-hidden border-2 border-white shadow-sm dark:border-gray-800 dark:bg-gray-800 flex-shrink-0 p-0 leading-none">
@@ -81,14 +84,14 @@ export default function BarberList() {
 
                             <div className="mt-5 flex w-full gap-2">
                                 <Link
-                                    href={`/barbers/${barber._id}/schedule`}
+                                    href={`/branch/${branchId}/barbers/${barber.id}/schedule`}
                                     className="flex-1 flex justify-center items-center gap-2 rounded-lg border border-gray-200 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
                                 >
                                     <TimeIcon className="w-4 h-4" />
                                     Schedule
                                 </Link>
                                 <Link
-                                    href={`/barbers/${barber._id}`}
+                                    href={`/branch/${branchId}/barbers/${barber.id}`}
                                     className="flex-1 flex justify-center items-center gap-2 rounded-lg border border-gray-200 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
                                 >
                                     View Profile

@@ -21,7 +21,7 @@ export interface DashboardData {
 
 export const dashboardService = {
     getStats: async (): Promise<DashboardData> => {
-        const response = await axiosInstance.get("/dashboard/super-admin");
+        const response = await axiosInstance.get("/super-admin/dashboard/stats");
         const data = response.data;
         return {
             stats: data.stats,

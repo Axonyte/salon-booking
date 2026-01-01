@@ -76,7 +76,7 @@ export default function SuperAdminsPage() {
         if (!selectedAdmin) return;
         setIsSubmitting(true);
         try {
-            await superAdminService.update(selectedAdmin.id || selectedAdmin._id!, {
+            await superAdminService.update(selectedAdmin.id, {
                 name,
                 permissions: selectedPermissions,
             });
@@ -94,7 +94,7 @@ export default function SuperAdminsPage() {
         if (!selectedAdmin) return;
         setIsSubmitting(true);
         try {
-            await superAdminService.delete(selectedAdmin.id || selectedAdmin._id!);
+            await superAdminService.delete(selectedAdmin.id);
             toast.success("Admin deleted successfully");
             setDeleteModalOpen(false);
             loadData();
@@ -200,7 +200,7 @@ export default function SuperAdminsPage() {
                     {/* Admin Rows */}
                     <div className="divide-y divide-gray-50 dark:divide-gray-800">
                         {admins.map((admin) => {
-                            const adminId = admin.id || admin._id;
+                            const adminId = admin.id;
                             return (
                                 <div
                                     key={adminId}

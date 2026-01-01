@@ -13,7 +13,7 @@ export const adminKeys = {
 export function useAdmins() {
     return useQuery({
         queryKey: adminKeys.list(),
-        queryFn: () => userService.getAllBranchAdmins(),
+        queryFn: () => userService.getBranchAdmins(),
     });
 }
 
@@ -69,7 +69,7 @@ export function useAssignAdmin() {
                 queryClient.setQueryData<User[]>(
                     adminKeys.list(),
                     previousAdmins.map((admin) =>
-                        admin.id === adminId || (admin as any)._id === adminId
+                        admin.id === adminId
                             ? { ...admin, branchId }
                             : admin
                     )

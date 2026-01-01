@@ -7,12 +7,19 @@ export enum AdminRole {
 }
 
 export enum AdminPermission {
-    BRANCH_MANAGEMENT = 'branch_management',
-    SERVICE_MANAGEMENT = 'service_management',
-    ADMIN_MANAGEMENT = 'admin_management',
-    BOOKING_VIEW = 'booking_view',
-    REPORTS_VIEW = 'reports_view',
+    DASHBOARD = 'dashboard',
+    BRANCHES = 'branches',
+    SERVICES = 'services',
+    PACKAGES = 'packages',
+    BARBERS = 'barbers',
+    BOOKINGS = 'bookings',
+    ADMINS = 'admins',
+    SUPER_ADMINS = 'super_admins',
+    REPORTS = 'reports',
     SETTINGS = 'settings',
+    GALLERY = 'gallery',
+    INVOICES = 'invoices',
+    NOTIFICATIONS = 'notifications'
 }
 
 @Schema({ timestamps: true })

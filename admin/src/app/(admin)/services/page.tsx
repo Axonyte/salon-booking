@@ -99,7 +99,7 @@ export default function ServicesPage() {
         if (!selectedService) return;
         setIsSubmitting(true);
         try {
-            await serviceService.update(selectedService.id || selectedService._id!, {
+            await serviceService.update(selectedService.id, {
                 ...data,
                 description: data.description || "",
             });
@@ -119,7 +119,7 @@ export default function ServicesPage() {
         if (!selectedService) return;
         setIsSubmitting(true);
         try {
-            await serviceService.delete(selectedService.id || selectedService._id!);
+            await serviceService.delete(selectedService.id);
             toast.success("Service deleted successfully");
             setDeleteModalOpen(false);
             loadData();
@@ -198,7 +198,7 @@ export default function ServicesPage() {
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {services.map((service) => {
-                        const serviceId = service.id || service._id;
+                        const serviceId = service.id;
                         return (
                             <div
                                 key={serviceId}

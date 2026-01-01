@@ -114,7 +114,7 @@ export default function PackagesPage() {
         }
         setIsSubmitting(true);
         try {
-            await packageService.update(selectedPackage.id || selectedPackage._id!, data);
+            await packageService.update(selectedPackage.id, data);
             toast.success("Package updated successfully");
             setEditModalOpen(false);
             resetForm();
@@ -131,7 +131,7 @@ export default function PackagesPage() {
         if (!selectedPackage) return;
         setIsSubmitting(true);
         try {
-            await packageService.delete(selectedPackage.id || selectedPackage._id!);
+            await packageService.delete(selectedPackage.id);
             toast.success("Package deleted successfully");
             setDeleteModalOpen(false);
             loadData();
@@ -147,7 +147,7 @@ export default function PackagesPage() {
         setValue("name", pkg.name);
         setValue("description", pkg.description || "");
         setValue("price", pkg.price);
-        setValue("services", pkg.services.map(s => s.id || s._id!));
+        setValue("services", pkg.services.map(s => s.id));
         setEditModalOpen(true);
     };
 
@@ -219,7 +219,7 @@ export default function PackagesPage() {
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {packages.map((pkg) => {
-                        const pkgId = pkg.id || pkg._id;
+                        const pkgId = pkg.id;
                         return (
                             <div
                                 key={pkgId}
@@ -267,7 +267,7 @@ export default function PackagesPage() {
                                         <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Included Services</p>
                                         <div className="space-y-2">
                                             {pkg.services.map((svc) => (
-                                                <div key={svc.id || svc._id} className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/50 p-2 rounded-lg border border-gray-100 dark:border-gray-700/50">
+                                                <div key={svc.id} className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/50 p-2 rounded-lg border border-gray-100 dark:border-gray-700/50">
                                                     <div className="h-1.5 w-1.5 rounded-full bg-blue-500"></div>
                                                     <span className="flex-1 truncate font-medium">{svc.name}</span>
                                                     <span className="text-xs text-gray-400">{svc.duration}m</span>
@@ -317,7 +317,8 @@ export default function PackagesPage() {
                                     required: "Name is required",
                                     minLength: { value: 2, message: "Name must be at least 2 characters" }
                                 })}
-                                error={errors.name?.message}
+                                error={!!errors.name}
+                                hint={errors.name?.message}
                             />
                         </div>
 
@@ -346,7 +347,8 @@ export default function PackagesPage() {
                                     min: { value: 0, message: "Price cannot be negative" },
                                     valueAsNumber: true
                                 })}
-                                error={errors.price?.message}
+                                error={!!errors.price}
+                                hint={errors.price?.message}
                             />
                         </div>
 
@@ -357,15 +359,15 @@ export default function PackagesPage() {
                                     <p className="text-sm text-gray-500 text-center py-4 italic">No global services available. Create services first.</p>
                                 ) : (
                                     services.map((svc) => {
-                                        const svcId = svc.id || svc._id!;
+                                        const svcId = svc.id;
                                         const isSelected = selectedServices.includes(svcId);
                                         return (
                                             <div
                                                 key={svcId}
                                                 onClick={() => toggleService(svcId)}
                                                 className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isSelected
-                                                        ? 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30 ring-1 ring-blue-500/10'
-                                                        : 'bg-white border-gray-100 hover:border-blue-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600'
+                                                    ? 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30 ring-1 ring-blue-500/10'
+                                                    : 'bg-white border-gray-100 hover:border-blue-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600'
                                                     }`}
                                             >
                                                 <div className={`h-5 w-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-blue-500 border-blue-500 text-white' : 'bg-transparent border-gray-300 dark:border-gray-600'
@@ -421,7 +423,8 @@ export default function PackagesPage() {
                                     required: "Name is required",
                                     minLength: { value: 2, message: "Name must be at least 2 characters" }
                                 })}
-                                error={errors.name?.message}
+                                error={!!errors.name}
+                                hint={errors.name?.message}
                             />
                         </div>
 
@@ -449,7 +452,8 @@ export default function PackagesPage() {
                                     min: { value: 0, message: "Price cannot be negative" },
                                     valueAsNumber: true
                                 })}
-                                error={errors.price?.message}
+                                error={!!errors.price}
+                                hint={errors.price?.message}
                             />
                         </div>
 
@@ -457,15 +461,15 @@ export default function PackagesPage() {
                             <Label className="mb-3 block">Included Services</Label>
                             <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30">
                                 {services.map((svc) => {
-                                    const svcId = svc.id || svc._id!;
+                                    const svcId = svc.id;
                                     const isSelected = selectedServices.includes(svcId);
                                     return (
                                         <div
                                             key={svcId}
                                             onClick={() => toggleService(svcId)}
                                             className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isSelected
-                                                    ? 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30 ring-1 ring-blue-500/10'
-                                                    : 'bg-white border-gray-100 hover:border-blue-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600'
+                                                ? 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30 ring-1 ring-blue-500/10'
+                                                : 'bg-white border-gray-100 hover:border-blue-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600'
                                                 }`}
                                         >
                                             <div className={`h-5 w-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-blue-500 border-blue-500 text-white' : 'bg-transparent border-gray-300 dark:border-gray-600'

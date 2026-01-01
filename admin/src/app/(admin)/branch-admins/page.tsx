@@ -51,7 +51,7 @@ export default function BranchAdminsPage() {
 
     const getBranchName = (bid?: string | null) => {
         if (!bid) return "Not Assigned";
-        const branch = branches.find((b: Branch) => (b.id === bid || (b as any)._id === bid));
+        const branch = branches.find((b: Branch) => b.id === bid);
         return branch ? branch.name : "Unknown Branch";
     };
 
@@ -101,7 +101,7 @@ export default function BranchAdminsPage() {
                                     </tr>
                                 ) : (
                                     admins.map((admin) => (
-                                        <tr key={admin.id || (admin as any)._id}>
+                                        <tr key={admin.id}>
                                             <td className="border-b border-[#eee] py-5 px-4 pl-9 dark:border-strokedark xl:pl-11">
                                                 <h5 className="font-medium text-black dark:text-white">
                                                     {admin.name}
@@ -180,7 +180,7 @@ export default function BranchAdminsPage() {
                             >
                                 <option value="">Select a branch</option>
                                 {branches.map((branch: Branch) => (
-                                    <option key={branch.id || (branch as any)._id} value={branch.id || (branch as any)._id}>
+                                    <option key={branch.id} value={branch.id}>
                                         {branch.name}
                                     </option>
                                 ))}

@@ -19,7 +19,7 @@ const BranchesPage = () => {
 
     const handleToggleStatus = (branch: Branch) => {
         updateBranchMutation.mutate({
-            id: branch._id,
+            id: branch.id,
             data: { isActive: !branch.isActive }
         });
     };
@@ -51,7 +51,7 @@ const BranchesPage = () => {
                         </thead>
                         <tbody>
                             {branches?.map((branch) => (
-                                <tr key={branch._id} className="border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                                <tr key={branch.id} className="border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                                     <td className="px-4 py-4 text-gray-900 dark:text-gray-100 font-medium">
                                         {branch.name}
                                     </td>
@@ -80,7 +80,7 @@ const BranchesPage = () => {
                                                 className="p-2 text-gray-400 hover:text-error-500 transition-colors"
                                                 onClick={() => {
                                                     if (window.confirm("Are you sure you want to delete this branch?")) {
-                                                        deleteBranchMutation.mutate(branch._id);
+                                                        deleteBranchMutation.mutate(branch.id);
                                                     }
                                                 }}
                                             >

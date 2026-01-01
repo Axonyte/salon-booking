@@ -4,12 +4,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 import { barberService } from "@/services/barber.service";
 
-export const useBarbers = () => {
+export const useBarbers = (branchId?: string) => {
     return useQuery({
-        queryKey: ["barbers"],
+        queryKey: ["barbers", branchId],
         queryFn: async () => {
-            return barberService.getAll();
+            return barberService.getAll(branchId);
         },
+        enabled: !!branchId,
     });
 };
 
