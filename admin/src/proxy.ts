@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3001";
+const BACKEND_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3002";
 
 async function validateToken(token: string): Promise<{ valid: boolean; user?: any }> {
     try {
-        const response = await fetch(`${BACKEND_URL}/auth/validate?t=${Date.now()}`, {
+        const response = await fetch(`${BACKEND_URL}/auth/super-admin/validate?t=${Date.now()}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },

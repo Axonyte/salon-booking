@@ -5,9 +5,7 @@ import ComponentCard from "@/components/common/ComponentCard";
 import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
-import { MapPin, Phone, Mail, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle, ExternalLink } from "lucide-react";
-import toast from "react-hot-toast";
-import { branchService } from "@/services/branch.service";
+import { MapPin, Phone, Mail, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle } from "lucide-react";
 
 import Link from "next/link";
 import { useBranch } from "@/hooks/useBranches";
@@ -32,7 +30,6 @@ export default function BranchDetailPage({ params }: PageProps) {
     // Unassign confirmation modal
     const [unassignModalOpen, setUnassignModalOpen] = useState(false);
     const [adminToUnassign, setAdminToUnassign] = useState<any>(null);
-    const [isConnecting, setIsConnecting] = useState(false);
 
 
     // Computed values
@@ -78,22 +75,6 @@ export default function BranchDetailPage({ params }: PageProps) {
         });
 
         closeUnassignModal();
-    };
-
-    const handleConnectToDashboard = async () => {
-        setIsConnecting(true);
-        try {
-            const { url } = await branchService.getBranchAccessUrl(branchId);
-            const width = 1200;
-            const height = 800;
-            const left = (window.screen.width - width) / 2;
-            const top = (window.screen.height - height) / 2;
-            window.open(url, `BranchAdminPanel_${branchId}`, `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=yes`);
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to connect to dashboard");
-        } finally {
-            setIsConnecting(false);
-        }
     };
 
 
@@ -174,17 +155,6 @@ export default function BranchDetailPage({ params }: PageProps) {
                                         <p className="text-sm text-gray-700 dark:text-gray-300 font-medium leading-relaxed truncate max-w-[200px]">{branch.email}</p>
                                     </div>
                                 </div>
-                            </div>
-
-                            <div className="pt-6">
-                                <Button
-                                    onClick={handleConnectToDashboard}
-                                    className="w-full !py-4 shadow-xl shadow-brand-500/20"
-                                    startIcon={<ExternalLink size={18} />}
-                                    loading={isConnecting}
-                                >
-                                    Connect to Dashboard
-                                </Button>
                             </div>
                         </div>
                     </ComponentCard>

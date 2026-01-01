@@ -31,7 +31,6 @@ export default function SignInForm() {
       authService.saveToken(data.access_token);
       await authService.setAuthCookie(data.access_token);
       toast.success("Logged in successfully");
-      // router.push("/");
     } catch (error: any) {
       const message = error.response?.data?.message || "Login failed";
       toast.error(message);

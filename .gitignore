@@ -1,2 +1,5 @@
-branch-admin/.env
-admin/.env
+*/.env
+
+node_modules
+dist
+.next

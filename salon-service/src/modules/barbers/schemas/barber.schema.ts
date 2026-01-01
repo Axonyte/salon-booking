@@ -1,0 +1,46 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document } from 'mongoose';
+
+@Schema({ timestamps: true })
+export class Barber extends Document {
+    @Prop({ required: true })
+    name: string;
+
+    @Prop({ required: true, unique: true })
+    email: string;
+
+    @Prop({ required: true })
+    password: string;
+
+    @Prop()
+    phone?: string;
+
+    @Prop()
+    specialization?: string;
+
+    @Prop()
+    avatar?: string;
+
+    @Prop({ required: true })
+    branchId: string;
+
+    @Prop()
+    bio?: string;
+
+    @Prop()
+    experience?: number;
+
+    @Prop({ type: [String], default: [] })
+    services: string[];
+
+    @Prop({ type: [String], default: [] })
+    gallery: string[];
+
+    @Prop({ type: Object })
+    workingHours?: Record<string, any>;
+
+    @Prop({ default: 'active', enum: ['active', 'inactive', 'on_leave'] })
+    status: string;
+}
+
+export const BarberSchema = SchemaFactory.createForClass(Barber);

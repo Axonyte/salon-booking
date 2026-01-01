@@ -1,67 +1,71 @@
-import { Controller, Get, Post, Body, Patch, Param, Query, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { UserTypeGuard } from '../../common/guards/user-type.guard';
-import { Auth, UserType, AdminRole } from '../../common/decorators/user-type.decorator';
+import { SuperAdminAccessGuard } from '../../common/guards/super-admin-access.guard';
+import { SuperAdminAccess } from '../../common/decorators/super-admin-access.decorator';
+import { AdminRole, Auth } from '../../common/decorators/user-type.decorator';
 
 @Controller('bookings')
-@UseGuards(JwtAuthGuard, UserTypeGuard)
+@UseGuards(JwtAuthGuard, UserTypeGuard, SuperAdminAccessGuard)
 export class BookingsController {
-    constructor(
-        private readonly bookingsService: BookingsService
-    ) { }
+    constructor(private readonly bookingsService: BookingsService) { }
+
+    @Post()
+    @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
+    async create(@Body() createBookingDto: any): Promise<any> {
+        return this.bookingsService.create(createBookingDto);
+    }
 
     @Get()
-    @Auth([
-        { type: UserType.ADMIN },
-        { type: UserType.BARBER },
-        { type: UserType.CUSTOMER }
-    ])
-    async findAll(@Req() req: any) {
-        return this.bookingsService.findAll(req.user);
+    @SuperAdminAccess({ permission: 'booking_view' })
+    @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
+    async findAll(@Req() req: any): Promise<any[]> {
+        return this.bookingsService.findAllBookings(req.user);
     }
 
     @Get(':id')
-    @Auth([
-        { type: UserType.ADMIN },
-        { type: UserType.BARBER },
-        { type: UserType.CUSTOMER }
-    ])
-    async findOne(@Param('id') id: string, @Req() req: any) {
-        return this.bookingsService.findOne(id, req.user);
+    @SuperAdminAccess({ resource: 'booking', permission: 'booking_view' })
+    @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
+    async findOne(@Param('id') id: string): Promise<any> {
+        return this.bookingsService.findBookingById(id);
     }
 
     @Patch(':id/status')
-    @Auth([
-        { type: UserType.ADMIN, roles: [AdminRole.BRANCH_ADMIN] },
-        { type: UserType.CUSTOMER }
-    ])
-    async updateStatus(@Param('id') id: string, @Body('status') status: string) {
-        return this.bookingsService.updateStatus(id, status);
+    @SuperAdminAccess({ resource: 'booking', permission: 'booking_view' })
+    @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
+    async updateStatus(
+        @Param('id') id: string,
+        @Body('status') status: string,
+    ): Promise<any> {
+        return this.bookingsService.updateBookingStatus(id, status);
     }
 
     @Patch(':id/reassign')
-    @Auth([
-        { type: UserType.ADMIN, roles: [AdminRole.BRANCH_ADMIN] }
-    ])
+    @SuperAdminAccess({ resource: 'booking', permission: 'booking_view' })
+    @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
     async reassign(
         @Param('id') id: string,
-        @Body('newBarberId') newBarberId: string,
-        @Req() req: any,
-        @Body('note') note?: string
-    ) {
-        return this.bookingsService.reassign(id, newBarberId, req.user, note);
+        @Body('barber_id') barber_id: string,
+        @Body('note') note: string,
+    ): Promise<any> {
+        return this.bookingsService.reassign(id, barber_id, note);
     }
 
     @Patch(':id/reschedule')
-    @Auth([
-        { type: UserType.ADMIN, roles: [AdminRole.BRANCH_ADMIN] }
-    ])
+    @SuperAdminAccess({ resource: 'booking', permission: 'booking_view' })
+    @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
     async reschedule(
         @Param('id') id: string,
         @Body() rescheduleData: any,
-        @Req() req: any
-    ) {
-        return this.bookingsService.reschedule(id, rescheduleData, req.user);
+    ): Promise<any> {
+        return this.bookingsService.reschedule(id, rescheduleData);
+    }
+
+    @Delete(':id')
+    @SuperAdminAccess({ resource: 'booking', permission: 'booking_view' })
+    @Auth([AdminRole.SUPER_ADMIN])
+    async remove(@Param('id') id: string): Promise<void> {
+        await this.bookingsService.delete(id);
     }
 }

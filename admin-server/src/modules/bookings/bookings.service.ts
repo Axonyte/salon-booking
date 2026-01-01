@@ -1,113 +1,51 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { BookingsRepository } from './repositories/bookings.repository';
-import { Schema as MongooseSchema } from 'mongoose';
+import { HttpService } from '@nestjs/axios';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { BaseProxyService } from '../../common/services/base-proxy.service';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable()
-export class BookingsService {
-    constructor(public readonly bookingsRepository: BookingsRepository) { }
-
-    async create(createBookingDto: any) {
-        return this.bookingsRepository.create(createBookingDto);
+export class BookingsService extends BaseProxyService {
+    constructor(
+        protected readonly httpService: HttpService,
+        protected readonly configService: ConfigService,
+    ) {
+        super(httpService, configService, 'bookings');
     }
 
-    async findAll(user: any) {
-        const filter: any = {};
+    async findAllBookings(user: any): Promise<any[]> {
+        const params: any = {};
 
         if (user.userType === 'ADMIN') {
             if (user.role === 'BRANCH_ADMIN') {
-                filter.branch_id = user.branchId;
+                params.branchId = user.branchId;
             }
-            // SUPER_ADMIN sees everything, so no filter
         } else if (user.userType === 'BARBER') {
-            filter.barber_id = user.userId;
+            params.barberId = user.userId;
         } else if (user.userType === 'CUSTOMER') {
-            filter.customer_id = user.userId;
+            params.customerId = user.userId;
         }
 
-        return this.bookingsRepository.find(filter, null, {}, [
-            { path: 'customer_id' },
-            { path: 'barber_id' },
-            { path: 'reassign_history.old_barber_id' },
-            { path: 'reassign_history.new_barber_id' },
-            { path: 'reschedule_history.barber_id' }
-        ]);
+        return this.findAll(params);
     }
 
-    async findOne(id: string, user: any) {
-        const booking = await this.bookingsRepository.findById(id, null, {}, [
-            { path: 'customer_id' },
-            { path: 'barber_id' },
-            { path: 'reassign_history.old_barber_id' },
-            { path: 'reassign_history.new_barber_id' },
-            { path: 'reschedule_history.barber_id' }
-        ]);
-
-        if (!booking) {
-            throw new NotFoundException(`Booking with ID ${id} not found`);
-        }
-
-        // Check ownership
-        if (user.userType === 'ADMIN') {
-            if (user.role === 'BRANCH_ADMIN' && booking.branch_id.toString() !== user.branchId) {
-                throw new NotFoundException('Booking not found in your branch');
-            }
-        } else if (user.userType === 'BARBER' && booking.barber_id.toString() !== user.userId) {
-            throw new NotFoundException('Booking not assigned to you');
-        } else if (user.userType === 'CUSTOMER' && booking.customer_id.toString() !== user.userId) {
-            throw new NotFoundException('Booking not found in your account');
-        }
-
-        return booking;
+    async findBookingById(id: string): Promise<any> {
+        return this.findById(id);
     }
 
-    async updateStatus(id: string, status: string) {
-        return this.bookingsRepository.update({ _id: id }, { booking_status: status });
+    async updateBookingStatus(id: string, status: string): Promise<any> {
+        return this.update(`${id}/status`, { status });
     }
 
-    async reassign(id: string, newBarberId: string, user: any, note?: string) {
-        const booking = await this.findOne(id, user);
-
-        const oldBarberId = booking.barber_id;
-
-        // Add to history
-        const reassignHistory = {
-            old_barber_id: oldBarberId,
-            new_barber_id: newBarberId,
-            note: note,
-            timestamp: new Date()
-        };
-
-        return this.bookingsRepository.update({ _id: id }, {
-            barber_id: newBarberId as any,
-            $push: { reassign_history: reassignHistory }
-        });
+    async reassign(id: string, newBarberId: string, note?: string): Promise<any> {
+        return this.update(id, { barber_id: newBarberId, note });
     }
 
-    async reschedule(id: string, rescheduleData: any, user: any) {
-        const booking = await this.findOne(id, user);
-
-        const history = {
-            old_date: booking.booking_date,
-            old_start_time: booking.start_time,
-            old_end_time: booking.end_time,
-            new_date: rescheduleData.booking_date,
-            new_start_time: rescheduleData.start_time,
-            new_end_time: rescheduleData.end_time,
-            barber_id: rescheduleData.barber_id || booking.barber_id,
-            note: rescheduleData.note,
-            timestamp: new Date()
-        };
-
-        return this.bookingsRepository.update({ _id: id }, {
-            booking_date: rescheduleData.booking_date,
-            start_time: rescheduleData.start_time,
-            end_time: rescheduleData.end_time,
-            barber_id: rescheduleData.barber_id || booking.barber_id,
-            $push: { reschedule_history: history }
-        });
+    async reschedule(id: string, rescheduleData: any): Promise<any> {
+        return this.update(id, rescheduleData);
     }
 
-    async deleteAll() {
-        return this.bookingsRepository.deleteMany({});
+    async deleteAllBookings(): Promise<void> {
+        await lastValueFrom(this.httpService.delete(`${this.fullUrl}`));
     }
 }

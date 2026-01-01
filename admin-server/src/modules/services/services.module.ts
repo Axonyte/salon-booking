@@ -1,16 +1,14 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
+import { HttpModule } from '@nestjs/axios';
 import { ServicesController } from './services.controller';
 import { ServicesService } from './services.service';
-import { ServicesRepository } from './repositories/services.repository';
-import { Service, ServiceSchema } from './schemas/service.schema';
 
 @Module({
     imports: [
-        MongooseModule.forFeature([{ name: Service.name, schema: ServiceSchema }]),
+        HttpModule,
     ],
     controllers: [ServicesController],
-    providers: [ServicesService, ServicesRepository],
+    providers: [ServicesService],
     exports: [ServicesService],
 })
 export class ServicesModule { }

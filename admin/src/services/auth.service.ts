@@ -45,10 +45,18 @@ class AuthService {
     }
 
     /**
-     * Get current user profile from server
+     * Get current user profile from server (Super Admin specific)
      */
     async getProfile(): Promise<User> {
-        const response = await axiosInstance.get<User>("/auth/profile");
+        const response = await axiosInstance.get<User>("/auth/super-admin/profile");
+        return response.data;
+    }
+
+    /**
+     * Validate super admin token
+     */
+    async validate(): Promise<{ valid: boolean; user: User }> {
+        const response = await axiosInstance.get<{ valid: boolean; user: User }>("/auth/super-admin/validate");
         return response.data;
     }
 

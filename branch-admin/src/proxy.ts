@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
+const BACKEND_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3002";
 
 async function validateToken(token: string): Promise<{ valid: boolean; user?: any }> {
     try {
-        const response = await fetch(`${BACKEND_URL}/auth/validate?t=${Date.now()}`, {
+        const response = await fetch(`${BACKEND_URL}/auth/branch-admin/validate?t=${Date.now()}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -19,59 +19,34 @@ async function validateToken(token: string): Promise<{ valid: boolean; user?: an
     }
 }
 
-async function validateSecret(secret: string): Promise<boolean> {
-    try {
-        const response = await fetch(`${BACKEND_URL}/auth/verify-secret/${secret}?t=${Date.now()}`, {
-            cache: "no-store",
-        });
-        if (!response.ok) return false;
-        const data = await response.json();
-        return data.valid;
-    } catch {
-        return false;
-    }
-}
-
 export async function proxy(request: NextRequest) {
     const token = request.cookies.get("auth_token")?.value;
-    const secret = request.cookies.get("login_secret")?.value;
     const { pathname } = request.nextUrl;
 
     // Define public routes
     const isAuthPage = pathname.startsWith("/signin") ||
         pathname.startsWith("/forgot-password") ||
-        pathname.startsWith("/api/auth") ||
-        pathname.startsWith("/token-login");
+        pathname.startsWith("/api/auth");
 
-    // 1. If no token and no secret, and not public page -> redirect to signin
-    if (!token && !secret && !isAuthPage) {
+    // 1. If no token and not public page -> redirect to signin
+    if (!token && !isAuthPage) {
         return NextResponse.redirect(new URL("/signin", request.url));
     }
 
-    // 2. If we have a secret, prioritize it (Super Admin impersonation)
-    if (secret && !isAuthPage) {
-        const isValidSecret = await validateSecret(secret);
-        if (isValidSecret) {
-            // Secret is valid - allow entry
-            return NextResponse.next();
-        }
-    }
-
-    // 3. Standard token validation
+    // 2. Standard token validation
     if (token && !isAuthPage) {
         const { valid, user } = await validateToken(token);
 
-        if (!valid || (user?.role !== "BRANCH_ADMIN" && !secret)) {
-            // Token is invalid OR not a Branch Admin (and no secret fallback)
+        if (!valid || user?.role !== "BRANCH_ADMIN") {
+            // Token is invalid OR not a Branch Admin
             const response = NextResponse.redirect(new URL("/signin", request.url));
             response.cookies.delete("auth_token");
-            response.cookies.delete("login_secret");
             return response;
         }
     }
 
-    if (token && isAuthPage && !pathname.startsWith("/api/auth") && !pathname.startsWith("/token-login")) {
-        // Redirect to dashboard if token exists and trying to access auth pages
+    // 3. Redirect to dashboard if token exists and trying to access auth pages
+    if (token && isAuthPage && !pathname.startsWith("/api/auth")) {
         return NextResponse.redirect(new URL("/", request.url));
     }
 
@@ -91,4 +66,3 @@ export const config = {
         "/((?!_next/static|_next/image|favicon.ico|images).*)",
     ],
 };
-

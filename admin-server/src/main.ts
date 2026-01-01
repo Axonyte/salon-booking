@@ -8,15 +8,15 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   const isProduction = configService.get<string>('NODE_ENV') === 'production';
-  const branchAdminClientUrl = configService.get<string>('BRANCH_ADMIN_CLIENT_URL');
-  const superAdminClientUrl = configService.get<string>('SUPER_ADMIN_CLIENT_URL');
+  const branchAdminClientUrl = configService.get<string>('BRANCH_ADMIN_CLIENT_URL') || 'http://localhost:3001';
+  const superAdminClientUrl = configService.get<string>('SUPER_ADMIN_CLIENT_URL') || 'http://localhost:3000';
 
   const allowedOrigins = [
     branchAdminClientUrl,
     superAdminClientUrl,
+    // Dev environment origins
     !isProduction && 'http://localhost:3000',
     !isProduction && 'http://localhost:3001',
-    !isProduction && 'http://localhost:3002',
   ].filter(Boolean) as string[];
 
   app.useGlobalPipes(
@@ -33,8 +33,8 @@ async function bootstrap() {
     credentials: true,
   });
 
-  const port = configService.get<number>('PORT') || 3000;
+  const port = configService.get<number>('PORT') || 3002;
   await app.listen(port, '0.0.0.0');
-  console.log(`Application is running on: http://0.0.0.0:${port}`);
+  console.log(`Admin Server is running on: http://0.0.0.0:${port}`);
 }
 bootstrap();

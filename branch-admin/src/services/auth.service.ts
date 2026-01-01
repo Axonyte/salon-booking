@@ -1,4 +1,4 @@
-import { logoutAction, setAuthCookieAction, setSecretCookieAction } from "@/actions/auth.actions";
+import { logoutAction, setAuthCookieAction } from "@/actions/auth.actions";
 import axiosInstance from "@/api/axios";
 
 export interface User {
@@ -46,13 +46,6 @@ class AuthService {
     }
 
     /**
-     * Set secret cookie via Server Action
-     */
-    async setSecretCookie(secret: string): Promise<void> {
-        await setSecretCookieAction(secret);
-    }
-
-    /**
      * Clear authentication cookie via Server Action
      */
     async clearAuthCookie(): Promise<void> {
@@ -60,10 +53,18 @@ class AuthService {
     }
 
     /**
-     * Get current user profile from server
+     * Get current user profile from server (Branch Admin specific)
      */
     async getProfile(): Promise<User> {
-        const response = await axiosInstance.get<User>("/auth/profile");
+        const response = await axiosInstance.get<User>("/auth/branch-admin/profile");
+        return response.data;
+    }
+
+    /**
+     * Validate branch admin token
+     */
+    async validate(): Promise<{ valid: boolean; user: User }> {
+        const response = await axiosInstance.get<{ valid: boolean; user: User }>("/auth/branch-admin/validate");
         return response.data;
     }
 

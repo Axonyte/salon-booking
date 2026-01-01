@@ -1,0 +1,57 @@
+import { IsString, IsNotEmpty, IsEmail, IsOptional, IsNumber, IsArray, IsEnum, IsObject } from 'class-validator';
+
+export class CreateBarberDto {
+    @IsString()
+    @IsNotEmpty()
+    name: string;
+
+    @IsEmail()
+    @IsNotEmpty()
+    email: string;
+
+    @IsString()
+    @IsNotEmpty()
+    password: string;
+
+    @IsString()
+    @IsOptional()
+    phone?: string;
+
+    @IsString()
+    @IsOptional()
+    specialization?: string;
+
+    @IsString()
+    @IsOptional()
+    avatar?: string;
+
+    @IsString()
+    @IsNotEmpty()
+    branchId: string;
+
+    @IsString()
+    @IsOptional()
+    bio?: string;
+
+    @IsNumber()
+    @IsOptional()
+    experience?: number;
+
+    @IsArray()
+    @IsOptional()
+    services?: string[];
+
+    @IsArray()
+    @IsOptional()
+    gallery?: string[];
+
+    @IsObject()
+    @IsOptional()
+    workingHours?: Record<string, any>;
+
+    @IsEnum(['active', 'inactive', 'on_leave'])
+    @IsOptional()
+    status?: string;
+}
+
+export class UpdateBarberDto extends CreateBarberDto { }

@@ -40,11 +40,6 @@ class BranchService {
     async delete(id: string): Promise<void> {
         await axiosInstance.delete(`/branches/${id}`);
     }
-
-    async getBranchAccessUrl(branchId: string): Promise<{ url: string }> {
-        const response = await axiosInstance.post<{ url: string }>(`/auth/generate-branch-access/${branchId}`);
-        return response.data;
-    }
 }
 
 

@@ -1,5 +1,5 @@
 import { IsEmail, IsString, IsNotEmpty, MinLength, IsOptional, IsEnum } from 'class-validator';
-import { UserRole } from '../schemas/user.schema';
+import { AdminRole } from '../../../common/decorators/user-type.decorator';
 
 export class CreateBranchAdminDto {
     @IsEmail()
@@ -19,7 +19,7 @@ export class CreateBranchAdminDto {
     @IsOptional()
     branchId?: string;
 
-    @IsEnum(UserRole)
+    @IsEnum(AdminRole)
     @IsOptional()
-    role?: UserRole;
+    role?: AdminRole;
 }

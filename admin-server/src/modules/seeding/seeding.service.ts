@@ -2,25 +2,32 @@ import { Injectable, Logger } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { BranchesService } from '../branches/branches.service';
 import { ServicesService } from '../services/services.service';
-import { BarbersService } from '../barbers/barbers.service';
-import { CustomersService } from '../customers/customers.service';
 import { BookingsService } from '../bookings/bookings.service';
 import { PaymentsService } from '../payments/payments.service';
-import { UserRole } from '../users/schemas/user.schema';
+import { PackagesService } from '../packages/packages.service';
+import { AdminRole, AdminPermission } from '../../common/decorators/user-type.decorator';
+import { ConfigService } from '@nestjs/config';
+import axios from 'axios';
 
 @Injectable()
 export class SeedingService {
     private readonly logger = new Logger(SeedingService.name);
+    private readonly customerServiceUrl: string;
+    private readonly barberServiceUrl: string;
 
     constructor(
         private readonly usersService: UsersService,
         private readonly branchesService: BranchesService,
         private readonly servicesService: ServicesService,
-        private readonly barbersService: BarbersService,
-        private readonly customersService: CustomersService,
         private readonly bookingsService: BookingsService,
         private readonly paymentsService: PaymentsService,
-    ) { }
+        private readonly packagesService: PackagesService,
+        private readonly configService: ConfigService,
+    ) {
+        const salonServiceUrl = this.configService.get<string>('SALON_SERVICE_URL');
+        this.customerServiceUrl = salonServiceUrl || 'http://localhost:3003';
+        this.barberServiceUrl = salonServiceUrl || 'http://localhost:3003';
+    }
 
     async seed() {
         this.logger.log('🚀 Starting Custom Seeding Process...');
@@ -33,7 +40,8 @@ export class SeedingService {
             name: 'Super Admin',
             email: 'superadmin@salon.com',
             password: 'password123',
-            role: UserRole.SUPER_ADMIN,
+            role: AdminRole.SUPER_ADMIN,
+            permissions: Object.values(AdminPermission),
         });
         this.logger.log('✅ Super Admin created.');
 
@@ -82,7 +90,7 @@ export class SeedingService {
             },
         ];
 
-        // 4. Create Customers
+        // 4. Create Customers via customer-service
         const customersData = [
             { name: 'Customer One', email: 'customer1@salon.com', password: 'password123', phone: '555-0001' },
             { name: 'Customer Two', email: 'customer2@salon.com', password: 'password123', phone: '555-0002' },
@@ -90,9 +98,13 @@ export class SeedingService {
 
         const customers: any[] = [];
         for (const cData of customersData) {
-            const customer = await this.customersService.create(cData);
-            customers.push(customer);
-            this.logger.log(`✅ Customer "${cData.name}" created.`);
+            try {
+                const response = await axios.post(`${this.customerServiceUrl}/customers`, cData);
+                customers.push(response.data);
+                this.logger.log(`✅ Customer "${cData.name}" created via customer-service.`);
+            } catch (error) {
+                this.logger.warn(`⚠️ Could not create customer "${cData.name}" - customer-service may not be running.`);
+            }
         }
 
         let barberIdx = 1;
@@ -106,72 +118,76 @@ export class SeedingService {
                 name: `Admin ${i + 1}`,
                 email: `admin${i + 1}@salon.com`,
                 password: 'password123',
-                role: UserRole.BRANCH_ADMIN,
+                role: AdminRole.BRANCH_ADMIN,
                 branchId: branchId
             });
             this.logger.log(`✅ Admin ${i + 1} for ${branch.name} created.`);
 
-            // Create 2 Barbers per branch
+            // Create 2 Barbers per branch via barber-service
             const branchBarbers: any[] = [];
             for (let j = 0; j < 2; j++) {
                 const bName = `Barber ${barberIdx}`;
                 const bEmail = `barber${barberIdx}@salon.com`;
-                const barber = await this.barbersService.create({
-                    name: bName,
-                    email: bEmail,
-                    password: 'password123',
-                    phone: `555-900${barberIdx}`,
-                    branchId: branchId,
-                    specialization: 'Master Barber',
-                    services: globalServices.map(s => s._id.toString()),
-                    status: 'active'
-                });
-                branchBarbers.push(barber);
-                this.logger.log(`✅ Barber ${barberIdx} created at ${branch.name}.`);
+                try {
+                    const response = await axios.post(`${this.barberServiceUrl}/barbers`, {
+                        name: bName,
+                        email: bEmail,
+                        password: 'password123',
+                        phone: `555-900${barberIdx}`,
+                        branchId: branchId,
+                        specialization: 'Master Barber',
+                        services: globalServices.map(s => s._id.toString()),
+                        status: 'active'
+                    });
+                    branchBarbers.push(response.data);
+                    this.logger.log(`✅ Barber ${barberIdx} created at ${branch.name} via barber-service.`);
+                } catch (error) {
+                    this.logger.warn(`⚠️ Could not create barber ${barberIdx} - barber-service may not be running.`);
+                }
                 barberIdx++;
             }
 
-            // Create Bookings: each customer gets one booking in this branch
-            for (let k = 0; k < customers.length; k++) {
-                const customer = customers[k];
-                const barber = branchBarbers[k % 2]; // Give Customer 1 to Barber 1, Customer 2 to Barber 2
-                const service = globalServices[0];
+            // Create Bookings if customers and barbers exist
+            if (customers.length > 0 && branchBarbers.length > 0) {
+                for (let k = 0; k < customers.length; k++) {
+                    const customer = customers[k];
+                    const barber = branchBarbers[k % 2];
+                    const service = globalServices[0];
 
-                const bookingDate = new Date();
-                bookingDate.setDate(bookingDate.getDate() + 1); // Tomorrow
-                bookingDate.setHours(0, 0, 0, 0);
+                    const bookingDate = new Date();
+                    bookingDate.setDate(bookingDate.getDate() + 1);
+                    bookingDate.setHours(0, 0, 0, 0);
 
-                const booking = await this.bookingsService.create({
-                    customer_id: (customer as any)._id,
-                    branch_id: branchId,
-                    barber_id: (barber as any)._id,
-                    services: [{
-                        service_id: (service as any)._id,
-                        name: service.name,
-                        price: service.price,
-                        duration_minutes: 30
-                    }],
-                    booking_date: bookingDate,
-                    start_time: k === 0 ? '10:00 AM' : '11:00 AM',
-                    end_time: k === 0 ? '10:30 AM' : '11:30 AM',
-                    total_duration: 30,
-                    booking_status: 'confirmed',
-                    notes: `Seeded booking for ${customer.name} at ${branch.name}`
-                });
+                    const booking = await this.bookingsService.create({
+                        customer_id: customer._id.toString(),
+                        branch_id: branchId.toString(),
+                        barber_id: barber._id.toString(),
+                        services: [{
+                            service_id: (service as any)._id.toString(),
+                            name: service.name,
+                            price: service.price,
+                            duration_minutes: 30
+                        }],
+                        booking_date: bookingDate.toISOString(),
+                        start_time: k === 0 ? '10:00 AM' : '11:00 AM',
+                        end_time: k === 0 ? '10:30 AM' : '11:30 AM',
+                        total_duration: 30,
+                        notes: `Seeded booking for ${customer.name} at ${branch.name}`
+                    });
 
-                // Create Payment
-                const payment = await this.paymentsService.create({
-                    booking_id: booking._id,
-                    customer_id: booking.customer_id,
-                    amount: service.price,
-                    status: 'completed',
-                    method: 'cash',
-                    notes: 'Seeded payment'
-                });
+                    const payment = await this.paymentsService.create({
+                        booking_id: booking._id,
+                        customer_id: booking.customer_id,
+                        amount: service.price,
+                        status: 'completed',
+                        method: 'cash',
+                        notes: 'Seeded payment'
+                    });
 
-                // Link payment to booking
-                await this.bookingsService.bookingsRepository.update({ _id: booking._id.toString() }, { payment_id: payment._id });
-                this.logger.log(`✅ Booking created for ${customer.name} at ${branch.name}.`);
+                    // Link payment via side-effect or separate process if needed, but do not update booking directly with payment_id
+                    // await this.bookingsService.update(booking._id.toString(), { payment_id: payment._id });
+                    this.logger.log(`✅ Booking created for ${customer.name} at ${branch.name}.`);
+                }
             }
         }
 
@@ -179,15 +195,31 @@ export class SeedingService {
     }
 
     async clearDatabase() {
-        this.logger.log('🧹 Clearing all database collections...');
+        this.logger.log('🧹 Clearing local database collections...');
 
+        if (this.packagesService) {
+            await this.packagesService.deleteAll();
+        }
         await this.paymentsService.deleteAll();
         await this.bookingsService.deleteAll();
-        await this.barbersService.deleteAll();
-        await this.customersService.deleteAll();
         await this.servicesService.deleteAll();
         await this.branchesService.deleteAll();
         await this.usersService.deleteAll();
+
+        // Clear remote services
+        try {
+            await axios.delete(`${this.customerServiceUrl}/customers`);
+            this.logger.log('✅ Customer-service data cleared.');
+        } catch (error) {
+            this.logger.warn('⚠️ Could not clear customer-service data.');
+        }
+
+        try {
+            await axios.delete(`${this.barberServiceUrl}/barbers`);
+            this.logger.log('✅ Barber-service data cleared.');
+        } catch (error) {
+            this.logger.warn('⚠️ Could not clear barber-service data.');
+        }
 
         this.logger.log('✅ Database cleared successfully.');
     }
