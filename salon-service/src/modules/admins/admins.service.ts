@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { AdminsRepository } from './repositories/admins.repository';
-import { Admin } from './schemas/admin.schema';
+import { Admin, AdminPermission } from './schemas/admin.schema';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -50,5 +50,9 @@ export class AdminsService {
 
     async deleteAll(): Promise<void> {
         await this.adminsRepository.deleteMany({});
+    }
+
+    async getPermissions(): Promise<string[]> {
+        return Object.values(AdminPermission);
     }
 }

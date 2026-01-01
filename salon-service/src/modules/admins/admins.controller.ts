@@ -1,6 +1,7 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, BadRequestException } from '@nestjs/common';
 import { AdminsService } from './admins.service';
 import { Admin } from './schemas/admin.schema';
+import { Types } from 'mongoose';
 
 @Controller('admins')
 export class AdminsController {
@@ -27,8 +28,16 @@ export class AdminsController {
         return this.adminsService.findByEmail(email);
     }
 
+    @Get('permissions')
+    async getPermissions(): Promise<string[]> {
+        return this.adminsService.getPermissions();
+    }
+
     @Get(':id')
     async findById(@Param('id') id: string): Promise<Admin> {
+        if (!Types.ObjectId.isValid(id)) {
+            throw new BadRequestException('Invalid ID format');
+        }
         return this.adminsService.findById(id);
     }
 
@@ -37,11 +46,17 @@ export class AdminsController {
         @Param('id') id: string,
         @Body() updateAdminDto: any,
     ): Promise<Admin> {
+        if (!Types.ObjectId.isValid(id)) {
+            throw new BadRequestException('Invalid ID format');
+        }
         return this.adminsService.update(id, updateAdminDto);
     }
 
     @Delete(':id')
     async delete(@Param('id') id: string): Promise<void> {
+        if (!Types.ObjectId.isValid(id)) {
+            throw new BadRequestException('Invalid ID format');
+        }
         return this.adminsService.delete(id);
     }
 

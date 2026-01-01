@@ -1,5 +1,5 @@
 import { HttpService } from '@nestjs/axios';
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, HttpException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { lastValueFrom } from 'rxjs';
 
@@ -96,8 +96,14 @@ export abstract class BaseProxyService {
     protected handleError(error: any) {
         console.error('Proxy Error:', error.message, error.response?.data);
         if (error.response) {
-            // Forward the error from salon-service
-            throw new InternalServerErrorException(error.response.data || 'Error from salon-service');
+            const statusCode = error.response.status || 500;
+            const errorData = error.response.data || 'Error from salon-service';
+
+            // Re-throw with original status
+            throw new HttpException(
+                errorData,
+                statusCode
+            );
         }
         throw new InternalServerErrorException('Salon service unavailable: ' + error.message);
     }
