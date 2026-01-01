@@ -25,7 +25,7 @@ export class SuperAdminBarbersController {
     }
 
     @Get(':id')
-    @SuperAdminAccess({ permission: 'barber_view' })
+    @SuperAdminAccess({ permission: 'barbers' })
     async findOne(@Param('id') id: string) {
         return this.barbersService.findById(id);
     }

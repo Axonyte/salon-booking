@@ -7,10 +7,12 @@ import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { useAddService } from "@/hooks/api/useServiceQueries";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 
 export default function AddService() {
     const router = useRouter();
+    const params = useParams();
+    const branchId = params?.id as string;
     const { mutate: createService, isPending } = useAddService();
 
     const [formData, setFormData] = useState({
@@ -25,9 +27,11 @@ export default function AddService() {
         const payload = {
             ...formData,
             price: parseFloat(formData.price),
+            branchId,
+            isGlobal: false,
         };
         createService(payload, {
-            onSuccess: () => router.push("/services")
+            onSuccess: () => router.push(`/branch/${branchId}/services`)
         });
     };
 
@@ -93,7 +97,7 @@ export default function AddService() {
 
             <div className="flex justify-end gap-3">
                 <Link
-                    href="/services"
+                    href={`/branch/${branchId}/services`}
                     className="px-6 py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 font-medium"
                 >
                     Cancel

@@ -54,6 +54,14 @@ export class BarbersController {
         return this.barbersService.delete(id);
     }
 
+    @Post(':id/reset-password')
+    async resetPassword(
+        @Param('id') id: string,
+        @Body('password') password: string,
+    ): Promise<Barber> {
+        return this.barbersService.update(id, { password });
+    }
+
     @Delete()
     async deleteAll(): Promise<void> {
         return this.barbersService.deleteAll();

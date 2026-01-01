@@ -4,9 +4,11 @@ export type NavItem = {
     name: string;
     icon: React.ReactNode;
     path?: string;
+    exact?: boolean;
     subItems?: {
         name: string;
         path: string;
+        exact?: boolean;
         pro?: boolean;
         new?: boolean;
         permission?: string;

@@ -25,7 +25,7 @@ export class SuperAdminServicesController {
     }
 
     @Get(':id')
-    @SuperAdminAccess({ permission: 'service_view' })
+    @SuperAdminAccess({ permission: 'services' })
     async findOne(@Param('id') id: string) {
         return this.servicesService.findById(id);
     }
@@ -37,7 +37,7 @@ export class SuperAdminServicesController {
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'service_management' })
+    @SuperAdminAccess({ permission: 'services' })
     async remove(@Param('id') id: string) {
         return this.servicesService.delete(id);
     }

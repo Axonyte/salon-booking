@@ -112,7 +112,7 @@ export class DashboardService {
                 path: 'booking_id',
                 match: { branch_id: bid }
             } as any),
-            this.barberModel.countDocuments({ branch_id: branchId }),
+            this.barberModel.countDocuments({ branch_id: bid }),
             this.bookingModel.distinct('customer_id', { branch_id: bid } as any),
             this.bookingModel.aggregate([
                 {
@@ -146,8 +146,10 @@ export class DashboardService {
                 { $limit: 6 }
             ]),
             this.bookingModel.find({ branch_id: bid } as any)
-                .sort({ createdAt: -1 })
+                .sort({ booking_date: -1 })
                 .limit(5)
+                .populate('customer_id', 'full_name')
+                .populate('barber_id', 'name')
                 .exec()
         ]);
 
@@ -166,14 +168,15 @@ export class DashboardService {
             },
             charts: {
                 bookingTrends: trends,
-                barberPerformance: barberStats.map(s => s.count)
+                barberActivity: barberStats.map(s => s.count)
             },
-            recentActivity: recentBookings.map(b => ({
-                id: b._id,
-                type: 'booking',
-                title: 'Branch Booking',
-                description: `Booking for ${b.services?.[0]?.name || 'Service'}`,
+            activity: recentBookings.map(b => ({
+                id: (b as any).id || b._id,
+                customer: (b.customer_id as any)?.full_name || 'Guest',
+                barber: (b.barber_id as any)?.name || 'N/A',
+                service: b.services?.[0]?.name || 'Multiple',
                 time: b.booking_date,
+                start_time: (b as any).start_time,
                 status: b.booking_status
             }))
         };

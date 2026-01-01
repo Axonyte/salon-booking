@@ -141,7 +141,7 @@ export default function BarberProfile() {
                                 </div>
                                 <div>
                                     <p className="text-sm font-bold text-gray-800 dark:text-white">Daily Schedule</p>
-                                    <p className="text-xs text-gray-500">{barber.workingHours.start} - {barber.workingHours.end}</p>
+                                    <p className="text-xs text-gray-500">{barber.workingHours?.start || "09:00 AM"} - {barber.workingHours?.end || "09:00 PM"}</p>
                                 </div>
                             </div>
                         </ComponentCard>

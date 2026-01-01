@@ -15,9 +15,12 @@ import { useServices, useDeleteService } from "@/hooks/api/useServiceQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import { Modal } from "@/components/ui/modal";
 import Button from "@/components/ui/button/Button";
+import { useParams } from "next/navigation";
 
 export default function ServiceList() {
-    const { data: services, isLoading, isError } = useServices();
+    const params = useParams();
+    const branchId = params?.id as string;
+    const { data: services, isLoading, isError } = useServices(branchId);
     const { mutate: deleteService } = useDeleteService();
     const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
     const [serviceToDelete, setServiceToDelete] = React.useState<string | null>(null);
@@ -60,7 +63,7 @@ export default function ServiceList() {
                 </div>
                 <div className="flex gap-3">
                     <Link
-                        href="/services/add"
+                        href={`/branch/${branchId}/services/add`}
                         className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-colors"
                     >
                         <PlusIcon />
@@ -107,7 +110,7 @@ export default function ServiceList() {
                                 <TableCell className="py-4 px-4 text-end">
                                     <div className="flex justify-end gap-2">
                                         <Link
-                                            href={`/services/edit/${service.id}`}
+                                            href={`/branch/${branchId}/services/edit/${service.id}`}
                                             className={`p-2 text-gray-400 hover:text-brand-500 transition-colors ${service.isGlobal ? "pointer-events-none opacity-30" : ""}`}
                                         >
                                             <PencilIcon className="w-5 h-5" />

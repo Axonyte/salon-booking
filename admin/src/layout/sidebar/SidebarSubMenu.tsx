@@ -6,12 +6,14 @@ interface SidebarSubMenuProps {
     subItems: {
         name: string;
         path: string;
+        exact?: boolean;
         pro?: boolean;
         new?: boolean;
+        icon?: React.ReactNode;
     }[];
     isOpen: boolean;
     height: number;
-    isActive: (path: string) => boolean;
+    isActive: (path: string, exact?: boolean) => boolean;
     onRef: (el: HTMLDivElement | null) => void;
 }
 
@@ -35,18 +37,23 @@ const SidebarSubMenu: React.FC<SidebarSubMenuProps> = ({
                     <li key={subItem.name}>
                         <Link
                             href={subItem.path}
-                            className={`menu-dropdown-item ${isActive(subItem.path)
-                                    ? "menu-dropdown-item-active"
-                                    : "menu-dropdown-item-inactive"
+                            className={`menu-dropdown-item ${isActive(subItem.path, subItem.exact)
+                                ? "menu-dropdown-item-active"
+                                : "menu-dropdown-item-inactive"
                                 }`}
                         >
+                            {subItem.icon && (
+                                <span className="mr-2">
+                                    {subItem.icon}
+                                </span>
+                            )}
                             {subItem.name}
                             <span className="flex items-center gap-1 ml-auto">
                                 {subItem.new && (
                                     <span
-                                        className={`ml-auto ${isActive(subItem.path)
-                                                ? "menu-dropdown-badge-active"
-                                                : "menu-dropdown-badge-inactive"
+                                        className={`ml-auto ${isActive(subItem.path, subItem.exact)
+                                            ? "menu-dropdown-badge-active"
+                                            : "menu-dropdown-badge-inactive"
                                             } menu-dropdown-badge `}
                                     >
                                         new
@@ -54,9 +61,9 @@ const SidebarSubMenu: React.FC<SidebarSubMenuProps> = ({
                                 )}
                                 {subItem.pro && (
                                     <span
-                                        className={`ml-auto ${isActive(subItem.path)
-                                                ? "menu-dropdown-badge-active"
-                                                : "menu-dropdown-badge-inactive"
+                                        className={`ml-auto ${isActive(subItem.path, subItem.exact)
+                                            ? "menu-dropdown-badge-active"
+                                            : "menu-dropdown-badge-inactive"
                                             } menu-dropdown-badge `}
                                     >
                                         pro

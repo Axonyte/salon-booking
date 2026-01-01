@@ -25,7 +25,7 @@ export class SuperAdminBookingsController {
     }
 
     @Get(':id')
-    @SuperAdminAccess({ permission: 'booking_view' })
+    @SuperAdminAccess({ permission: 'bookings' })
     async findOne(@Param('id') id: string) {
         return this.bookingsService.findBookingById(id);
     }
@@ -49,7 +49,7 @@ export class SuperAdminBookingsController {
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'booking_management' })
+    @SuperAdminAccess({ permission: 'bookings' })
     async remove(@Param('id') id: string) {
         return this.bookingsService.delete(id);
     }

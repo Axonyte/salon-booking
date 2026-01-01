@@ -4,10 +4,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { serviceApi, CreateServiceDto } from "@/services/service.api";
 import { toast } from "react-hot-toast";
 
-export const useServices = () => {
+export const useServices = (branchId?: string) => {
     return useQuery({
-        queryKey: ["services"],
-        queryFn: () => serviceApi.getAll(),
+        queryKey: ["services", branchId],
+        queryFn: () => serviceApi.getAll(branchId),
     });
 };
 

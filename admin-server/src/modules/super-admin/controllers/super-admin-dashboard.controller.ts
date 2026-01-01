@@ -20,7 +20,7 @@ export class SuperAdminDashboardController {
     }
 
     @Get('branch/:branchId')
-    @SuperAdminAccess({ permission: 'reports_view' })
+    @SuperAdminAccess({ permission: 'reports' })
     @HttpCode(HttpStatus.OK)
     async getBranchDashboard(@Param('branchId') branchId: string) {
         return this.dashboardService.getBranchAdminDashboard(branchId);

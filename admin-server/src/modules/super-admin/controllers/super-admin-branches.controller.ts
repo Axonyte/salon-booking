@@ -25,7 +25,7 @@ export class SuperAdminBranchesController {
     }
 
     @Get(':id')
-    @SuperAdminAccess({ permission: 'branch_view' })
+    @SuperAdminAccess({ permission: 'branches' })
     async findOne(@Param('id') id: string) {
         return this.branchesService.findById(id);
     }
@@ -36,8 +36,14 @@ export class SuperAdminBranchesController {
         return this.branchesService.updateBranch(id, updateBranchDto);
     }
 
+    @Patch(':id/operational')
+    @SuperAdminAccess({ permission: 'branches' })
+    async updateOperational(@Param('id') id: string, @Body() updateOperationalDto: any) {
+        return this.branchesService.updateBranch(id, updateOperationalDto);
+    }
+
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'branches' })
     async remove(@Param('id') id: string) {
         return this.branchesService.removeBranch(id);
     }

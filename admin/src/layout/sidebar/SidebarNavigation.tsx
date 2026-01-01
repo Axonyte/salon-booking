@@ -26,7 +26,11 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
     const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
     const isActive = useCallback(
-        (path: string) => path === pathname || (pathname.startsWith(path) && path !== "/"),
+        (path: string, exact?: boolean) => {
+            if (path === pathname) return true;
+            if (path === "/" || exact) return path === pathname;
+            return pathname.startsWith(path + "/");
+        },
         [pathname]
     );
 
@@ -44,7 +48,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
             items.forEach((nav, index) => {
                 if (nav.subItems) {
                     nav.subItems.forEach((subItem) => {
-                        if (isActive(subItem.path)) {
+                        if (isActive(subItem.path, subItem.exact)) {
                             setOpenSubmenu({ type: menuType as any, index });
                             submenuMatched = true;
                         }
@@ -100,7 +104,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
                         <li key={nav.name}>
                             <SidebarItem
                                 nav={nav}
-                                isActive={nav.path ? isActive(nav.path) : false}
+                                isActive={nav.path ? isActive(nav.path, nav.exact) : false}
                                 isOpen={openSubmenu?.type === type && openSubmenu?.index === index}
                                 onToggle={() => handleToggle(index, type)}
                             />
@@ -141,30 +145,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
                                 </button>
                             </div>
 
-                            {/* Directly render filtered branch sub-items as main items */}
-                            <div>
-                                <h2 className={`mb-4 text-xs uppercase flex leading-[20px] text-gray-400 font-bold tracking-widest ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
-                                    }`}>
-                                    {isExpanded || isHovered || isMobileOpen ? "Branch Management" : <HorizontaLDots />}
-                                </h2>
-                                <ul className="flex flex-col gap-2">
-                                    {branchNavItems[0]?.subItems
-                                        ?.filter(sub => !sub.permission || user?.permissions?.includes(sub.permission))
-                                        .map((subItem) => (
-                                            <li key={subItem.name}>
-                                                <SidebarItem
-                                                    nav={{
-                                                        name: subItem.name,
-                                                        icon: subItem.icon || <Building2 size={20} />,
-                                                        path: subItem.path
-                                                    }}
-                                                    isActive={isActive(subItem.path)}
-                                                    isOpen={false}
-                                                />
-                                            </li>
-                                        ))}
-                                </ul>
-                            </div>
+                            {renderSection(branchNavItems, "branch", selectedBranch.name)}
                         </>
                     ) : (
                         renderSection(navItems, "main", "Main Menu")

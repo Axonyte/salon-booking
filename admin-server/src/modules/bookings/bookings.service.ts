@@ -64,17 +64,17 @@ export class BookingsService extends BaseProxyService {
 
         // Build update payload with all required fields cleaned
         const updatePayload = {
-            customer_id: booking.customer_id?._id || booking.customer_id,
-            branch_id: booking.branch_id?._id || booking.branch_id,
+            customer_id: booking.customer_id?.id || booking.customer_id,
+            branch_id: booking.branch_id?.id || booking.branch_id,
             barber_id: newBarberId,
             services: (booking.services || []).map(s => ({
-                service_id: s.service_id?._id || s.service_id,
+                service_id: s.service_id?.id || s.service_id,
                 name: s.name,
                 price: s.price,
                 duration_minutes: s.duration_minutes
             })),
             packages: (booking.packages || []).map(p => ({
-                package_id: p.package_id?._id || p.package_id,
+                package_id: p.package_id?.id || p.package_id,
                 name: p.name,
                 price: p.price,
                 duration_minutes: p.duration_minutes

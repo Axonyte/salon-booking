@@ -12,8 +12,9 @@ import { useRouter, useParams } from "next/navigation";
 export default function EditService() {
     const router = useRouter();
     const params = useParams();
-    const id = params?.serviceId as string;
-    const { data: service, isLoading, isError } = useService(id as string);
+    const branchId = params?.id as string;
+    const serviceId = params?.serviceId as string;
+    const { data: service, isLoading, isError } = useService(serviceId);
     const { mutate: updateService, isPending } = useUpdateService();
 
     const [formData, setFormData] = useState({
@@ -64,8 +65,8 @@ export default function EditService() {
             price: parseFloat(formData.price),
             duration: formData.duration,
         };
-        updateService({ id: id as string, data: payload }, {
-            onSuccess: () => router.push("/services")
+        updateService({ id: serviceId, data: payload }, {
+            onSuccess: () => router.push(`/branch/${branchId}/services`)
         });
     };
 
@@ -131,7 +132,7 @@ export default function EditService() {
 
             <div className="flex justify-end gap-3">
                 <Link
-                    href="/services"
+                    href={`/branch/${branchId}/services`}
                     className="px-6 py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 font-medium"
                 >
                     Cancel
