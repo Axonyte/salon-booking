@@ -1,24 +1,23 @@
+import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
-import { PaymentsRepository } from './repositories/payments.repository';
-import { CreatePaymentDto } from './dto/create-payment.dto';
+import { ConfigService } from '@nestjs/config';
+import { BaseProxyService } from '../../common/services/base-proxy.service';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable()
-export class PaymentsService {
-    constructor(public readonly paymentsRepository: PaymentsRepository) { }
-
-    async create(createPaymentDto: any) {
-        return this.paymentsRepository.create(createPaymentDto);
+export class PaymentsService extends BaseProxyService {
+    constructor(
+        protected readonly httpService: HttpService,
+        protected readonly configService: ConfigService,
+    ) {
+        super(httpService, configService, 'payments');
     }
 
-    async findAll() {
-        return this.paymentsRepository.findAll();
+    async updatePaymentStatus(id: string, status: string): Promise<any> {
+        return this.update(`${id}/status`, { status });
     }
 
-    async findOne(id: string) {
-        return this.paymentsRepository.findById(id);
-    }
-
-    async deleteAll() {
-        return this.paymentsRepository.deleteMany({});
+    async deleteAllPayments(): Promise<void> {
+        await lastValueFrom(this.httpService.delete(`${this.fullUrl}`));
     }
 }

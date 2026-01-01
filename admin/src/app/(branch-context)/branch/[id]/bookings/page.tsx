@@ -1,0 +1,230 @@
+"use client";
+import React from "react";
+
+import Badge from "@/components/ui/badge/Badge";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import { useBookings } from "@/hooks/api/useBookingQueries";
+import { useBarbers } from "@/hooks/api/useBarberQueries";
+import { useServices } from "@/hooks/api/useServiceQueries";
+import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
+
+export default function BookingsHistory() {
+    const { data: bookings, isLoading, isError } = useBookings();
+    const { data: barbers } = useBarbers();
+    const { data: services } = useServices();
+
+    const [statusFilter, setStatusFilter] = React.useState("All Status");
+    const [barberFilter, setBarberFilter] = React.useState("All Barbers");
+    const [serviceFilter, setServiceFilter] = React.useState("All Services");
+    const [startDate, setStartDate] = React.useState("");
+    const [endDate, setEndDate] = React.useState("");
+
+    const filteredBookings = React.useMemo(() => {
+        if (!bookings) return [];
+        return bookings.filter((booking: any) => {
+            const matchesStatus = statusFilter === "All Status" || booking.status === statusFilter;
+            const matchesBarber = barberFilter === "All Barbers" || booking.barber === barberFilter;
+            const matchesService = serviceFilter === "All Services" || booking.service === serviceFilter;
+
+            const bookingDate = new Date(booking.date);
+            const matchesStartDate = !startDate || bookingDate >= new Date(startDate);
+            const matchesEndDate = !endDate || bookingDate <= new Date(endDate);
+
+            return matchesStatus && matchesBarber && matchesService && matchesStartDate && matchesEndDate;
+        });
+    }, [bookings, statusFilter, barberFilter, serviceFilter, startDate, endDate]);
+
+    const resetFilters = () => {
+        setStatusFilter("All Status");
+        setBarberFilter("All Barbers");
+        setServiceFilter("All Services");
+        setStartDate("");
+        setEndDate("");
+    };
+
+    if (isLoading) {
+        return (
+            <div className="space-y-6">
+                <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
+                <TableSkeleton rows={5} cols={7} />
+            </div>
+        );
+    }
+
+    if (isError) {
+        return <div className="p-10 text-center text-red-500">Error loading bookings. Please try again.</div>;
+    }
+
+    return (
+        <div className="space-y-6 max-w-7xl mx-auto pb-10">
+            <div className="flex items-center justify-between">
+                <div>
+                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Booking History</h2>
+                    <p className="text-sm text-gray-500 mt-1">View and filter past appointments</p>
+                </div>
+                <button
+                    onClick={resetFilters}
+                    className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
+                >
+                    Clear All Filters
+                </button>
+            </div>
+
+            {/* Filters Section */}
+            <div className="p-6 border border-gray-200 rounded-2xl bg-white dark:bg-white/5 dark:border-gray-800 shadow-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    {/* Status */}
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Status</label>
+                        <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
+                        >
+                            <option>All Status</option>
+                            <option>Soon</option>
+                            <option>Ongoing</option>
+                            <option>Completed</option>
+                            <option>Cancelled</option>
+                        </select>
+                    </div>
+
+                    {/* Barber */}
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Barber</label>
+                        <select
+                            value={barberFilter}
+                            onChange={(e) => setBarberFilter(e.target.value)}
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
+                        >
+                            <option>All Barbers</option>
+                            {barbers?.map((b: any) => (
+                                <option key={b.id} value={b.name}>{b.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Service */}
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Service Type</label>
+                        <select
+                            value={serviceFilter}
+                            onChange={(e) => setServiceFilter(e.target.value)}
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
+                        >
+                            <option>All Services</option>
+                            {services?.map((s: any) => (
+                                <option key={s.id} value={s.name}>{s.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* From Date */}
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">From Date</label>
+                        <input
+                            type="date"
+                            value={startDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 transition-all"
+                        />
+                    </div>
+
+                    {/* To Date */}
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">To Date</label>
+                        <input
+                            type="date"
+                            value={endDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 transition-all"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            {/* Bookings Table */}
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] shadow-sm">
+                <Table>
+                    <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
+                        <TableRow>
+                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
+                                Booking ID
+                            </TableCell>
+                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
+                                Customer
+                            </TableCell>
+                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
+                                Service & Barber
+                            </TableCell>
+                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
+                                Date & Time
+                            </TableCell>
+                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
+                                Amount
+                            </TableCell>
+                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
+                                Status
+                            </TableCell>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
+                        {filteredBookings.map((booking: any) => (
+                            <TableRow key={booking.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
+                                <TableCell className="py-4 px-6">
+                                    <span className="text-sm font-bold text-gray-800 dark:text-white group-hover:text-brand-500 transition-colors uppercase">{booking.id}</span>
+                                </TableCell>
+                                <TableCell className="py-4 px-6">
+                                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{booking.customer}</span>
+                                </TableCell>
+                                <TableCell className="py-4 px-6">
+                                    <div className="flex flex-col">
+                                        <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.service}</span>
+                                        <span className="text-xs text-brand-500 font-medium">with {booking.barber}</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="py-4 px-6">
+                                    <div className="flex flex-col text-sm">
+                                        <span className="text-gray-800 dark:text-white font-medium">{booking.date}</span>
+                                        <span className="text-gray-500 text-xs font-normal">{booking.startTime} - {booking.endTime}</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="py-4 px-6">
+                                    <span className="text-sm font-bold text-gray-900 dark:text-white">{booking.price}</span>
+                                </TableCell>
+                                <TableCell className="py-4 px-6">
+                                    <Badge color={
+                                        booking.status === "Completed" ? "success" :
+                                            booking.status === "Ongoing" ? "primary" :
+                                                booking.status === "Cancelled" ? "error" : "warning"
+                                    }>
+                                        {booking.status}
+                                    </Badge>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                        {filteredBookings.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={6} className="py-16 text-center">
+                                    <div className="flex flex-col items-center gap-2">
+                                        <div className="w-12 h-12 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center text-gray-400">
+                                            <span className="text-xl">!</span>
+                                        </div>
+                                        <p className="text-gray-500 font-medium">No bookings found</p>
+                                        <p className="text-gray-400 text-xs">Try adjusting your filters or clearing them all.</p>
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
+        </div>
+    );
+}

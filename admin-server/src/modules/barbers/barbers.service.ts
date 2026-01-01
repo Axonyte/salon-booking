@@ -1,72 +1,28 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { BarbersRepository } from './repositories/barbers.repository';
-import { Barber } from './schemas/barber.schema';
-import { hashPassword } from '../utils/password.util';
+import { Injectable } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
+import { ConfigService } from '@nestjs/config';
+import { BaseProxyService } from '../../common/services/base-proxy.service';
 
 @Injectable()
-export class BarbersService {
+export class BarbersService extends BaseProxyService {
     constructor(
-        private readonly barbersRepository: BarbersRepository,
-    ) { }
+        httpService: HttpService,
+        configService: ConfigService,
+    ) {
+        super(httpService, configService, 'barbers');
+    }
 
-    async create(barberData: any): Promise<Barber> {
-        // 1. Hash the password for independent authentication
-        if (barberData.password) {
-            barberData.password = await hashPassword(barberData.password);
+    async findAllByBranch(branchId?: string): Promise<any[]> {
+        const params = branchId ? { branchId } : {};
+        return this.findAll(params);
+    }
+
+    async resetPassword(id: string, password: string): Promise<any> {
+        try {
+            const response = await this.httpService.post(`${this.fullUrl}/${id}/reset-password`, { password }).toPromise();
+            return response?.data;
+        } catch (error) {
+            this.handleError(error);
         }
-
-        // 2. Create Barber profile with all UI fields
-        return this.barbersRepository.create(barberData);
-    }
-
-    async findAll(): Promise<Barber[]> {
-        return this.barbersRepository.findAll();
-    }
-
-    async findByBranch(branchId: string): Promise<Barber[]> {
-        return this.barbersRepository.find({ branchId });
-    }
-
-    async findById(id: string): Promise<Barber | null> {
-        return this.barbersRepository.findById(id);
-    }
-
-    async findByEmail(email: string): Promise<Barber | null> {
-        return this.barbersRepository.findOne({ email });
-    }
-
-    async findOne(id: string, branchId: string): Promise<Barber> {
-        const barber = await this.barbersRepository.findOne({ _id: id, branchId });
-        if (!barber) {
-            throw new NotFoundException('Barber not found in this branch');
-        }
-        return barber;
-    }
-
-    async update(id: string, branchId: string, updateData: any): Promise<Barber> {
-        // Hash password if provided
-        if (updateData.password) {
-            updateData.password = await hashPassword(updateData.password);
-        }
-
-        const barber = await this.barbersRepository.update(
-            { _id: id, branchId },
-            updateData
-        );
-        if (!barber) {
-            throw new NotFoundException('Barber not found in this branch');
-        }
-        return barber;
-    }
-
-    async delete(id: string, branchId: string): Promise<void> {
-        const result = await this.barbersRepository.delete({ _id: id, branchId });
-        if (result.deletedCount === 0) {
-            throw new NotFoundException('Barber not found in this branch');
-        }
-    }
-
-    async deleteAll(): Promise<void> {
-        await this.barbersRepository.deleteMany({});
     }
 }

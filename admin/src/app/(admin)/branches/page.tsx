@@ -7,10 +7,8 @@ import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Link from "next/link";
-import { MapPin, Phone, Mail, ArrowRight, Plus, ExternalLink } from "lucide-react";
+import { MapPin, Phone, Mail, ArrowRight, Plus } from "lucide-react";
 import { useBranches, useCreateBranch } from "@/hooks/useBranches";
-import toast from "react-hot-toast";
-import { branchService } from "@/services/branch.service";
 
 
 export default function BranchesPage() {
@@ -37,24 +35,6 @@ export default function BranchesPage() {
         setAddress("");
         setPhone("");
         setEmail("");
-    };
-
-    const handleConnectToDashboard = async (e: React.MouseEvent, branchId: string) => {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const toastId = toast.loading("Connecting to branch dashboard...");
-        try {
-            const { url } = await branchService.getBranchAccessUrl(branchId);
-            const width = 1200;
-            const height = 800;
-            const left = (window.screen.width - width) / 2;
-            const top = (window.screen.height - height) / 2;
-            window.open(url, `BranchAdminPanel_${branchId}`, `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=yes`);
-            toast.success("Connection established!", { id: toastId });
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to connect to dashboard", { id: toastId });
-        }
     };
 
 
@@ -93,8 +73,8 @@ export default function BranchesPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {branches.map((branch) => (
                         <Link
-                            key={branch.id || (branch as any)._id}
-                            href={`/branches/${branch.id || (branch as any)._id}`}
+                            key={branch.id}
+                            href={`/branches/${branch.id}`}
                             className="group relative overflow-hidden rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm hover:shadow-xl hover:shadow-brand-500/10 transition-all duration-300 hover:-translate-y-1"
                         >
                             <div className="absolute top-0 right-0 w-32 h-32 bg-brand-500/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
@@ -128,16 +108,9 @@ export default function BranchesPage() {
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
-                                    <button
-                                        onClick={(e) => handleConnectToDashboard(e, branch.id || (branch as any)._id)}
-                                        className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-brand-500 text-white text-xs font-bold hover:bg-brand-600 transition-colors shadow-lg shadow-brand-500/20"
-                                    >
-                                        <ExternalLink size={14} />
-                                        Connect
-                                    </button>
+                                <div className="flex items-center justify-end pt-4 border-t border-gray-100 dark:border-gray-800">
                                     <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-400 group-hover:text-brand-500 transition-colors">
-                                        <span className="text-xs font-bold uppercase tracking-widest hidden sm:inline">Details</span>
+                                        <span className="text-xs font-bold uppercase tracking-widest">View Details</span>
                                         <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                                     </div>
                                 </div>

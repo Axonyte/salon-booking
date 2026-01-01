@@ -30,32 +30,6 @@ export async function setAuthCookieAction(token: string) {
 }
 
 /**
- * Server Action to set the login_secret cookie and redirect to the dashboard.
- * @param secret The impersonation secret.
- */
-export async function setSecretCookieAction(secret: string) {
-    if (!secret) {
-        throw new Error("Secret is required");
-    }
-
-    const cookieStore = await cookies();
-
-    // Set the secret cookie securely
-    cookieStore.set({
-        name: "login_secret",
-        value: secret,
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 1, // 1 hour
-    });
-
-    // Redirect to the dashboard
-    redirect("/");
-}
-
-/**
  * Server Action to clear the auth_token cookie and redirect to sign-in.
  */
 export async function logoutAction() {

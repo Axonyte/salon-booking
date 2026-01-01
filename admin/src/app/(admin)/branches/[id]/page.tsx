@@ -5,9 +5,7 @@ import ComponentCard from "@/components/common/ComponentCard";
 import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
-import { MapPin, Phone, Mail, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle, ExternalLink } from "lucide-react";
-import toast from "react-hot-toast";
-import { branchService } from "@/services/branch.service";
+import { MapPin, Phone, Mail, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle } from "lucide-react";
 
 import Link from "next/link";
 import { useBranch } from "@/hooks/useBranches";
@@ -32,11 +30,10 @@ export default function BranchDetailPage({ params }: PageProps) {
     // Unassign confirmation modal
     const [unassignModalOpen, setUnassignModalOpen] = useState(false);
     const [adminToUnassign, setAdminToUnassign] = useState<any>(null);
-    const [isConnecting, setIsConnecting] = useState(false);
 
 
     // Computed values
-    const branchId = branch?.id || (branch as any)?._id;
+    const branchId = branch?.id;
     const admins = useMemo(() =>
         allAdmins.filter(a => a.branchId === branchId),
         [allAdmins, branchId]
@@ -51,7 +48,7 @@ export default function BranchDetailPage({ params }: PageProps) {
 
         await assignAdminMutation.mutateAsync({
             adminId: selectedAdminId,
-            branchId: branchId,
+            branchId: branchId ?? null,
         });
 
         closeModal();
@@ -71,29 +68,13 @@ export default function BranchDetailPage({ params }: PageProps) {
     const handleUnassignAdmin = async () => {
         if (!adminToUnassign) return;
 
-        const adminId = adminToUnassign.id || (adminToUnassign as any)._id;
+        const adminId = adminToUnassign.id;
         await assignAdminMutation.mutateAsync({
             adminId,
             branchId: null,
         });
 
         closeUnassignModal();
-    };
-
-    const handleConnectToDashboard = async () => {
-        setIsConnecting(true);
-        try {
-            const { url } = await branchService.getBranchAccessUrl(branchId);
-            const width = 1200;
-            const height = 800;
-            const left = (window.screen.width - width) / 2;
-            const top = (window.screen.height - height) / 2;
-            window.open(url, `BranchAdminPanel_${branchId}`, `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=yes`);
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to connect to dashboard");
-        } finally {
-            setIsConnecting(false);
-        }
     };
 
 
@@ -175,17 +156,6 @@ export default function BranchDetailPage({ params }: PageProps) {
                                     </div>
                                 </div>
                             </div>
-
-                            <div className="pt-6">
-                                <Button
-                                    onClick={handleConnectToDashboard}
-                                    className="w-full !py-4 shadow-xl shadow-brand-500/20"
-                                    startIcon={<ExternalLink size={18} />}
-                                    loading={isConnecting}
-                                >
-                                    Connect to Dashboard
-                                </Button>
-                            </div>
                         </div>
                     </ComponentCard>
 
@@ -241,7 +211,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                             <div className="space-y-4">
                                 {admins.map((admin) => (
                                     <div
-                                        key={admin.id || (admin as any)._id}
+                                        key={admin.id}
                                         className="flex items-center justify-between p-5 bg-gray-50/50 dark:bg-gray-800/30 rounded-2xl border border-gray-100/50 dark:border-gray-800 group hover:bg-brand-50/30 transition-colors"
                                     >
                                         <div className="flex items-center gap-4">
@@ -308,14 +278,14 @@ export default function BranchDetailPage({ params }: PageProps) {
                             <div className="space-y-3 max-h-[300px] overflow-y-auto custom-scrollbar">
                                 {unassignedAdmins.map((admin) => (
                                     <button
-                                        key={admin.id || (admin as any)._id}
-                                        onClick={() => setSelectedAdminId(admin.id || (admin as any)._id)}
-                                        className={`w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all text-left ${selectedAdminId === (admin.id || (admin as any)._id)
+                                        key={admin.id}
+                                        onClick={() => setSelectedAdminId(admin.id)}
+                                        className={`w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all text-left ${selectedAdminId === admin.id
                                             ? "border-brand-500 bg-brand-50/50"
                                             : "border-gray-100 hover:border-gray-200 bg-gray-50/30"
                                             }`}
                                     >
-                                        <div className={`h-11 w-11 rounded-xl flex items-center justify-center font-bold text-sm transition-colors ${selectedAdminId === (admin.id || (admin as any)._id)
+                                        <div className={`h-11 w-11 rounded-xl flex items-center justify-center font-bold text-sm transition-colors ${selectedAdminId === admin.id
                                             ? "bg-brand-500 text-white"
                                             : "bg-gray-100 text-gray-500"
                                             }`}>

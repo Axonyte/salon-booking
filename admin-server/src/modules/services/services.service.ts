@@ -1,49 +1,30 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { ServicesRepository } from './repositories/services.repository';
-import { Service } from './schemas/service.schema';
+import { HttpService } from '@nestjs/axios';
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { BaseProxyService } from '../../common/services/base-proxy.service';
 
 @Injectable()
-export class ServicesService {
-    constructor(private readonly servicesRepository: ServicesRepository) { }
-
-    async create(serviceData: any): Promise<Service> {
-        return this.servicesRepository.create(serviceData);
+export class ServicesService extends BaseProxyService {
+    constructor(
+        protected readonly httpService: HttpService,
+        protected readonly configService: ConfigService,
+    ) {
+        super(httpService, configService, 'services');
     }
 
-    async findAllForBranch(branchId: string | null): Promise<Service[]> {
-        // Return global services OR services specific to this branch
-        return this.servicesRepository.find({
-            $or: [
-                { isGlobal: true },
-                { branchId: branchId }
-            ]
-        });
+    async findAllForBranch(branchId: string | null): Promise<any[]> {
+        return this.findAll({ branchId });
     }
 
-    async findById(id: string): Promise<Service> {
-        const service = await this.servicesRepository.findById(id);
-        if (!service) {
-            throw new NotFoundException('Service not found');
-        }
-        return service;
+    async updateService(id: string, updateData: any): Promise<any> {
+        return this.update(id, updateData);
     }
 
-    async update(id: string, updateData: any): Promise<Service> {
-        const service = await this.servicesRepository.update({ _id: id }, updateData);
-        if (!service) {
-            throw new NotFoundException('Service not found');
-        }
-        return service;
+    async deleteService(id: string): Promise<void> {
+        await this.delete(id);
     }
 
-    async delete(id: string): Promise<void> {
-        const result = await this.servicesRepository.delete({ _id: id });
-        if (result.deletedCount === 0) {
-            throw new NotFoundException('Service not found');
-        }
-    }
-
-    async deleteAll(): Promise<void> {
-        await this.servicesRepository.deleteMany({});
+    async deleteAllServices(): Promise<void> {
+        await this.httpService.delete(`${this.fullUrl}`).toPromise();
     }
 }

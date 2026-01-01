@@ -1,16 +1,13 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
+import { HttpModule } from '@nestjs/axios';
 import { BranchesService } from './branches.service';
-import { BranchesController } from './branches.controller';
-import { Branch, BranchSchema } from './schemas/branch.schema';
-import { BranchesRepository } from './repositories/branches.repository';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Branch.name, schema: BranchSchema }]),
+    HttpModule,
   ],
-  controllers: [BranchesController],
-  providers: [BranchesService, BranchesRepository],
-  exports: [BranchesService, BranchesRepository],
+  controllers: [],
+  providers: [BranchesService],
+  exports: [BranchesService],
 })
 export class BranchesModule { }

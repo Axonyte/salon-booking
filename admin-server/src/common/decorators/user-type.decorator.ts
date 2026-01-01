@@ -1,29 +1,34 @@
 import { SetMetadata } from '@nestjs/common';
 
-// User types in the system
-export enum UserType {
-    BARBER = 'BARBER',
-    CUSTOMER = 'CUSTOMER',
-    ADMIN = 'ADMIN',
-}
-
-// Admin-specific roles (only applicable when UserType is ADMIN)
+// Admin-specific roles
 export enum AdminRole {
     SUPER_ADMIN = 'SUPER_ADMIN',
     BRANCH_ADMIN = 'BRANCH_ADMIN',
 }
 
-export interface AuthOption {
-    type: UserType;
-    roles?: AdminRole[];
+// Admin-specific permissions
+export enum AdminPermission {
+    DASHBOARD = 'dashboard',
+    BRANCHES = 'branches',
+    SERVICES = 'services',
+    PACKAGES = 'packages',
+    BARBERS = 'barbers',
+    BOOKINGS = 'bookings',
+    ADMINS = 'admins',
+    SUPER_ADMINS = 'super_admins',
+    REPORTS = 'reports',
+    SETTINGS = 'settings',
+    GALLERY = 'gallery',
+    INVOICES = 'invoices',
+    NOTIFICATIONS = 'notifications'
 }
 
 // Metadata key for the unified auth decorator
-export const AUTH_KEY = 'auth_options';
+export const AUTH_KEY = 'auth_roles';
 
 /**
- * Unified Auth decorator - replaces UserTypes and AdminRoles
- * Usage: @Auth([{ type: UserType.BARBER }, { type: UserType.ADMIN, roles: [AdminRole.SUPER_ADMIN] }])
- * @param options - Array of allowed user types and optionally their roles
+ * Unified Auth decorator for admin-server
+ * Usage: @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
+ * @param roles - Array of allowed admin roles
  */
-export const Auth = (options: AuthOption[]) => SetMetadata(AUTH_KEY, options);
+export const Auth = (roles: AdminRole[]) => SetMetadata(AUTH_KEY, roles);
