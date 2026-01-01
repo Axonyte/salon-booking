@@ -5,6 +5,10 @@ export interface Barber {
     name: string;
     email: string;
     phone: string;
+    avatar?: string;
+    bio?: string;
+    experience?: number;
+    specialization?: string;
     branch_id: {
         id: string;
         name: string;

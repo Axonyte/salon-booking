@@ -6,6 +6,7 @@ export interface User {
     name: string;
     role: string;
     branchId?: string | null;
+    avatar?: string;
 }
 
 export interface CreateBranchAdminRequest {

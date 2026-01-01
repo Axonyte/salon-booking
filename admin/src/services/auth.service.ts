@@ -7,6 +7,12 @@ export interface User {
     name: string;
     role: string;
     permissions: string[];
+    avatar?: string;
+    notifications?: {
+        email: boolean;
+        browser: boolean;
+        sms: boolean;
+    };
 }
 
 export interface AuthResponse {
@@ -87,7 +93,7 @@ class AuthService {
     /**
      * Update user profile
      */
-    async updateProfile(data: { name?: string; email?: string }): Promise<User> {
+    async updateProfile(data: FormData | { name?: string; email?: string }): Promise<User> {
         const response = await axiosInstance.put<User>("/users/profile", data);
         return response.data;
     }
