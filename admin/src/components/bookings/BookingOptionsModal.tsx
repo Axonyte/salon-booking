@@ -23,12 +23,12 @@ const BookingOptionsModal: React.FC<BookingOptionsModalProps> = ({ isOpen, booki
         <>
             {/* Backdrop */}
             <div
-                className="fixed inset-0 bg-black/50 z-[9998] transition-opacity"
+                className="fixed inset-0 bg-black/50 z-[999998] transition-opacity"
                 onClick={onClose}
             />
 
             {/* Modal */}
-            <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-[999999] flex items-center justify-center p-4">
                 <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
                     {/* Header */}
                     <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-gray-700">

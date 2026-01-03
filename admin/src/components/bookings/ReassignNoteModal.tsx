@@ -22,7 +22,7 @@ export default function ReassignNoteModal({ isOpen, onClose, onConfirm, booking,
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
             <div className="w-full max-w-md bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
                 <div className="p-6">
                     <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">Reassign Booking</h3>
