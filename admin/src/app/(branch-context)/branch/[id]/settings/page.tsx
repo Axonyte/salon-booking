@@ -4,15 +4,18 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
+import toast from "react-hot-toast";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import { UserIcon, LockIcon, BellIcon, PhotoIcon } from "@/icons";
-import { useUserProfile, useUpdateProfile, useChangePassword } from "@/hooks/api/useUserQueries";
+import { galleryService } from "@/services/gallery.service";
+import { useProfile, useUpdateProfile, useUpdateAvatar, useChangePassword } from "@/hooks/useProfile";
 
 export default function Settings() {
     const [activeTab, setActiveTab] = useState("personal");
-    const { data: profile, isLoading } = useUserProfile();
-    const { mutate: updateProfile, isPending: isUpdatingProfile } = useUpdateProfile();
+    const { data: profile, isLoading } = useProfile();
+    const { mutateAsync: updateProfile, isPending: isUpdatingProfile } = useUpdateProfile();
+    const { mutateAsync: updateAvatar, isPending: isUpdatingAvatar } = useUpdateAvatar();
     const { mutate: changePassword, isPending: isChangingPassword } = useChangePassword();
 
     const [formData, setFormData] = useState({
@@ -21,6 +24,11 @@ export default function Settings() {
     });
     const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
     const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+    const [passwordData, setPasswordData] = useState({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+    });
 
     useEffect(() => {
         if (profile) {
@@ -29,7 +37,7 @@ export default function Settings() {
                 email: profile.email || "",
             });
             if (profile.avatar) {
-                setPhotoPreview(profile.avatar);
+                galleryService.getStorageSignedUrl(profile.avatar).then(url => setPhotoPreview(url));
             }
         }
     }, [profile]);
@@ -46,14 +54,22 @@ export default function Settings() {
         }
     };
 
-    const handleProfileSubmit = (e: React.FormEvent) => {
+    const handleProfileSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const data = new FormData();
-        data.append("name", formData.name);
-        if (selectedPhoto) {
-            data.append("avatar", selectedPhoto);
+
+        try {
+            // Update profile details
+            if (formData.name !== profile?.name) {
+                await updateProfile({ name: formData.name });
+            }
+
+            // Update avatar if selected
+            if (selectedPhoto) {
+                await updateAvatar(selectedPhoto);
+            }
+        } catch (error) {
+            // Errors handled by hooks
         }
-        updateProfile(data);
     };
 
     const tabs = [
@@ -157,10 +173,10 @@ export default function Settings() {
                                 <div className="flex justify-end border-t border-gray-100 pt-6 dark:border-gray-800">
                                     <button
                                         type="submit"
-                                        disabled={isUpdatingProfile}
-                                        className={`px-6 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-all font-medium flex items-center gap-2 ${isUpdatingProfile ? "opacity-70 cursor-not-allowed" : ""}`}
+                                        disabled={isUpdatingProfile || isUpdatingAvatar}
+                                        className={`px-6 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-all font-medium flex items-center gap-2 ${(isUpdatingProfile || isUpdatingAvatar) ? "opacity-70 cursor-not-allowed" : ""}`}
                                     >
-                                        {isUpdatingProfile ? "Saving..." : "Save Changes"}
+                                        {(isUpdatingProfile || isUpdatingAvatar) ? "Saving..." : "Save Changes"}
                                     </button>
                                 </div>
                             </form>
@@ -172,21 +188,46 @@ export default function Settings() {
                             <form
                                 onSubmit={(e) => {
                                     e.preventDefault();
-                                    changePassword({});
+                                    if (passwordData.newPassword !== passwordData.confirmPassword) {
+                                        // toast.error("Passwords do not match"); // Toast should be imported or handled
+                                        return;
+                                    }
+                                    changePassword({
+                                        currentPassword: passwordData.currentPassword,
+                                        newPassword: passwordData.newPassword
+                                    });
                                 }}
                                 className="space-y-6 max-w-md"
                             >
                                 <div>
                                     <Label>Current Password</Label>
-                                    <Input type="password" placeholder="••••••••" required />
+                                    <Input
+                                        type="password"
+                                        placeholder="••••••••"
+                                        required
+                                        value={passwordData.currentPassword}
+                                        onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                                    />
                                 </div>
                                 <div>
                                     <Label>New Password</Label>
-                                    <Input type="password" placeholder="••••••••" required />
+                                    <Input
+                                        type="password"
+                                        placeholder="••••••••"
+                                        required
+                                        value={passwordData.newPassword}
+                                        onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                                    />
                                 </div>
                                 <div>
                                     <Label>Confirm New Password</Label>
-                                    <Input type="password" placeholder="••••••••" required />
+                                    <Input
+                                        type="password"
+                                        placeholder="••••••••"
+                                        required
+                                        value={passwordData.confirmPassword}
+                                        onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                                    />
                                 </div>
                                 <div className="flex justify-end pt-4">
                                     <button

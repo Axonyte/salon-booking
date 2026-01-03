@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSidebar } from "../../context/SidebarContext";
 import { useBranch } from "@/context/BranchContext";
-import { useUserProfile } from "@/hooks/api/useUserQueries";
+import { useProfile } from "@/hooks/useProfile";
 import { HorizontaLDots } from "../../icons/index";
 import { NavItem, OpenSubmenu } from "./types";
 import SidebarItem from "./SidebarItem";
@@ -20,7 +20,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
     const pathname = usePathname();
     const router = useRouter();
     const { selectedBranch, setSelectedBranch } = useBranch();
-    const { data: user } = useUserProfile();
+    const { data: user } = useProfile();
 
     const [openSubmenu, setOpenSubmenu] = useState<OpenSubmenu>(null);
     const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>({});

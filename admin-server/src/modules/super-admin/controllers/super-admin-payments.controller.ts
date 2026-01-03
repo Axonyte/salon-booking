@@ -1,25 +1,25 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
-import { PaymentsService } from './payments.service';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { UserTypeGuard } from '../../common/guards/user-type.guard';
-import { SuperAdminAccessGuard } from '../../common/guards/super-admin-access.guard';
-import { SuperAdminAccess } from '../../common/decorators/super-admin-access.decorator';
-import { AdminRole, Auth } from '../../common/decorators/user-type.decorator';
+import { PaymentsService } from '../../payments/payments.service';
+import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
+import { UserTypeGuard } from '../../../common/guards/user-type.guard';
+import { SuperAdminAccessGuard } from '../../../common/guards/super-admin-access.guard';
+import { SuperAdminAccess } from '../../../common/decorators/super-admin-access.decorator';
+import { AdminRole, Auth } from '../../../common/decorators/user-type.decorator';
 
-@Controller('payments')
+@Controller('super-admin/payments')
 @UseGuards(JwtAuthGuard, UserTypeGuard, SuperAdminAccessGuard)
-export class PaymentsController {
+@Auth([AdminRole.SUPER_ADMIN])
+export class SuperAdminPaymentsController {
     constructor(private readonly paymentsService: PaymentsService) { }
 
     @Post()
-    @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
+    @SuperAdminAccess({ permission: 'booking_view' })
     async create(@Body() createPaymentDto: any): Promise<any> {
         return this.paymentsService.create(createPaymentDto);
     }
 
     @Get()
     @SuperAdminAccess({ permission: 'booking_view' })
-    @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
     async findAll(
         @Query('customerId') customerId?: string,
         @Query('bookingId') bookingId?: string,
@@ -33,15 +33,13 @@ export class PaymentsController {
     }
 
     @Get(':id')
-    @SuperAdminAccess({ resource: 'payment', permission: 'booking_view' })
-    @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
+    @SuperAdminAccess({ permission: 'booking_view' })
     async findOne(@Param('id') id: string): Promise<any> {
         return this.paymentsService.findById(id);
     }
 
     @Patch(':id/status')
-    @SuperAdminAccess({ resource: 'payment', permission: 'booking_view' })
-    @Auth([AdminRole.SUPER_ADMIN, AdminRole.BRANCH_ADMIN])
+    @SuperAdminAccess({ permission: 'booking_view' })
     async updateStatus(
         @Param('id') id: string,
         @Body('status') status: string,
@@ -50,8 +48,7 @@ export class PaymentsController {
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ resource: 'payment', permission: 'booking_view' })
-    @Auth([AdminRole.SUPER_ADMIN])
+    @SuperAdminAccess({ permission: 'booking_view' })
     async remove(@Param('id') id: string): Promise<void> {
         await this.paymentsService.delete(id);
     }

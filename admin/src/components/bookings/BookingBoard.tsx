@@ -3,7 +3,7 @@ import React from "react";
 import { DragDropContext, Droppable, DropResult, DragStart } from "@hello-pangea/dnd";
 import { useBookings, useReassignBooking, useUpdateBookingStatus } from "@/hooks/api/useBookingQueries";
 import { useBarbers } from "@/hooks/api/useBarberQueries";
-import { useUserProfile } from "@/hooks/api/useUserQueries";
+import { useProfile } from "@/hooks/useProfile";
 import BookingCard from "./BookingCard";
 import BookingOptionsModal from "./BookingOptionsModal";
 import ReassignNoteModal from "./ReassignNoteModal";

@@ -71,3 +71,17 @@ export function useChangePassword() {
         },
     });
 }
+export function useUpdateAvatar() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (file: File) => authService.updateAvatar(file),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["profile"] });
+            toast.success("Profile photo updated successfully");
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to update profile photo");
+        },
+    });
+}

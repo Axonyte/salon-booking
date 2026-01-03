@@ -1,8 +1,9 @@
 import { HttpService } from '@nestjs/axios';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { BaseProxyService } from '../../common/services/base-proxy.service';
 import { lastValueFrom } from 'rxjs';
+import { BaseProxyService } from '../../common/services/base-proxy.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService extends BaseProxyService {
@@ -11,6 +12,20 @@ export class UsersService extends BaseProxyService {
         protected readonly configService: ConfigService,
     ) {
         super(httpService, configService, 'admins');
+    }
+
+    async create(data: any): Promise<any> {
+        if (data.password) {
+            data.password = await bcrypt.hash(data.password, 10);
+        }
+        return super.create(data);
+    }
+
+    override async update(id: string, data: any): Promise<any> {
+        if (data.password) {
+            data.password = await bcrypt.hash(data.password, 10);
+        }
+        return super.update(id, data);
     }
 
     async findByEmail(email: string): Promise<any> {
@@ -56,4 +71,31 @@ export class UsersService extends BaseProxyService {
 
         return { permissions: formattedPermissions };
     }
+
+    async uploadFile(
+        file: Express.Multer.File,
+        subPath: string,
+        options: { fileName?: string; compress?: boolean } = {}
+    ): Promise<{ imageKey: string; url: string }> {
+        const formData = new FormData();
+        const blob = new Blob([new Uint8Array(file.buffer)], { type: file.mimetype });
+        formData.append('file', blob, file.originalname);
+        formData.append('subPath', subPath);
+
+        if (options.fileName) {
+            formData.append('fileName', options.fileName);
+        }
+
+        if (options.compress) {
+            formData.append('compress', 'true');
+        }
+
+        const response = await lastValueFrom(
+            this.httpService.post(`${this.baseUrl}/storage/upload`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            })
+        );
+        return response.data;
+    }
 }
+

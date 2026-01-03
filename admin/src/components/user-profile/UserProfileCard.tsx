@@ -6,7 +6,8 @@ import Button from "../ui/button/Button";
 import Input from "../form/input/InputField";
 import Label from "../form/Label";
 import { User, Mail, Lock, Camera, Eye, EyeOff, KeyRound } from "lucide-react";
-import { useProfile, useUpdateProfile, useChangePassword } from "@/hooks/useProfile";
+import { useProfile, useUpdateProfile, useChangePassword, useUpdateAvatar } from "@/hooks/useProfile";
+import { galleryService } from "@/services/gallery.service";
 
 export default function UserProfileCard() {
     const { isOpen, openModal, closeModal } = useModal();
@@ -16,6 +17,30 @@ export default function UserProfileCard() {
     const { data: user, isLoading } = useProfile();
     const updateProfileMutation = useUpdateProfile();
     const changePasswordMutation = useChangePassword();
+    const updateAvatarMutation = useUpdateAvatar();
+
+    const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+    // Fetch signed URL for avatar if exists
+    React.useEffect(() => {
+        if (user?.avatar) {
+            galleryService.getStorageSignedUrl(user.avatar).then(url => setAvatarUrl(url));
+        } else {
+            setAvatarUrl(null);
+        }
+    }, [user?.avatar]);
+
+    const handleCameraClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            await updateAvatarMutation.mutateAsync(file);
+        }
+    };
 
     // Profile edit form
     const [formData, setFormData] = useState({
@@ -101,10 +126,31 @@ export default function UserProfileCard() {
                     <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-start">
                         {/* Avatar */}
                         <div className="relative">
-                            <div className="h-24 w-24 rounded-2xl bg-brand-500 flex items-center justify-center text-white text-3xl font-black shadow-lg shadow-brand-500/30">
-                                {user.name.charAt(0).toUpperCase()}
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                className="hidden"
+                                accept="image/*"
+                                onChange={handleFileChange}
+                            />
+                            <div className="h-24 w-24 rounded-2xl bg-brand-500 overflow-hidden flex items-center justify-center shadow-lg shadow-brand-500/30">
+                                {avatarUrl ? (
+                                    <img src={avatarUrl} alt={user.name} className="h-full w-full object-cover" />
+                                ) : (
+                                    <span className="text-white text-3xl font-black">
+                                        {user.name.charAt(0).toUpperCase()}
+                                    </span>
+                                )}
+                                {updateAvatarMutation.isPending && (
+                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                        <div className="h-6 w-6 border-2 border-white border-b-transparent rounded-full animate-spin" />
+                                    </div>
+                                )}
                             </div>
-                            <div className="absolute -bottom-2 -right-2 h-8 w-8 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-400 cursor-pointer hover:text-brand-500 transition-colors">
+                            <div
+                                onClick={handleCameraClick}
+                                className="absolute -bottom-2 -right-2 h-8 w-8 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-400 cursor-pointer hover:text-brand-500 transition-colors shadow-sm"
+                            >
                                 <Camera size={14} />
                             </div>
                         </div>
@@ -189,6 +235,29 @@ export default function UserProfileCard() {
                     </div>
                 </div>
             </div>
+
+            {/* Permissions Section */}
+            {user.permissions && Object.keys(user.permissions).length > 0 && (
+                <div className="mt-6 p-5 border border-gray-200 rounded-2xl dark:border-gray-800 lg:p-6">
+                    <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Permissions</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {Object.entries(user.permissions).map(([resource, actions]: [string, any]) => (
+                            <div key={resource} className="p-3 bg-gray-50 rounded-xl dark:bg-gray-800/50 border border-gray-100 dark:border-gray-800">
+                                <p className="font-semibold text-gray-800 dark:text-gray-200 capitalize mb-2">
+                                    {resource.replace('-', ' ')}
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                    {Array.isArray(actions) && actions.map((action: string) => (
+                                        <span key={action} className="px-2 py-1 text-xs font-medium rounded-md bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 uppercase">
+                                            {action}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             {/* Edit Profile Modal */}
             <Modal isOpen={isOpen} onClose={closeModal} className="max-w-[500px] m-4">

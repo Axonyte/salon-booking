@@ -1,16 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { AdminsRepository } from './repositories/admins.repository';
 import { Admin, AdminPermission } from './schemas/admin.schema';
-import * as bcrypt from 'bcrypt';
-
 @Injectable()
 export class AdminsService {
-    constructor(private readonly adminsRepository: AdminsRepository) { }
+    constructor(
+        private readonly adminsRepository: AdminsRepository,
+    ) { }
 
     async create(adminData: any): Promise<Admin> {
-        if (adminData.password) {
-            adminData.password = await bcrypt.hash(adminData.password, 10);
-        }
         return this.adminsRepository.create(adminData);
     }
 
@@ -31,9 +28,6 @@ export class AdminsService {
     }
 
     async update(id: string, updateData: any): Promise<Admin> {
-        if (updateData.password) {
-            updateData.password = await bcrypt.hash(updateData.password, 10);
-        }
         const admin = await this.adminsRepository.update({ _id: id }, updateData);
         if (!admin) {
             throw new NotFoundException('Admin not found');

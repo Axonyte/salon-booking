@@ -36,7 +36,6 @@ export async function proxy(request: NextRequest) {
     if (token && !isAuthPage) {
         // Validate token with backend for protected routes
         const { valid, user } = await validateToken(token);
-
         if (!valid || user?.role !== "SUPER_ADMIN") {
             // Token is invalid OR not a Super Admin - clear cookie and redirect to signin
             const response = NextResponse.redirect(new URL("/signin", request.url));

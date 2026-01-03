@@ -5,14 +5,25 @@ import React, { useState } from "react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 
-import { useUserProfile } from "@/hooks/api/useUserQueries";
+import { useProfile } from "@/hooks/useProfile";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
-  const { data: user, isLoading } = useUserProfile();
+  const { data: user, isLoading } = useProfile();
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const router = useRouter();
+
+  React.useEffect(() => {
+    if (user?.avatar) {
+      import("@/services/gallery.service").then(({ galleryService }) => {
+        galleryService.getStorageSignedUrl(user.avatar!).then(url => setAvatarUrl(url));
+      });
+    } else {
+      setAvatarUrl(null);
+    }
+  }, [user?.avatar]);
 
   async function handleLogout() {
     await authService.logout();
@@ -38,13 +49,20 @@ export default function UserDropdown() {
         onClick={toggleDropdown}
         className="flex items-center text-gray-700 dark:text-gray-400 dropdown-toggle"
       >
-        <span className="mr-3 overflow-hidden rounded-full h-11 w-11">
-          <Image
-            width={44}
-            height={44}
-            src={"/images/user/owner.jpg"}
-            alt="User"
-          />
+        <span className="mr-3 overflow-hidden rounded-full h-11 w-11 shrink-0 flex items-center justify-center bg-brand-500">
+          {avatarUrl ? (
+            <Image
+              width={44}
+              height={44}
+              src={avatarUrl}
+              alt="User"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span className="text-white text-lg font-bold">
+              {user?.name?.charAt(0).toUpperCase() || "U"}
+            </span>
+          )}
         </span>
 
         <span className="block mr-1 font-medium text-theme-sm">{user?.name?.split(" ")[0] || "User"}</span>

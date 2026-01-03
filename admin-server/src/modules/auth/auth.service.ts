@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { comparePasswords } from '../utils/password.util';
-import { AdminRole } from '../../common/decorators/user-type.decorator';
+import { AdminRole, Admin } from '../users/interfaces/admin.interface';
 
 @Injectable()
 export class AuthService {

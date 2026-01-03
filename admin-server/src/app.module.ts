@@ -13,6 +13,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { PackagesModule } from './modules/packages/packages.module';
 import { BarbersModule } from './modules/barbers/barbers.module';
 import { SuperAdminModule } from './modules/super-admin/super-admin.module';
+import { GalleryModule } from './modules/gallery/gallery.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { SuperAdminModule } from './modules/super-admin/super-admin.module';
     PackagesModule,
     BarbersModule,
     SuperAdminModule,
+    GalleryModule,
   ],
   controllers: [AppController],
   providers: [AppService],

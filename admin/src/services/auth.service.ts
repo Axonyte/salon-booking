@@ -93,8 +93,20 @@ class AuthService {
     /**
      * Update user profile
      */
-    async updateProfile(data: FormData | { name?: string; email?: string }): Promise<User> {
-        const response = await axiosInstance.put<User>("/users/profile", data);
+    async updateProfile(data: { name?: string; email?: string }): Promise<User> {
+        const response = await axiosInstance.patch<User>("/super-admin/profile", data);
+        return response.data;
+    }
+
+    /**
+     * Update user avatar
+     */
+    async updateAvatar(file: File): Promise<User> {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await axiosInstance.patch<User>("/super-admin/profile/avatar", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
         return response.data;
     }
 
@@ -102,7 +114,7 @@ class AuthService {
      * Change password
      */
     async changePassword(data: { currentPassword: string; newPassword: string }): Promise<{ message: string }> {
-        const response = await axiosInstance.post<{ message: string }>("/users/change-password", data);
+        const response = await axiosInstance.post<{ message: string }>("/super-admin/profile/change-password", data);
         return response.data;
     }
 }
