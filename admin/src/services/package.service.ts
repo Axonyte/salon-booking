@@ -27,8 +27,9 @@ export interface UpdatePackageDto {
 }
 
 class PackageService {
-    async getAll(): Promise<Package[]> {
-        const response = await axiosInstance.get<Package[]>("/super-admin/packages");
+    async getAll(branchId?: string): Promise<Package[]> {
+        const params = branchId ? { branchId } : {};
+        const response = await axiosInstance.get<Package[]>("/super-admin/packages", { params });
         return response.data;
     }
 

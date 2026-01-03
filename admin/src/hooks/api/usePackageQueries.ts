@@ -4,11 +4,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { packageService, Package, CreatePackageDto, UpdatePackageDto } from "@/services/package.service";
 import { toast } from "react-hot-toast";
 
-export const usePackages = () => {
+export const usePackages = (branchId?: string) => {
     return useQuery({
-        queryKey: ["packages"],
+        queryKey: ["packages", branchId],
         queryFn: async () => {
-            const data = await packageService.getAll();
+            const data = await packageService.getAll(branchId);
             return data;
         },
     });
