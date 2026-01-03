@@ -17,10 +17,9 @@ export class SuperAdminPackagesController {
     @Post()
     @SuperAdminAccess({ permission: 'packages' })
     async create(@Body() createPackageDto: CreatePackageDto) {
-        // Super admin creates global packages by default
         return this.packagesService.create({
             ...createPackageDto,
-            isGlobal: true,
+            isGlobal: createPackageDto.isGlobal ?? true,
         });
     }
 

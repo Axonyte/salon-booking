@@ -52,7 +52,7 @@ export default function EditService() {
         return (
             <div className="p-10 text-center">
                 <p className="text-red-500 mb-4">{isError ? "Error loading service." : "You cannot edit global services."}</p>
-                <Link href="/services" className="text-brand-500 hover:underline">Back to Services</Link>
+                <Link href={`/branch/${branchId}/services`} className="text-brand-500 hover:underline">Back to Services</Link>
             </div>
         );
     }

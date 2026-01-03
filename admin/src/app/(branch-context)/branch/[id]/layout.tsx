@@ -32,7 +32,7 @@ export default function BranchContextLayout({
         {/* Header */}
         <AppHeader />
         {/* Page Content */}
-        <div className="p-5 mx-auto max-w-screen-2xl md:p-8">{children}</div>
+        <div className="p-5 mx-auto max-w-[1600px] md:p-8">{children}</div>
       </div>
     </div>
   );

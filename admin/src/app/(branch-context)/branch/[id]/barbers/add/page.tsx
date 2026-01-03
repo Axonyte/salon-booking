@@ -58,7 +58,7 @@ export default function AddBarber() {
             {/* Content */}
             <div className="xl:col-span-3 space-y-6">
                 <ComponentCard title="Barber Credentials">
-                    <div className="space-y-6 max-w-2xl mx-auto py-4">
+                    <div className="space-y-6 max-w-[1600px] mx-auto py-4">
                         <div>
                             <Label>Full Name</Label>
                             <Input
@@ -107,7 +107,7 @@ export default function AddBarber() {
                     </div>
                 </ComponentCard>
 
-                <div className="flex items-start gap-4 p-4 bg-blue-50 rounded-xl border border-blue-100 dark:bg-blue-500/10 dark:border-blue-500/20 max-w-2xl mx-auto">
+                <div className="flex items-start gap-4 p-4 bg-blue-50 rounded-xl border border-blue-100 dark:bg-blue-500/10 dark:border-blue-500/20 max-w-[1600px] mx-auto">
                     <div className="p-2 bg-blue-500 rounded-lg text-white">
                         <UserCircleIcon className="w-5 h-5" />
                     </div>

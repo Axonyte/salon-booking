@@ -17,6 +17,8 @@ export interface CreatePackageDto {
     description?: string;
     price: number;
     services: string[]; // Service IDs
+    branchId?: string;
+    isGlobal?: boolean;
 }
 
 export interface UpdatePackageDto {

@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { useServices } from "@/hooks/api/useServiceQueries";
 import { useAddPackage } from "@/hooks/api/usePackageQueries";
 import { ChevronLeftIcon, CheckLineIcon } from "@/icons";
@@ -8,7 +8,9 @@ import Link from "next/link";
 
 export default function AddPackagePage() {
     const router = useRouter();
-    const { data: services } = useServices();
+    const params = useParams();
+    const branchId = params?.id as string;
+    const { data: services } = useServices(branchId);
     const { mutate: addPackage, isPending } = useAddPackage();
 
     const [form, setForm] = React.useState({
@@ -18,12 +20,12 @@ export default function AddPackagePage() {
         selectedServices: [] as string[]
     });
 
-    const handleServiceToggle = (serviceName: string) => {
+    const handleServiceToggle = (serviceId: string) => {
         setForm(prev => ({
             ...prev,
-            selectedServices: prev.selectedServices.includes(serviceName)
-                ? prev.selectedServices.filter(s => s !== serviceName)
-                : [...prev.selectedServices, serviceName]
+            selectedServices: prev.selectedServices.includes(serviceId)
+                ? prev.selectedServices.filter(id => id !== serviceId)
+                : [...prev.selectedServices, serviceId]
         }));
     };
 
@@ -32,21 +34,23 @@ export default function AddPackagePage() {
         if (form.selectedServices.length === 0) return alert("Select at least one service");
 
         addPackage({
-            ...form,
+            name: form.name,
+            description: form.description,
+            price: parseFloat(form.price),
             services: form.selectedServices,
-            status: "Active",
-            price: `$${form.price}`
+            branchId: branchId,
+            isGlobal: false
         }, {
-            onSuccess: () => router.push("/packages")
+            onSuccess: () => router.push(`/branch/${branchId}/packages`)
         });
     };
 
     return (
-        <div className="max-w-4xl mx-auto space-y-8">
+        <div className="max-w-[1600px] mx-auto space-y-8 pb-10 px-4 sm:px-0">
             {/* Header */}
             <div className="flex items-center gap-4">
                 <Link
-                    href="/packages"
+                    href={`/branch/${branchId}/packages`}
                     className="p-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 rounded-lg text-gray-500 hover:text-brand-500 transition-colors"
                 >
                     <ChevronLeftIcon className="w-5 h-5" />
@@ -94,17 +98,22 @@ export default function AddPackagePage() {
                             {services?.map((service: any) => (
                                 <div
                                     key={service.id}
-                                    onClick={() => handleServiceToggle(service.name)}
-                                    className={`p-4 border rounded-xl cursor-pointer transition-all flex items-center justify-between group ${form.selectedServices.includes(service.name)
+                                    onClick={() => handleServiceToggle(service.id)}
+                                    className={`p-4 border rounded-xl cursor-pointer transition-all flex items-center justify-between group ${form.selectedServices.includes(service.id)
                                         ? "bg-brand-50 border-brand-200 dark:bg-brand-500/10 dark:border-brand-500/50"
                                         : "bg-gray-50 dark:bg-white/5 border-gray-100 dark:border-gray-800 hover:border-brand-100"
                                         }`}
                                 >
                                     <div className="flex flex-col">
-                                        <span className={`text-sm font-bold ${form.selectedServices.includes(service.name) ? "text-brand-600 dark:text-brand-400" : "text-gray-800 dark:text-white"}`}>{service.name}</span>
-                                        <span className="text-[10px] text-gray-400 font-medium uppercase mt-1">{service.duration}</span>
+                                        <div className="flex items-center gap-2">
+                                            <span className={`text-sm font-bold ${form.selectedServices.includes(service.id) ? "text-brand-600 dark:text-brand-400" : "text-gray-800 dark:text-white"}`}>{service.name}</span>
+                                            <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold uppercase ${service.isGlobal ? 'bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400' : 'bg-orange-100 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400'}`}>
+                                                {service.isGlobal ? 'Global' : 'Branch'}
+                                            </span>
+                                        </div>
+                                        <span className="text-[10px] text-gray-400 font-medium uppercase mt-1">{service.duration} mins</span>
                                     </div>
-                                    <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${form.selectedServices.includes(service.name)
+                                    <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${form.selectedServices.includes(service.id)
                                         ? "bg-brand-500 text-white"
                                         : "bg-gray-200 dark:bg-white/10 text-transparent"
                                         }`}>

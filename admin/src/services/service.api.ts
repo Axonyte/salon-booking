@@ -17,6 +17,8 @@ export interface CreateServiceDto {
     description: string;
     price: number;
     duration: string;
+    branchId?: string;
+    isGlobal?: boolean;
 }
 
 class ServiceApi {

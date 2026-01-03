@@ -62,7 +62,7 @@ export default function PackagesPage() {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>

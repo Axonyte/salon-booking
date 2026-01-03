@@ -54,7 +54,7 @@ export default function BranchInfo() {
     ];
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-6 max-w-7xl mx-auto pb-10">
+        <form onSubmit={handleSubmit} className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
             <PageBreadcrumb pageTitle="Branch Profile" />
 
             {/* Tabs */}

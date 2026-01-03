@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { ServicesService } from '../../services/services.service';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { UserTypeGuard } from '../../../common/guards/user-type.guard';
@@ -20,8 +20,8 @@ export class SuperAdminServicesController {
 
     @Get()
     @SuperAdminAccess({ permission: 'services' })
-    async findAll() {
-        return this.servicesService.findAll();
+    async findAll(@Query('branchId') branchId?: string) {
+        return this.servicesService.findAll(branchId ? { branchId } : {});
     }
 
     @Get(':id')

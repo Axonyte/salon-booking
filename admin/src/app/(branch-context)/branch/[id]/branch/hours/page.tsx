@@ -89,7 +89,7 @@ export default function BranchHours() {
     ];
 
     return (
-        <div className="space-y-6 max-w-7xl mx-auto pb-10 px-4 sm:px-0">
+        <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
             <PageBreadcrumb pageTitle="Working Hours" />
 
             {/* Tabs */}
