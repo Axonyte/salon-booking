@@ -33,6 +33,7 @@ export interface CreateBarberDto {
     phone?: string;
     specialization?: string;
     avatar?: string;
+    branchId: string;
 }
 
 class BarberService {

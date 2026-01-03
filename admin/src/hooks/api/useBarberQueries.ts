@@ -35,8 +35,8 @@ export const useAddBarber = () => {
             toast.success("Barber added successfully!");
         },
         onError: (error: any) => {
-            const message = error.response?.data?.message || "Failed to add barber";
-            toast.error(message);
+            const message = error.response?.data?.message;
+            toast.error(Array.isArray(message) ? message[0] : message || "Failed to add barber");
         },
     });
 };

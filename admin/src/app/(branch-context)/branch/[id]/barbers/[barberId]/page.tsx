@@ -5,6 +5,7 @@ import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import { UserCircleIcon, TimeIcon, ListIcon, PhotoIcon, LockIcon } from "@/icons";
 import { useBarber, useResetBarberPassword } from "@/hooks/api/useBarberQueries";
+import { useServices } from "@/hooks/api/useServiceQueries";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Badge from "@/components/ui/badge/Badge";
@@ -13,8 +14,10 @@ import Label from "@/components/form/Label";
 
 export default function BarberProfile() {
     const params = useParams();
-    const id = params?.barberId as string;
-    const { data: barber, isLoading, isError } = useBarber(id as string);
+    const branchId = params?.id as string;
+    const barberId = params?.barberId as string;
+    const { data: barber, isLoading, isError } = useBarber(barberId);
+    const { data: services } = useServices(branchId);
     const { mutate: resetPassword, isPending: isResetting } = useResetBarberPassword();
     const [newPassword, setNewPassword] = React.useState("");
 
@@ -29,7 +32,7 @@ export default function BarberProfile() {
 
     const handleReset = () => {
         if (!newPassword) return;
-        resetPassword({ id: id as string, password: newPassword }, {
+        resetPassword({ id: barberId, password: newPassword }, {
             onSuccess: () => setNewPassword("")
         });
     };
@@ -160,12 +163,51 @@ export default function BarberProfile() {
                     </div>
 
                     <ComponentCard title="Services Offered">
-                        <div className="flex flex-wrap gap-2">
-                            {barber.services?.map((service: string, index: number) => (
-                                <span key={index} className="px-3 py-1.5 bg-gray-50 text-gray-600 rounded-lg text-xs font-medium dark:bg-white/5 dark:text-gray-400 border border-gray-100 dark:border-gray-800">
-                                    {service}
-                                </span>
-                            ))}
+                        <div className="space-y-3">
+                            {barber.services && barber.services.length > 0 ? (
+                                barber.services.map((serviceId: string, index: number) => {
+                                    const service = services?.find((s: any) => s.id === serviceId);
+                                    if (!service) {
+                                        return (
+                                            <div key={index} className="p-3 bg-gray-50 dark:bg-white/5 rounded-xl border border-gray-100 dark:border-gray-800">
+                                                <span className="text-sm text-gray-400 italic">Service not found: {serviceId}</span>
+                                            </div>
+                                        );
+                                    }
+                                    return (
+                                        <div key={index} className="p-4 bg-gray-50 dark:bg-white/5 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-brand-200 dark:hover:border-brand-500/30 transition-colors">
+                                            <div className="flex items-start justify-between">
+                                                <div className="flex-1">
+                                                    <div className="flex items-center gap-2 mb-1">
+                                                        <h4 className="text-sm font-bold text-gray-800 dark:text-white">{service.name}</h4>
+                                                        <Badge color={service.isGlobal ? "primary" : "warning"} size="sm">
+                                                            {service.isGlobal ? "Global" : "Branch"}
+                                                        </Badge>
+                                                    </div>
+                                                    {service.description && (
+                                                        <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-1 mb-2">{service.description}</p>
+                                                    )}
+                                                    <div className="flex items-center gap-4 text-xs">
+                                                        <span className="flex items-center gap-1 text-green-600 font-bold">
+                                                            <span className="text-green-500">$</span>
+                                                            {service.price}
+                                                        </span>
+                                                        <span className="flex items-center gap-1 text-gray-500">
+                                                            <TimeIcon className="w-3.5 h-3.5" />
+                                                            {service.duration} mins
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            ) : (
+                                <div className="py-8 text-center">
+                                    <ListIcon className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+                                    <p className="text-sm text-gray-400 italic">No services assigned yet.</p>
+                                </div>
+                            )}
                         </div>
                     </ComponentCard>
 

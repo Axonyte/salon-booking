@@ -82,17 +82,10 @@ export default function BarberList() {
                                 </div>
                             </div>
 
-                            <div className="mt-5 flex w-full gap-2">
-                                <Link
-                                    href={`/branch/${branchId}/barbers/${barber.id}/schedule`}
-                                    className="flex-1 flex justify-center items-center gap-2 rounded-lg border border-gray-200 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
-                                >
-                                    <TimeIcon className="w-4 h-4" />
-                                    Schedule
-                                </Link>
+                            <div className="mt-5 w-full">
                                 <Link
                                     href={`/branch/${branchId}/barbers/${barber.id}`}
-                                    className="flex-1 flex justify-center items-center gap-2 rounded-lg border border-gray-200 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
+                                    className="w-full flex justify-center items-center gap-2 rounded-lg border border-gray-200 py-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
                                 >
                                     View Profile
                                 </Link>

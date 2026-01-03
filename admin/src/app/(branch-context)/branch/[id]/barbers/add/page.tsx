@@ -8,10 +8,12 @@ import Input from "@/components/form/input/InputField";
 import { UserCircleIcon } from "@/icons";
 import Link from "next/link";
 import { useAddBarber } from "@/hooks/api/useBarberQueries";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 
 export default function AddBarber() {
     const router = useRouter();
+    const params = useParams();
+    const branchId = params?.id as string;
     const { mutate: addBarber, isPending } = useAddBarber();
 
     const [formData, setFormData] = useState({
@@ -33,9 +35,18 @@ export default function AddBarber() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        addBarber(formData, {
+
+        // Ensure branchId is present
+        if (!branchId) {
+            console.error("branchId is missing!", { params, branchId });
+            return;
+        }
+
+        console.log("Creating barber with:", { ...formData, branchId });
+
+        addBarber({ ...formData, branchId }, {
             onSuccess: () => {
-                router.push("/barbers");
+                router.push(`/branch/${branchId}/barbers`);
             }
         });
     };
@@ -112,7 +123,7 @@ export default function AddBarber() {
 
                 <div className="flex justify-end gap-3">
                     <Link
-                        href="/barbers"
+                        href={`/branch/${branchId}/barbers`}
                         className="px-6 py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300"
                     >
                         Cancel
