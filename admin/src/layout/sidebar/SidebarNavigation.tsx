@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSidebar } from "../../context/SidebarContext";
 import { useBranch } from "@/context/BranchContext";
 import { useUserProfile } from "@/hooks/api/useUserQueries";
@@ -18,6 +18,7 @@ interface SidebarNavigationProps {
 const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchNavItems }) => {
     const { isExpanded, isMobileOpen, isHovered } = useSidebar();
     const pathname = usePathname();
+    const router = useRouter();
     const { selectedBranch, setSelectedBranch } = useBranch();
     const { data: user } = useUserProfile();
 
@@ -132,7 +133,10 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
                         <>
                             <div className="mb-2">
                                 <button
-                                    onClick={() => setSelectedBranch(null)}
+                                    onClick={() => {
+                                        setSelectedBranch(null);
+                                        router.push("/branches");
+                                    }}
                                     className={`menu-item group menu-item-inactive mb-4 ${!isExpanded && !isHovered ? "lg:justify-center" : "lg:justify-start"
                                         }`}
                                 >

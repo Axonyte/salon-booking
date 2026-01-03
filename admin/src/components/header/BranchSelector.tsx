@@ -11,7 +11,7 @@ export default function BranchSelector() {
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const { selectedBranch, setSelectedBranch } = useBranch();
+    const { selectedBranch, setSelectedBranch, selectBranchAndNavigate } = useBranch();
     const { isMobileOpen } = useSidebar();
 
     const { data: branches = [], isLoading } = useQuery({
@@ -37,7 +37,7 @@ export default function BranchSelector() {
     }, []);
 
     const handleSelect = (branch: any) => {
-        setSelectedBranch(branch);
+        selectBranchAndNavigate(branch);
         setIsOpen(false);
     };
 

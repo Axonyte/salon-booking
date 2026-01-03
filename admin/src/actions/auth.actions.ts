@@ -24,9 +24,6 @@ export async function setAuthCookieAction(token: string) {
         path: "/",
         maxAge: 60 * 60 * 24 * 7, // 1 week
     });
-
-    // Note: Do not redirect here - let the client handle navigation
-    // to avoid the NEXT_REDIRECT error being caught by client catch blocks
 }
 
 /**
