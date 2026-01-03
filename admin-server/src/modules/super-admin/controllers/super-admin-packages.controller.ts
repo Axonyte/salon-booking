@@ -5,6 +5,8 @@ import { UserTypeGuard } from '../../../common/guards/user-type.guard';
 import { SuperAdminAccessGuard } from '../../../common/guards/super-admin-access.guard';
 import { SuperAdminAccess } from '../../../common/decorators/super-admin-access.decorator';
 import { AdminRole, Auth } from '../../../common/decorators/user-type.decorator';
+import { CreatePackageDto } from '../../packages/dto/create-package.dto';
+import { UpdatePackageDto } from '../../packages/dto/update-package.dto';
 
 @Controller('super-admin/packages')
 @UseGuards(JwtAuthGuard, UserTypeGuard, SuperAdminAccessGuard)
@@ -14,8 +16,12 @@ export class SuperAdminPackagesController {
 
     @Post()
     @SuperAdminAccess({ permission: 'packages' })
-    async create(@Body() createPackageDto: any) {
-        return this.packagesService.create(createPackageDto);
+    async create(@Body() createPackageDto: CreatePackageDto) {
+        // Super admin creates global packages by default
+        return this.packagesService.create({
+            ...createPackageDto,
+            isGlobal: true,
+        });
     }
 
     @Get()
@@ -25,20 +31,21 @@ export class SuperAdminPackagesController {
     }
 
     @Get(':id')
-    @SuperAdminAccess({ permission: 'package_view' })
+    @SuperAdminAccess({ permission: 'packages' })
     async findOne(@Param('id') id: string) {
         return this.packagesService.findById(id);
     }
 
     @Patch(':id')
     @SuperAdminAccess({ permission: 'packages' })
-    async update(@Param('id') id: string, @Body() updatePackageDto: any) {
+    async update(@Param('id') id: string, @Body() updatePackageDto: UpdatePackageDto) {
         return this.packagesService.updatePackage(id, updatePackageDto);
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'package_management' })
+    @SuperAdminAccess({ permission: 'packages' })
     async remove(@Param('id') id: string) {
         return this.packagesService.deletePackage(id);
     }
 }
+

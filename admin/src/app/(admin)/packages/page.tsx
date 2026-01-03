@@ -499,32 +499,35 @@ export default function PackagesPage() {
             </Modal>
 
             {/* Delete Modal */}
-            <Modal isOpen={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} className="max-w-[420px] !p-0 overflow-hidden">
-                <div className="bg-gradient-to-r from-error to-red-600 px-6 py-5">
-                    <h4 className="text-xl font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-white/20 rounded-lg">
-                            <AlertTriangle size={20} />
-                        </div>
-                        Delete Package
-                    </h4>
-                </div>
-                <div className="p-6">
-                    <p className="text-gray-600 dark:text-gray-400 mb-6">
-                        Are you sure you want to delete <strong className="text-gray-900 dark:text-white">{selectedPackage?.name}</strong>?
-                        This will remove it from all branches.
-                    </p>
+            <Modal isOpen={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} className="max-w-[420px] !p-0" showCloseButton={false}>
+                <div className="rounded-3xl overflow-hidden">
+                    <div className="bg-error-600 px-6 py-5">
+                        <h4 className="text-xl font-bold text-white flex items-center gap-3">
+                            <div className="p-2 bg-white/20 rounded-lg">
+                                <AlertTriangle size={20} />
+                            </div>
+                            Delete Package
+                        </h4>
+                        <p className="text-red-100 text-sm mt-1">This action cannot be undone</p>
+                    </div>
+                    <div className="p-6 bg-white dark:bg-gray-900">
+                        <p className="text-gray-600 dark:text-gray-400 mb-6">
+                            Are you sure you want to delete <strong className="text-gray-900 dark:text-white">{selectedPackage?.name}</strong>?
+                            This will remove it from all branches.
+                        </p>
 
-                    <div className="flex gap-3">
-                        <Button variant="outline" className="w-full" onClick={() => setDeleteModalOpen(false)}>
-                            Cancel
-                        </Button>
-                        <Button
-                            className="w-full !bg-error hover:!bg-error/90"
-                            onClick={handleDelete}
-                            loading={isSubmitting}
-                        >
-                            Delete
-                        </Button>
+                        <div className="flex gap-3">
+                            <Button variant="outline" className="w-full" onClick={() => setDeleteModalOpen(false)}>
+                                Cancel
+                            </Button>
+                            <Button
+                                className="w-full !bg-error hover:!bg-error/90"
+                                onClick={handleDelete}
+                                loading={isSubmitting}
+                            >
+                                Delete
+                            </Button>
+                        </div>
                     </div>
                 </div>
             </Modal>

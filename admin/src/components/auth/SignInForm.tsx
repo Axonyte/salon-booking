@@ -30,7 +30,8 @@ export default function SignInForm() {
       authService.saveToken(data.access_token);
       await authService.setAuthCookie(data.access_token);
       toast.success("Logged in successfully");
-      router.push("/");
+      // Use window.location for full page reload to ensure cookie is available
+      window.location.href = "/";
     } catch (error: any) {
       const message = error.response?.data?.message || "Login failed";
       toast.error(message);
