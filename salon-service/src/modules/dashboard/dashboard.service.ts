@@ -28,8 +28,8 @@ export class DashboardService {
             this.branchModel.countDocuments(),
             this.bookingModel.countDocuments(),
             this.bookingModel.countDocuments({
-                booking_date: { $gte: todayStart, $lte: todayEnd },
-                booking_status: { $ne: 'cancelled' }
+                bookingDate: { $gte: todayStart, $lte: todayEnd },
+                status: { $ne: 'cancelled' }
             }),
             this.paymentModel.find({
                 createdAt: { $gte: todayStart, $lte: todayEnd },
@@ -38,18 +38,18 @@ export class DashboardService {
             this.bookingModel.find()
                 .sort({ createdAt: -1 })
                 .limit(5)
-                .populate('branch_id', 'name')
+                .populate('branchId', 'name')
                 .exec(),
             this.bookingModel.aggregate([
                 {
                     $match: {
-                        booking_date: { $gte: sevenDaysAgo },
-                        booking_status: { $ne: 'cancelled' }
+                        bookingDate: { $gte: sevenDaysAgo },
+                        status: { $ne: 'cancelled' }
                     }
                 },
                 {
                     $group: {
-                        _id: { $dateToString: { format: "%Y-%m-%d", date: "$booking_date" } },
+                        _id: { $dateToString: { format: "%Y-%m-%d", date: "$bookingDate" } },
                         count: { $sum: 1 }
                     }
                 },
@@ -73,9 +73,9 @@ export class DashboardService {
                 id: b._id,
                 type: 'booking',
                 title: 'New Booking',
-                description: `Booking at ${(b.branch_id as any)?.name || 'Branch'}`,
+                description: `Booking at ${(b.branchId as any)?.name || 'Branch'}`,
                 time: (b as any).createdAt,
-                status: b.booking_status
+                status: (b as any).status
             })),
             charts: {
                 bookingTrends: trends
@@ -101,30 +101,30 @@ export class DashboardService {
 
         const [todayBookings, todayPayments, totalBarbers, branchCustomers, dailyStats, barberStats, recentBookings] = await Promise.all([
             this.bookingModel.find({
-                branch_id: bid,
-                booking_date: { $gte: todayStart, $lte: todayEnd },
-                booking_status: { $ne: 'cancelled' }
+                branchId: bid,
+                bookingDate: { $gte: todayStart, $lte: todayEnd },
+                status: { $ne: 'cancelled' }
             } as any),
             this.paymentModel.find({
                 createdAt: { $gte: todayStart, $lte: todayEnd },
                 status: 'completed'
             }).populate({
-                path: 'booking_id',
-                match: { branch_id: bid }
+                path: 'bookingId',
+                match: { branchId: bid }
             } as any),
-            this.barberModel.countDocuments({ branch_id: bid }),
-            this.bookingModel.distinct('customer_id', { branch_id: bid } as any),
+            this.barberModel.countDocuments({ branchId: bid.toString() }),
+            this.bookingModel.distinct('customerId', { branchId: bid } as any),
             this.bookingModel.aggregate([
                 {
                     $match: {
-                        branch_id: bid,
-                        booking_date: { $gte: sevenDaysAgo },
-                        booking_status: { $ne: 'cancelled' }
+                        branchId: bid,
+                        bookingDate: { $gte: sevenDaysAgo },
+                        status: { $ne: 'cancelled' }
                     }
                 },
                 {
                     $group: {
-                        _id: { $dateToString: { format: "%Y-%m-%d", date: "$booking_date" } },
+                        _id: { $dateToString: { format: "%Y-%m-%d", date: "$bookingDate" } },
                         count: { $sum: 1 }
                     }
                 },
@@ -133,28 +133,43 @@ export class DashboardService {
             this.bookingModel.aggregate([
                 {
                     $match: {
-                        branch_id: bid,
-                        booking_status: 'completed'
+                        branchId: bid,
+                        status: 'completed'
                     }
                 },
                 {
                     $group: {
-                        _id: "$barber_id",
+                        _id: "$barberId",
                         count: { $sum: 1 }
+                    }
+                },
+                {
+                    $lookup: {
+                        from: 'barbers',
+                        localField: '_id',
+                        foreignField: '_id',
+                        as: 'barber'
+                    }
+                },
+                { $unwind: "$barber" },
+                {
+                    $project: {
+                        name: "$barber.name",
+                        count: 1
                     }
                 },
                 { $limit: 6 }
             ]),
-            this.bookingModel.find({ branch_id: bid } as any)
-                .sort({ booking_date: -1 })
+            this.bookingModel.find({ branchId: bid } as any)
+                .sort({ bookingDate: -1 })
                 .limit(5)
-                .populate('customer_id', 'full_name')
-                .populate('barber_id', 'name')
+                .populate('customerId', 'full_name')
+                .populate('barberId', 'name')
                 .exec()
         ]);
 
         const todayRevenue = todayPayments
-            .filter(p => p.booking_id !== null)
+            .filter(p => (p as any).bookingId !== null)
             .reduce((sum, p) => sum + p.amount, 0);
 
         const trends = this.fillMissingDays(sevenDaysAgo, dailyStats);
@@ -168,16 +183,17 @@ export class DashboardService {
             },
             charts: {
                 bookingTrends: trends,
-                barberActivity: barberStats.map(s => s.count)
+                barberActivity: barberStats.map(s => s.count),
+                barberLabels: barberStats.map(s => s.name)
             },
             activity: recentBookings.map(b => ({
                 id: (b as any).id || b._id,
-                customer: (b.customer_id as any)?.full_name || 'Guest',
-                barber: (b.barber_id as any)?.name || 'N/A',
+                customer: (b as any).customerId?.full_name || 'Guest',
+                barber: (b as any).barberId?.name || 'N/A',
                 service: b.services?.[0]?.name || 'Multiple',
-                time: b.booking_date,
-                start_time: (b as any).start_time,
-                status: b.booking_status
+                time: (b as any).bookingDate,
+                start_time: (b as any).startTime,
+                status: (b as any).status
             }))
         };
     }
@@ -228,15 +244,15 @@ export class DashboardService {
             },
             todaySchedule: todaySchedule.map(s => ({
                 id: s._id,
-                customer: s.customer_id, // IDs for now
-                time: `${s.start_time} - ${s.end_time}`,
+                customer: (s as any).customerId,
+                time: `${(s as any).startTime} - ${(s as any).endTime}`,
                 service: s.services?.[0]?.name || 'N/A',
-                status: s.booking_status
+                status: (s as any).status
             })),
             upcoming: upcomingBookings.map(s => ({
                 id: s._id,
-                date: format(s.booking_date, 'MMM dd, yyyy'),
-                time: s.start_time,
+                date: format((s as any).bookingDate, 'MMM dd, yyyy'),
+                time: (s as any).startTime,
                 service: s.services?.[0]?.name || 'N/A'
             })),
             performance: monthStats
@@ -279,14 +295,14 @@ export class DashboardService {
             },
             upcoming: upcomingBookings.map(b => ({
                 id: b._id,
-                date: format(b.booking_date, 'MMM dd, yyyy'),
-                time: b.start_time,
-                branch: b.branch_id,
-                status: b.booking_status
+                date: format((b as any).bookingDate, 'MMM dd, yyyy'),
+                time: (b as any).startTime,
+                branch: b.branchId,
+                status: (b as any).status
             })),
             lastVisit: lastBooking ? {
-                date: format(lastBooking.booking_date, 'MMM dd, yyyy'),
-                branch: (lastBooking.branch_id as any)?.name,
+                date: format((lastBooking as any).bookingDate, 'MMM dd, yyyy'),
+                branch: (lastBooking.branchId as any)?.name,
                 service: lastBooking.services?.[0]?.name
             } : null,
             favorites: topServices.map(s => s._id)

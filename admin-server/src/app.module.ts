@@ -14,6 +14,8 @@ import { PackagesModule } from './modules/packages/packages.module';
 import { BarbersModule } from './modules/barbers/barbers.module';
 import { SuperAdminModule } from './modules/super-admin/super-admin.module';
 import { GalleryModule } from './modules/gallery/gallery.module';
+import { BranchAdminModule } from './modules/branch-admin/branch-admin.module';
+
 
 @Module({
   imports: [
@@ -33,6 +35,7 @@ import { GalleryModule } from './modules/gallery/gallery.module';
     BarbersModule,
     SuperAdminModule,
     GalleryModule,
+    BranchAdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

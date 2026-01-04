@@ -70,14 +70,13 @@ export const useUpdateProfile = () => {
 export const useChangePassword = () => {
     return useMutation({
         mutationFn: async (passwordData: any) => {
-            await apiDelay(1500);
-            return true;
+            return authService.changePassword(passwordData);
         },
         onSuccess: () => {
             toast.success("Password changed successfully!");
         },
-        onError: () => {
-            toast.error("Failed to change password.");
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to change password.");
         }
     });
 };

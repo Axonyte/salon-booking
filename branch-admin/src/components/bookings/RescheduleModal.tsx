@@ -55,14 +55,15 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
     const [startTime, setStartTime] = useState("");
     const [note, setNote] = useState("");
 
-    const branchId = booking?.branch_id?._id || booking?.branch_id;
-    const { data: bookings } = useBookings(branchId);
+    const branchId = booking?.branchId?._id || booking?.branchId || booking?.branch_id?._id || booking?.branch_id;
+    const { data: bookings } = useBookings();
 
     useEffect(() => {
         if (booking && isOpen) {
-            setSelectedDate(new Date(booking.booking_date).toISOString().split("T")[0]);
-            setSelectedBarberId(booking.barber_id?._id || booking.barber_id);
-            setStartTime(booking.start_time);
+            const bookingDate = booking.bookingDate || booking.booking_date;
+            setSelectedDate(new Date(bookingDate).toISOString().split("T")[0]);
+            setSelectedBarberId(booking.barberId?._id || booking.barberId || booking.barber_id?._id || booking.barber_id);
+            setStartTime(booking.startTime || booking.start_time);
             setNote("");
         }
     }, [booking, isOpen]);
@@ -70,24 +71,27 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
     const filteredBookings = useMemo(() => {
         if (!bookings || !selectedDate) return [];
         return bookings.filter((b: any) => {
-            const bDate = new Date(b.booking_date).toISOString().split("T")[0];
-            return bDate === selectedDate && (b.barber_id?._id === selectedBarberId || b.barber_id === selectedBarberId) && b._id !== booking?._id;
+            const bDate = new Date(b.bookingDate || b.booking_date).toISOString().split("T")[0];
+            const bBarberId = b.barberId?._id || b.barberId || b.barber_id?._id || b.barber_id;
+            const bookingId = booking?.id || booking?._id;
+            return bDate === selectedDate && bBarberId === selectedBarberId && (b.id || b._id) !== bookingId;
         });
     }, [bookings, selectedDate, selectedBarberId, booking]);
 
-    // Calculate end time based on booking's original duration
     const endTime = useMemo(() => {
         if (!startTime || !booking) return "";
         const startMin = timeToMinutes(startTime);
-        const duration = booking.total_duration || 30;
+        const duration = booking.totalDuration || booking.total_duration || 30;
         return minutesToTime(startMin + duration);
     }, [startTime, booking]);
 
     const conflict = useMemo(() => {
         if (!startTime || !endTime) return null;
-        return filteredBookings.find((b: any) =>
-            hasTimeConflict(startTime, endTime, b.start_time, b.end_time)
-        );
+        return filteredBookings.find((b: any) => {
+            const bStart = b.startTime || b.start_time;
+            const bEnd = b.endTime || b.end_time;
+            return hasTimeConflict(startTime, endTime, bStart, bEnd);
+        });
     }, [startTime, endTime, filteredBookings]);
 
     if (!isOpen) return null;
@@ -96,10 +100,10 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
         if (!startTime || conflict) return;
 
         onConfirm({
-            booking_date: selectedDate,
-            start_time: startTime,
-            end_time: endTime,
-            barber_id: selectedBarberId,
+            bookingDate: selectedDate,
+            startTime: startTime,
+            endTime: endTime,
+            barberId: selectedBarberId,
             note: note
         });
     };
@@ -112,7 +116,7 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                     <div className="flex items-center justify-between">
                         <div>
                             <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-1">Reschedule Appointment</h3>
-                            <p className="text-sm text-gray-500 italic">Changing booking for <span className="font-bold text-gray-800 dark:text-gray-200">{booking?.customer_id?.name}</span></p>
+                            <p className="text-sm text-gray-500 italic">Changing booking for <span className="font-bold text-gray-800 dark:text-gray-200">{booking?.customerId?.name || booking?.customer_id?.name}</span></p>
                         </div>
                         <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-all">
                             <span className="text-2xl text-gray-400">×</span>
@@ -142,9 +146,12 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                                     onChange={(e) => setSelectedBarberId(e.target.value)}
                                     className="w-full h-12 px-5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all outline-none appearance-none cursor-pointer"
                                 >
-                                    {barbers?.map(b => (
-                                        <option key={b._id} value={b._id}>{b.name}</option>
-                                    ))}
+                                    {barbers?.map(b => {
+                                        const barberId = b.id || b._id;
+                                        return (
+                                            <option key={barberId} value={barberId}>{b.name}</option>
+                                        );
+                                    })}
                                 </select>
                             </div>
 
@@ -196,7 +203,7 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                                         <div className="flex items-start gap-2 p-3 bg-red-500/10 rounded-xl border border-red-500/20">
                                             <AlertIcon className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
                                             <p className="text-[10px] text-red-600 dark:text-red-400 font-bold leading-relaxed">
-                                                This barber already has a booking with <span className="underline">{conflict.customer_id?.name || 'someone'}</span> at this time.
+                                                This barber already has a booking with <span className="underline">{conflict.customerId?.name || conflict.customer_id?.name || 'someone'}</span> at this time.
                                             </p>
                                         </div>
                                     )}

@@ -3,11 +3,11 @@ import { IsString, IsNotEmpty, IsNumber, IsEnum, IsOptional, IsMongoId } from 'c
 export class CreatePaymentDto {
     @IsMongoId()
     @IsNotEmpty()
-    booking_id: string;
+    bookingId: string;
 
     @IsMongoId()
     @IsNotEmpty()
-    customer_id: string;
+    customerId: string;
 
     @IsNumber()
     @IsNotEmpty()
@@ -23,7 +23,7 @@ export class CreatePaymentDto {
 
     @IsString()
     @IsOptional()
-    transaction_id?: string;
+    transactionId?: string;
 
     @IsString()
     @IsOptional()

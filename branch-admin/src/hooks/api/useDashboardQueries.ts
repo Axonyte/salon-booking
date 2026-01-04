@@ -57,7 +57,8 @@ export const useDashboardCharts = () => {
         ...rest,
         data: data?.charts || {
             bookingTrends: [0, 0, 0, 0, 0, 0, 0],
-            barberActivity: [0, 0, 0, 0, 0, 0],
+            barberActivity: [] as number[],
+            barberLabels: [] as string[],
         }
     };
 };

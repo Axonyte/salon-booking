@@ -67,7 +67,7 @@ export default function BookingDetails() {
                                         </div>
                                         <div>
                                             <p className="text-sm font-bold text-gray-800 dark:text-white">{service.name}</p>
-                                            <p className="text-xs text-gray-500">{service.duration_minutes} mins</p>
+                                            <p className="text-xs text-gray-500">{service.durationMinutes || service.duration_minutes} mins</p>
                                         </div>
                                     </div>
                                     <p className="text-lg font-bold text-brand-500">{service.price} AED</p>
@@ -81,8 +81,8 @@ export default function BookingDetails() {
                                         {booking.services?.reduce((acc: number, s: any) => acc + s.price, 0)} <span className="text-lg font-medium text-gray-400">AED</span>
                                     </h2>
                                 </div>
-                                <Badge color={statusColor(booking.booking_status)} size="md">
-                                    {booking.booking_status.toUpperCase()}
+                                <Badge color={statusColor(booking.status || booking.booking_status)} size="md">
+                                    {(booking.status || booking.booking_status).toUpperCase()}
                                 </Badge>
                             </div>
                         </div>
@@ -91,16 +91,16 @@ export default function BookingDetails() {
                     {/* History Sections */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <ComponentCard title="Reassignment History">
-                            {booking.reassign_history?.length > 0 ? (
+                            {(booking.reassignHistory || booking.reassign_history)?.length > 0 ? (
                                 <div className="space-y-4">
-                                    {booking.reassign_history.map((h: any, i: number) => (
+                                    {(booking.reassignHistory || booking.reassign_history).map((h: any, i: number) => (
                                         <div key={i} className="text-xs p-3 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700">
                                             <p className="font-bold text-gray-400 mb-2">{new Date(h.timestamp).toLocaleString()}</p>
                                             <div className="flex items-center gap-2 mb-2">
                                                 <span className="text-gray-400">From</span>
-                                                <span className="font-bold">{h.old_barber_id?.name || 'Barber'}</span>
+                                                <span className="font-bold">{(h.oldBarberId || h.old_barber_id)?.name || 'Barber'}</span>
                                                 <ArrowRightIcon className="w-3 h-3 text-brand-500" />
-                                                <span className="font-bold text-brand-500">{h.new_barber_id?.name || 'Barber'}</span>
+                                                <span className="font-bold text-brand-500">{(h.newBarberId || h.new_barber_id)?.name || 'Barber'}</span>
                                             </div>
                                             {h.note && <p className="italic text-gray-500 bg-white dark:bg-gray-900 p-2 rounded-lg border border-gray-50 dark:border-gray-800 mt-2">" {h.note} "</p>}
                                         </div>
@@ -112,21 +112,21 @@ export default function BookingDetails() {
                         </ComponentCard>
 
                         <ComponentCard title="Reschedule History">
-                            {booking.reschedule_history?.length > 0 ? (
+                            {(booking.rescheduleHistory || booking.reschedule_history)?.length > 0 ? (
                                 <div className="space-y-4">
-                                    {booking.reschedule_history.map((h: any, i: number) => (
+                                    {(booking.rescheduleHistory || booking.reschedule_history).map((h: any, i: number) => (
                                         <div key={i} className="text-xs p-3 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700">
                                             <p className="font-bold text-gray-400 mb-2">{new Date(h.timestamp).toLocaleString()}</p>
                                             <div className="grid grid-cols-2 gap-2 text-[10px]">
                                                 <div className="p-2 bg-red-50 dark:bg-red-500/5 rounded-lg">
                                                     <p className="text-gray-400 mb-1">OLD</p>
-                                                    <p className="font-bold">{new Date(h.old_date).toLocaleDateString()}</p>
-                                                    <p className="font-bold">{h.old_start_time} - {h.old_end_time}</p>
+                                                    <p className="font-bold">{new Date(h.oldDate || h.old_date).toLocaleDateString()}</p>
+                                                    <p className="font-bold">{h.oldStartTime || h.old_start_time} - {h.oldEndTime || h.old_end_time}</p>
                                                 </div>
                                                 <div className="p-2 bg-green-50 dark:bg-green-500/5 rounded-lg border border-green-100 dark:border-green-500/20">
                                                     <p className="text-green-500 mb-1 uppercase font-bold">NEW</p>
-                                                    <p className="font-black text-gray-800 dark:text-white">{new Date(h.new_date).toLocaleDateString()}</p>
-                                                    <p className="font-black text-gray-800 dark:text-white">{h.new_start_time} - {h.new_end_time}</p>
+                                                    <p className="font-black text-gray-800 dark:text-white">{new Date(h.newDate || h.new_date).toLocaleDateString()}</p>
+                                                    <p className="font-black text-gray-800 dark:text-white">{h.newStartTime || h.new_start_time} - {h.newEndTime || h.new_end_time}</p>
                                                 </div>
                                             </div>
                                             {h.note && <p className="italic text-gray-500 bg-white dark:bg-gray-900 p-2 rounded-lg border border-gray-50 dark:border-gray-800 mt-2">" {h.note} "</p>}
@@ -150,7 +150,7 @@ export default function BookingDetails() {
                                 </div>
                                 <div>
                                     <p className="text-[10px] text-gray-400 uppercase font-extrabold tracking-widest">Date</p>
-                                    <p className="text-sm font-bold text-gray-800 dark:text-white">{new Date(booking.booking_date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                                    <p className="text-sm font-bold text-gray-800 dark:text-white">{new Date(booking.bookingDate || booking.booking_date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
                                 </div>
                             </div>
 
@@ -160,7 +160,7 @@ export default function BookingDetails() {
                                 </div>
                                 <div>
                                     <p className="text-[10px] text-gray-400 uppercase font-extrabold tracking-widest">Time Slot</p>
-                                    <p className="text-sm font-bold text-gray-800 dark:text-white">{booking.start_time} - {booking.end_time}</p>
+                                    <p className="text-sm font-bold text-gray-800 dark:text-white">{booking.startTime || booking.start_time} - {booking.endTime || booking.end_time}</p>
                                 </div>
                             </div>
 
@@ -170,7 +170,7 @@ export default function BookingDetails() {
                                 </div>
                                 <div>
                                     <p className="text-[10px] text-gray-400 uppercase font-extrabold tracking-widest">Assignee</p>
-                                    <p className="text-sm font-bold text-gray-800 dark:text-white">{booking.barber_id?.name || 'Unassigned'}</p>
+                                    <p className="text-sm font-bold text-gray-800 dark:text-white">{(booking.barberId || booking.barber_id)?.name || 'Unassigned'}</p>
                                 </div>
                             </div>
                         </div>
@@ -181,13 +181,13 @@ export default function BookingDetails() {
                             <div className="w-20 h-20 bg-brand-50 dark:bg-brand-500/10 rounded-2xl flex items-center justify-center text-brand-500 mb-4">
                                 <UserCircleIcon className="w-12 h-12" />
                             </div>
-                            <h3 className="text-lg font-bold text-gray-800 dark:text-white">{booking.customer_id?.name}</h3>
-                            <p className="text-sm text-gray-500 mb-6">{booking.customer_id?.email}</p>
+                            <h3 className="text-lg font-bold text-gray-800 dark:text-white">{(booking.customerId || booking.customer_id)?.name}</h3>
+                            <p className="text-sm text-gray-500 mb-6">{(booking.customerId || booking.customer_id)?.email}</p>
 
                             <div className="w-full space-y-3 pt-6 border-t border-gray-100 dark:border-gray-800">
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-gray-400 font-bold uppercase tracking-wider">Phone</span>
-                                    <span className="font-bold text-gray-700 dark:text-gray-300">{booking.customer_id?.phone || 'N/A'}</span>
+                                    <span className="font-bold text-gray-700 dark:text-gray-300">{(booking.customerId || booking.customer_id)?.phone || 'N/A'}</span>
                                 </div>
                             </div>
                         </div>
@@ -211,7 +211,7 @@ export default function BookingDetails() {
 
                         <div className="h-px bg-gray-100 dark:bg-gray-800 my-2"></div>
 
-                        {booking.booking_status !== 'completed' && booking.booking_status !== 'cancelled' && (
+                        {(booking.status || booking.booking_status) !== 'completed' && (booking.status || booking.booking_status) !== 'cancelled' && (
                             <>
                                 <button
                                     onClick={() => updateStatus({ id: id as string, status: 'completed' })}
@@ -236,24 +236,27 @@ export default function BookingDetails() {
                 <div className="w-full max-w-md bg-white dark:bg-gray-900 rounded-3xl p-6">
                     <h3 className="text-xl font-bold mb-4">Reassign Barber</h3>
                     <div className="space-y-3 mb-6">
-                        {barbers?.map((b: any) => (
-                            <button
-                                key={b._id}
-                                onClick={() => {
-                                    reassign({ id: id as string, newBarberId: b._id });
-                                    setIsReassignModalOpen(false);
-                                }}
-                                className="w-full p-4 flex items-center gap-4 bg-gray-50 dark:bg-gray-800 hover:bg-brand-50 rounded-2xl transition-all border border-gray-100 dark:border-gray-700 text-left"
-                            >
-                                <div className="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white font-bold uppercase">
-                                    {b.name[0]}
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold">{b.name}</p>
-                                    <p className="text-xs text-gray-400">{b.specialization}</p>
-                                </div>
-                            </button>
-                        ))}
+                        {barbers?.map((b: any) => {
+                            const barberId = b.id || b._id;
+                            return (
+                                <button
+                                    key={barberId}
+                                    onClick={() => {
+                                        reassign({ id: id as string, newBarberId: barberId });
+                                        setIsReassignModalOpen(false);
+                                    }}
+                                    className="w-full p-4 flex items-center gap-4 bg-gray-50 dark:bg-gray-800 hover:bg-brand-50 rounded-2xl transition-all border border-gray-100 dark:border-gray-700 text-left"
+                                >
+                                    <div className="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white font-bold uppercase">
+                                        {b.name[0]}
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold">{b.name}</p>
+                                        <p className="text-xs text-gray-400">{b.specialization}</p>
+                                    </div>
+                                </button>
+                            );
+                        })}
                     </div>
                     <button onClick={() => setIsReassignModalOpen(false)} className="w-full py-3 text-gray-500 font-bold">Cancel</button>
                 </div>
@@ -275,7 +278,8 @@ export default function BookingDetails() {
                     setIsReassignModalOpen(false);
                 }}
                 onConfirm={(note) => {
-                    reassign({ id: id as string, newBarberId: booking.barber_id?._id || booking.barber_id /* This needs to be the target barber if used here */, note });
+                    const barberId = (booking.barberId || booking.barber_id)?.id || (booking.barberId || booking.barber_id)?._id || (booking.barberId || booking.barber_id);
+                    reassign({ id: id as string, newBarberId: barberId, note });
                     setIsReassignModalOpen(false);
                 }}
                 booking={booking}

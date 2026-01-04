@@ -48,4 +48,10 @@ export class AuthController {
     async validate(@ReqUser() user: any) {
         return this.authService.validateToken(user);
     }
+
+    @Get('branch-admin/validate')
+    @UseGuards(JwtAuthGuard)
+    async branchAdminValidate(@ReqUser() user: any) {
+        return this.authService.validateToken(user);
+    }
 }

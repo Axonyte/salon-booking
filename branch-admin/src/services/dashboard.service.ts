@@ -21,12 +21,13 @@ export interface DashboardData {
     charts: {
         bookingTrends: number[];
         barberActivity: number[];
+        barberLabels: string[];
     };
 }
 
 export const dashboardService = {
     async getBranchStats(): Promise<DashboardData> {
-        const response = await axiosInstance.get("/dashboard/branch/stats");
+        const response = await axiosInstance.get("/branch-admin/dashboard/stats");
         return response.data;
     },
 };

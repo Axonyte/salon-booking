@@ -12,7 +12,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
                 (req) => {
                     let token = null;
                     if (req && req.cookies) {
-                        token = req.cookies['auth_token'];
+                        token = req.cookies['auth_token'] || req.cookies['branch_auth_token'];
                     }
                     return token;
                 },

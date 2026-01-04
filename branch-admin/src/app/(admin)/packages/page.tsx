@@ -18,7 +18,7 @@ export default function PackagesPage() {
     const { data: packages, isLoading, isError } = usePackages();
     const { mutate: toggleStatus } = useTogglePackageStatus();
 
-    const handleStatusToggle = (id: number, currentStatus: string) => {
+    const handleStatusToggle = (id: string, currentStatus: string) => {
         const newStatus = currentStatus === "Active" ? "Inactive" : "Active";
         toggleStatus({ id, status: newStatus });
     };

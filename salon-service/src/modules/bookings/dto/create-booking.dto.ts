@@ -4,7 +4,7 @@ import { Type } from 'class-transformer';
 export class BookingServiceDto {
     @IsMongoId()
     @IsNotEmpty()
-    service_id: string;
+    serviceId: string;
 
     @IsString()
     @IsNotEmpty()
@@ -16,13 +16,13 @@ export class BookingServiceDto {
 
     @IsNumber()
     @IsNotEmpty()
-    duration_minutes: number;
+    durationMinutes: number;
 }
 
 export class BookingPackageDto {
     @IsMongoId()
     @IsNotEmpty()
-    package_id: string;
+    packageId: string;
 
     @IsString()
     @IsNotEmpty()
@@ -34,17 +34,17 @@ export class BookingPackageDto {
 
     @IsNumber()
     @IsNotEmpty()
-    duration_minutes: number;
+    durationMinutes: number;
 }
 
 export class ReassignHistoryDto {
     @IsMongoId()
     @IsNotEmpty()
-    old_barber_id: string;
+    oldBarberId: string;
 
     @IsMongoId()
     @IsNotEmpty()
-    new_barber_id: string;
+    newBarberId: string;
 
     @IsString()
     @IsOptional()
@@ -58,31 +58,31 @@ export class ReassignHistoryDto {
 export class RescheduleHistoryDto {
     @IsDateString()
     @IsNotEmpty()
-    old_date: string;
+    oldDate: string;
 
     @IsString()
     @IsNotEmpty()
-    old_start_time: string;
+    oldStartTime: string;
 
     @IsString()
     @IsNotEmpty()
-    old_end_time: string;
+    oldEndTime: string;
 
     @IsDateString()
     @IsNotEmpty()
-    new_date: string;
+    newDate: string;
 
     @IsString()
     @IsNotEmpty()
-    new_start_time: string;
+    newStartTime: string;
 
     @IsString()
     @IsNotEmpty()
-    new_end_time: string;
+    newEndTime: string;
 
     @IsMongoId()
     @IsNotEmpty()
-    barber_id: string;
+    barberId: string;
 
     @IsString()
     @IsOptional()
@@ -96,15 +96,15 @@ export class RescheduleHistoryDto {
 export class CreateBookingDto {
     @IsMongoId()
     @IsNotEmpty()
-    customer_id: string;
+    customerId: string;
 
     @IsMongoId()
     @IsNotEmpty()
-    branch_id: string;
+    branchId: string;
 
     @IsMongoId()
     @IsNotEmpty()
-    barber_id: string;
+    barberId: string;
 
     @IsArray()
     @ValidateNested({ each: true })
@@ -120,19 +120,19 @@ export class CreateBookingDto {
 
     @IsDateString()
     @IsNotEmpty()
-    booking_date: string;
+    bookingDate: string;
 
     @IsString()
     @IsNotEmpty()
-    start_time: string;
+    startTime: string;
 
     @IsString()
     @IsNotEmpty()
-    end_time: string;
+    endTime: string;
 
     @IsNumber()
     @IsNotEmpty()
-    total_duration: number;
+    totalDuration: number;
 
     @IsString()
     @IsOptional()
@@ -142,13 +142,13 @@ export class CreateBookingDto {
     @ValidateNested({ each: true })
     @Type(() => ReassignHistoryDto)
     @IsOptional()
-    reassign_history?: ReassignHistoryDto[];
+    reassignHistory?: ReassignHistoryDto[];
 
     @IsArray()
     @ValidateNested({ each: true })
     @Type(() => RescheduleHistoryDto)
     @IsOptional()
-    reschedule_history?: RescheduleHistoryDto[];
+    rescheduleHistory?: RescheduleHistoryDto[];
 }
 
 export class UpdateBookingDto extends CreateBookingDto { }

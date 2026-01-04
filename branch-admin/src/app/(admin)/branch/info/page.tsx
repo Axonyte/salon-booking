@@ -13,7 +13,7 @@ import { useBranchAdminInfo, useUpdateBranchInfo } from "@/hooks/api/useBranchQu
 export default function BranchInfo() {
     const pathname = usePathname();
     const { data: user } = useUserProfile();
-    const { data: branch, isLoading } = useBranchAdminInfo(user?.branchId);
+    const { data: branch, isLoading } = useBranchAdminInfo();
     const { mutate: updateBranch, isPending } = useUpdateBranchInfo();
 
     const [formData, setFormData] = useState({
@@ -34,8 +34,7 @@ export default function BranchInfo() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user?.branchId) return;
-        updateBranch({ id: user.branchId, data: formData });
+        updateBranch(formData);
     };
 
     if (isLoading) {

@@ -7,91 +7,42 @@ import { BRANCH_INFO, WORKING_HOURS, apiDelay } from "@/api/mockData";
 export const useBranches = () => {
     return useQuery({
         queryKey: ["branches"],
-        queryFn: () => branchService.getAll(),
+        queryFn: () => branchService.getMyBranch(),
     });
 };
 
-export const useBranchInfo = (id?: string) => {
+export const useBranchInfo = () => {
     return useQuery({
-        queryKey: ["branch", id],
-        queryFn: () => id ? branchService.getById(id) : Promise.reject("No ID provided"),
-        enabled: !!id,
-    });
-};
-
-export const useCreateBranch = () => {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: (data: Partial<Branch>) => branchService.create(data),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["branches"] });
-            toast.success("Branch created successfully!");
-        },
-        onError: (error: any) => {
-            toast.error(error.response?.data?.message || "Failed to create branch");
-        }
-    });
-};
-
-export const useUpdateBranch = () => {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: Partial<Branch> }) =>
-            branchService.update(id, data),
-        onSuccess: (_, variables) => {
-            queryClient.invalidateQueries({ queryKey: ["branches"] });
-            queryClient.invalidateQueries({ queryKey: ["branch", variables.id] });
-            toast.success("Branch updated successfully!");
-        },
-        onError: (error: any) => {
-            toast.error(error.response?.data?.message || "Failed to update branch");
-        }
-    });
-};
-
-export const useDeleteBranch = () => {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: (id: string) => branchService.delete(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["branches"] });
-            toast.success("Branch deleted successfully!");
-        },
+        queryKey: ["branch", "my"],
+        queryFn: () => branchService.getMyBranch(),
     });
 };
 
 // ========== Real API-Based Hooks for Branch Admin ==========
-export const useWorkingHours = (branchId?: string) => {
+export const useWorkingHours = () => {
     return useQuery({
-        queryKey: ["branch", "hours", branchId],
+        queryKey: ["branch", "hours"],
         queryFn: async () => {
-            if (!branchId) return [];
-            const branch = await branchService.getById(branchId);
+            const branch = await branchService.getMyBranch();
             return branch.workingHours;
         },
-        enabled: !!branchId,
     });
 };
 
-export const useBranchAdminInfo = (branchId?: string) => {
+export const useBranchAdminInfo = () => {
     return useQuery({
-        queryKey: ["branch", "info", branchId],
-        queryFn: async () => {
-            if (!branchId) return null;
-            return branchService.getById(branchId);
-        },
-        enabled: !!branchId,
+        queryKey: ["branch", "info"],
+        queryFn: () => branchService.getMyBranch(),
     });
 };
 
 export const useUpdateBranchOperational = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: { address?: string; phone?: string; mapsUrl?: string; isOpen?: boolean; workingHours?: any[] } }) =>
-            branchService.updateOperational(id, data),
-        onSuccess: (data) => {
-            queryClient.invalidateQueries({ queryKey: ["branch", "info", data._id] });
-            queryClient.invalidateQueries({ queryKey: ["branch", "hours", data._id] });
+        mutationFn: (data: { address?: string; phone?: string; mapsUrl?: string; isOpen?: boolean; workingHours?: any[] }) =>
+            branchService.updateOperational(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["branch"] });
             toast.success("Branch status updated successfully!");
         },
         onError: (error: any) => {
@@ -100,6 +51,19 @@ export const useUpdateBranchOperational = () => {
     });
 };
 
-// Keep old names for compatibility or refactor pages to use new ones
-export const useUpdateBranchInfo = useUpdateBranchOperational;
+export const useUpdateBranchInfo = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (data: Partial<Branch>) =>
+            branchService.updateMyBranch(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["branch"] });
+            toast.success("Branch updated successfully!");
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to update branch");
+        }
+    });
+};
+
 export const useUpdateWorkingHours = useUpdateBranchOperational;

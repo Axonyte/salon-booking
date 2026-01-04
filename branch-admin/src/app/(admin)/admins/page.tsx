@@ -13,16 +13,19 @@ import { User } from "@/services/auth.service";
 
 const AdminsPage = () => {
     const { data: admins, isLoading: adminsLoading } = useBranchAdmins();
-    const { data: branches, isLoading: branchesLoading } = useBranches();
+    const { data: branchData, isLoading: branchesLoading } = useBranches();
     const createAdminMutation = useCreateBranchAdmin();
     const updateAdminMutation = useUpdateBranchAdmin();
 
     const { isOpen, openModal, closeModal } = useModal();
     const [selectedAdmin, setSelectedAdmin] = useState<User | null>(null);
 
+    // Wrap single branch in array for compatibility
+    const branches = branchData ? [branchData] : [];
+
     const getBranchName = (branchId?: string) => {
         if (!branchId) return "Unassigned";
-        return branches?.find(b => b._id === branchId)?.name || "Unknown Branch";
+        return branches.find((b: any) => (b.id || b._id) === branchId)?.name || "Unknown Branch";
     };
 
     if (adminsLoading || branchesLoading) return <div className="p-8">Loading administrators and branches...</div>;
@@ -99,8 +102,8 @@ const AdminsPage = () => {
                             <label className="text-sm font-medium">Assign Branch</label>
                             <select className="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700">
                                 <option value="">Select a branch</option>
-                                {branches?.map(branch => (
-                                    <option key={branch._id} value={branch._id}>{branch.name}</option>
+                                {branches.map((branch: any) => (
+                                    <option key={branch.id || branch._id} value={branch.id || branch._id}>{branch.name}</option>
                                 ))}
                             </select>
                         </div>

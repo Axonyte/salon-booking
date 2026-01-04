@@ -4,7 +4,7 @@ import { Document, Schema as MongooseSchema } from 'mongoose';
 @Schema({ _id: false })
 export class BookingService {
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Service', required: true })
-    service_id: MongooseSchema.Types.ObjectId;
+    serviceId: MongooseSchema.Types.ObjectId;
 
     @Prop({ required: true })
     name: string;
@@ -13,13 +13,13 @@ export class BookingService {
     price: number;
 
     @Prop({ required: true })
-    duration_minutes: number;
+    durationMinutes: number;
 }
 
 @Schema({ _id: false })
 export class BookingPackage {
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Package', required: true })
-    package_id: MongooseSchema.Types.ObjectId;
+    packageId: MongooseSchema.Types.ObjectId;
 
     @Prop({ required: true })
     name: string;
@@ -28,16 +28,16 @@ export class BookingPackage {
     price: number;
 
     @Prop({ required: true })
-    duration_minutes: number;
+    durationMinutes: number;
 }
 
 @Schema({ _id: false })
 export class ReassignHistory {
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Barber', required: true })
-    old_barber_id: MongooseSchema.Types.ObjectId;
+    oldBarberId: MongooseSchema.Types.ObjectId;
 
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Barber', required: true })
-    new_barber_id: MongooseSchema.Types.ObjectId;
+    newBarberId: MongooseSchema.Types.ObjectId;
 
     @Prop()
     note: string;
@@ -49,25 +49,25 @@ export class ReassignHistory {
 @Schema({ _id: false })
 export class RescheduleHistory {
     @Prop({ required: true })
-    old_date: Date;
+    oldDate: Date;
 
     @Prop({ required: true })
-    old_start_time: string;
+    oldStartTime: string;
 
     @Prop({ required: true })
-    old_end_time: string;
+    oldEndTime: string;
 
     @Prop({ required: true })
-    new_date: Date;
+    newDate: Date;
 
     @Prop({ required: true })
-    new_start_time: string;
+    newStartTime: string;
 
     @Prop({ required: true })
-    new_end_time: string;
+    newEndTime: string;
 
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Barber', required: true })
-    barber_id: MongooseSchema.Types.ObjectId;
+    barberId: MongooseSchema.Types.ObjectId;
 
     @Prop()
     note: string;
@@ -76,16 +76,30 @@ export class RescheduleHistory {
     timestamp: Date;
 }
 
-@Schema({ timestamps: true })
+@Schema({
+    timestamps: true,
+    toJSON: {
+        virtuals: true,
+        versionKey: false,
+        transform: (doc: any, ret: any) => {
+            if (ret._id) {
+                ret.id = ret._id.toString();
+                delete ret._id;
+            }
+            return ret;
+        }
+    },
+    toObject: { virtuals: true }
+})
 export class Booking extends Document {
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Customer', required: true })
-    customer_id: MongooseSchema.Types.ObjectId;
+    customerId: MongooseSchema.Types.ObjectId;
 
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Branch', required: true })
-    branch_id: MongooseSchema.Types.ObjectId;
+    branchId: MongooseSchema.Types.ObjectId;
 
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Barber', required: true })
-    barber_id: MongooseSchema.Types.ObjectId;
+    barberId: MongooseSchema.Types.ObjectId;
 
     @Prop({ type: [BookingService], default: [] })
     services: BookingService[];
@@ -94,28 +108,28 @@ export class Booking extends Document {
     packages: BookingPackage[];
 
     @Prop({ required: true })
-    booking_date: Date;
+    bookingDate: Date;
 
     @Prop({ required: true })
-    start_time: string;
+    startTime: string;
 
     @Prop({ required: true })
-    end_time: string;
+    endTime: string;
 
     @Prop({ required: true })
-    total_duration: number;
+    totalDuration: number;
 
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Payment' })
-    payment_id: MongooseSchema.Types.ObjectId;
+    paymentId: MongooseSchema.Types.ObjectId;
 
     @Prop({ required: true, enum: ['confirmed', 'start', 'completed', 'paid', 'cancelled'], default: 'confirmed' })
-    booking_status: string;
+    status: string;
 
     @Prop()
     notes: string;
 
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Invoice' })
-    invoice_id: MongooseSchema.Types.ObjectId;
+    invoiceId: MongooseSchema.Types.ObjectId;
 
     @Prop({ type: [ReassignHistory], default: [] })
     reassign_history: ReassignHistory[];

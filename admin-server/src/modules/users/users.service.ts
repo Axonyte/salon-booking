@@ -14,6 +14,20 @@ export class UsersService extends BaseProxyService {
         super(httpService, configService, 'admins');
     }
 
+    private transformAdmin(admin: any) {
+        if (!admin) return admin;
+        return {
+            ...admin,
+            id: admin.id || admin._id,
+            branchId: admin.branchId || admin.branch_id,
+        };
+    }
+
+    override async findById(id: string): Promise<any> {
+        const user = await super.findById(id);
+        return this.transformAdmin(user);
+    }
+
     async create(data: any): Promise<any> {
         if (data.password) {
             data.password = await bcrypt.hash(data.password, 10);
@@ -37,7 +51,8 @@ export class UsersService extends BaseProxyService {
     }
 
     async findByEmail(email: string): Promise<any> {
-        return this.getCustom(`admins/email/${email}`);
+        const user = await this.getCustom(`admins/email/${email}`);
+        return this.transformAdmin(user);
     }
 
     async findAllSuperAdmins(): Promise<any[]> {

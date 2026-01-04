@@ -1,43 +1,39 @@
-"use client";
-
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { PACKAGES_DATA, apiDelay } from "@/api/mockData";
 import { toast } from "react-hot-toast";
+import { packageService } from "@/services/packages.service";
 
 export const usePackages = () => {
     return useQuery({
         queryKey: ["packages"],
-        queryFn: async () => {
-            await apiDelay();
-            return PACKAGES_DATA;
-        },
+        queryFn: () => packageService.getAll(),
     });
 };
 
 export const useAddPackage = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async (newPackage: any) => {
-            await apiDelay(1500);
-            return { ...newPackage, id: Math.random() };
-        },
+        mutationFn: (newPackage: any) => packageService.create(newPackage),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["packages"] });
             toast.success("Package created successfully!");
         },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to create package");
+        }
     });
 };
 
 export const useTogglePackageStatus = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async ({ id, status }: { id: number; status: string }) => {
-            await apiDelay(500);
-            return { id, status };
-        },
+        mutationFn: ({ id, status }: { id: string; status: string }) =>
+            packageService.update(id, { isActive: status === 'active' }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["packages"] });
             toast.success("Package status updated.");
         },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to update package status");
+        }
     });
 };

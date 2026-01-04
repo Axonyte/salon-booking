@@ -20,10 +20,10 @@ export class BookingsController {
         @Query('status') status?: string,
     ): Promise<Booking[]> {
         const filter: any = {};
-        if (branchId) filter.branch_id = branchId;
-        if (customerId) filter.customer_id = customerId;
-        if (barberId) filter.barber_id = barberId;
-        if (status) filter.booking_status = status;
+        if (branchId) filter.branchId = branchId;
+        if (customerId) filter.customerId = customerId;
+        if (barberId) filter.barberId = barberId;
+        if (status) filter.status = status;
         return this.bookingsService.findAll(filter);
     }
 
@@ -45,7 +45,7 @@ export class BookingsController {
         @Param('id') id: string,
         @Body() updateStatusDto: UpdateBookingStatusDto,
     ): Promise<Booking> {
-        return this.bookingsService.update(id, { booking_status: updateStatusDto.status });
+        return this.bookingsService.update(id, { status: updateStatusDto.status });
     }
 
     @Delete(':id')

@@ -3,10 +3,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 import { bookingService } from "@/services/booking.service";
 
-export const useBookings = (branchId?: string) => {
+export const useBookings = () => {
     return useQuery({
-        queryKey: ["bookings", branchId],
-        queryFn: () => bookingService.getAll(branchId),
+        queryKey: ["bookings"],
+        queryFn: () => bookingService.getAll(),
     });
 };
 

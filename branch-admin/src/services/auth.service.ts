@@ -72,8 +72,8 @@ class AuthService {
      * Update branch admin profile
      */
     async updateProfile(formData: FormData): Promise<User> {
-        const response = await axiosInstance.put<User>(
-            "/users/branch-admin/profile",
+        const response = await axiosInstance.patch<User>(
+            "/branch-admin/profile",
             formData,
             {
                 headers: {
@@ -82,6 +82,13 @@ class AuthService {
             }
         );
         return response.data;
+    }
+
+    /**
+     * Change branch admin password
+     */
+    async changePassword(passwordData: any): Promise<void> {
+        await axiosInstance.patch("/branch-admin/profile/password", passwordData);
     }
 
     /**

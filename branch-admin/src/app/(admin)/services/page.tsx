@@ -88,41 +88,44 @@ export default function ServiceList() {
                         </TableRow>
                     </TableHeader>
                     <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-                        {services?.map((service: any) => (
-                            <TableRow key={service._id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
-                                <TableCell className="py-4 px-4">
-                                    <div className="flex flex-col">
-                                        <span className="font-bold text-gray-800 dark:text-white">{service.name}</span>
-                                        {service.isGlobal && (
-                                            <span className="text-[10px] uppercase tracking-wider font-bold text-brand-500 mt-0.5">Global Service</span>
-                                        )}
-                                    </div>
-                                </TableCell>
-                                <TableCell className="py-4 px-4 text-gray-500 text-sm dark:text-gray-400">
-                                    {service.duration}
-                                </TableCell>
-                                <TableCell className="py-4 px-4 text-gray-800 font-medium text-sm dark:text-white">
-                                    ${service.price}
-                                </TableCell>
-                                <TableCell className="py-4 px-4 text-end">
-                                    <div className="flex justify-end gap-2">
-                                        <Link
-                                            href={`/services/edit/${service._id}`}
-                                            className={`p-2 text-gray-400 hover:text-brand-500 transition-colors ${service.isGlobal ? "pointer-events-none opacity-30" : ""}`}
-                                        >
-                                            <PencilIcon className="w-5 h-5" />
-                                        </Link>
-                                        <button
-                                            className="p-2 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-30"
-                                            disabled={service.isGlobal}
-                                            onClick={() => handleDeleteClick(service._id)}
-                                        >
-                                            <TrashBinIcon className="w-5 h-5" />
-                                        </button>
-                                    </div>
-                                </TableCell>
-                            </TableRow>
-                        ))}
+                        {services?.map((service: any) => {
+                            const serviceId = service.id || service._id;
+                            return (
+                                <TableRow key={serviceId} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                                    <TableCell className="py-4 px-4">
+                                        <div className="flex flex-col">
+                                            <span className="font-bold text-gray-800 dark:text-white">{service.name}</span>
+                                            {service.isGlobal && (
+                                                <span className="text-[10px] uppercase tracking-wider font-bold text-brand-500 mt-0.5">Global Service</span>
+                                            )}
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-4 text-gray-500 text-sm dark:text-gray-400">
+                                        {service.duration} mins
+                                    </TableCell>
+                                    <TableCell className="py-4 px-4 text-gray-800 font-medium text-sm dark:text-white">
+                                        ${service.price}
+                                    </TableCell>
+                                    <TableCell className="py-4 px-4 text-end">
+                                        <div className="flex justify-end gap-2">
+                                            <Link
+                                                href={`/services/edit/${serviceId}`}
+                                                className={`p-2 text-gray-400 hover:text-brand-500 transition-colors ${service.isGlobal ? "pointer-events-none opacity-30" : ""}`}
+                                            >
+                                                <PencilIcon className="w-5 h-5" />
+                                            </Link>
+                                            <button
+                                                className="p-2 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-30"
+                                                disabled={service.isGlobal}
+                                                onClick={() => handleDeleteClick(serviceId)}
+                                            >
+                                                <TrashBinIcon className="w-5 h-5" />
+                                            </button>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            );
+                        })}
                     </TableBody>
                 </Table>
             </div>

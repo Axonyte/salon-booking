@@ -21,27 +21,35 @@ export interface CreateServiceDto {
 
 class ServiceApi {
     async getAll(): Promise<Service[]> {
-        const response = await axiosInstance.get<Service[]>("/services");
-        return response.data;
+        const response = await axiosInstance.get<Service[]>("/branch-admin/services");
+        return response.data.map(s => this.normalize(s));
     }
 
     async getById(id: string): Promise<Service> {
-        const response = await axiosInstance.get<Service>(`/services/${id}`);
-        return response.data;
+        const response = await axiosInstance.get<Service>(`/branch-admin/services/${id}`);
+        return this.normalize(response.data);
     }
 
     async create(data: CreateServiceDto): Promise<Service> {
-        const response = await axiosInstance.post<Service>("/services", data);
-        return response.data;
+        const response = await axiosInstance.post<Service>("/branch-admin/services", data);
+        return this.normalize(response.data);
     }
 
     async update(id: string, data: Partial<CreateServiceDto>): Promise<Service> {
-        const response = await axiosInstance.put<Service>(`/services/${id}`, data);
-        return response.data;
+        const response = await axiosInstance.put<Service>(`/branch-admin/services/${id}`, data);
+        return this.normalize(response.data);
+    }
+
+    private normalize(service: any): any {
+        if (!service) return service;
+        return {
+            ...service,
+            id: service.id || service._id,
+        };
     }
 
     async delete(id: string): Promise<void> {
-        await axiosInstance.delete(`/services/${id}`);
+        await axiosInstance.delete(`/branch-admin/services/${id}`);
     }
 }
 

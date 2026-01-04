@@ -13,7 +13,7 @@ import { toast } from "react-hot-toast";
 export default function BranchHours() {
     const pathname = usePathname();
     const { data: user } = useUserProfile();
-    const { data: initialHours, isLoading } = useWorkingHours(user?.branchId);
+    const { data: initialHours, isLoading } = useWorkingHours();
     const { mutate: updateHours, isPending } = useUpdateWorkingHours();
 
     const [hours, setHours] = useState<any[]>([]);
@@ -48,8 +48,6 @@ export default function BranchHours() {
     };
 
     const handleSubmit = () => {
-        if (!user?.branchId) return;
-
         // Validation: Close time must be after Open time
         for (const item of hours) {
             if (!item.closed) {
@@ -70,7 +68,7 @@ export default function BranchHours() {
             closed: !!closed
         }));
 
-        updateHours({ id: user.branchId, data: { workingHours: cleanHours } });
+        updateHours({ workingHours: cleanHours });
     };
 
     if (isLoading) {

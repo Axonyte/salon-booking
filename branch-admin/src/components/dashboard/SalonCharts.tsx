@@ -69,8 +69,17 @@ export const SalonCharts = () => {
         },
         dataLabels: { enabled: false },
         xaxis: {
-            categories: ["Fadi", "Omar", "Said", "Ali", "Ziad", "Habib"], // Should ideally come from labels in chart data
+            categories: charts?.barberLabels || [],
         },
+        noData: {
+            text: "No barber activity today",
+            align: "center" as "center",
+            verticalAlign: "middle" as "middle",
+            style: {
+                color: "#9CA3AF",
+                fontSize: "14px"
+            }
+        }
     };
 
     const barberSeries = [{ name: "Bookings Today", data: charts?.barberActivity || [] }];

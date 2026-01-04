@@ -1,13 +1,27 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 
-@Schema({ timestamps: true })
+@Schema({
+    timestamps: true,
+    toJSON: {
+        virtuals: true,
+        versionKey: false,
+        transform: (doc: any, ret: any) => {
+            if (ret._id) {
+                ret.id = ret._id.toString();
+                delete ret._id;
+            }
+            return ret;
+        }
+    },
+    toObject: { virtuals: true }
+})
 export class Payment extends Document {
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Booking', required: true })
-    booking_id: MongooseSchema.Types.ObjectId;
+    bookingId: MongooseSchema.Types.ObjectId;
 
     @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Customer', required: true })
-    customer_id: MongooseSchema.Types.ObjectId;
+    customerId: MongooseSchema.Types.ObjectId;
 
     @Prop({ required: true })
     amount: number;
@@ -19,7 +33,7 @@ export class Payment extends Document {
     method: string;
 
     @Prop()
-    transaction_id?: string;
+    transactionId?: string;
 
     @Prop()
     notes?: string;

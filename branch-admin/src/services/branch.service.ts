@@ -8,6 +8,7 @@ export interface WorkingHours {
 }
 
 export interface Branch {
+    id?: string;
     _id: string;
     name: string;
     address: string;
@@ -22,39 +23,25 @@ export interface Branch {
 }
 
 class BranchService {
-    async getAll(): Promise<Branch[]> {
-        const response = await axiosInstance.get<Branch[]>("/branches");
+    async getMyBranch(): Promise<Branch> {
+        const response = await axiosInstance.get<Branch>("/branch-admin/branch");
         return response.data;
     }
 
-    async getById(id: string): Promise<Branch> {
-        const response = await axiosInstance.get<Branch>(`/branches/${id}`);
+    async updateMyBranch(data: Partial<Branch>): Promise<Branch> {
+        const response = await axiosInstance.patch<Branch>(`/branch-admin/branch`, data);
         return response.data;
     }
 
-    async create(data: Partial<Branch>): Promise<Branch> {
-        const response = await axiosInstance.post<Branch>("/branches", data);
-        return response.data;
-    }
-
-    async update(id: string, data: Partial<Branch>): Promise<Branch> {
-        const response = await axiosInstance.patch<Branch>(`/branches/${id}`, data);
-        return response.data;
-    }
-
-    async updateOperational(id: string, data: {
+    async updateOperational(data: {
         address?: string;
         phone?: string;
         mapsUrl?: string;
         isOpen?: boolean;
         workingHours?: WorkingHours[];
     }): Promise<Branch> {
-        const response = await axiosInstance.patch<Branch>(`/branches/${id}/operational`, data);
+        const response = await axiosInstance.patch<Branch>(`/branch-admin/branch/operational`, data);
         return response.data;
-    }
-
-    async delete(id: string): Promise<void> {
-        await axiosInstance.delete(`/branches/${id}`);
     }
 }
 

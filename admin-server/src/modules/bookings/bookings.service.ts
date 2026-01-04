@@ -44,47 +44,47 @@ export class BookingsService extends BaseProxyService {
             throw new NotFoundException('Booking not found');
         }
 
-        // Get old barber ID
-        const oldBarberId = booking.barber_id?.id || booking.barber_id;
+        // Get old barber ID (handle both camelCase and snake_case)
+        const oldBarberId = booking.barberId?.id || booking.barberId || booking.barber_id?.id || booking.barber_id;
 
-        // Add to reassign history
-        const reassignHistory = (booking.reassign_history || []).map(h => ({
-            old_barber_id: h.old_barber_id?.id || h.old_barber_id,
-            new_barber_id: h.new_barber_id?.id || h.new_barber_id,
+        // Add to reassign history (use camelCase for new schema)
+        const reassignHistory = (booking.reassignHistory || booking.reassign_history || []).map((h: any) => ({
+            oldBarberId: h.oldBarberId?.id || h.oldBarberId || h.old_barber_id?.id || h.old_barber_id,
+            newBarberId: h.newBarberId?.id || h.newBarberId || h.new_barber_id?.id || h.new_barber_id,
             note: h.note || '',
             timestamp: h.timestamp
         }));
 
         reassignHistory.push({
-            old_barber_id: oldBarberId,
-            new_barber_id: newBarberId,
+            oldBarberId: oldBarberId,
+            newBarberId: newBarberId,
             note: note || '',
             timestamp: new Date().toISOString()
         });
 
-        // Build update payload with all required fields cleaned
+        // Build update payload with camelCase fields
         const updatePayload = {
-            customer_id: booking.customer_id?.id || booking.customer_id,
-            branch_id: booking.branch_id?.id || booking.branch_id,
-            barber_id: newBarberId,
-            services: (booking.services || []).map(s => ({
-                service_id: s.service_id?.id || s.service_id,
+            customerId: booking.customerId?.id || booking.customerId || booking.customer_id?.id || booking.customer_id,
+            branchId: booking.branchId?.id || booking.branchId || booking.branch_id?.id || booking.branch_id,
+            barberId: newBarberId,
+            services: (booking.services || []).map((s: any) => ({
+                serviceId: s.serviceId?.id || s.serviceId || s.service_id?.id || s.service_id,
                 name: s.name,
                 price: s.price,
-                duration_minutes: s.duration_minutes
+                durationMinutes: s.durationMinutes || s.duration_minutes
             })),
-            packages: (booking.packages || []).map(p => ({
-                package_id: p.package_id?.id || p.package_id,
+            packages: (booking.packages || []).map((p: any) => ({
+                packageId: p.packageId?.id || p.packageId || p.package_id?.id || p.package_id,
                 name: p.name,
                 price: p.price,
-                duration_minutes: p.duration_minutes
+                durationMinutes: p.durationMinutes || p.duration_minutes
             })),
-            booking_date: booking.booking_date,
-            start_time: booking.start_time,
-            end_time: booking.end_time,
-            total_duration: booking.total_duration,
+            bookingDate: booking.bookingDate || booking.booking_date,
+            startTime: booking.startTime || booking.start_time,
+            endTime: booking.endTime || booking.end_time,
+            totalDuration: booking.totalDuration || booking.total_duration,
             notes: booking.notes,
-            reassign_history: reassignHistory
+            reassignHistory: reassignHistory
         };
 
         return this.update(id, updatePayload);
@@ -97,54 +97,56 @@ export class BookingsService extends BaseProxyService {
             throw new NotFoundException('Booking not found');
         }
 
-        // Add to reschedule history
-        const rescheduleHistory = (booking.reschedule_history || []).map(h => ({
-            old_date: h.old_date,
-            old_start_time: h.old_start_time,
-            old_end_time: h.old_end_time,
-            new_date: h.new_date,
-            new_start_time: h.new_start_time,
-            new_end_time: h.new_end_time,
-            barber_id: h.barber_id?.id || h.barber_id,
+        // Add to reschedule history (use camelCase for new schema)
+        const rescheduleHistory = (booking.rescheduleHistory || booking.reschedule_history || []).map((h: any) => ({
+            oldDate: h.oldDate || h.old_date,
+            oldStartTime: h.oldStartTime || h.old_start_time,
+            oldEndTime: h.oldEndTime || h.old_end_time,
+            newDate: h.newDate || h.new_date,
+            newStartTime: h.newStartTime || h.new_start_time,
+            newEndTime: h.newEndTime || h.new_end_time,
+            barberId: h.barberId?.id || h.barberId || h.barber_id?.id || h.barber_id,
             note: h.note || '',
             timestamp: h.timestamp
         }));
 
+        const currentBarberId = booking.barberId?.id || booking.barberId || booking.barber_id?.id || booking.barber_id;
+
         rescheduleHistory.push({
-            old_date: booking.booking_date,
-            old_start_time: booking.start_time,
-            old_end_time: booking.end_time,
-            new_date: rescheduleData.booking_date,
-            new_start_time: rescheduleData.start_time,
-            new_end_time: rescheduleData.end_time,
-            barber_id: rescheduleData.barber_id || booking.barber_id?.id || booking.barber_id,
+            oldDate: booking.bookingDate || booking.booking_date,
+            oldStartTime: booking.startTime || booking.start_time,
+            oldEndTime: booking.endTime || booking.end_time,
+            newDate: rescheduleData.bookingDate || rescheduleData.booking_date,
+            newStartTime: rescheduleData.startTime || rescheduleData.start_time,
+            newEndTime: rescheduleData.endTime || rescheduleData.end_time,
+            barberId: rescheduleData.barberId || rescheduleData.barber_id || currentBarberId,
             note: rescheduleData.note || '',
             timestamp: new Date().toISOString()
         });
 
-        // Build update payload with all required fields cleaned
+        // Build update payload with camelCase fields
         const updatePayload = {
-            customer_id: booking.customer_id?.id || booking.customer_id,
-            branch_id: booking.branch_id?.id || booking.branch_id,
-            barber_id: rescheduleData.barber_id || booking.barber_id?.id || booking.barber_id,
-            services: (booking.services || []).map(s => ({
-                service_id: s.service_id?.id || s.service_id,
+            customerId: booking.customerId?.id || booking.customerId || booking.customer_id?.id || booking.customer_id,
+            branchId: booking.branchId?.id || booking.branchId || booking.branch_id?.id || booking.branch_id,
+            barberId: rescheduleData.barberId || rescheduleData.barber_id || currentBarberId,
+            services: (booking.services || []).map((s: any) => ({
+                serviceId: s.serviceId?.id || s.serviceId || s.service_id?.id || s.service_id,
                 name: s.name,
                 price: s.price,
-                duration_minutes: s.duration_minutes
+                durationMinutes: s.durationMinutes || s.duration_minutes
             })),
-            packages: (booking.packages || []).map(p => ({
-                package_id: p.package_id?.id || p.package_id,
+            packages: (booking.packages || []).map((p: any) => ({
+                packageId: p.packageId?.id || p.packageId || p.package_id?.id || p.package_id,
                 name: p.name,
                 price: p.price,
-                duration_minutes: p.duration_minutes
+                durationMinutes: p.durationMinutes || p.duration_minutes
             })),
-            booking_date: rescheduleData.booking_date,
-            start_time: rescheduleData.start_time,
-            end_time: rescheduleData.end_time,
-            total_duration: booking.total_duration,
+            bookingDate: rescheduleData.bookingDate || rescheduleData.booking_date,
+            startTime: rescheduleData.startTime || rescheduleData.start_time,
+            endTime: rescheduleData.endTime || rescheduleData.end_time,
+            totalDuration: booking.totalDuration || booking.total_duration,
             notes: booking.notes,
-            reschedule_history: rescheduleHistory
+            rescheduleHistory: rescheduleHistory
         };
 
         return this.update(id, updatePayload);

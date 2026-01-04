@@ -15,28 +15,42 @@ export class GalleryService {
         private storageService: StorageService,
     ) { }
 
-    async findAll(filter: any = {}): Promise<GalleryItem[]> {
-        return this.galleryRepository.find(filter);
+    async findAll(filter: any = {}): Promise<any[]> {
+        const items = await this.galleryRepository.find(filter);
+        return items.map(item => ({
+            ...item.toJSON(),
+            src: this.storageService.getPublicUrl(item.imageKey)
+        }));
     }
 
-    async findById(id: string): Promise<GalleryItem> {
+    async findById(id: string): Promise<any> {
         const item = await this.galleryRepository.findById(id);
         if (!item) {
             throw new NotFoundException('Gallery item not found');
         }
-        return item;
+        return {
+            ...item.toJSON(),
+            src: this.storageService.getPublicUrl(item.imageKey)
+        };
     }
 
-    async create(createDto: any): Promise<GalleryItem> {
-        return this.galleryRepository.create(createDto);
+    async create(createDto: any): Promise<any> {
+        const item = await this.galleryRepository.create(createDto);
+        return {
+            ...item.toJSON(),
+            src: this.storageService.getPublicUrl(item.imageKey)
+        };
     }
 
-    async update(id: string, updateDto: any): Promise<GalleryItem> {
+    async update(id: string, updateDto: any): Promise<any> {
         const item = await this.galleryRepository.update({ _id: id }, updateDto);
         if (!item) {
             throw new NotFoundException('Gallery item not found');
         }
-        return item;
+        return {
+            ...item.toJSON(),
+            src: this.storageService.getPublicUrl(item.imageKey)
+        };
     }
 
     async delete(id: string): Promise<void> {
