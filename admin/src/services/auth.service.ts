@@ -71,24 +71,10 @@ class AuthService {
      * Handle logout logic
      */
     async logout(): Promise<void> {
-        localStorage.removeItem("auth_token");
         await this.clearAuthCookie();
     }
 
-    /**
-     * Save token to local storage
-     */
-    saveToken(token: string): void {
-        localStorage.setItem("auth_token", token);
-    }
 
-    /**
-     * Get stored token
-     */
-    getToken(): string | null {
-        if (typeof window === "undefined") return null;
-        return localStorage.getItem("auth_token");
-    }
 
     /**
      * Update user profile

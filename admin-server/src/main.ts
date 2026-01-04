@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -18,6 +19,8 @@ async function bootstrap() {
     !isProduction && 'http://localhost:3000',
     !isProduction && 'http://localhost:3001',
   ].filter(Boolean) as string[];
+
+  app.use(cookieParser());
 
   app.useGlobalPipes(
     new ValidationPipe({

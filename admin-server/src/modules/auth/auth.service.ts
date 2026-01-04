@@ -32,19 +32,8 @@ export class AuthService {
             throw new UnauthorizedException('Invalid credentials');
         }
 
-        // 4. Create JWT payload
-        const payload: any = {
-            email: user.email,
-            sub: user.id,
-            name: user.name,
-            role: user.role,
-            passwordHash: user.password,
-        };
-
-        // Include branch ID for Branch Admins
-        if (user.branchId) {
-            payload.branchId = user.branchId;
-        }
+        // 4. Create JWT payload and return response
+        const payload = this.generatePayload(user);
 
         return {
             access_token: this.jwtService.sign(payload),
@@ -56,5 +45,60 @@ export class AuthService {
                 branchId: user.branchId,
             },
         };
+    }
+
+    async validateToken(payload: any) {
+        const user = await this.usersService.findById(payload.sub);
+        if (!user) {
+            throw new UnauthorizedException('User no longer exists');
+        }
+
+        // 1. Password hash check (Security)
+        if (payload.passwordHash && payload.passwordHash !== user.password) {
+            throw new UnauthorizedException('Password has been changed. Please login again.');
+        }
+
+        // 2. Data synchronization check
+        const dataChanged =
+            payload.email !== user.email ||
+            payload.name !== user.name ||
+            payload.role !== user.role ||
+            payload.branchId !== user.branchId ||
+            JSON.stringify(payload.permissions || []) !== JSON.stringify(user.permissions || []);
+
+        if (dataChanged) {
+            const newPayload = this.generatePayload(user);
+            return {
+                valid: true,
+                refreshed: true,
+                access_token: this.jwtService.sign(newPayload),
+                user: {
+                    id: user.id,
+                    email: user.email,
+                    name: user.name,
+                    role: user.role,
+                    branchId: user.branchId,
+                }
+            };
+        }
+
+        return { valid: true, refreshed: false };
+    }
+
+    private generatePayload(user: any) {
+        const payload: any = {
+            email: user.email,
+            sub: user.id,
+            name: user.name,
+            role: user.role,
+            passwordHash: user.password,
+            permissions: user.permissions || [],
+        };
+
+        if (user.branchId) {
+            payload.branchId = user.branchId;
+        }
+
+        return payload;
     }
 }

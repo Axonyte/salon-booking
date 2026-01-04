@@ -13,37 +13,37 @@ export class SuperAdminBarbersController {
     constructor(private readonly barbersService: BarbersService) { }
 
     @Post()
-    @SuperAdminAccess({ permission: 'barbers' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async create(@Body() createBarberDto: any) {
         return this.barbersService.create(createBarberDto);
     }
 
     @Get()
-    @SuperAdminAccess({ permission: 'barbers' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async findAll(@Query('branchId') branchId?: string) {
         return this.barbersService.findAllByBranch(branchId);
     }
 
     @Get(':id')
-    @SuperAdminAccess({ permission: 'barbers' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async findOne(@Param('id') id: string) {
         return this.barbersService.findById(id);
     }
 
     @Patch(':id')
-    @SuperAdminAccess({ permission: 'barbers' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async update(@Param('id') id: string, @Body() updateBarberDto: any) {
         return this.barbersService.update(id, updateBarberDto);
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'barbers' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async remove(@Param('id') id: string) {
         return this.barbersService.delete(id);
     }
 
     @Post(':id/reset-password')
-    @SuperAdminAccess({ permission: 'barbers' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async resetPassword(@Param('id') id: string, @Body('password') password: string) {
         return this.barbersService.resetPassword(id, password);
     }

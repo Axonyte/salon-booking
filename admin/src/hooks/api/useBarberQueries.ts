@@ -10,7 +10,6 @@ export const useBarbers = (branchId?: string) => {
         queryFn: async () => {
             return barberService.getAll(branchId);
         },
-        enabled: !!branchId,
     });
 };
 

@@ -26,7 +26,8 @@ export interface DashboardData {
 
 export const branchDashboardService = {
     async getBranchStats(branchId?: string): Promise<DashboardData> {
-        // Use the new super-admin dashboard endpoint
+        // If branchId is provided, we fetch specific branch stats as Super Admin
+        // If not, we fetch global Super Admin stats (or whatever the default super-admin dashboard is)
         const url = branchId
             ? `/super-admin/dashboard/branch/${branchId}`
             : "/super-admin/dashboard/stats";

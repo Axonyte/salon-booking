@@ -13,31 +13,31 @@ export class SuperAdminServicesController {
     constructor(private readonly servicesService: ServicesService) { }
 
     @Post()
-    @SuperAdminAccess({ permission: 'services' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async create(@Body() createServiceDto: any) {
         return this.servicesService.create(createServiceDto);
     }
 
     @Get()
-    @SuperAdminAccess({ permission: 'services' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async findAll(@Query('branchId') branchId?: string) {
         return this.servicesService.findAll(branchId ? { branchId } : {});
     }
 
     @Get(':id')
-    @SuperAdminAccess({ permission: 'services' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async findOne(@Param('id') id: string) {
         return this.servicesService.findById(id);
-    }
+}
 
     @Patch(':id')
-    @SuperAdminAccess({ permission: 'services' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async update(@Param('id') id: string, @Body() updateServiceDto: any) {
         return this.servicesService.update(id, updateServiceDto);
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'services' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async remove(@Param('id') id: string) {
         return this.servicesService.delete(id);
     }

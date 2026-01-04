@@ -98,3 +98,19 @@ export function useAssignAdmin() {
         },
     });
 }
+
+// Delete Admin Mutation
+export function useDeleteAdmin() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (id: string) => userService.deleteUser(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: adminKeys.lists() });
+            toast.success("Admin deleted successfully!");
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Delete failed");
+        },
+    });
+}

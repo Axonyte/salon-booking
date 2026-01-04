@@ -12,15 +12,9 @@ export enum AdminPermission {
     BRANCHES = 'branches',
     SERVICES = 'services',
     PACKAGES = 'packages',
-    BARBERS = 'barbers',
-    BOOKINGS = 'bookings',
-    ADMINS = 'admins',
     SUPER_ADMINS = 'super_admins',
-    REPORTS = 'reports',
-    SETTINGS = 'settings',
-    GALLERY = 'gallery',
-    INVOICES = 'invoices',
-    NOTIFICATIONS = 'notifications'
+    BRANCH_MANAGEMENT = 'branch_management',
+    BRANCH_ADMINS = 'branch_admins'
 }
 
 // Metadata key for the unified auth decorator

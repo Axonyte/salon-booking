@@ -1,24 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3002";
-
-async function validateToken(token: string): Promise<{ valid: boolean; user?: any }> {
-    try {
-        const response = await fetch(`${BACKEND_URL}/auth/super-admin/validate?t=${Date.now()}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-            cache: "no-store",
-        });
-        if (!response.ok) return { valid: false };
-        const data = await response.json();
-        return { valid: true, user: data.user };
-    } catch {
-        return { valid: false };
-    }
-}
-
 export async function proxy(request: NextRequest) {
     const token = request.cookies.get("auth_token")?.value;
     const { pathname } = request.nextUrl;
@@ -34,13 +16,56 @@ export async function proxy(request: NextRequest) {
     }
 
     if (token && !isAuthPage) {
-        // Validate token with backend for protected routes
-        const { valid, user } = await validateToken(token);
-        if (!valid || user?.role !== "SUPER_ADMIN") {
-            // Token is invalid OR not a Super Admin - clear cookie and redirect to signin
-            const response = NextResponse.redirect(new URL("/signin", request.url));
-            response.cookies.delete("auth_token");
-            return response;
+        try {
+            const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3002";
+            const validateRes = await fetch(`${serverUrl}/auth/super-admin/validate`, {
+                headers: {
+                    Cookie: `auth_token=${token}`,
+                },
+                // Avoid caching the validation result
+                cache: 'no-store',
+            });
+
+            if (validateRes.status === 401) {
+                const errorData = await validateRes.json();
+                const isPasswordChanged = errorData.message?.toLowerCase().includes('password');
+
+                const url = new URL("/signin", request.url);
+                if (isPasswordChanged) {
+                    url.searchParams.set("error", "password_changed");
+                }
+
+                const response = NextResponse.redirect(url);
+                response.cookies.set({
+                    name: "auth_token",
+                    value: "",
+                    path: "/",
+                    expires: new Date(0),
+                });
+                return response;
+            }
+
+            if (validateRes.ok) {
+                const data = await validateRes.json();
+                if (data.refreshed && data.access_token) {
+                    const response = NextResponse.next();
+                    response.cookies.set({
+                        name: "auth_token",
+                        value: data.access_token,
+                        httpOnly: true,
+                        secure: process.env.NODE_ENV === "production",
+                        sameSite: "lax",
+                        path: "/",
+                        maxAge: 60 * 60 * 24 * 7, // 1 week
+                    });
+                    return response;
+                }
+            }
+        } catch (error) {
+            console.error("Token validation error in middleware:", error);
+            // In case of transient network errors, we might want to let it pass
+            // but for security we should probably be strict. 
+            // Letting it pass for now to avoid locking out on server issues.
         }
     }
 

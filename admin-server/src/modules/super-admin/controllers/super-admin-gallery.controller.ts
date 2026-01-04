@@ -14,20 +14,20 @@ export class SuperAdminGalleryController {
     constructor(private readonly galleryService: GalleryService) { }
 
     @Post()
-    @SuperAdminAccess({ permission: 'gallery' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     @UseInterceptors(FileInterceptor('file'))
     async create(@Body() createDto: any, @UploadedFile() file: Express.Multer.File) {
         return this.galleryService.uploadPhoto(createDto, file);
     }
 
     @Get()
-    @SuperAdminAccess({ permission: 'gallery' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     findAll(@Query('branchId') branchId?: string) {
         return this.galleryService.findAll({ branchId });
     }
 
     @Get(':id')
-    @SuperAdminAccess({ permission: 'gallery' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     findOne(@Param('id') id: string) {
         return this.galleryService.findById(id);
     }
@@ -35,13 +35,13 @@ export class SuperAdminGalleryController {
 
 
     @Patch(':id')
-    @SuperAdminAccess({ permission: 'gallery' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     update(@Param('id') id: string, @Body() updateDto: any) {
         return this.galleryService.update(id, updateDto);
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'gallery' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     remove(@Param('id') id: string) {
         return this.galleryService.delete(id);
     }

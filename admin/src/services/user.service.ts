@@ -17,20 +17,27 @@ export interface CreateBranchAdminRequest {
 }
 
 class UserService {
+    private mapUser(user: any): User {
+        return {
+            ...user,
+            branchId: user.branch_id || user.branchId,
+        };
+    }
+
     async getBranchAdmins(branchId?: string): Promise<User[]> {
         const url = branchId ? `/super-admin/users/branch-admins?branchId=${branchId}` : "/super-admin/users/branch-admins";
-        const response = await axiosInstance.get<User[]>(url);
-        return response.data;
+        const response = await axiosInstance.get<any[]>(url);
+        return response.data.map((u) => this.mapUser(u));
     }
 
     async createBranchAdmin(data: CreateBranchAdminRequest): Promise<User> {
-        const response = await axiosInstance.post<User>("/super-admin/users/branch-admin", data);
-        return response.data;
+        const response = await axiosInstance.post<any>("/super-admin/users/branch-admin", data);
+        return this.mapUser(response.data);
     }
 
     async updateBranchAdmin(id: string, data: Partial<CreateBranchAdminRequest>): Promise<User> {
-        const response = await axiosInstance.patch<User>(`/super-admin/users/branch-admin/${id}`, data);
-        return response.data;
+        const response = await axiosInstance.patch<any>(`/super-admin/users/branch-admin/${id}`, data);
+        return this.mapUser(response.data);
     }
 
     async deleteUser(id: string): Promise<void> {

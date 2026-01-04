@@ -27,7 +27,6 @@ export default function SignInForm() {
     setIsLoading(true);
     try {
       const data = await authService.login({ email, password });
-      authService.saveToken(data.access_token);
       await authService.setAuthCookie(data.access_token);
       toast.success("Logged in successfully");
       // Use window.location for full page reload to ensure cookie is available

@@ -41,4 +41,9 @@ export class AdminsController {
     remove(@Param('id') id: string) {
         return this.adminsService.delete(id);
     }
+
+    @Delete()
+    removeAll() {
+        return this.adminsService.deleteAll();
+    }
 }

@@ -46,7 +46,7 @@ export const mainNavItems: NavItem[] = [
         icon: <Users size={24} />,
         name: "Branch Admins",
         path: "/branch-admins",
-        permission: "admins",
+        permission: "branch_admins",
     },
     {
         icon: <ShieldCheck size={24} />,
@@ -62,23 +62,22 @@ export const mainNavItems: NavItem[] = [
 ];
 
 export const getBranchNavItems = (branchId: string, branchName: string): NavItem[] => [
-    { name: "Dashboard", path: `/branch/${branchId}`, exact: true, permission: "dashboard", icon: <LayoutDashboard size={20} /> },
-    { name: "Branch Profile", path: `/branch/${branchId}/branch/info`, permission: "branches", icon: <Building2 size={20} /> },
-    { name: "Barbers", path: `/branch/${branchId}/barbers`, permission: "barbers", icon: <Scissors size={20} /> },
-    { name: "Services", path: `/branch/${branchId}/services`, permission: "services", icon: <Scissors size={20} /> },
-    { name: "Packages", path: `/branch/${branchId}/packages`, permission: "packages", icon: <Package size={20} /> },
+    { name: "Dashboard", path: `/branch/${branchId}`, exact: true, icon: <LayoutDashboard size={20} /> },
+    { name: "Branch Profile", path: `/branch/${branchId}/branch/info`, icon: <Building2 size={20} /> },
+    { name: "Barbers", path: `/branch/${branchId}/barbers`, icon: <Scissors size={20} /> },
+    { name: "Services", path: `/branch/${branchId}/services`, icon: <Scissors size={20} /> },
+    { name: "Packages", path: `/branch/${branchId}/packages`, icon: <Package size={20} /> },
     {
         name: "Bookings",
         icon: <Calendar size={20} />,
-        permission: "bookings",
         subItems: [
-            { name: "Booking Board", path: `/branch/${branchId}/bookings/board`, permission: "bookings", icon: <Calendar size={18} /> },
-            { name: "Booking History", path: `/branch/${branchId}/bookings`, exact: true, permission: "bookings", icon: <History size={18} /> },
+            { name: "Booking Board", path: `/branch/${branchId}/bookings/board`, icon: <Calendar size={18} /> },
+            { name: "Booking History", path: `/branch/${branchId}/bookings`, exact: true, icon: <History size={18} /> },
         ]
     },
-    { name: "Gallery", path: `/branch/${branchId}/gallery`, permission: "gallery", icon: <Image size={20} /> },
-    { name: "Invoices", path: `/branch/${branchId}/invoices`, permission: "invoices", icon: <FileText size={20} /> },
-    { name: "Reports", path: `/branch/${branchId}/reports`, permission: "reports", icon: <BarChart3 size={20} /> },
-    { name: "Settings", path: `/branch/${branchId}/settings`, permission: "settings", icon: <Settings size={20} /> },
-    { name: "Notifications", path: `/branch/${branchId}/notifications`, permission: "notifications", icon: <Bell size={20} /> },
+    { name: "Gallery", path: `/branch/${branchId}/gallery`, icon: <Image size={20} /> },
+    { name: "Invoices", path: `/branch/${branchId}/invoices`, icon: <FileText size={20} /> },
+    { name: "Reports", path: `/branch/${branchId}/reports`, icon: <BarChart3 size={20} /> },
+    { name: "Settings", path: `/branch/${branchId}/settings`, icon: <Settings size={20} /> },
+    { name: "Notifications", path: `/branch/${branchId}/notifications`, icon: <Bell size={20} /> },
 ];

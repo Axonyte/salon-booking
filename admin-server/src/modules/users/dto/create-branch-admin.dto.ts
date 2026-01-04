@@ -1,4 +1,4 @@
-import { IsEmail, IsString, IsNotEmpty, MinLength, IsOptional, IsEnum } from 'class-validator';
+import { IsEmail, IsString, IsNotEmpty, MinLength, IsOptional, IsEnum, IsArray } from 'class-validator';
 import { AdminRole } from '../../../common/decorators/user-type.decorator';
 
 export class CreateBranchAdminDto {

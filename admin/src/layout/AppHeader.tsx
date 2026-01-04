@@ -6,11 +6,14 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import BranchSelector from "@/components/header/BranchSelector";
+import { useProfile } from "@/hooks/useProfile";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
-
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
+  const { data: user } = useProfile();
+
+  const hasBranchManagement = user?.permissions?.includes("branch_management");
 
   const handleToggle = () => {
     if (window.innerWidth >= 1024) {
@@ -106,7 +109,7 @@ const AppHeader: React.FC = () => {
 
           <div className="hidden lg:block">
             <div className="flex items-center gap-4">
-              <BranchSelector />
+              {hasBranchManagement && <BranchSelector />}
             </div>
           </div>
         </div>

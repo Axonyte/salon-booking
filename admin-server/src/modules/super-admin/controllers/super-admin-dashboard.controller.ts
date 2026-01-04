@@ -13,14 +13,14 @@ export class SuperAdminDashboardController {
     constructor(private readonly dashboardService: DashboardService) { }
 
     @Get('stats')
-    @SuperAdminAccess({ permission: 'reports' })
+    @SuperAdminAccess({ permission: 'dashboard' })
     @HttpCode(HttpStatus.OK)
     async getStats() {
         return this.dashboardService.getSuperAdminDashboard();
     }
 
     @Get('branch/:branchId')
-    @SuperAdminAccess({ permission: 'reports' })
+    @SuperAdminAccess({ permission: 'dashboard' })
     @HttpCode(HttpStatus.OK)
     async getBranchDashboard(@Param('branchId') branchId: string) {
         return this.dashboardService.getBranchAdminDashboard(branchId);

@@ -1,24 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3002";
-
-async function validateToken(token: string): Promise<{ valid: boolean; user?: any }> {
-    try {
-        const response = await fetch(`${BACKEND_URL}/auth/branch-admin/validate?t=${Date.now()}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-            cache: "no-store",
-        });
-        if (!response.ok) return { valid: false };
-        const data = await response.json();
-        return { valid: true, user: data.user };
-    } catch {
-        return { valid: false };
-    }
-}
-
 export async function proxy(request: NextRequest) {
     const token = request.cookies.get("auth_token")?.value;
     const { pathname } = request.nextUrl;
@@ -34,15 +16,10 @@ export async function proxy(request: NextRequest) {
     }
 
     // 2. Standard token validation
+    // 2. Standard token validation (Simplified)
     if (token && !isAuthPage) {
-        const { valid, user } = await validateToken(token);
-
-        if (!valid || user?.role !== "BRANCH_ADMIN") {
-            // Token is invalid OR not a Branch Admin
-            const response = NextResponse.redirect(new URL("/signin", request.url));
-            response.cookies.delete("auth_token");
-            return response;
-        }
+        // We rely on the backend to reject invalid tokens on API calls
+        // No proactive validation here to avoid double hits
     }
 
     // 3. Redirect to dashboard if token exists and trying to access auth pages

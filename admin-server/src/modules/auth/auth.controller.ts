@@ -25,12 +25,7 @@ export class AuthController {
         return this.authService.login(loginDto, AdminRole.BRANCH_ADMIN);
     }
 
-    @Get('super-admin/validate')
-    @UseGuards(JwtAuthGuard, UserTypeGuard)
-    @Auth([AdminRole.SUPER_ADMIN])
-    async validateSuperAdmin(@ReqUser() user: any) {
-        return { valid: true, user };
-    }
+
 
     @Get('super-admin/profile')
     @UseGuards(JwtAuthGuard, UserTypeGuard)
@@ -39,17 +34,18 @@ export class AuthController {
         return this.usersService.findById(user.userId);
     }
 
-    @Get('branch-admin/validate')
-    @UseGuards(JwtAuthGuard, UserTypeGuard)
-    @Auth([AdminRole.BRANCH_ADMIN])
-    async validateBranchAdmin(@ReqUser() user: any) {
-        return { valid: true, user };
-    }
+
 
     @Get('branch-admin/profile')
     @UseGuards(JwtAuthGuard, UserTypeGuard)
     @Auth([AdminRole.BRANCH_ADMIN])
     async getBranchAdminProfile(@ReqUser() user: any) {
         return this.usersService.findById(user.userId);
+    }
+
+    @Get('super-admin/validate')
+    @UseGuards(JwtAuthGuard)
+    async validate(@ReqUser() user: any) {
+        return this.authService.validateToken(user);
     }
 }

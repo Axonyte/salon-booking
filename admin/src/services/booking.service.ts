@@ -2,9 +2,8 @@ import axiosInstance from "@/api/axios";
 
 export const bookingService = {
     getAll: async (branchId?: string) => {
-        const response = await axiosInstance.get(`/super-admin/bookings`, {
-            params: { branchId }
-        });
+        const params = branchId ? { branchId } : {};
+        const response = await axiosInstance.get(`/super-admin/bookings`, { params });
         return response.data;
     },
 
