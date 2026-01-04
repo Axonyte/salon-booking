@@ -72,6 +72,7 @@ class AuthService {
      */
     async logout(): Promise<void> {
         await this.clearAuthCookie();
+        localStorage.removeItem("auth_token");
     }
 
 

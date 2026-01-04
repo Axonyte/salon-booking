@@ -28,6 +28,7 @@ export default function SignInForm() {
     try {
       const data = await authService.login({ email, password });
       await authService.setAuthCookie(data.access_token);
+      localStorage.setItem("auth_token", data.access_token);
       toast.success("Logged in successfully");
       // Use window.location for full page reload to ensure cookie is available
       window.location.href = "/";
@@ -53,7 +54,7 @@ export default function SignInForm() {
         <div>
           <div className="mb-5 sm:mb-8 text-center">
             <h1 className="mb-2 font-bold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
-              Branch Admin Portal
+              Admin Portal
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               Please enter your credentials to manage your salon
