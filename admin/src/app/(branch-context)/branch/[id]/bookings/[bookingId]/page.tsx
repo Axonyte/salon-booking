@@ -4,12 +4,14 @@ import React, { useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
-import { useBooking, useUpdateBookingStatus, useReassignBooking, useRescheduleBooking } from "@/hooks/api/useBookingQueries";
+import { useBooking, useBookings, useUpdateBookingStatus, useReassignBooking, useRescheduleBooking } from "@/hooks/api/useBookingQueries";
 import { useBarbers } from "@/hooks/api/useBarberQueries";
 import Badge from "@/components/ui/badge/Badge";
-import { TimeIcon, UserCircleIcon, CalenderIcon, ListIcon, HorizontaLDots, ArrowRightIcon } from "@/icons";
+import { TimeIcon, UserCircleIcon, CalenderIcon, ListIcon, HorizontaLDots, ArrowRightIcon, AlertIcon } from "@/icons";
 import ReassignNoteModal from "@/components/bookings/ReassignNoteModal";
 import RescheduleModal from "@/components/bookings/RescheduleModal";
+import { hasTimeConflict } from "@/utils/time";
+import toast from "react-hot-toast";
 
 export default function BookingDetails() {
     const params = useParams();
@@ -20,6 +22,7 @@ export default function BookingDetails() {
 
     const { data: booking, isLoading: bookingLoading } = useBooking(bookingId);
     const { data: barbers } = useBarbers(branchId);
+    const { data: bookings } = useBookings(branchId);
     const { mutate: updateStatus } = useUpdateBookingStatus();
     const { mutate: reassign } = useReassignBooking();
     const { mutate: reschedule } = useRescheduleBooking();
@@ -163,7 +166,9 @@ export default function BookingDetails() {
                                 </div>
                                 <div>
                                     <p className="text-[10px] text-gray-400 uppercase font-extrabold tracking-widest">Time Slot</p>
-                                    <p className="text-sm font-bold text-gray-800 dark:text-white">{booking.start_time} - {booking.end_time}</p>
+                                    <p className="text-sm font-bold text-gray-800 dark:text-white">
+                                        {booking.startTime || booking.start_time} - {booking.endTime || booking.end_time}
+                                    </p>
                                 </div>
                             </div>
 
@@ -239,24 +244,58 @@ export default function BookingDetails() {
                 <div className="w-full max-w-md bg-white dark:bg-gray-900 rounded-3xl p-6">
                     <h3 className="text-xl font-bold mb-4">Reassign Barber</h3>
                     <div className="space-y-3 mb-6">
-                        {barbers?.map((b: any) => (
-                            <button
-                                key={b.id}
-                                onClick={() => {
-                                    reassign({ id: bookingId, newBarberId: b.id });
-                                    setIsReassignModalOpen(false);
-                                }}
-                                className="w-full p-4 flex items-center gap-4 bg-gray-50 dark:bg-gray-800 hover:bg-brand-50 rounded-2xl transition-all border border-gray-100 dark:border-gray-700 text-left"
-                            >
-                                <div className="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white font-bold uppercase">
-                                    {b.name[0]}
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold">{b.name}</p>
-                                    <p className="text-xs text-gray-400">{b.specialization}</p>
-                                </div>
-                            </button>
-                        ))}
+                        {barbers?.map((b: any) => {
+                            const bId = b.id || b._id;
+                            const isCurrentBarber = bId === (booking.barber_id?.id || booking.barber_id);
+
+                            // Check for conflicts for this barber
+                            const barberBookings = bookings?.filter((bk: any) => {
+                                const bkBarberId = bk.barberId?.id || bk.barberId || bk.barber_id?.id || bk.barber_id;
+                                const bkDate = new Date(bk.bookingDate || bk.booking_date).toISOString().split("T")[0];
+                                const bookingDate = new Date(booking.booking_date).toISOString().split("T")[0];
+                                const bkStatus = (bk.status || bk.booking_status || '').toLowerCase();
+
+                                return bkBarberId === bId && bkDate === bookingDate && bk.id !== bookingId && bkStatus !== 'cancelled';
+                            }) || [];
+
+                            const conflict = barberBookings.find((bk: any) => {
+                                const bStart = booking.startTime || booking.start_time;
+                                const bEnd = booking.endTime || booking.end_time;
+                                const bkStart = bk.startTime || bk.start_time;
+                                const bkEnd = bk.endTime || bk.end_time;
+                                return hasTimeConflict(bStart, bEnd, bkStart, bkEnd);
+                            });
+
+                            return (
+                                <button
+                                    key={bId}
+                                    disabled={!!conflict || isCurrentBarber}
+                                    onClick={() => {
+                                        reassign({ id: bookingId, newBarberId: bId });
+                                        setIsReassignModalOpen(false);
+                                    }}
+                                    className={`w-full p-4 flex items-center gap-4 rounded-2xl transition-all border text-left ${conflict
+                                        ? "bg-red-50 dark:bg-red-500/5 border-red-200 dark:border-red-500/20 opacity-60 cursor-not-allowed"
+                                        : isCurrentBarber
+                                            ? "bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700 opacity-50 cursor-default"
+                                            : "bg-gray-50 dark:bg-gray-800 hover:bg-brand-50 border-gray-100 dark:border-gray-700"
+                                        }`}
+                                >
+                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold uppercase ${conflict ? "bg-red-400" : "bg-brand-500"}`}>
+                                        {b.name[0]}
+                                    </div>
+                                    <div className="flex-1">
+                                        <div className="flex items-center justify-between">
+                                            <p className="text-sm font-bold">{b.name}</p>
+                                            {conflict && <AlertIcon className="w-4 h-4 text-red-500" />}
+                                        </div>
+                                        <p className="text-xs text-gray-400">
+                                            {conflict ? `Conflict: ${conflict.startTime || conflict.start_time}` : b.specialization}
+                                        </p>
+                                    </div>
+                                </button>
+                            );
+                        })}
                     </div>
                     <button onClick={() => setIsReassignModalOpen(false)} className="w-full py-3 text-gray-500 font-bold">Cancel</button>
                 </div>

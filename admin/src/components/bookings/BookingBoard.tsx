@@ -10,6 +10,7 @@ import ReassignNoteModal from "./ReassignNoteModal";
 import { ChevronLeftIcon } from "@/icons";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
+import { hasTimeConflict } from "@/utils/time";
 
 interface BookingBoardProps {
     selectedDate: string;
@@ -17,21 +18,7 @@ interface BookingBoardProps {
     branchId?: string;
 }
 
-// Helper to convert time string to minutes for comparison
-const timeToMinutes = (time: string): number => {
-    if (!time) return 0;
-    const [hours, minutes] = time.split(":").map(Number);
-    return hours * 60 + (minutes || 0);
-};
-
-// Check if two time ranges overlap
-const hasTimeConflict = (start1: string, end1: string, start2: string, end2: string): boolean => {
-    const s1 = timeToMinutes(start1);
-    const e1 = timeToMinutes(end1);
-    const s2 = timeToMinutes(start2);
-    const e2 = timeToMinutes(end2);
-    return s1 < e2 && e1 > s2;
-};
+// Helper functions removed - using @/utils/time
 
 const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange, branchId }) => {
     const router = useRouter();
@@ -117,6 +104,11 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
             const hasConflict = barberBookings.some((b: any) => {
                 const bStart = b.startTime || b.start_time;
                 const bEnd = b.endTime || b.end_time;
+                const bStatus = (b.status || b.booking_status || '').toLowerCase();
+
+                // Ignore cancelled bookings for conflict checking
+                if (bStatus === 'cancelled') return false;
+
                 const bookingStart = booking.startTime || booking.start_time;
                 const bookingEnd = booking.endTime || booking.end_time;
                 return hasTimeConflict(bookingStart, bookingEnd, bStart, bEnd);

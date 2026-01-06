@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { BookingsRepository } from './repositories/bookings.repository';
 import { Booking } from './schemas/booking.schema';
 import { Types } from 'mongoose';
@@ -8,6 +8,7 @@ export class BookingsService {
     constructor(private readonly bookingsRepository: BookingsRepository) { }
 
     async create(createBookingDto: any): Promise<Booking> {
+        await this.validateConflict(createBookingDto);
         return this.bookingsRepository.create(createBookingDto);
     }
 
@@ -65,11 +66,73 @@ export class BookingsService {
     }
 
     async update(id: string, updateData: any): Promise<Booking> {
+        await this.validateConflict(updateData, id);
         const updatedBooking = await this.bookingsRepository.update({ _id: id }, updateData);
         if (!updatedBooking) {
             throw new NotFoundException(`Booking with ID ${id} not found`);
         }
         return updatedBooking;
+    }
+
+    private async validateConflict(data: any, excludeId?: string): Promise<void> {
+        const barberId = data.barberId || data.barber_id;
+        const bookingDate = data.bookingDate || data.booking_date;
+        const startTime = data.startTime || data.start_time;
+        const endTime = data.endTime || data.end_time;
+
+        if (!barberId || !bookingDate || !startTime || !endTime) {
+            return; // Not enough data to check for conflict (might be a partial update of other fields)
+        }
+
+        const date = new Date(bookingDate);
+        date.setHours(0, 0, 0, 0);
+
+        const mongoFilter: any = {
+            barberId: new Types.ObjectId(barberId),
+            bookingDate: date,
+            status: { $nin: ['cancelled'] }
+        };
+
+        if (excludeId) {
+            mongoFilter._id = { $ne: new Types.ObjectId(excludeId) };
+        }
+
+        const existingBookings = await this.bookingsRepository.find(mongoFilter);
+
+        for (const b of existingBookings) {
+            const bStart = (b as any).startTime || (b as any).start_time;
+            const bEnd = (b as any).endTime || (b as any).end_time;
+
+            if (this.checkOverlap(startTime, endTime, bStart, bEnd)) {
+                throw new ConflictException(`Time conflict with another booking for this barber at ${bStart} - ${bEnd}`);
+            }
+        }
+    }
+
+    private checkOverlap(start1: string, end1: string, start2: string, end2: string): boolean {
+        const s1 = this.timeToMinutes(start1);
+        const e1 = this.timeToMinutes(end1);
+        const s2 = this.timeToMinutes(start2);
+        const e2 = this.timeToMinutes(end2);
+        return s1 < e2 && e1 > s2;
+    }
+
+    private timeToMinutes(time: string): number {
+        if (!time) return 0;
+        const amPmMatch = time.match(/^(\d{1,2}):(\d{1,2})\s(AM|PM)$/i);
+        if (amPmMatch) {
+            let [_, hoursStr, minutesStr, period] = amPmMatch;
+            let hours = parseInt(hoursStr, 10);
+            let minutes = parseInt(minutesStr, 10);
+            if (period.toUpperCase() === "PM" && hours < 12) hours += 12;
+            if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
+            return hours * 60 + minutes;
+        }
+        const militaryMatch = time.match(/^(\d{1,2}):(\d{1,2})$/);
+        if (militaryMatch) {
+            return parseInt(militaryMatch[1], 10) * 60 + parseInt(militaryMatch[2], 10);
+        }
+        return 0;
     }
 
     async delete(id: string): Promise<void> {

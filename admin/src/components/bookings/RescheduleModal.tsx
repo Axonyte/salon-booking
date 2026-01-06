@@ -4,6 +4,7 @@ import { useBookings } from "@/hooks/api/useBookingQueries";
 import Badge from "@/components/ui/badge/Badge";
 import { CalenderIcon, TimeIcon, ArrowRightIcon, AlertIcon } from "@/icons";
 import TimePicker from "@/components/common/TimePicker";
+import { hasTimeConflict, timeToMinutes, minutesToTime } from "@/utils/time";
 
 interface RescheduleModalProps {
     isOpen: boolean;
@@ -13,41 +14,7 @@ interface RescheduleModalProps {
     barbers: any[];
 }
 
-// Helper to convert time string to minutes for comparison
-const timeToMinutes = (time: string): number => {
-    if (!time) return 0;
-    const match = time.match(/^(\d{2}):(\d{2})\s(AM|PM)$/);
-    if (!match) return 0;
-
-    let [_, hoursStr, minutesStr, period] = match;
-    let hours = parseInt(hoursStr, 10);
-    let minutes = parseInt(minutesStr, 10);
-
-    if (period === "PM" && hours < 12) hours += 12;
-    if (period === "AM" && hours === 12) hours = 0;
-    return hours * 60 + minutes;
-};
-
-// Helper to convert minutes back to "HH:MM AM/PM"
-const minutesToTime = (totalMinutes: number): string => {
-    let hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    const period = hours >= 12 ? "PM" : "AM";
-
-    hours = hours % 12;
-    if (hours === 0) hours = 12;
-
-    return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")} ${period}`;
-};
-
-// Check if two time ranges overlap
-const hasTimeConflict = (start1: string, end1: string, start2: string, end2: string): boolean => {
-    const s1 = timeToMinutes(start1);
-    const e1 = timeToMinutes(end1);
-    const s2 = timeToMinutes(start2);
-    const e2 = timeToMinutes(end2);
-    return s1 < e2 && e1 > s2;
-};
+// Helper functions removed - using @/utils/time
 
 export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, barbers }: RescheduleModalProps) {
     const [selectedDate, setSelectedDate] = useState("");
@@ -60,9 +27,10 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
 
     useEffect(() => {
         if (booking && isOpen) {
-            setSelectedDate(new Date(booking.booking_date).toISOString().split("T")[0]);
-            setSelectedBarberId(booking.barber_id?.id || booking.barber_id);
-            setStartTime(booking.start_time);
+            const bDate = booking.bookingDate || booking.booking_date;
+            setSelectedDate(bDate ? new Date(bDate).toISOString().split("T")[0] : "");
+            setSelectedBarberId(booking.barberId?.id || booking.barberId || booking.barber_id?.id || booking.barber_id || "");
+            setStartTime(booking.startTime || booking.start_time || "");
             setNote("");
         }
     }, [booking, isOpen]);
@@ -70,8 +38,18 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
     const filteredBookings = useMemo(() => {
         if (!bookings || !selectedDate) return [];
         return bookings.filter((b: any) => {
-            const bDate = new Date(b.booking_date).toISOString().split("T")[0];
-            return bDate === selectedDate && (b.barber_id?.id === selectedBarberId || b.barber_id === selectedBarberId) && b.id !== booking?.id;
+            const bDateRaw = b.bookingDate || b.booking_date;
+            if (!bDateRaw) return false;
+            const bDate = new Date(bDateRaw).toISOString().split("T")[0];
+            const bStatus = (b.status || b.booking_status || '').toLowerCase();
+            const bBarberId = b.barberId?.id || b.barberId || b.barber_id?.id || b.barber_id;
+            const currentBookingId = booking?.id || (booking as any)?._id;
+            const bId = b.id || b._id;
+
+            // Ignore cancelled bookings for conflict checking
+            if (bStatus === 'cancelled') return false;
+
+            return bDate === selectedDate && bBarberId === selectedBarberId && bId !== currentBookingId;
         });
     }, [bookings, selectedDate, selectedBarberId, booking]);
 
@@ -79,15 +57,17 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
     const endTime = useMemo(() => {
         if (!startTime || !booking) return "";
         const startMin = timeToMinutes(startTime);
-        const duration = booking.total_duration || 30;
+        const duration = booking.totalDuration || booking.total_duration || 30;
         return minutesToTime(startMin + duration);
     }, [startTime, booking]);
 
     const conflict = useMemo(() => {
         if (!startTime || !endTime) return null;
-        return filteredBookings.find((b: any) =>
-            hasTimeConflict(startTime, endTime, b.start_time, b.end_time)
-        );
+        return filteredBookings.find((b: any) => {
+            const bStart = b.startTime || b.start_time;
+            const bEnd = b.endTime || b.end_time;
+            return hasTimeConflict(startTime, endTime, bStart, bEnd);
+        });
     }, [startTime, endTime, filteredBookings]);
 
     if (!isOpen) return null;
