@@ -13,41 +13,7 @@ interface RescheduleModalProps {
     barbers: any[];
 }
 
-// Helper to convert time string to minutes for comparison
-const timeToMinutes = (time: string): number => {
-    if (!time) return 0;
-    const match = time.match(/^(\d{2}):(\d{2})\s(AM|PM)$/);
-    if (!match) return 0;
-
-    let [_, hoursStr, minutesStr, period] = match;
-    let hours = parseInt(hoursStr, 10);
-    let minutes = parseInt(minutesStr, 10);
-
-    if (period === "PM" && hours < 12) hours += 12;
-    if (period === "AM" && hours === 12) hours = 0;
-    return hours * 60 + minutes;
-};
-
-// Helper to convert minutes back to "HH:MM AM/PM"
-const minutesToTime = (totalMinutes: number): string => {
-    let hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    const period = hours >= 12 ? "PM" : "AM";
-
-    hours = hours % 12;
-    if (hours === 0) hours = 12;
-
-    return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")} ${period}`;
-};
-
-// Check if two time ranges overlap
-const hasTimeConflict = (start1: string, end1: string, start2: string, end2: string): boolean => {
-    const s1 = timeToMinutes(start1);
-    const e1 = timeToMinutes(end1);
-    const s2 = timeToMinutes(start2);
-    const e2 = timeToMinutes(end2);
-    return s1 < e2 && e1 > s2;
-};
+import { timeToMinutes, minutesToTime, hasTimeConflict, getStrId } from "@/utils/time";
 
 export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, barbers }: RescheduleModalProps) {
     const [selectedDate, setSelectedDate] = useState("");
@@ -62,7 +28,7 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
         if (booking && isOpen) {
             const bookingDate = booking.bookingDate || booking.booking_date;
             setSelectedDate(new Date(bookingDate).toISOString().split("T")[0]);
-            setSelectedBarberId(booking.barberId?._id || booking.barberId || booking.barber_id?._id || booking.barber_id);
+            setSelectedBarberId(getStrId(booking.barberId || booking.barber_id));
             setStartTime(booking.startTime || booking.start_time);
             setNote("");
         }
@@ -72,9 +38,9 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
         if (!bookings || !selectedDate) return [];
         return bookings.filter((b: any) => {
             const bDate = new Date(b.bookingDate || b.booking_date).toISOString().split("T")[0];
-            const bBarberId = b.barberId?._id || b.barberId || b.barber_id?._id || b.barber_id;
-            const bookingId = booking?.id || booking?._id;
-            return bDate === selectedDate && bBarberId === selectedBarberId && (b.id || b._id) !== bookingId;
+            const bBarberId = getStrId(b.barberId || b.barber_id);
+            const bookingId = getStrId(booking);
+            return bDate === selectedDate && bBarberId === selectedBarberId && getStrId(b) !== bookingId;
         });
     }, [bookings, selectedDate, selectedBarberId, booking]);
 
@@ -212,10 +178,10 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
 
                             <button
                                 onClick={handleConfirm}
-                                disabled={!startTime || !!conflict}
+                                disabled={!startTime || !!conflict || ["Completed", "Cancelled", "Paid"].includes(booking?.status || "")}
                                 className="w-full h-14 bg-brand-500 text-white rounded-2xl text-sm font-black hover:bg-brand-600 shadow-xl shadow-brand-500/25 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed transform active:scale-95"
                             >
-                                Confirm Reschedule
+                                {["Completed", "Cancelled", "Paid"].includes(booking?.status || "") ? "Booking Finalized" : "Confirm Reschedule"}
                             </button>
                         </div>
                     </div>

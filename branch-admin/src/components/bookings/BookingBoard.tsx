@@ -16,21 +16,7 @@ interface BookingBoardProps {
     onDateChange: (date: string) => void;
 }
 
-// Helper to convert time string to minutes for comparison
-const timeToMinutes = (time: string): number => {
-    if (!time) return 0;
-    const [hours, minutes] = time.split(":").map(Number);
-    return hours * 60 + (minutes || 0);
-};
-
-// Check if two time ranges overlap
-const hasTimeConflict = (start1: string, end1: string, start2: string, end2: string): boolean => {
-    const s1 = timeToMinutes(start1);
-    const e1 = timeToMinutes(end1);
-    const s2 = timeToMinutes(start2);
-    const e2 = timeToMinutes(end2);
-    return s1 < e2 && e1 > s2;
-};
+import { hasTimeConflict, getStrId } from "@/utils/time";
 
 const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange }) => {
     const router = useRouter();
@@ -93,9 +79,9 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
     const bookingsByBarberId = React.useMemo(() => {
         const grouped: Record<string, any[]> = {};
         barbers?.forEach((barber: any) => {
-            const barberId = barber.id || barber._id;
+            const barberId = getStrId(barber);
             grouped[barberId] = filteredBookings.filter((b: any) => {
-                const bBarberId = b.barberId?._id || b.barberId?.id || b.barberId || b.barber_id?._id || b.barber_id;
+                const bBarberId = getStrId(b.barberId || b.barber_id);
                 return bBarberId === barberId;
             });
         });
@@ -109,8 +95,8 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
         const conflicts: string[] = [];
         barbers.forEach((barber: any) => {
             // Skip the current barber
-            const barberId = barber.id || barber._id;
-            const currentBarberId = booking.barberId?.id || booking.barberId || booking.barber_id?._id || booking.barber_id;
+            const barberId = getStrId(barber);
+            const currentBarberId = getStrId(booking.barberId || booking.barber_id);
             if (barberId === currentBarberId) return;
 
             const barberBookings = bookingsByBarberId[barberId] || [];
@@ -123,7 +109,7 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
             });
 
             if (hasConflict) {
-                conflicts.push(barberId);
+                conflicts.push(getStrId(barber));
             }
         });
 
@@ -131,7 +117,7 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
     }, [barbers, bookingsByBarberId]);
 
     const handleDragStart = (start: DragStart) => {
-        const booking = filteredBookings.find((b: any) => b._id === start.draggableId);
+        const booking = filteredBookings.find((b: any) => getStrId(b) === start.draggableId);
         if (booking) {
             setDraggingBooking(booking);
             setConflictingBarbers(calculateConflicts(booking));
@@ -153,8 +139,8 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
             return;
         }
 
-        const targetBarber = barbers?.find((b: any) => (b.id || b._id) === destination.droppableId);
-        const booking = filteredBookings.find((b: any) => (b.id || b._id) === draggableId);
+        const targetBarber = barbers?.find((b: any) => getStrId(b) === destination.droppableId);
+        const booking = filteredBookings.find((b: any) => getStrId(b) === draggableId);
 
         if (targetBarber && booking) {
             setReassignTarget({ booking, targetBarber });
@@ -165,12 +151,18 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
     const handleConfirmReassign = (note: string) => {
         if (reassignTarget) {
             reassignBooking({
-                id: reassignTarget.booking.id || reassignTarget.booking._id,
-                newBarberId: reassignTarget.targetBarber.id || reassignTarget.targetBarber._id,
-                note: note
+                id: getStrId(reassignTarget.booking),
+                newBarberId: getStrId(reassignTarget.targetBarber),
+                note
+            }, {
+                onSuccess: () => {
+                    setIsReassignModalOpen(false);
+                    setReassignTarget(null);
+                },
+                onError: () => {
+                    // Handle error if needed
+                }
             });
-            setIsReassignModalOpen(false);
-            setReassignTarget(null);
         }
     };
 

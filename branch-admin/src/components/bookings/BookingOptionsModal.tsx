@@ -12,12 +12,17 @@ interface BookingOptionsModalProps {
 const BookingOptionsModal: React.FC<BookingOptionsModalProps> = ({ isOpen, booking, onClose, onAction }) => {
     if (!isOpen || !booking) return null;
 
-    const actions = [
+    const isFinalized = ["Completed", "Cancelled", "Paid"].includes(booking.status);
+    const allActions = [
         { id: "view", label: "View Details", icon: "👁️", color: "text-gray-600" },
         { id: "reschedule", label: "Reschedule", icon: "📅", color: "text-blue-600" },
         { id: "complete", label: "Mark Complete", icon: "✅", color: "text-green-600" },
         { id: "cancel", label: "Cancel Booking", icon: "❌", color: "text-red-600" },
     ];
+
+    const actions = isFinalized
+        ? allActions.filter(a => a.id === "view")
+        : allActions;
 
     return (
         <>

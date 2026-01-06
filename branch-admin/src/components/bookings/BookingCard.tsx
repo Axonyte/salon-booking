@@ -19,6 +19,7 @@ interface BookingCardProps {
 }
 
 const BookingCard: React.FC<BookingCardProps> = ({ booking, index, onOpenOptions }) => {
+    const isFinalized = ["Completed", "Cancelled", "Paid"].includes(booking.status);
     const statusColor =
         booking.status === "Completed" ? "success" :
             booking.status === "Ongoing" ? "primary" :
@@ -30,13 +31,13 @@ const BookingCard: React.FC<BookingCardProps> = ({ booking, index, onOpenOptions
     };
 
     return (
-        <Draggable draggableId={booking.id} index={index}>
+        <Draggable draggableId={booking.id} index={index} isDragDisabled={isFinalized}>
             {(provided, snapshot) => (
                 <div
                     ref={provided.innerRef}
                     {...provided.draggableProps}
                     {...provided.dragHandleProps}
-                    className={`booking-card-enhanced p-4 bg-white dark:bg-gray-800 rounded-xl border shadow-sm cursor-grab active:cursor-grabbing group relative overflow-hidden ${snapshot.isDragging
+                    className={`booking-card-enhanced p-4 bg-white dark:bg-gray-800 rounded-xl border shadow-sm group relative overflow-hidden ${isFinalized ? "cursor-default opacity-80" : "cursor-grab active:cursor-grabbing"} ${snapshot.isDragging
                         ? "border-brand-500 shadow-xl shadow-brand-500/25 rotate-1 scale-[1.02] z-50"
                         : "border-gray-100 dark:border-gray-700 hover:border-brand-300 dark:hover:border-brand-600"
                         }`}

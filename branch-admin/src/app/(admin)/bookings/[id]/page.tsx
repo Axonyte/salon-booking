@@ -8,6 +8,7 @@ import { useBooking, useUpdateBookingStatus, useReassignBooking, useRescheduleBo
 import { useBarbers } from "@/hooks/api/useBarberQueries";
 import Badge from "@/components/ui/badge/Badge";
 import { TimeIcon, UserCircleIcon, CalenderIcon, ListIcon, HorizontaLDots, ArrowRightIcon } from "@/icons";
+import { getStrId } from "@/utils/time";
 import ReassignNoteModal from "@/components/bookings/ReassignNoteModal";
 import RescheduleModal from "@/components/bookings/RescheduleModal";
 
@@ -194,25 +195,25 @@ export default function BookingDetails() {
                     </ComponentCard>
 
                     <div className="grid grid-cols-1 gap-3">
-                        <button
-                            onClick={() => setIsRescheduleModalOpen(true)}
-                            className="w-full py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm font-bold text-gray-800 dark:text-white hover:bg-gray-50 transition-all shadow-sm flex items-center justify-center gap-3"
-                        >
-                            <CalenderIcon className="w-4 h-4" />
-                            Reschedule Booking
-                        </button>
-                        <button
-                            onClick={() => setIsReassignModalOpen(true)}
-                            className="w-full py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm font-bold text-gray-800 dark:text-white hover:bg-gray-50 transition-all shadow-sm flex items-center justify-center gap-3"
-                        >
-                            <UserCircleIcon className="w-4 h-4" />
-                            Reassign Barber
-                        </button>
-
-                        <div className="h-px bg-gray-100 dark:bg-gray-800 my-2"></div>
-
-                        {(booking.status || booking.booking_status) !== 'completed' && (booking.status || booking.booking_status) !== 'cancelled' && (
+                        {!["completed", "cancelled", "paid"].includes((booking.status || booking.booking_status || "").toLowerCase()) && (
                             <>
+                                <button
+                                    onClick={() => setIsRescheduleModalOpen(true)}
+                                    className="w-full py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm font-bold text-gray-800 dark:text-white hover:bg-gray-50 transition-all shadow-sm flex items-center justify-center gap-3"
+                                >
+                                    <CalenderIcon className="w-4 h-4" />
+                                    Reschedule Booking
+                                </button>
+                                <button
+                                    onClick={() => setIsReassignModalOpen(true)}
+                                    className="w-full py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm font-bold text-gray-800 dark:text-white hover:bg-gray-50 transition-all shadow-sm flex items-center justify-center gap-3"
+                                >
+                                    <UserCircleIcon className="w-4 h-4" />
+                                    Reassign Barber
+                                </button>
+
+                                <div className="h-px bg-gray-100 dark:bg-gray-800 my-2"></div>
+
                                 <button
                                     onClick={() => updateStatus({ id: id as string, status: 'completed' })}
                                     className="w-full py-4 bg-green-500 text-white rounded-2xl text-sm font-bold hover:bg-green-600 shadow-lg shadow-green-500/20 transition-all"
@@ -226,6 +227,14 @@ export default function BookingDetails() {
                                     Cancel Booking
                                 </button>
                             </>
+                        )}
+                        {["completed", "cancelled", "paid"].includes((booking.status || booking.booking_status || "").toLowerCase()) && (
+                            <div className="p-6 bg-gray-50 dark:bg-white/5 rounded-2xl border border-gray-100 dark:border-gray-800 text-center">
+                                <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">
+                                    Appointment {(booking.status || booking.booking_status || "Finalized").toUpperCase()}
+                                </p>
+                                <p className="text-xs text-gray-500 mt-2">This booking is finalized and cannot be modified.</p>
+                            </div>
                         )}
                     </div>
                 </div>
