@@ -5,15 +5,25 @@ import { useBranch } from "@/context/BranchContext";
 import SidebarHeader from "./sidebar/SidebarHeader";
 import SidebarNavigation from "./sidebar/SidebarNavigation";
 import SidebarFooter from "./sidebar/SidebarFooter";
+import { useProfile } from "@/hooks/useProfile";
 import { mainNavItems, getBranchNavItems } from "./sidebar/constants";
 
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const { selectedBranch } = useBranch();
 
-  const branchNavItems = selectedBranch
+  const { data: profile } = useProfile();
+
+  let branchNavItems = selectedBranch
     ? getBranchNavItems(selectedBranch.id, selectedBranch.name)
     : [];
+
+  // If super admin, remove Settings and Notifications from branch items
+  if (profile?.role === "SUPER_ADMIN") {
+    branchNavItems = branchNavItems.filter(
+      (item) => item.name !== "Settings" && item.name !== "Notifications"
+    );
+  }
 
   return (
     <aside

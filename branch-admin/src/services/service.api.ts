@@ -7,6 +7,7 @@ export interface Service {
     price: number;
     duration: string;
     isGlobal: boolean;
+    isActive: boolean;
     branchId?: string;
     createdAt: string;
     updatedAt: string;
@@ -17,6 +18,7 @@ export interface CreateServiceDto {
     description: string;
     price: number;
     duration: string;
+    isActive?: boolean;
 }
 
 class ServiceApi {

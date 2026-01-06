@@ -6,6 +6,7 @@ export interface Package {
     description: string;
     price: number;
     services: string[];
+    isGlobal: boolean;
     isActive: boolean;
     branchId: string;
     createdAt: string;

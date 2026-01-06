@@ -50,17 +50,3 @@ export const useUpdateService = () => {
     });
 };
 
-export const useDeleteService = () => {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: (id: string) => serviceApi.delete(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["services"] });
-            toast.success("Service deleted successfully!");
-        },
-        onError: (error: any) => {
-            const message = error.response?.data?.message || "Failed to delete service";
-            toast.error(message);
-        }
-    });
-};

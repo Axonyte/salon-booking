@@ -18,9 +18,9 @@ export default function PackagesPage() {
     const { data: packages, isLoading, isError } = usePackages();
     const { mutate: toggleStatus } = useTogglePackageStatus();
 
-    const handleStatusToggle = (id: string, currentStatus: string) => {
-        const newStatus = currentStatus === "Active" ? "Inactive" : "Active";
-        toggleStatus({ id, status: newStatus });
+    const handleStatusToggle = (pkg: any) => {
+        if (pkg.isGlobal) return;
+        toggleStatus({ id: pkg.id, isActive: !pkg.isActive });
     };
 
     if (isLoading) {
@@ -83,7 +83,12 @@ export default function PackagesPage() {
                                 <TableCell className="py-5 px-6">
                                     <div className="flex flex-col">
                                         <span className="text-sm font-bold text-gray-800 dark:text-white">{pkg.name}</span>
-                                        <span className="text-xs text-gray-400 mt-1 line-clamp-1">{pkg.description}</span>
+                                        <div className="flex items-center gap-2 mt-1">
+                                            <span className="text-xs text-gray-400 line-clamp-1">{pkg.description}</span>
+                                            {pkg.isGlobal && (
+                                                <span className="text-[10px] uppercase font-bold text-brand-500 whitespace-nowrap">Global</span>
+                                            )}
+                                        </div>
                                     </div>
                                 </TableCell>
                                 <TableCell className="py-5 px-6">
@@ -102,14 +107,15 @@ export default function PackagesPage() {
                                     <span className="text-sm font-bold text-brand-500">{pkg.price}</span>
                                 </TableCell>
                                 <TableCell className="py-5 px-6">
-                                    <Badge color={pkg.status === "Active" ? "success" : "warning"}>
-                                        {pkg.status}
+                                    <Badge color={pkg.isActive ? "success" : "light"}>
+                                        {pkg.isActive ? "Active" : "Inactive"}
                                     </Badge>
                                 </TableCell>
                                 <TableCell className="py-5 px-6">
                                     <Switch
-                                        checked={pkg.status === "Active"}
-                                        onChange={() => handleStatusToggle(pkg.id, pkg.status)}
+                                        checked={pkg.isActive}
+                                        onChange={() => handleStatusToggle(pkg)}
+                                        disabled={pkg.isGlobal}
                                     />
                                 </TableCell>
                             </TableRow>

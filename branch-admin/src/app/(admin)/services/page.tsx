@@ -9,18 +9,16 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { PlusIcon, PencilIcon, TrashBinIcon } from "@/icons";
+import { PlusIcon, PencilIcon } from "@/icons";
 import Link from "next/link";
-import { useServices, useDeleteService } from "@/hooks/api/useServiceQueries";
+import { useServices, useUpdateService } from "@/hooks/api/useServiceQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
-import { Modal } from "@/components/ui/modal";
-import Button from "@/components/ui/button/Button";
+import { toast } from "react-hot-toast";
+import Switch from "@/components/ui/switch/Switch";
 
 export default function ServiceList() {
     const { data: services, isLoading, isError } = useServices();
-    const { mutate: deleteService } = useDeleteService();
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
-    const [serviceToDelete, setServiceToDelete] = React.useState<string | null>(null);
+    const { mutate: updateService } = useUpdateService();
 
     if (isLoading) {
         return (
@@ -35,20 +33,17 @@ export default function ServiceList() {
         return <div className="p-10 text-center text-red-500">Error loading services. Please try again.</div>;
     }
 
-    const handleDeleteClick = (id: string) => {
-        setServiceToDelete(id);
-        setIsDeleteModalOpen(true);
-    };
-
-    const confirmDelete = () => {
-        if (serviceToDelete) {
-            deleteService(serviceToDelete, {
-                onSuccess: () => {
-                    setIsDeleteModalOpen(false);
-                    setServiceToDelete(null);
-                }
-            });
-        }
+    const handleToggleStatus = (service: any) => {
+        if (service.isGlobal) return;
+        const serviceId = service.id || service._id;
+        updateService({
+            id: serviceId,
+            data: { isActive: !service.isActive }
+        }, {
+            onSuccess: () => {
+                toast.success(`Service ${!service.isActive ? 'activated' : 'deactivated'} successfully`);
+            }
+        });
     };
 
     return (
@@ -77,6 +72,9 @@ export default function ServiceList() {
                                 Service Name
                             </TableCell>
                             <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400">
+                                Status
+                            </TableCell>
+                            <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400">
                                 Duration
                             </TableCell>
                             <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400">
@@ -100,6 +98,11 @@ export default function ServiceList() {
                                             )}
                                         </div>
                                     </TableCell>
+                                    <TableCell className="py-4 px-4">
+                                        <Badge color={service.isActive ? "success" : "light"}>
+                                            {service.isActive ? "Active" : "Inactive"}
+                                        </Badge>
+                                    </TableCell>
                                     <TableCell className="py-4 px-4 text-gray-500 text-sm dark:text-gray-400">
                                         {service.duration} mins
                                     </TableCell>
@@ -107,20 +110,18 @@ export default function ServiceList() {
                                         ${service.price}
                                     </TableCell>
                                     <TableCell className="py-4 px-4 text-end">
-                                        <div className="flex justify-end gap-2">
+                                        <div className="flex justify-end gap-3 items-center">
+                                            <Switch
+                                                checked={service.isActive}
+                                                onChange={() => handleToggleStatus(service)}
+                                                disabled={service.isGlobal}
+                                            />
                                             <Link
                                                 href={`/services/edit/${serviceId}`}
                                                 className={`p-2 text-gray-400 hover:text-brand-500 transition-colors ${service.isGlobal ? "pointer-events-none opacity-30" : ""}`}
                                             >
                                                 <PencilIcon className="w-5 h-5" />
                                             </Link>
-                                            <button
-                                                className="p-2 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-30"
-                                                disabled={service.isGlobal}
-                                                onClick={() => handleDeleteClick(serviceId)}
-                                            >
-                                                <TrashBinIcon className="w-5 h-5" />
-                                            </button>
                                         </div>
                                     </TableCell>
                                 </TableRow>
@@ -129,33 +130,6 @@ export default function ServiceList() {
                     </TableBody>
                 </Table>
             </div>
-
-            <Modal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} className="max-w-[400px] p-6">
-                <div className="text-center">
-                    <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 dark:bg-red-500/20 mb-4 p-0 leading-none shadow-sm overflow-hidden">
-                        <TrashBinIcon className="h-8 w-8 text-red-600 dark:text-red-500 block m-0" />
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">Delete Service?</h3>
-                    <p className="text-gray-500 dark:text-gray-400 mb-8">
-                        Are you sure you want to delete this service? This action cannot be undone.
-                    </p>
-                    <div className="flex gap-3">
-                        <Button
-                            variant="outline"
-                            onClick={() => setIsDeleteModalOpen(false)}
-                            className="flex-1"
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            onClick={confirmDelete}
-                            className="flex-1 bg-red-600 hover:bg-red-700 !text-white border-transparent"
-                        >
-                            Delete
-                        </Button>
-                    </div>
-                </div>
-            </Modal>
         </div>
     );
 }

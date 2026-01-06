@@ -26,11 +26,11 @@ export const useAddPackage = () => {
 export const useTogglePackageStatus = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: ({ id, status }: { id: string; status: string }) =>
-            packageService.update(id, { isActive: status === 'active' }),
-        onSuccess: () => {
+        mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+            packageService.update(id, { isActive }),
+        onSuccess: (_data, variables) => {
             queryClient.invalidateQueries({ queryKey: ["packages"] });
-            toast.success("Package status updated.");
+            toast.success(`Package ${variables.isActive ? "activated" : "deactivated"} successfully`);
         },
         onError: (error: any) => {
             toast.error(error.response?.data?.message || "Failed to update package status");

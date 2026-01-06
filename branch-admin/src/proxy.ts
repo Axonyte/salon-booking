@@ -15,11 +15,48 @@ export async function proxy(request: NextRequest) {
         return NextResponse.redirect(new URL("/signin", request.url));
     }
 
-    // 2. Standard token validation
-    // 2. Standard token validation (Simplified)
+    // 2. Proactive token validation
     if (token && !isAuthPage) {
-        // We rely on the backend to reject invalid tokens on API calls
-        // No proactive validation here to avoid double hits
+        try {
+            const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3002";
+            const validateRes = await fetch(`${serverUrl}/auth/branch-admin/validate`, {
+                headers: {
+                    Cookie: `auth_token=${token}`,
+                },
+                cache: 'no-store',
+            });
+
+            if (validateRes.status === 401) {
+                const url = new URL("/signin", request.url);
+                const response = NextResponse.redirect(url);
+                response.cookies.set({
+                    name: "auth_token",
+                    value: "",
+                    path: "/",
+                    expires: new Date(0),
+                });
+                return response;
+            }
+
+            if (validateRes.ok) {
+                const data = await validateRes.json();
+                if (data.refreshed && data.access_token) {
+                    const response = NextResponse.next();
+                    response.cookies.set({
+                        name: "auth_token",
+                        value: data.access_token,
+                        httpOnly: true,
+                        secure: process.env.NODE_ENV === "production",
+                        sameSite: "lax",
+                        path: "/",
+                        maxAge: 60 * 60 * 24 * 7, // 1 week
+                    });
+                    return response;
+                }
+            }
+        } catch (error) {
+            console.error("Token validation error in branch-admin proxy:", error);
+        }
     }
 
     // 3. Redirect to dashboard if token exists and trying to access auth pages

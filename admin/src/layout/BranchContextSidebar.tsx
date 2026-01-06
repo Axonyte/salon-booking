@@ -16,6 +16,7 @@ import {
     DollarLineIcon,
     BoxIcon,
 } from "../icons/index";
+import { useProfile } from "@/hooks/useProfile";
 
 type NavItem = {
     name: string;
@@ -90,9 +91,11 @@ const BranchContextSidebar: React.FC = () => {
         ];
     }, [branchId]);
 
+    const { data: profile } = useProfile();
+
     const othersNavItems: NavItem[] = useMemo(() => {
         if (!branchId) return [];
-        return [
+        const items = [
             {
                 icon: <PlugInIcon />,
                 name: "Settings",
@@ -109,7 +112,14 @@ const BranchContextSidebar: React.FC = () => {
                 path: `/branches`,
             },
         ];
-    }, [branchId]);
+
+        // If super admin, remove Settings and Notifications
+        if (profile?.role === "SUPER_ADMIN") {
+            return items.filter(item => item.name === "Back to Super Admin");
+        }
+
+        return items;
+    }, [branchId, profile]);
 
     const [openSubmenu, setOpenSubmenu] = useState<{
         type: "main" | "others";
