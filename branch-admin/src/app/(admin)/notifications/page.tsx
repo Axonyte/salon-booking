@@ -37,14 +37,14 @@ export default function Notifications() {
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-4 sm:space-y-6">
+            <div className="flex items-center justify-between gap-4">
                 <PageBreadcrumb pageTitle="Notifications" />
                 <button
                     onClick={() => markAllRead()}
-                    className="text-sm font-medium text-brand-500 hover:underline"
+                    className="text-xs sm:text-sm font-medium text-brand-500 hover:underline whitespace-nowrap"
                 >
-                    Mark all as read
+                    Mark all read
                 </button>
             </div>
 

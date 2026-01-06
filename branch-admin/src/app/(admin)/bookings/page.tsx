@@ -62,17 +62,17 @@ export default function BookingsHistory() {
     }
 
     return (
-        <div className="space-y-6 max-w-7xl mx-auto pb-10">
-            <div className="flex items-center justify-between">
+        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Booking History</h2>
-                    <p className="text-sm text-gray-500 mt-1">View and filter past appointments</p>
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Booking History</h2>
+                    <p className="text-xs sm:text-sm text-gray-500 mt-1">View and filter past appointments</p>
                 </div>
                 <button
                     onClick={resetFilters}
-                    className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
+                    className="text-xs sm:text-sm font-medium text-brand-500 hover:text-brand-600 px-3 sm:px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200 w-fit"
                 >
-                    Clear All Filters
+                    Clear Filters
                 </button>
             </div>
 
@@ -150,7 +150,7 @@ export default function BookingsHistory() {
             </div>
 
             {/* Bookings Table */}
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] shadow-sm">
+            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] shadow-sm">
                 <Table>
                     <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
                         <TableRow>

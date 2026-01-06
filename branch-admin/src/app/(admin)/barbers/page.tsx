@@ -28,18 +28,19 @@ export default function BarberList() {
     }
 
     return (
-        <div className="space-y-6 max-w-7xl mx-auto pb-10">
-            <div className="flex items-center justify-between">
+        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Barbers</h2>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Manage your branch barbers and their schedules</p>
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Barbers</h2>
+                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Manage your branch barbers and their schedules</p>
                 </div>
                 <Link
                     href="/barbers/add"
-                    className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-colors"
+                    className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-white hover:bg-brand-600 transition-colors w-fit"
                 >
                     <PlusIcon />
-                    Add New Barber
+                    <span className="hidden sm:inline">Add New Barber</span>
+                    <span className="sm:hidden">Add</span>
                 </Link>
             </div>
 

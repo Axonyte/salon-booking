@@ -47,24 +47,25 @@ export default function ServiceList() {
     };
 
     return (
-        <div className="space-y-6 max-w-7xl mx-auto pb-10">
-            <div className="flex items-center justify-between">
+        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Services</h2>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Manage your branch services, pricing and durations</p>
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Services</h2>
+                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Manage your branch services, pricing and durations</p>
                 </div>
                 <div className="flex gap-3">
                     <Link
                         href="/services/add"
-                        className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-colors"
+                        className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-white hover:bg-brand-600 transition-colors"
                     >
                         <PlusIcon />
-                        Add New Service
+                        <span className="hidden sm:inline">Add New Service</span>
+                        <span className="sm:hidden">Add</span>
                     </Link>
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03]">
+            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03]">
                 <Table>
                     <TableHeader className="border-gray-100 dark:border-gray-800 border-y">
                         <TableRow>

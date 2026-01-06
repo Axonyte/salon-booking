@@ -32,15 +32,16 @@ export default function InvoiceList() {
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-4 sm:space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Invoices</h2>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">View and manage branch payments and receipts</p>
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Invoices</h2>
+                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">View and manage branch payments and receipts</p>
                 </div>
-                <button className="inline-flex items-center gap-2 rounded-lg bg-white border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors dark:bg-white/5 dark:border-gray-800 dark:text-gray-300">
+                <button className="inline-flex items-center gap-2 rounded-lg bg-white border border-gray-200 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 w-fit">
                     <DownloadIcon />
-                    Export All (CSV)
+                    <span className="hidden sm:inline">Export All (CSV)</span>
+                    <span className="sm:hidden">Export</span>
                 </button>
             </div>
 
@@ -55,7 +56,7 @@ export default function InvoiceList() {
                 />
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
                 <Table>
                     <TableHeader className="border-gray-100 dark:border-gray-800 border-y">
                         <TableRow>
@@ -83,7 +84,7 @@ export default function InvoiceList() {
                         </TableRow>
                     </TableHeader>
                     <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-                        {invoices?.map((invoice) => (
+                        {invoices?.map((invoice: any) => (
                             <TableRow key={invoice.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
                                 <TableCell className="py-4 px-4 font-bold text-gray-800 dark:text-white">
                                     {invoice.id}

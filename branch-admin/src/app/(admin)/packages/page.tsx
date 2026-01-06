@@ -39,24 +39,25 @@ export default function PackagesPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Service Packages</h2>
-                    <p className="text-sm text-gray-500 mt-1">Manage bundled services and custom pricing.</p>
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Service Packages</h2>
+                    <p className="text-xs sm:text-sm text-gray-500 mt-1">Manage bundled services and custom pricing.</p>
                 </div>
                 <Link
                     href="/packages/add"
-                    className="flex items-center gap-2 px-5 py-2.5 bg-brand-500 text-white rounded-xl font-semibold hover:bg-brand-600 transition-all shadow-sm"
+                    className="flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-brand-500 text-white rounded-xl font-semibold hover:bg-brand-600 transition-all shadow-sm text-xs sm:text-sm w-fit"
                 >
-                    <PlusIcon className="w-5 h-5" />
-                    New Package
+                    <PlusIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span className="hidden sm:inline">New Package</span>
+                    <span className="sm:hidden">Add</span>
                 </Link>
             </div>
 
             {/* Packages Table */}
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] shadow-sm">
+            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] shadow-sm">
                 <Table>
                     <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
                         <TableRow>

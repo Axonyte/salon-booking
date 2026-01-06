@@ -71,11 +71,11 @@ export default function Gallery() {
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-4 sm:space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Gallery</h2>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Showcase your branch's best work in the customer app</p>
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Gallery</h2>
+                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Showcase your branch's best work in the customer app</p>
                 </div>
                 <div>
                     <input
@@ -88,9 +88,11 @@ export default function Gallery() {
                     <Button
                         onClick={() => fileInputRef.current?.click()}
                         loading={isUploading}
+                        className="text-xs sm:text-sm"
                     >
                         <PlusIcon className="mr-2" />
-                        Upload New Photo
+                        <span className="hidden sm:inline">Upload New Photo</span>
+                        <span className="sm:hidden">Upload</span>
                     </Button>
                 </div>
             </div>
