@@ -32,6 +32,9 @@ export class Service extends Document {
     @Prop({ default: false })
     isGlobal: boolean;
 
+    @Prop({ default: true })
+    isActive: boolean;
+
     @Prop({ type: String, default: null })
     branchId?: string;
 }

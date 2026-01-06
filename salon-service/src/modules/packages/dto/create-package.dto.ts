@@ -1,5 +1,6 @@
 import { IsString, IsNotEmpty, IsNumber, IsBoolean, IsOptional, Min, Max, MinLength, MaxLength, IsArray, IsMongoId } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { PartialType } from '@nestjs/mapped-types';
 
 export class CreatePackageDto {
     @IsString()
@@ -30,9 +31,13 @@ export class CreatePackageDto {
     @IsOptional()
     isGlobal?: boolean;
 
+    @IsBoolean()
+    @IsOptional()
+    isActive?: boolean;
+
     @IsString()
     @IsOptional()
     branchId?: string;
 }
 
-export class UpdatePackageDto extends CreatePackageDto { }
+export class UpdatePackageDto extends PartialType(CreatePackageDto) { }

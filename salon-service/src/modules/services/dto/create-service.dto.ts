@@ -1,5 +1,6 @@
 import { IsString, IsNotEmpty, IsNumber, IsBoolean, IsOptional, Min, Max, MinLength, MaxLength, IsInt } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { PartialType } from '@nestjs/mapped-types';
 
 export class CreateServiceDto {
     @IsString()
@@ -31,9 +32,13 @@ export class CreateServiceDto {
     @IsOptional()
     isGlobal?: boolean;
 
+    @IsBoolean()
+    @IsOptional()
+    isActive?: boolean;
+
     @IsString()
     @IsOptional()
     branchId?: string;
 }
 
-export class UpdateServiceDto extends CreateServiceDto { }
+export class UpdateServiceDto extends PartialType(CreateServiceDto) { }

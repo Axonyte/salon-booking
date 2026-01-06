@@ -10,8 +10,10 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { PlusIcon, PencilIcon, TrashBinIcon } from "@/icons";
+import { CheckCircle, XCircle, Power } from "lucide-react";
 import Link from "next/link";
-import { useServices, useDeleteService } from "@/hooks/api/useServiceQueries";
+import { useServices, useUpdateService } from "@/hooks/api/useServiceQueries";
+import { toast } from "react-hot-toast";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import { Modal } from "@/components/ui/modal";
 import Button from "@/components/ui/button/Button";
@@ -21,9 +23,8 @@ export default function ServiceList() {
     const params = useParams();
     const branchId = params?.id as string;
     const { data: services, isLoading, isError } = useServices(branchId);
-    const { mutate: deleteService } = useDeleteService();
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
-    const [serviceToDelete, setServiceToDelete] = React.useState<string | null>(null);
+    const { mutate: updateService } = useUpdateService();
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
 
     if (isLoading) {
         return (
@@ -38,20 +39,20 @@ export default function ServiceList() {
         return <div className="p-10 text-center text-red-500">Error loading services. Please try again.</div>;
     }
 
-    const handleDeleteClick = (id: string) => {
-        setServiceToDelete(id);
-        setIsDeleteModalOpen(true);
-    };
-
-    const confirmDelete = () => {
-        if (serviceToDelete) {
-            deleteService(serviceToDelete, {
-                onSuccess: () => {
-                    setIsDeleteModalOpen(false);
-                    setServiceToDelete(null);
-                }
-            });
-        }
+    const handleToggleStatus = (service: any) => {
+        setIsSubmitting(true);
+        updateService({
+            id: service.id,
+            data: { isActive: !service.isActive } as any
+        }, {
+            onSuccess: () => {
+                toast.success(`Service ${service.isActive ? 'deactivated' : 'activated'} successfully`);
+                setIsSubmitting(false);
+            },
+            onError: () => {
+                setIsSubmitting(false);
+            }
+        });
     };
 
     return (
@@ -96,9 +97,18 @@ export default function ServiceList() {
                                 <TableCell className="py-4 px-4">
                                     <div className="flex flex-col">
                                         <span className="font-bold text-gray-800 dark:text-white">{service.name}</span>
-                                        {service.isGlobal && (
-                                            <span className="text-[10px] uppercase tracking-wider font-bold text-brand-500 mt-0.5">Global Service</span>
-                                        )}
+                                        <div className="flex items-center gap-2 mt-0.5">
+                                            {service.isGlobal && (
+                                                <span className="text-[10px] uppercase tracking-wider font-bold text-brand-500">Global Service</span>
+                                            )}
+                                            <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${service.isActive ? 'text-green-500' : 'text-red-500'}`}>
+                                                {service.isActive ? (
+                                                    <><CheckCircle size={10} /> Active</>
+                                                ) : (
+                                                    <><XCircle size={10} /> Inactive</>
+                                                )}
+                                            </span>
+                                        </div>
                                     </div>
                                 </TableCell>
                                 <TableCell className="py-4 px-4 text-gray-500 text-sm dark:text-gray-400">
@@ -116,11 +126,15 @@ export default function ServiceList() {
                                             <PencilIcon className="w-5 h-5" />
                                         </Link>
                                         <button
-                                            className="p-2 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-30"
-                                            disabled={service.isGlobal}
-                                            onClick={() => handleDeleteClick(service.id)}
+                                            className={`p-2 rounded-lg transition-colors ${service.isActive
+                                                ? 'text-gray-400 hover:text-red-500 hover:bg-red-50'
+                                                : 'text-green-500 hover:text-green-600 hover:bg-green-50'
+                                                }`}
+                                            disabled={isSubmitting || service.isGlobal}
+                                            onClick={() => handleToggleStatus(service)}
+                                            title={service.isActive ? "Deactivate" : "Activate"}
                                         >
-                                            <TrashBinIcon className="w-5 h-5" />
+                                            <Power className="w-5 h-5" />
                                         </button>
                                     </div>
                                 </TableCell>
@@ -130,32 +144,6 @@ export default function ServiceList() {
                 </Table>
             </div>
 
-            <Modal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} className="max-w-[400px] p-6">
-                <div className="text-center">
-                    <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 dark:bg-red-500/20 mb-4 p-0 leading-none shadow-sm overflow-hidden">
-                        <TrashBinIcon className="h-8 w-8 text-red-600 dark:text-red-500 block m-0" />
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">Delete Service?</h3>
-                    <p className="text-gray-500 dark:text-gray-400 mb-8">
-                        Are you sure you want to delete this service? This action cannot be undone.
-                    </p>
-                    <div className="flex gap-3">
-                        <Button
-                            variant="outline"
-                            onClick={() => setIsDeleteModalOpen(false)}
-                            className="flex-1"
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            onClick={confirmDelete}
-                            className="flex-1 bg-red-600 hover:bg-red-700 !text-white border-transparent"
-                        >
-                            Delete
-                        </Button>
-                    </div>
-                </div>
-            </Modal>
         </div>
     );
 }

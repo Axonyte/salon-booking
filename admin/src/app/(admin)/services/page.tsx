@@ -5,7 +5,7 @@ import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
-import { Scissors, Plus, Trash2, Edit3, Clock, DollarSign, AlertTriangle, Globe, Package } from "lucide-react";
+import { Scissors, Plus, Trash2, Edit3, Clock, DollarSign, AlertTriangle, Globe, Package, Power, CheckCircle, XCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import { serviceService, Service } from "@/services/service.service";
 import { useForm, SubmitHandler } from "react-hook-form";
@@ -22,7 +22,6 @@ export default function ServicesPage() {
     const [isLoading, setIsLoading] = useState(true);
     const { isOpen, openModal: openCreateModalRaw, closeModal: closeCreateModalRaw } = useModal();
     const [editModalOpen, setEditModalOpen] = useState(false);
-    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [selectedService, setSelectedService] = useState<Service | null>(null);
     const [hoveredService, setHoveredService] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -83,6 +82,7 @@ export default function ServicesPage() {
             await serviceService.create({
                 ...data,
                 description: data.description || "",
+                isGlobal: true,
             });
             toast.success("Service created successfully");
             closeCreateModal();
@@ -115,16 +115,16 @@ export default function ServicesPage() {
         }
     };
 
-    const handleDelete = async () => {
-        if (!selectedService) return;
+    const handleToggleStatus = async (service: Service) => {
         setIsSubmitting(true);
         try {
-            await serviceService.delete(selectedService.id);
-            toast.success("Service deleted successfully");
-            setDeleteModalOpen(false);
+            await serviceService.update(service.id, {
+                isActive: !service.isActive
+            });
+            toast.success(`Service ${service.isActive ? 'deactivated' : 'activated'} successfully`);
             loadData();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to delete service");
+            toast.error(error.response?.data?.message || "Failed to update status");
         } finally {
             setIsSubmitting(false);
         }
@@ -139,10 +139,6 @@ export default function ServicesPage() {
         setEditModalOpen(true);
     };
 
-    const openDeleteModal = (service: Service) => {
-        setSelectedService(service);
-        setDeleteModalOpen(true);
-    };
 
     const formatPrice = (price: number) => {
         return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price);
@@ -216,9 +212,18 @@ export default function ServicesPage() {
                                             </div>
                                             <div>
                                                 <h3 className="font-bold text-gray-900 dark:text-white">{service.name}</h3>
-                                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-purple-500">
-                                                    <Globe size={10} /> Global
-                                                </span>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold text-purple-500">
+                                                        <Globe size={10} /> Global
+                                                    </span>
+                                                    <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${service.isActive ? 'text-green-500' : 'text-red-500'}`}>
+                                                        {service.isActive ? (
+                                                            <><CheckCircle size={10} /> Active</>
+                                                        ) : (
+                                                            <><XCircle size={10} /> Inactive</>
+                                                        )}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
 
@@ -230,10 +235,14 @@ export default function ServicesPage() {
                                                 <Edit3 size={14} />
                                             </button>
                                             <button
-                                                onClick={() => openDeleteModal(service)}
-                                                className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-error/10 hover:text-error transition-all"
+                                                onClick={() => handleToggleStatus(service)}
+                                                className={`p-2 rounded-lg transition-all ${service.isActive
+                                                    ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-red-50 hover:text-red-500'
+                                                    : 'bg-green-100 dark:bg-green-900/30 text-green-600 hover:bg-green-200'
+                                                    }`}
+                                                title={service.isActive ? "Deactivate" : "Activate"}
                                             >
-                                                <Trash2 size={14} />
+                                                <Power size={14} />
                                             </button>
                                         </div>
                                     </div>
@@ -437,39 +446,6 @@ export default function ServicesPage() {
                 </form>
             </Modal>
 
-            {/* Delete Modal */}
-            <Modal isOpen={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} className="max-w-[420px] !p-0" showCloseButton={false}>
-                <div className="rounded-3xl overflow-hidden">
-                    <div className="bg-error-600 px-6 py-5">
-                        <h4 className="text-xl font-bold text-white flex items-center gap-3">
-                            <div className="p-2 bg-white/20 rounded-lg">
-                                <AlertTriangle size={20} />
-                            </div>
-                            Delete Service
-                        </h4>
-                        <p className="text-red-100 text-sm mt-1">This action cannot be undone</p>
-                    </div>
-                    <div className="p-6 bg-white dark:bg-gray-900">
-                        <p className="text-gray-600 dark:text-gray-400 mb-6">
-                            Are you sure you want to delete <strong className="text-gray-900 dark:text-white">{selectedService?.name}</strong>?
-                            This will remove it from all branches.
-                        </p>
-
-                        <div className="flex gap-3">
-                            <Button variant="outline" className="w-full" onClick={() => setDeleteModalOpen(false)}>
-                                Cancel
-                            </Button>
-                            <Button
-                                className="w-full !bg-error hover:!bg-error/90"
-                                onClick={handleDelete}
-                                loading={isSubmitting}
-                            >
-                                Delete
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            </Modal>
         </div>
     );
 }

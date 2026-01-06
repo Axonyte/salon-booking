@@ -24,22 +24,24 @@ const BookingCard: React.FC<BookingCardProps> = ({ booking, index, onOpenOptions
             booking.status === "Ongoing" ? "primary" :
                 booking.status === "Cancelled" ? "error" : "warning";
 
+    const isRestricted = ["completed", "paid", "cancelled"].includes(booking.status?.toLowerCase());
+
     const handleOptionsClick = (e: React.MouseEvent) => {
         e.stopPropagation();
         onOpenOptions(booking);
     };
 
     return (
-        <Draggable draggableId={booking.id} index={index}>
+        <Draggable draggableId={booking.id} index={index} isDragDisabled={isRestricted}>
             {(provided, snapshot) => (
                 <div
                     ref={provided.innerRef}
                     {...provided.draggableProps}
                     {...provided.dragHandleProps}
-                    className={`booking-card-enhanced p-4 bg-white dark:bg-gray-800 rounded-xl border shadow-sm cursor-grab active:cursor-grabbing group relative overflow-hidden ${snapshot.isDragging
+                    className={`booking-card-enhanced p-4 bg-white dark:bg-gray-800 rounded-xl border shadow-sm group relative overflow-hidden ${snapshot.isDragging
                         ? "border-brand-500 shadow-xl shadow-brand-500/25 rotate-1 scale-[1.02] z-50"
                         : "border-gray-100 dark:border-gray-700 hover:border-brand-300 dark:hover:border-brand-600"
-                        }`}
+                        } ${isRestricted ? "cursor-default opacity-80" : "cursor-grab active:cursor-grabbing"}`}
                 >
                     {/* Subtle gradient overlay */}
                     <div className="absolute inset-0 bg-gradient-to-br from-brand-50/50 to-transparent dark:from-brand-500/5 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />

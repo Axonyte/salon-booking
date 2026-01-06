@@ -1,5 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
 import { ServicesService } from '../../services/services.service';
+import { CreateServiceDto } from '../../services/dto/create-service.dto';
+import { UpdateServiceDto } from '../../services/dto/update-service.dto';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { UserTypeGuard } from '../../../common/guards/user-type.guard';
 import { SuperAdminAccessGuard } from '../../../common/guards/super-admin-access.guard';
@@ -28,11 +30,11 @@ export class SuperAdminServicesController {
     @SuperAdminAccess({ permission: 'branch_management' })
     async findOne(@Param('id') id: string) {
         return this.servicesService.findById(id);
-}
+    }
 
     @Patch(':id')
     @SuperAdminAccess({ permission: 'branch_management' })
-    async update(@Param('id') id: string, @Body() updateServiceDto: any) {
+    async update(@Param('id') id: string, @Body() updateServiceDto: UpdateServiceDto) {
         return this.servicesService.update(id, updateServiceDto);
     }
 

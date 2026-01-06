@@ -31,6 +31,10 @@ export class CreateServiceDto {
     @IsOptional()
     isGlobal?: boolean;
 
+    @IsBoolean()
+    @IsOptional()
+    isActive?: boolean;
+
     @IsString()
     @IsOptional()
     branchId?: string;

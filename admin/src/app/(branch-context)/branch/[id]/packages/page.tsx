@@ -3,7 +3,8 @@ import React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PlusIcon } from "@/icons";
-import { usePackages, useDeletePackage } from "@/hooks/api/usePackageQueries";
+import { usePackages, useUpdatePackage } from "@/hooks/api/usePackageQueries";
+import { toast } from "react-hot-toast";
 import Badge from "@/components/ui/badge/Badge";
 import {
     Table,
@@ -16,15 +17,14 @@ import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import { Modal } from "@/components/ui/modal";
 import Button from "@/components/ui/button/Button";
 import { TrashBinIcon, PencilIcon } from "@/icons";
-import { Package as PackageIcon, Globe } from "lucide-react";
+import { Package as PackageIcon, Globe, CheckCircle, XCircle, Power } from "lucide-react";
 
 export default function PackagesPage() {
     const params = useParams();
     const branchId = params?.id as string;
     const { data: packages, isLoading, isError } = usePackages(branchId);
-    const { mutate: deletePackage } = useDeletePackage();
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
-    const [packageToDelete, setPackageToDelete] = React.useState<string | null>(null);
+    const { mutate: updatePackage } = useUpdatePackage();
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
 
     if (isLoading) {
         return (
@@ -41,20 +41,20 @@ export default function PackagesPage() {
         return <div className="p-10 text-center text-red-500">Error loading packages.</div>;
     }
 
-    const handleDeleteClick = (id: string) => {
-        setPackageToDelete(id);
-        setIsDeleteModalOpen(true);
-    };
-
-    const confirmDelete = () => {
-        if (packageToDelete) {
-            deletePackage(packageToDelete, {
-                onSuccess: () => {
-                    setIsDeleteModalOpen(false);
-                    setPackageToDelete(null);
-                }
-            });
-        }
+    const handleToggleStatus = (pkg: any) => {
+        setIsSubmitting(true);
+        updatePackage({
+            id: pkg.id,
+            data: { isActive: !pkg.isActive }
+        }, {
+            onSuccess: () => {
+                toast.success(`Package ${pkg.isActive ? 'deactivated' : 'activated'} successfully`);
+                setIsSubmitting(false);
+            },
+            onError: () => {
+                setIsSubmitting(false);
+            }
+        });
     };
 
     const formatPrice = (price: number) => {
@@ -104,11 +104,20 @@ export default function PackagesPage() {
                                     <div className="flex flex-col">
                                         <div className="flex items-center gap-2">
                                             <span className="text-sm font-bold text-gray-800 dark:text-white">{pkg.name}</span>
-                                            {pkg.isGlobal && (
-                                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-500 uppercase">
-                                                    <Globe size={10} /> Global
+                                            <div className="flex items-center gap-2 mt-1">
+                                                {pkg.isGlobal && (
+                                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-500 uppercase">
+                                                        <Globe size={10} /> Global
+                                                    </span>
+                                                )}
+                                                <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${pkg.isActive ? 'text-green-500' : 'text-red-500'}`}>
+                                                    {pkg.isActive ? (
+                                                        <><CheckCircle size={10} /> Active</>
+                                                    ) : (
+                                                        <><XCircle size={10} /> Inactive</>
+                                                    )}
                                                 </span>
-                                            )}
+                                            </div>
                                         </div>
                                         <span className="text-xs text-gray-400 mt-1 line-clamp-1">{pkg.description}</span>
                                     </div>
@@ -137,11 +146,15 @@ export default function PackagesPage() {
                                             <PencilIcon className="w-5 h-5" />
                                         </Link>
                                         <button
-                                            className="p-2 text-gray-400 hover:text-red-500 transition-colors disabled:opacity-30"
-                                            disabled={pkg.isGlobal}
-                                            onClick={() => handleDeleteClick(pkg.id)}
+                                            className={`p-2 rounded-lg transition-colors ${pkg.isActive
+                                                ? 'text-gray-400 hover:text-red-500 hover:bg-red-50'
+                                                : 'text-green-500 hover:text-green-600 hover:bg-green-50'
+                                                }`}
+                                            disabled={isSubmitting || pkg.isGlobal}
+                                            onClick={() => handleToggleStatus(pkg)}
+                                            title={pkg.isActive ? "Deactivate" : "Activate"}
                                         >
-                                            <TrashBinIcon className="w-5 h-5" />
+                                            <Power className="w-5 h-5" />
                                         </button>
                                     </div>
                                 </TableCell>
@@ -151,33 +164,6 @@ export default function PackagesPage() {
                 </Table>
             </div>
 
-            {/* Delete Modal */}
-            <Modal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} className="max-w-[400px] p-6">
-                <div className="text-center">
-                    <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 dark:bg-red-500/20 mb-4 p-0 leading-none shadow-sm overflow-hidden">
-                        <TrashBinIcon className="h-8 w-8 text-red-600 dark:text-red-500 block m-0" />
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">Delete Package?</h3>
-                    <p className="text-gray-500 dark:text-gray-400 mb-8">
-                        Are you sure you want to delete this package? This action cannot be undone.
-                    </p>
-                    <div className="flex gap-3">
-                        <Button
-                            variant="outline"
-                            onClick={() => setIsDeleteModalOpen(false)}
-                            className="flex-1"
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            onClick={confirmDelete}
-                            className="flex-1 bg-red-600 hover:bg-red-700 !text-white border-transparent"
-                        >
-                            Delete
-                        </Button>
-                    </div>
-                </div>
-            </Modal>
         </div>
     );
 }

@@ -12,12 +12,14 @@ interface BookingOptionsModalProps {
 const BookingOptionsModal: React.FC<BookingOptionsModalProps> = ({ isOpen, booking, onClose, onAction }) => {
     if (!isOpen || !booking) return null;
 
+    const isRestricted = ["completed", "paid", "cancelled"].includes(booking.status?.toLowerCase());
+
     const actions = [
-        { id: "view", label: "View Details", icon: "👁️", color: "text-gray-600" },
-        { id: "reschedule", label: "Reschedule", icon: "📅", color: "text-blue-600" },
-        { id: "complete", label: "Mark Complete", icon: "✅", color: "text-green-600" },
-        { id: "cancel", label: "Cancel Booking", icon: "❌", color: "text-red-600" },
-    ];
+        { id: "view", label: "View Details", icon: "👁️", color: "text-gray-600", disabled: false },
+        { id: "reschedule", label: "Reschedule", icon: "📅", color: "text-blue-600", disabled: isRestricted },
+        { id: "complete", label: "Mark Complete", icon: "✅", color: "text-green-600", disabled: isRestricted },
+        { id: "cancel", label: "Cancel Booking", icon: "❌", color: "text-red-600", disabled: isRestricted },
+    ].filter(action => !action.disabled);
 
     return (
         <>

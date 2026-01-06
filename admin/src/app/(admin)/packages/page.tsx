@@ -5,7 +5,7 @@ import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
-import { Package as PackageIcon, Plus, Trash2, Edit3, Clock, DollarSign, AlertTriangle, Globe, ChevronRight, Check } from "lucide-react";
+import { Package as PackageIcon, Plus, Trash2, Edit3, Clock, DollarSign, AlertTriangle, Globe, ChevronRight, Check, Power, CheckCircle, XCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import { packageService, Package } from "@/services/package.service";
 import { serviceService, Service } from "@/services/service.service";
@@ -24,7 +24,6 @@ export default function PackagesPage() {
     const [isLoading, setIsLoading] = useState(true);
     const { isOpen, openModal: openCreateModalRaw, closeModal: closeCreateModalRaw } = useModal();
     const [editModalOpen, setEditModalOpen] = useState(false);
-    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [selectedPackage, setSelectedPackage] = useState<Package | null>(null);
     const [hoveredPackage, setHoveredPackage] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -127,16 +126,16 @@ export default function PackagesPage() {
         }
     };
 
-    const handleDelete = async () => {
-        if (!selectedPackage) return;
+    const handleToggleStatus = async (pkg: Package) => {
         setIsSubmitting(true);
         try {
-            await packageService.delete(selectedPackage.id);
-            toast.success("Package deleted successfully");
-            setDeleteModalOpen(false);
+            await packageService.update(pkg.id, {
+                isActive: !pkg.isActive
+            });
+            toast.success(`Package ${pkg.isActive ? 'deactivated' : 'activated'} successfully`);
             loadData();
         } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to delete package");
+            toast.error(error.response?.data?.message || "Failed to update status");
         } finally {
             setIsSubmitting(false);
         }
@@ -151,10 +150,6 @@ export default function PackagesPage() {
         setEditModalOpen(true);
     };
 
-    const openDeleteModal = (pkg: Package) => {
-        setSelectedPackage(pkg);
-        setDeleteModalOpen(true);
-    };
 
     const toggleService = (serviceId: string) => {
         const currentSelected = watch("services") || [];
@@ -237,9 +232,18 @@ export default function PackagesPage() {
                                             </div>
                                             <div>
                                                 <h3 className="font-bold text-gray-900 dark:text-white leading-tight">{pkg.name}</h3>
-                                                <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-500">
-                                                    <Globe size={10} /> Global
-                                                </span>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold text-blue-500">
+                                                        <Globe size={10} /> Global
+                                                    </span>
+                                                    <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${pkg.isActive ? 'text-green-500' : 'text-red-500'}`}>
+                                                        {pkg.isActive ? (
+                                                            <><CheckCircle size={10} /> Active</>
+                                                        ) : (
+                                                            <><XCircle size={10} /> Inactive</>
+                                                        )}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
 
@@ -251,10 +255,14 @@ export default function PackagesPage() {
                                                 <Edit3 size={14} />
                                             </button>
                                             <button
-                                                onClick={() => openDeleteModal(pkg)}
-                                                className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-error/10 hover:text-error transition-all"
+                                                onClick={() => handleToggleStatus(pkg)}
+                                                className={`p-2 rounded-lg transition-all ${pkg.isActive
+                                                    ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-red-50 hover:text-red-500'
+                                                    : 'bg-green-100 dark:bg-green-900/30 text-green-600 hover:bg-green-200'
+                                                    }`}
+                                                title={pkg.isActive ? "Deactivate" : "Activate"}
                                             >
-                                                <Trash2 size={14} />
+                                                <Power size={14} />
                                             </button>
                                         </div>
                                     </div>
@@ -498,39 +506,6 @@ export default function PackagesPage() {
                 </form>
             </Modal>
 
-            {/* Delete Modal */}
-            <Modal isOpen={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} className="max-w-[420px] !p-0" showCloseButton={false}>
-                <div className="rounded-3xl overflow-hidden">
-                    <div className="bg-error-600 px-6 py-5">
-                        <h4 className="text-xl font-bold text-white flex items-center gap-3">
-                            <div className="p-2 bg-white/20 rounded-lg">
-                                <AlertTriangle size={20} />
-                            </div>
-                            Delete Package
-                        </h4>
-                        <p className="text-red-100 text-sm mt-1">This action cannot be undone</p>
-                    </div>
-                    <div className="p-6 bg-white dark:bg-gray-900">
-                        <p className="text-gray-600 dark:text-gray-400 mb-6">
-                            Are you sure you want to delete <strong className="text-gray-900 dark:text-white">{selectedPackage?.name}</strong>?
-                            This will remove it from all branches.
-                        </p>
-
-                        <div className="flex gap-3">
-                            <Button variant="outline" className="w-full" onClick={() => setDeleteModalOpen(false)}>
-                                Cancel
-                            </Button>
-                            <Button
-                                className="w-full !bg-error hover:!bg-error/90"
-                                onClick={handleDelete}
-                                loading={isSubmitting}
-                            >
-                                Delete
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            </Modal>
         </div>
     );
 }
