@@ -4,6 +4,7 @@ import React from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { BellIcon, CalenderIcon, InfoIcon, AlertIcon } from "@/icons";
 import { useNotifications, useMarkAllRead, useDismissNotification } from "@/hooks/api/useNotificationQueries";
+import { useParams } from "next/navigation";
 
 const ICON_MAP: Record<string, any> = {
     booking: { icon: CalenderIcon, color: "text-brand-500", bg: "bg-brand-50" },
@@ -13,7 +14,9 @@ const ICON_MAP: Record<string, any> = {
 };
 
 export default function Notifications() {
-    const { data: notifications, isLoading, isError } = useNotifications();
+    const params = useParams();
+    const branchId = params?.id as string;
+    const { data: notifications, isLoading, isError } = useNotifications(branchId);
     const { mutate: markAllRead } = useMarkAllRead();
     const { mutate: dismissNotif } = useDismissNotification();
 
@@ -37,14 +40,14 @@ export default function Notifications() {
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-4 sm:space-y-6">
+            <div className="flex items-center justify-between gap-4">
                 <PageBreadcrumb pageTitle="Notifications" />
                 <button
                     onClick={() => markAllRead()}
-                    className="text-sm font-medium text-brand-500 hover:underline"
+                    className="text-xs sm:text-sm font-medium text-brand-500 hover:underline whitespace-nowrap"
                 >
-                    Mark all as read
+                    Mark all read
                 </button>
             </div>
 
@@ -65,8 +68,7 @@ export default function Notifications() {
                                 <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
                                     {notif.message}
                                 </p>
-                                <div className="mt-3 flex gap-4">
-                                    <button className="text-xs font-bold text-brand-500 hover:text-brand-600">View Details</button>
+                                <div className="mt-3">
                                     <button
                                         onClick={() => dismissNotif(notif.id)}
                                         className="text-xs font-medium text-gray-400 hover:text-gray-600"

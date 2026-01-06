@@ -47,11 +47,11 @@ const AdminsPage = () => {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="border-b border-gray-100 dark:border-gray-800">
-                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400">Name</th>
-                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400">Email</th>
-                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400">Assigned Branch</th>
-                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400">Status</th>
-                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 text-right">Actions</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[200px]">Name</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[200px]">Email</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[150px]">Assigned Branch</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[100px]">Status</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 text-right min-w-[100px]">Actions</th>
                             </tr>
                         </thead>
                         <tbody>

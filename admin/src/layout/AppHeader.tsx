@@ -70,21 +70,13 @@ const AppHeader: React.FC = () => {
             {/* Cross Icon */}
           </button>
 
-          <Link href="/" className="lg:hidden">
-            <Image
-              width={154}
-              height={32}
-              className="dark:hidden"
-              src="./images/logo/logo.svg"
-              alt="Logo"
-            />
-            <Image
-              width={154}
-              height={32}
-              className="hidden dark:block"
-              src="./images/logo/logo-dark.svg"
-              alt="Logo"
-            />
+          <Link href="/" className="lg:hidden flex items-center gap-2">
+            <div className="h-8 w-8 rounded-lg bg-brand-500 flex items-center justify-center">
+              <span className="text-white font-black text-sm">S</span>
+            </div>
+            <span className="text-xl font-black text-gray-900 dark:text-white tracking-tight">
+              Salon
+            </span>
           </Link>
 
           <button
@@ -115,14 +107,19 @@ const AppHeader: React.FC = () => {
         </div>
         <div
           className={`${isApplicationMenuOpen ? "flex" : "hidden"
-            } items-center justify-between w-full gap-4 px-5 py-4 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:shadow-none`}
+            } flex-col lg:flex-row items-center justify-between w-full gap-4 px-5 py-4 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:shadow-none bg-white dark:bg-gray-900 border-b border-gray-200 lg:border-none dark:border-gray-800`}
         >
-          <div className="flex items-center gap-2 2xsm:gap-3">
-            <NotificationDropdown />
-            {/* <!-- Notification Menu Area --> */}
+          {hasBranchManagement && (
+            <div className="w-full lg:hidden">
+              <BranchSelector />
+            </div>
+          )}
+          <div className="flex items-center justify-between w-full lg:w-auto gap-4">
+            <div className="flex items-center gap-2 2xsm:gap-3">
+              <NotificationDropdown />
+            </div>
+            <UserDropdown />
           </div>
-          {/* <!-- User Area --> */}
-          <UserDropdown />
         </div>
       </div>
     </header>

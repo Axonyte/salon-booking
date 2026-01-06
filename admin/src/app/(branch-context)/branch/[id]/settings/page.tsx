@@ -245,22 +245,16 @@ export default function Settings() {
                     {activeTab === "notifications" && (
                         <ComponentCard title="Notification Preferences">
                             <div className="space-y-4">
-                                {[
-                                    { id: "email", label: "Email Notifications", desc: "Receive booking updates via email" },
-                                    { id: "browser", label: "Browser Notifications", desc: "Get real-time alerts in your browser" },
-                                    { id: "sms", label: "SMS Alerts", desc: "Urgent cancellation notices via SMS" },
-                                ].map((item) => (
-                                    <div key={item.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 dark:bg-white/5 dark:border-gray-800">
-                                        <div>
-                                            <p className="text-sm font-bold text-gray-800 dark:text-white">{item.label}</p>
-                                            <p className="text-xs text-gray-500">{item.desc}</p>
-                                        </div>
-                                        <label className="relative inline-flex items-center cursor-pointer">
-                                            <input type="checkbox" className="sr-only peer" defaultChecked={profile?.notifications?.[item.id as keyof typeof profile.notifications]} />
-                                            <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
-                                        </label>
+                                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 dark:bg-white/5 dark:border-gray-800">
+                                    <div>
+                                        <p className="text-sm font-bold text-gray-800 dark:text-white">Email Notifications</p>
+                                        <p className="text-xs text-gray-500">Receive booking updates and alerts via email</p>
                                     </div>
-                                ))}
+                                    <label className="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" className="sr-only peer" defaultChecked={profile?.notifications?.email} />
+                                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
+                                    </label>
+                                </div>
                             </div>
                         </ComponentCard>
                     )}

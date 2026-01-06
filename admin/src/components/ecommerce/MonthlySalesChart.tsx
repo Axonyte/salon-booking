@@ -121,7 +121,7 @@ export default function MonthlySalesChart() {
           <Dropdown
             isOpen={isOpen}
             onClose={closeDropdown}
-            className="w-40 p-2"
+            className="right-0 w-40 p-2"
           >
             <DropdownItem
               onItemClick={closeDropdown}

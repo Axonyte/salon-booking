@@ -26,10 +26,17 @@ type NavItem = {
 };
 
 const BranchContextSidebar: React.FC = () => {
-    const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
+    const { isExpanded, isMobileOpen, isHovered, setIsHovered, setIsMobileOpen } = useSidebar();
     const pathname = usePathname();
     const params = useParams();
     const branchId = params?.id as string;
+
+    // Handle mobile sidebar auto-close on route change
+    useEffect(() => {
+        if (isMobileOpen) {
+            setIsMobileOpen(false);
+        }
+    }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const mainNavItems: NavItem[] = useMemo(() => {
         if (!branchId) return [];

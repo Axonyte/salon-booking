@@ -71,3 +71,11 @@ export const hasTimeConflict = (start1: string, end1: string, start2: string, en
 
     return s1 < e2 && e1 > s2;
 };
+/**
+ * Utility to extract string ID from an object or string
+ */
+export const getStrId = (item: any): string => {
+    if (!item) return "";
+    if (typeof item === "string") return item;
+    return item.id || item._id || "";
+};

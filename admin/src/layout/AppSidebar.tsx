@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import { useSidebar } from "../context/SidebarContext";
 import { useBranch } from "@/context/BranchContext";
 import SidebarHeader from "./sidebar/SidebarHeader";
@@ -7,9 +7,16 @@ import SidebarNavigation from "./sidebar/SidebarNavigation";
 import SidebarFooter from "./sidebar/SidebarFooter";
 import { useProfile } from "@/hooks/useProfile";
 import { mainNavItems, getBranchNavItems } from "./sidebar/constants";
+import { usePathname } from "next/navigation";
 
 const AppSidebar: React.FC = () => {
-  const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
+  const { isExpanded, isMobileOpen, isHovered, setIsHovered, setIsMobileOpen } = useSidebar();
+  const pathname = usePathname();
+
+  // Handle mobile sidebar auto-close on route change
+  useEffect(() => {
+    if (isMobileOpen) setIsMobileOpen(false);
+  }, [pathname, setIsMobileOpen]);
   const { selectedBranch } = useBranch();
 
   const { data: profile } = useProfile();

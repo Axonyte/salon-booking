@@ -3,14 +3,13 @@ import React from "react";
 import { DragDropContext, Droppable, DropResult, DragStart } from "@hello-pangea/dnd";
 import { useBookings, useReassignBooking, useUpdateBookingStatus } from "@/hooks/api/useBookingQueries";
 import { useBarbers } from "@/hooks/api/useBarberQueries";
-import { useProfile } from "@/hooks/useProfile";
 import BookingCard from "./BookingCard";
 import BookingOptionsModal from "./BookingOptionsModal";
 import ReassignNoteModal from "./ReassignNoteModal";
 import { ChevronLeftIcon } from "@/icons";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { hasTimeConflict } from "@/utils/time";
+import { hasTimeConflict, getStrId } from "@/utils/time";
 
 interface BookingBoardProps {
     selectedDate: string;
@@ -18,13 +17,12 @@ interface BookingBoardProps {
     branchId?: string;
 }
 
-// Helper functions removed - using @/utils/time
-
 const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange, branchId }) => {
     const router = useRouter();
     const { data: bookings, isLoading: bookingsLoading } = useBookings(branchId);
     const { data: barbers, isLoading: barbersLoading } = useBarbers(branchId);
     const { mutate: reassignBooking } = useReassignBooking();
+    const dateInputRef = React.useRef<HTMLInputElement>(null);
 
     const [draggingBooking, setDraggingBooking] = React.useState<any>(null);
     const [conflictingBarbers, setConflictingBarbers] = React.useState<string[]>([]);
@@ -46,18 +44,19 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
     };
 
     const handleAction = (action: string, booking: any) => {
+        const bId = getStrId(booking);
         switch (action) {
             case "complete":
-                updateStatus({ id: booking.id, status: "completed" });
+                updateStatus({ id: bId, status: "completed" });
                 break;
             case "cancel":
-                updateStatus({ id: booking.id, status: "cancelled" });
+                updateStatus({ id: bId, status: "cancelled" });
                 break;
             case "view":
-                router.push(`/branch/${branchId}/bookings/${booking.id}`);
+                router.push(`/branch/${branchId}/bookings/${bId}`);
                 break;
             case "reschedule":
-                router.push(`/branch/${branchId}/bookings/${booking.id}?action=reschedule`);
+                router.push(`/branch/${branchId}/bookings/${bId}?action=reschedule`);
                 break;
         }
         handleCloseOptionsModal();
@@ -80,9 +79,9 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
     const bookingsByBarberId = React.useMemo(() => {
         const grouped: Record<string, any[]> = {};
         barbers?.forEach((barber: any) => {
-            const barberId = barber.id || barber._id;
+            const barberId = getStrId(barber);
             grouped[barberId] = filteredBookings.filter((b: any) => {
-                const bBarberId = b.barberId?.id || b.barberId || b.barber_id?.id || b.barber_id;
+                const bBarberId = getStrId(b.barberId || b.barber_id);
                 return bBarberId === barberId;
             });
         });
@@ -96,8 +95,8 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
         const conflicts: string[] = [];
         barbers.forEach((barber: any) => {
             // Skip the current barber
-            const barberId = barber.id || barber._id;
-            const currentBarberId = booking.barberId?.id || booking.barberId || booking.barber_id?.id || booking.barber_id;
+            const barberId = getStrId(barber);
+            const currentBarberId = getStrId(booking.barberId || booking.barber_id);
             if (barberId === currentBarberId) return;
 
             const barberBookings = bookingsByBarberId[barberId] || [];
@@ -123,7 +122,7 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
     }, [barbers, bookingsByBarberId]);
 
     const handleDragStart = (start: DragStart) => {
-        const booking = filteredBookings.find((b: any) => b.id === start.draggableId);
+        const booking = filteredBookings.find((b: any) => getStrId(b) === start.draggableId);
         if (booking) {
             setDraggingBooking(booking);
             setConflictingBarbers(calculateConflicts(booking));
@@ -145,8 +144,8 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
             return;
         }
 
-        const targetBarber = barbers?.find((b: any) => (b.id || b._id) === destination.droppableId);
-        const booking = filteredBookings.find((b: any) => b.id === draggableId);
+        const targetBarber = barbers?.find((b: any) => getStrId(b) === destination.droppableId);
+        const booking = filteredBookings.find((b: any) => getStrId(b) === draggableId);
 
         if (targetBarber && booking) {
             setReassignTarget({ booking, targetBarber });
@@ -157,8 +156,8 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
     const handleConfirmReassign = (note: string) => {
         if (reassignTarget) {
             reassignBooking({
-                id: reassignTarget.booking.id,
-                newBarberId: reassignTarget.targetBarber.id,
+                id: getStrId(reassignTarget.booking),
+                newBarberId: getStrId(reassignTarget.targetBarber),
                 note: note
             });
             setIsReassignModalOpen(false);
@@ -192,12 +191,26 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
                 >
                     <ChevronLeftIcon className="w-4 h-4" />
                 </button>
-                <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => onDateChange(e.target.value)}
-                    className="px-3 py-1.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-lg text-sm font-medium text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20"
-                />
+                <div className="relative">
+                    <input
+                        ref={dateInputRef}
+                        type="date"
+                        value={selectedDate}
+                        onChange={(e) => onDateChange(e.target.value)}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer pointer-events-none"
+                    />
+                    <div
+                        onClick={() => dateInputRef.current?.showPicker?.()}
+                        className="px-4 py-1.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-lg text-sm font-bold text-gray-800 dark:text-white cursor-pointer hover:bg-gray-100 dark:hover:bg-white/10 transition-all select-none"
+                    >
+                        {new Date(selectedDate).toLocaleDateString('en-US', {
+                            weekday: 'short',
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric'
+                        })}
+                    </div>
+                </div>
                 <button
                     onClick={() => navigateDate(1)}
                     className="p-1.5 text-gray-500 hover:text-brand-500 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-all rotate-180"
@@ -226,9 +239,9 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
                     <div className="overflow-x-auto pb-4 booking-board-scroll">
                         <div className="flex gap-5 w-max py-2">
                             {barbers?.map((barber: any) => {
-                                const barberId = barber.id || barber._id;
+                                const barberId = getStrId(barber);
                                 const isConflicting = conflictingBarbers.includes(barberId);
-                                const currentBarberId = draggingBooking?.barberId?.id || draggingBooking?.barberId || draggingBooking?.barber_id?.id || draggingBooking?.barber_id;
+                                const currentBarberId = getStrId(draggingBooking?.barberId || draggingBooking?.barber_id);
                                 const isOriginalBarber = currentBarberId === barberId;
                                 const barberBookings = bookingsByBarberId[barberId] || [];
                                 const bookingCount = barberBookings.length;
@@ -279,9 +292,9 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
                                                 <div className="p-3 space-y-3 min-h-[420px]">
                                                     {barberBookings.map((booking: any, index: number) => (
                                                         <BookingCard
-                                                            key={booking.id || booking._id}
+                                                            key={getStrId(booking)}
                                                             booking={{
-                                                                id: booking.id || booking._id,
+                                                                id: getStrId(booking),
                                                                 customer: booking.customerId?.name || booking.customer_id?.name || 'Customer',
                                                                 service: booking.services?.[0]?.name || 'Service',
                                                                 startTime: booking.startTime || booking.start_time,

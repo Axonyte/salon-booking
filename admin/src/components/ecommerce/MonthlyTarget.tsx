@@ -91,7 +91,7 @@ export default function MonthlyTarget() {
             <Dropdown
               isOpen={isOpen}
               onClose={closeDropdown}
-              className="w-40 p-2"
+              className="w-40 p-2 right-0"
             >
               <DropdownItem
                 tag="a"

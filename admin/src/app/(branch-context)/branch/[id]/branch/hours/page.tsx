@@ -111,22 +111,20 @@ export default function BranchHours() {
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 space-y-4">
+            <div className="grid grid-cols-1 min-[1200px]:grid-cols-3 gap-8">
+                <div className="min-[1200px]:col-span-2 space-y-4">
                     <ComponentCard title="Weekly Availability" desc="Set your branch opening and closing times for each day.">
                         <div className="divide-y divide-gray-50 dark:divide-gray-800/50">
                             {hours.map((item, index) => (
                                 <div
                                     key={item.day}
-                                    className={`group flex flex-col sm:flex-row items-start sm:items-center gap-6 py-8 first:pt-0 last:pb-0 transition-opacity duration-300 ${item.closed ? "opacity-60" : "opacity-100"}`}
+                                    className={`group flex flex-col min-[1200px]:flex-row min-[1200px]:items-center gap-4 min-[1200px]:gap-8 py-8 first:pt-0 last:pb-0 transition-opacity duration-300 ${item.closed ? "opacity-60" : "opacity-100"}`}
                                 >
-                                    <div className="w-full sm:w-32">
+                                    <div className="flex items-center justify-between min-[1200px]:w-48">
                                         <span className={`text-base font-black tracking-tight ${item.closed ? "text-gray-400" : "text-gray-900 dark:text-gray-100"}`}>
                                             {item.day}
                                         </span>
-                                    </div>
 
-                                    <div className="flex-shrink-0">
                                         <button
                                             type="button"
                                             onClick={() => handleToggleDay(index)}
@@ -138,29 +136,37 @@ export default function BranchHours() {
                                         </button>
                                     </div>
 
-                                    <div className="flex-1 flex flex-col gap-2 w-full sm:w-auto">
-                                        <div className="flex items-center gap-4">
-                                            <TimePicker
-                                                value={item.open}
-                                                onChange={(val) => handleTimeChange(index, "open", val)}
-                                                disabled={item.closed}
-                                                placeholder="09:00 AM"
-                                                error={!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open)}
-                                            />
+                                    <div className="flex-1 w-full">
+                                        <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-[1200px]:gap-6">
+                                            <div className="w-full sm:flex-1">
+                                                <TimePicker
+                                                    value={item.open}
+                                                    onChange={(val) => handleTimeChange(index, "open", val)}
+                                                    disabled={item.closed}
+                                                    placeholder="09:00 AM"
+                                                    label="Open Time"
+                                                    error={!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open)}
+                                                />
+                                            </div>
 
-                                            <span className={`text-[10px] font-black uppercase tracking-widest ${item.closed ? "text-gray-300" : "text-gray-400"}`}>to</span>
+                                            <div className="hidden min-[1200px]:block">
+                                                <span className={`text-[10px] font-black uppercase tracking-widest ${item.closed ? "text-gray-300" : "text-gray-400"}`}>to</span>
+                                            </div>
 
-                                            <TimePicker
-                                                value={item.close}
-                                                onChange={(val) => handleTimeChange(index, "close", val)}
-                                                disabled={item.closed}
-                                                placeholder="10:00 PM"
-                                                error={!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open)}
-                                            />
+                                            <div className="w-full sm:flex-1">
+                                                <TimePicker
+                                                    value={item.close}
+                                                    onChange={(val) => handleTimeChange(index, "close", val)}
+                                                    disabled={item.closed}
+                                                    placeholder="10:00 PM"
+                                                    label="Close Time"
+                                                    error={!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open)}
+                                                />
+                                            </div>
                                         </div>
 
                                         {!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open) && (
-                                            <p className="text-[10px] font-bold text-red-500 animate-in fade-in slide-in-from-left-2 duration-300">
+                                            <p className="text-[10px] font-bold text-red-500 mt-2 animate-in fade-in slide-in-from-left-2 duration-300">
                                                 * Closing time must be after opening time.
                                             </p>
                                         )}

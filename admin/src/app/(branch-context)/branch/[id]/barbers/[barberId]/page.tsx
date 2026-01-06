@@ -3,10 +3,11 @@
 import React from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
-import { UserCircleIcon, TimeIcon, ListIcon, PhotoIcon, LockIcon } from "@/icons";
+import { UserCircleIcon, TimeIcon, ListIcon, PhotoIcon, LockIcon, PencilIcon } from "@/icons";
 import { useBarber, useResetBarberPassword } from "@/hooks/api/useBarberQueries";
 import { useServices } from "@/hooks/api/useServiceQueries";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import Image from "next/image";
 import Badge from "@/components/ui/badge/Badge";
 import Input from "@/components/form/input/InputField";
@@ -47,7 +48,16 @@ export default function BarberProfile() {
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            <PageBreadcrumb pageTitle={`${barber.name}'s Profile`} />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <PageBreadcrumb pageTitle={`${barber.name}'s Profile`} />
+                <Link
+                    href={`/branch/${branchId}/barbers/${barberId}/edit`}
+                    className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-300 dark:hover:bg-white/5 transition-colors shadow-sm"
+                >
+                    <PencilIcon className="w-4 h-4" />
+                    Edit Profile
+                </Link>
+            </div>
 
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
                 {/* Left - Profile Header & Bio */}

@@ -32,14 +32,14 @@ export default function BarberList() {
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Barbers</h2>
                     <p className="text-sm text-gray-500 dark:text-gray-400">Manage your branch barbers and their schedules</p>
                 </div>
                 <Link
                     href={`/branch/${branchId}/barbers/add`}
-                    className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-colors w-full sm:w-auto"
                 >
                     <PlusIcon />
                     Add New Barber

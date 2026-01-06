@@ -151,79 +151,81 @@ export default function BookingsHistory() {
 
             {/* Bookings Table */}
             <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] shadow-sm">
-                <Table>
-                    <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
-                        <TableRow>
-                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
-                                Booking ID
-                            </TableCell>
-                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
-                                Customer
-                            </TableCell>
-                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
-                                Service & Barber
-                            </TableCell>
-                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
-                                Date & Time
-                            </TableCell>
-                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
-                                Amount
-                            </TableCell>
-                            <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider">
-                                Status
-                            </TableCell>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-                        {filteredBookings.map((booking: any) => (
-                            <TableRow key={booking.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
-                                <TableCell className="py-4 px-6">
-                                    <span className="text-sm font-bold text-gray-800 dark:text-white group-hover:text-brand-500 transition-colors uppercase">{booking.id}</span>
-                                </TableCell>
-                                <TableCell className="py-4 px-6">
-                                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{booking.customer}</span>
-                                </TableCell>
-                                <TableCell className="py-4 px-6">
-                                    <div className="flex flex-col">
-                                        <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.service}</span>
-                                        <span className="text-xs text-brand-500 font-medium">with {booking.barber}</span>
-                                    </div>
-                                </TableCell>
-                                <TableCell className="py-4 px-6">
-                                    <div className="flex flex-col text-sm">
-                                        <span className="text-gray-800 dark:text-white font-medium">{booking.date}</span>
-                                        <span className="text-gray-500 text-xs font-normal">{booking.startTime} - {booking.endTime}</span>
-                                    </div>
-                                </TableCell>
-                                <TableCell className="py-4 px-6">
-                                    <span className="text-sm font-bold text-gray-900 dark:text-white">{booking.price}</span>
-                                </TableCell>
-                                <TableCell className="py-4 px-6">
-                                    <Badge color={
-                                        booking.status === "Completed" ? "success" :
-                                            booking.status === "Ongoing" ? "primary" :
-                                                booking.status === "Cancelled" ? "error" : "warning"
-                                    }>
-                                        {booking.status}
-                                    </Badge>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                        {filteredBookings.length === 0 && (
+                <div className="max-w-full overflow-x-auto">
+                    <Table>
+                        <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
                             <TableRow>
-                                <TableCell colSpan={6} className="py-16 text-center">
-                                    <div className="flex flex-col items-center gap-2">
-                                        <div className="w-12 h-12 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center text-gray-400">
-                                            <span className="text-xl">!</span>
-                                        </div>
-                                        <p className="text-gray-500 font-medium">No bookings found</p>
-                                        <p className="text-gray-400 text-xs">Try adjusting your filters or clearing them all.</p>
-                                    </div>
+                                <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
+                                    Booking ID
+                                </TableCell>
+                                <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
+                                    Customer
+                                </TableCell>
+                                <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[200px]">
+                                    Service & Barber
+                                </TableCell>
+                                <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[180px]">
+                                    Date & Time
+                                </TableCell>
+                                <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
+                                    Amount
+                                </TableCell>
+                                <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
+                                    Status
                                 </TableCell>
                             </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
+                        </TableHeader>
+                        <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
+                            {filteredBookings.map((booking: any) => (
+                                <TableRow key={booking.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
+                                    <TableCell className="py-4 px-6">
+                                        <span className="text-sm font-bold text-gray-800 dark:text-white group-hover:text-brand-500 transition-colors uppercase">{booking.id}</span>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6">
+                                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{booking.customer}</span>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6">
+                                        <div className="flex flex-col">
+                                            <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.service}</span>
+                                            <span className="text-xs text-brand-500 font-medium">with {booking.barber}</span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6">
+                                        <div className="flex flex-col text-sm">
+                                            <span className="text-gray-800 dark:text-white font-medium">{booking.date}</span>
+                                            <span className="text-gray-500 text-xs font-normal">{booking.startTime} - {booking.endTime}</span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6">
+                                        <span className="text-sm font-bold text-gray-900 dark:text-white">{booking.price}</span>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6">
+                                        <Badge color={
+                                            booking.status === "Completed" ? "success" :
+                                                booking.status === "Ongoing" ? "primary" :
+                                                    booking.status === "Cancelled" ? "error" : "warning"
+                                        }>
+                                            {booking.status}
+                                        </Badge>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                            {filteredBookings.length === 0 && (
+                                <TableRow>
+                                    <TableCell colSpan={6} className="py-16 text-center">
+                                        <div className="flex flex-col items-center gap-2">
+                                            <div className="w-12 h-12 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center text-gray-400">
+                                                <span className="text-xl">!</span>
+                                            </div>
+                                            <p className="text-gray-500 font-medium">No bookings found</p>
+                                            <p className="text-gray-400 text-xs">Try adjusting your filters or clearing them all.</p>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </div>
             </div>
         </div>
     );
