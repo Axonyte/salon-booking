@@ -60,7 +60,7 @@ const BookingCard: React.FC<BookingCardProps> = ({ booking, index, onOpenOptions
                             </div>
                             <button
                                 onClick={handleOptionsClick}
-                                className="p-1.5 text-gray-400 hover:text-brand-500 hover:bg-brand-50 dark:hover:bg-brand-500/10 rounded-lg transition-all opacity-0 group-hover:opacity-100"
+                                className="p-1.5 text-gray-400 hover:text-brand-500 hover:bg-brand-50 dark:hover:bg-brand-500/10 rounded-lg transition-all sm:opacity-0 sm:group-hover:opacity-100"
                             >
                                 <HorizontaLDots className="w-4 h-4" />
                             </button>

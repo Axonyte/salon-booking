@@ -3,17 +3,26 @@
 import React from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
-import { UserCircleIcon, TimeIcon, ListIcon, PhotoIcon, LockIcon } from "@/icons";
+import { UserCircleIcon, TimeIcon, ListIcon, PhotoIcon, LockIcon, PencilIcon } from "@/icons";
 import { useBarber, useResetBarberPassword } from "@/hooks/api/useBarberQueries";
+import { useServices } from "@/hooks/api/useServiceQueries";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Badge from "@/components/ui/badge/Badge";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
+import Link from "next/link";
 
 export default function BarberProfile() {
     const { id } = useParams();
     const { data: barber, isLoading, isError } = useBarber(id as string);
+    const { data: allServices } = useServices();
+
+    // Helper to get service name by ID
+    const getServiceName = (serviceId: string) => {
+        const service = allServices?.find((s: any) => s.id === serviceId || s._id === serviceId);
+        return service?.name || serviceId;
+    };
     const { mutate: resetPassword, isPending: isResetting } = useResetBarberPassword();
     const [newPassword, setNewPassword] = React.useState("");
 
@@ -42,8 +51,18 @@ export default function BarberProfile() {
     }
 
     return (
-        <div className="space-y-6 max-w-7xl mx-auto pb-10">
-            <PageBreadcrumb pageTitle={`${barber.name}'s Profile`} />
+        <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <PageBreadcrumb pageTitle={`${barber.name}'s Profile`} />
+                <Link
+                    href={`/barbers/${id}/edit`}
+                    className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium text-white hover:bg-brand-600 transition-colors w-fit"
+                >
+                    <PencilIcon className="w-4 h-4" />
+                    <span className="hidden sm:inline">Edit Profile</span>
+                    <span className="sm:hidden">Edit</span>
+                </Link>
+            </div>
 
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
                 {/* Left - Profile Header & Bio */}
@@ -162,9 +181,9 @@ export default function BarberProfile() {
 
                     <ComponentCard title="Services Offered">
                         <div className="flex flex-wrap gap-2">
-                            {barber.services?.map((service: string, index: number) => (
+                            {barber.services?.map((serviceId: string, index: number) => (
                                 <span key={index} className="px-3 py-1.5 bg-gray-50 text-gray-600 rounded-lg text-xs font-medium dark:bg-white/5 dark:text-gray-400 border border-gray-100 dark:border-gray-800">
-                                    {service}
+                                    {getServiceName(serviceId)}
                                 </span>
                             ))}
                         </div>

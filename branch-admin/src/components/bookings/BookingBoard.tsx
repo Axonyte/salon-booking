@@ -31,6 +31,7 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
     const [isOptionsModalOpen, setIsOptionsModalOpen] = React.useState(false);
     const [isReassignModalOpen, setIsReassignModalOpen] = React.useState(false);
     const [reassignTarget, setReassignTarget] = React.useState<{ booking: any, targetBarber: any } | null>(null);
+    const dateInputRef = React.useRef<HTMLInputElement>(null);
 
     const { mutate: updateStatus } = useUpdateBookingStatus();
 
@@ -192,12 +193,26 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
                 >
                     <ChevronLeftIcon className="w-4 h-4" />
                 </button>
-                <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => onDateChange(e.target.value)}
-                    className="px-3 py-1.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-lg text-sm font-medium text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20"
-                />
+                <div className="relative">
+                    <input
+                        ref={dateInputRef}
+                        type="date"
+                        value={selectedDate}
+                        onChange={(e) => onDateChange(e.target.value)}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer pointer-events-none"
+                    />
+                    <div
+                        onClick={() => dateInputRef.current?.showPicker?.()}
+                        className="px-4 py-1.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-lg text-sm font-bold text-gray-800 dark:text-white cursor-pointer hover:bg-gray-100 dark:hover:bg-white/10 transition-all select-none"
+                    >
+                        {new Date(selectedDate).toLocaleDateString('en-US', {
+                            weekday: 'short',
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric'
+                        })}
+                    </div>
+                </div>
                 <button
                     onClick={() => navigateDate(1)}
                     className="p-1.5 text-gray-500 hover:text-brand-500 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-all rotate-180"
@@ -290,7 +305,15 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
                                                                 price: `AED ${booking.services?.[0]?.price || 0}`
                                                             }}
                                                             index={index}
-                                                            onOpenOptions={() => handleOpenOptions(booking)}
+                                                            onOpenOptions={() => handleOpenOptions({
+                                                                id: booking.id || booking._id,
+                                                                customer: booking.customerId?.name || booking.customer_id?.name || 'Customer',
+                                                                service: booking.services?.[0]?.name || 'Service',
+                                                                startTime: booking.startTime || booking.start_time,
+                                                                endTime: booking.endTime || booking.end_time,
+                                                                status: booking.status || booking.booking_status,
+                                                                price: `AED ${booking.services?.[0]?.price || 0}`
+                                                            })}
                                                         />
                                                     ))}
                                                     {provided.placeholder}

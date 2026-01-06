@@ -75,42 +75,42 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-            <div className="w-full max-w-xl bg-white dark:bg-gray-900 rounded-[2.5rem] shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
-                <div className="p-8 space-y-8">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-md overflow-y-auto">
+            <div className="w-full max-w-xl bg-white dark:bg-gray-900 rounded-2xl sm:rounded-[2.5rem] shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300 my-2 sm:my-0">
+                <div className="p-4 sm:p-8 space-y-4 sm:space-y-8 max-h-[90vh] overflow-y-auto">
                     {/* Header */}
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-start justify-between gap-2">
                         <div>
-                            <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-1">Reschedule Appointment</h3>
-                            <p className="text-sm text-gray-500 italic">Changing booking for <span className="font-bold text-gray-800 dark:text-gray-200">{booking?.customerId?.name || booking?.customer_id?.name}</span></p>
+                            <h3 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white mb-1">Reschedule Appointment</h3>
+                            <p className="text-xs sm:text-sm text-gray-500 italic">Changing booking for <span className="font-bold text-gray-800 dark:text-gray-200">{booking?.customerId?.name || booking?.customer_id?.name}</span></p>
                         </div>
-                        <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-all">
-                            <span className="text-2xl text-gray-400">×</span>
+                        <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-all flex-shrink-0">
+                            <span className="text-xl sm:text-2xl text-gray-400">×</span>
                         </button>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
                         {/* Left: Configuration */}
-                        <div className="space-y-6">
+                        <div className="space-y-4 sm:space-y-6">
                             <div>
-                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-3 ml-1">New Date</label>
+                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 sm:mb-3 ml-1">New Date</label>
                                 <div className="relative group">
-                                    <CalenderIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-500 group-focus-within:scale-110 transition-transform" />
+                                    <CalenderIcon className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-500 group-focus-within:scale-110 transition-transform" />
                                     <input
                                         type="date"
                                         value={selectedDate}
                                         onChange={(e) => setSelectedDate(e.target.value)}
-                                        className="w-full h-12 pl-12 pr-4 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all outline-none"
+                                        className="w-full h-10 sm:h-12 pl-10 sm:pl-12 pr-3 sm:pr-4 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl sm:rounded-2xl text-sm font-bold focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all outline-none"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-3 ml-1">Assigned Barber</label>
+                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 sm:mb-3 ml-1">Assigned Barber</label>
                                 <select
                                     value={selectedBarberId}
                                     onChange={(e) => setSelectedBarberId(e.target.value)}
-                                    className="w-full h-12 px-5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all outline-none appearance-none cursor-pointer"
+                                    className="w-full h-10 sm:h-12 px-3 sm:px-5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl sm:rounded-2xl text-sm font-bold focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all outline-none appearance-none cursor-pointer"
                                 >
                                     {barbers?.map(b => {
                                         const barberId = b.id || b._id;
@@ -122,20 +122,20 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                             </div>
 
                             <div>
-                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-3 ml-1">Reason (Optional)</label>
+                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 sm:mb-3 ml-1">Reason (Optional)</label>
                                 <textarea
                                     value={note}
                                     onChange={(e) => setNote(e.target.value)}
                                     placeholder="Add a note for this change..."
-                                    className="w-full h-24 p-5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-2xl text-sm focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all resize-none outline-none"
+                                    className="w-full h-20 sm:h-24 p-3 sm:p-5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl sm:rounded-2xl text-sm focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all resize-none outline-none"
                                 />
                             </div>
                         </div>
 
                         {/* Right: Time Selection & Validation */}
-                        <div className="space-y-6">
+                        <div className="space-y-4 sm:space-y-6">
                             <div>
-                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-3 ml-1">New Start Time</label>
+                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 sm:mb-3 ml-1">New Start Time</label>
                                 <TimePicker
                                     value={startTime}
                                     onChange={setStartTime}
@@ -144,8 +144,8 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                             </div>
 
                             {/* Summary Card */}
-                            <div className={`p-6 rounded-3xl border-2 transition-all ${conflict ? 'bg-red-50 dark:bg-red-500/5 border-red-500/50' : 'bg-brand-50/50 dark:bg-brand-500/5 border-brand-500/30'}`}>
-                                <div className="space-y-4">
+                            <div className={`p-4 sm:p-6 rounded-xl sm:rounded-3xl border-2 transition-all ${conflict ? 'bg-red-50 dark:bg-red-500/5 border-red-500/50' : 'bg-brand-50/50 dark:bg-brand-500/5 border-brand-500/30'}`}>
+                                <div className="space-y-3 sm:space-y-4">
                                     <div className="flex items-center justify-between">
                                         <p className="text-[10px] font-black text-gray-400 uppercase">Reschedule Summary</p>
                                         <Badge color={conflict ? "error" : "success"} size="sm">
@@ -153,20 +153,20 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                                         </Badge>
                                     </div>
 
-                                    <div className="flex items-center gap-3">
+                                    <div className="flex items-center gap-2 sm:gap-3">
                                         <div className="text-center flex-1">
-                                            <p className="text-xl font-black text-gray-800 dark:text-white">{startTime || "--:--"}</p>
+                                            <p className="text-lg sm:text-xl font-black text-gray-800 dark:text-white">{startTime || "--:--"}</p>
                                             <p className="text-[10px] text-gray-400 font-bold uppercase">Starts</p>
                                         </div>
                                         <ArrowRightIcon className="w-4 h-4 text-gray-300" />
                                         <div className="text-center flex-1">
-                                            <p className="text-xl font-black text-gray-800 dark:text-white">{endTime || "--:--"}</p>
+                                            <p className="text-lg sm:text-xl font-black text-gray-800 dark:text-white">{endTime || "--:--"}</p>
                                             <p className="text-[10px] text-gray-400 font-bold uppercase">Ends</p>
                                         </div>
                                     </div>
 
                                     {conflict && (
-                                        <div className="flex items-start gap-2 p-3 bg-red-500/10 rounded-xl border border-red-500/20">
+                                        <div className="flex items-start gap-2 p-2 sm:p-3 bg-red-500/10 rounded-xl border border-red-500/20">
                                             <AlertIcon className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
                                             <p className="text-[10px] text-red-600 dark:text-red-400 font-bold leading-relaxed">
                                                 This barber already has a booking with <span className="underline">{conflict.customerId?.name || conflict.customer_id?.name || 'someone'}</span> at this time.
@@ -179,7 +179,7 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                             <button
                                 onClick={handleConfirm}
                                 disabled={!startTime || !!conflict || ["Completed", "Cancelled", "Paid"].includes(booking?.status || "")}
-                                className="w-full h-14 bg-brand-500 text-white rounded-2xl text-sm font-black hover:bg-brand-600 shadow-xl shadow-brand-500/25 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed transform active:scale-95"
+                                className="w-full h-12 sm:h-14 bg-brand-500 text-white rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black hover:bg-brand-600 shadow-xl shadow-brand-500/25 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed transform active:scale-95"
                             >
                                 {["Completed", "Cancelled", "Paid"].includes(booking?.status || "") ? "Booking Finalized" : "Confirm Reschedule"}
                             </button>

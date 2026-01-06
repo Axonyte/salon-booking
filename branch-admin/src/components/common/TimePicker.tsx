@@ -68,7 +68,7 @@ export default function TimePicker({ value, onChange, disabled, placeholder, lab
             </div>
 
             {isOpen && (
-                <div className="absolute z-50 mt-2 w-64 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 overflow-hidden animate-in fade-in zoom-in duration-200 origin-top">
+                <div className="absolute z-50 mt-2 w-64 left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 overflow-hidden animate-in fade-in zoom-in duration-200 origin-top">
                     <div className="flex p-3 gap-3">
                         {/* Hours */}
                         <div className="flex-1 space-y-1 max-h-48 overflow-y-auto custom-scrollbar pr-1">
