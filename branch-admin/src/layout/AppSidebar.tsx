@@ -14,7 +14,7 @@ import {
   PlugInIcon,
   UserCircleIcon,
   GroupIcon,
-  DollarLineIcon,
+  DocsIcon,
   BoxIcon,
 } from "../icons/index";
 import { useUserProfile } from "@/hooks/api/useUserQueries";
@@ -27,11 +27,19 @@ type NavItem = {
 };
 
 const AppSidebar: React.FC = () => {
-  const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
+  const { isExpanded, isMobileOpen, isHovered, setIsHovered, toggleMobileSidebar } = useSidebar();
   const pathname = usePathname();
   const { data: user } = useUserProfile(); // Get user profile data
 
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
+
+  // Close mobile sidebar on route change
+  useEffect(() => {
+    if (isMobileOpen) {
+      toggleMobileSidebar();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   const mainNavItems: NavItem[] = useMemo(() => [
     {
@@ -92,7 +100,7 @@ const AppSidebar: React.FC = () => {
           path: "/gallery",
         },
         {
-          icon: <DollarLineIcon />,
+          icon: <DocsIcon />,
           name: "Invoices",
           path: "/invoices",
         },

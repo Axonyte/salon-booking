@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiDelay } from "@/api/mockData";
 import toast from "react-hot-toast";
 import { authService } from "@/services/auth.service";
 import { userService } from "@/services/user.service";
@@ -49,12 +48,11 @@ export const useUpdateBranchAdmin = () => {
 };
 
 export const useUpdateProfile = () => {
-    // ... existing
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async (data: FormData) => {
-            return authService.updateProfile(data);
+        mutationFn: async (data: { name: string }) => {
+            return authService.updateProfile(data as any);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["userProfile"] });
@@ -62,6 +60,24 @@ export const useUpdateProfile = () => {
         },
         onError: (error: any) => {
             const message = error.response?.data?.message || "Failed to update profile";
+            toast.error(message);
+        },
+    });
+};
+
+export const useUploadAvatar = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (file: File) => {
+            return authService.uploadAvatar(file);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+            toast.success("Avatar updated successfully");
+        },
+        onError: (error: any) => {
+            const message = error.response?.data?.message || "Failed to upload avatar";
             toast.error(message);
         },
     });

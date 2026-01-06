@@ -104,7 +104,7 @@ export default function PackagesPage() {
                                     </div>
                                 </TableCell>
                                 <TableCell className="py-5 px-6">
-                                    <span className="text-sm font-bold text-brand-500">{pkg.price}</span>
+                                    <span className="text-sm font-bold text-brand-500">AED {pkg.price}</span>
                                 </TableCell>
                                 <TableCell className="py-5 px-6">
                                     <Badge color={pkg.isActive ? "success" : "light"}>

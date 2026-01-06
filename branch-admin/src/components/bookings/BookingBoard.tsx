@@ -287,7 +287,7 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange 
                                                                 startTime: booking.startTime || booking.start_time,
                                                                 endTime: booking.endTime || booking.end_time,
                                                                 status: booking.status || booking.booking_status,
-                                                                price: `${booking.services?.[0]?.price || 0} AED`
+                                                                price: `AED ${booking.services?.[0]?.price || 0}`
                                                             }}
                                                             index={index}
                                                             onOpenOptions={() => handleOpenOptions(booking)}

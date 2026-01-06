@@ -107,7 +107,7 @@ export default function ServiceList() {
                                         {service.duration} mins
                                     </TableCell>
                                     <TableCell className="py-4 px-4 text-gray-800 font-medium text-sm dark:text-white">
-                                        ${service.price}
+                                        AED {service.price}
                                     </TableCell>
                                     <TableCell className="py-4 px-4 text-end">
                                         <div className="flex justify-end gap-3 items-center">

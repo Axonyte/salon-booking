@@ -71,7 +71,7 @@ export default function BookingDetails() {
                                             <p className="text-xs text-gray-500">{service.durationMinutes || service.duration_minutes} mins</p>
                                         </div>
                                     </div>
-                                    <p className="text-lg font-bold text-brand-500">{service.price} AED</p>
+                                    <p className="text-lg font-bold text-brand-500">AED {service.price}</p>
                                 </div>
                             ))}
 
@@ -79,7 +79,7 @@ export default function BookingDetails() {
                                 <div>
                                     <p className="text-xs text-gray-400 uppercase font-bold tracking-widest mb-1">Total Amount</p>
                                     <h2 className="text-3xl font-black text-gray-900 dark:text-white">
-                                        {booking.services?.reduce((acc: number, s: any) => acc + s.price, 0)} <span className="text-lg font-medium text-gray-400">AED</span>
+                                        <span className="text-lg font-medium text-gray-400 mr-1">AED</span> {booking.services?.reduce((acc: number, s: any) => acc + s.price, 0)}
                                     </h2>
                                 </div>
                                 <Badge color={statusColor(booking.status || booking.booking_status)} size="md">

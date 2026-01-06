@@ -65,8 +65,7 @@ export default function Notifications() {
                                 <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
                                     {notif.message}
                                 </p>
-                                <div className="mt-3 flex gap-4">
-                                    <button className="text-xs font-bold text-brand-500 hover:text-brand-600">View Details</button>
+                                <div className="mt-3">
                                     <button
                                         onClick={() => dismissNotif(notif.id)}
                                         className="text-xs font-medium text-gray-400 hover:text-gray-600"

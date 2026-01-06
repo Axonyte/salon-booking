@@ -7,12 +7,14 @@ import ComponentCard from "@/components/common/ComponentCard";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import { UserIcon, LockIcon, BellIcon, PhotoIcon } from "@/icons";
-import { useUserProfile, useUpdateProfile, useChangePassword } from "@/hooks/api/useUserQueries";
+import { useUserProfile, useUpdateProfile, useChangePassword, useUploadAvatar } from "@/hooks/api/useUserQueries";
+import UserAvatar from "@/components/common/UserAvatar";
 
 export default function Settings() {
     const [activeTab, setActiveTab] = useState("personal");
     const { data: profile, isLoading } = useUserProfile();
     const { mutate: updateProfile, isPending: isUpdatingProfile } = useUpdateProfile();
+    const { mutate: uploadAvatar, isPending: isUploadingAvatar } = useUploadAvatar();
     const { mutate: changePassword, isPending: isChangingPassword } = useChangePassword();
 
     const [formData, setFormData] = useState({
@@ -28,9 +30,6 @@ export default function Settings() {
                 name: profile.name || "",
                 email: profile.email || "",
             });
-            if (profile.avatar) {
-                setPhotoPreview(profile.avatar);
-            }
         }
     }, [profile]);
 
@@ -43,17 +42,14 @@ export default function Settings() {
                 setPhotoPreview(reader.result as string);
             };
             reader.readAsDataURL(file);
+            // Upload immediately
+            uploadAvatar(file);
         }
     };
 
     const handleProfileSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const data = new FormData();
-        data.append("name", formData.name);
-        if (selectedPhoto) {
-            data.append("avatar", selectedPhoto);
-        }
-        updateProfile(data);
+        updateProfile({ name: formData.name });
     };
 
     const tabs = [
@@ -104,24 +100,36 @@ export default function Settings() {
                         <ComponentCard title="Personal Information">
                             <form onSubmit={handleProfileSubmit} className="space-y-6">
                                 <div className="flex items-center gap-6">
-                                    <div className="relative w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm dark:border-gray-800 flex-shrink-0 p-0 leading-none">
+                                    <div className="relative flex-shrink-0">
                                         {photoPreview ? (
-                                            <Image
-                                                src={photoPreview}
-                                                alt="Profile"
-                                                fill
-                                                className="object-cover object-center block m-0"
-                                            />
+                                            <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-white shadow-sm dark:border-gray-800">
+                                                <Image
+                                                    src={photoPreview}
+                                                    alt="Profile"
+                                                    fill
+                                                    className="object-cover object-center"
+                                                />
+                                            </div>
                                         ) : (
-                                            <UserIcon className="w-10 h-10 text-gray-400 block m-0" />
+                                            <UserAvatar
+                                                name={profile?.name}
+                                                avatarKey={profile?.avatar}
+                                                size={80}
+                                                className="border-2 border-white shadow-sm dark:border-gray-800"
+                                            />
                                         )}
-                                        <label className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer">
-                                            <PhotoIcon className="w-5 h-5 text-white" />
+                                        <label className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer">
+                                            {isUploadingAvatar ? (
+                                                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                            ) : (
+                                                <PhotoIcon className="w-5 h-5 text-white" />
+                                            )}
                                             <input
                                                 type="file"
                                                 className="hidden"
                                                 accept="image/*"
                                                 onChange={handlePhotoChange}
+                                                disabled={isUploadingAvatar}
                                             />
                                         </label>
                                     </div>
@@ -204,22 +212,16 @@ export default function Settings() {
                     {activeTab === "notifications" && (
                         <ComponentCard title="Notification Preferences">
                             <div className="space-y-4">
-                                {[
-                                    { id: "email", label: "Email Notifications", desc: "Receive booking updates via email" },
-                                    { id: "browser", label: "Browser Notifications", desc: "Get real-time alerts in your browser" },
-                                    { id: "sms", label: "SMS Alerts", desc: "Urgent cancellation notices via SMS" },
-                                ].map((item) => (
-                                    <div key={item.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 dark:bg-white/5 dark:border-gray-800">
-                                        <div>
-                                            <p className="text-sm font-bold text-gray-800 dark:text-white">{item.label}</p>
-                                            <p className="text-xs text-gray-500">{item.desc}</p>
-                                        </div>
-                                        <label className="relative inline-flex items-center cursor-pointer">
-                                            <input type="checkbox" className="sr-only peer" defaultChecked={profile?.notifications?.[item.id as keyof typeof profile.notifications]} />
-                                            <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
-                                        </label>
+                                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 dark:bg-white/5 dark:border-gray-800">
+                                    <div>
+                                        <p className="text-sm font-bold text-gray-800 dark:text-white">Email Notifications</p>
+                                        <p className="text-xs text-gray-500">Receive booking updates and alerts via email</p>
                                     </div>
-                                ))}
+                                    <label className="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" className="sr-only peer" defaultChecked={profile?.notifications?.email} />
+                                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
+                                    </label>
+                                </div>
                             </div>
                         </ComponentCard>
                     )}

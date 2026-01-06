@@ -3,34 +3,34 @@
 export const DASHBOARD_METRICS = [
     { title: "Today's Bookings", value: "24", icon: "CalenderIcon", change: "+12%", color: "brand" },
     { title: "Active Barbers", value: "6/8", icon: "GroupIcon", change: "2 on break", color: "blue" },
-    { title: "Today's Revenue", value: "$1,240", icon: "DollarLineIcon", change: "+8%", color: "success" },
+    { title: "Today's Revenue", value: "AED 1,240", icon: "DollarLineIcon", change: "+8%", color: "success" },
     { title: "Avg. Wait Time", value: "15m", icon: "TimeIcon", change: "-5m vs yesterday", color: "warning" },
 ];
 
 export const UPCOMING_BOOKINGS = [
     // Today's bookings for testing the board
-    { id: "#BK-8500", customer: "Ahmed Mansour", service: "Haircut", barber: "Fadi Al-Amin", date: "2025-12-26", startTime: "09:00", endTime: "09:30", price: "$30", status: "Soon" },
-    { id: "#BK-8501", customer: "Mohammed Ali", service: "Beard Trim", barber: "Fadi Al-Amin", date: "2025-12-26", startTime: "10:00", endTime: "10:15", price: "$15", status: "Soon" },
-    { id: "#BK-8502", customer: "Khalid Hassan", service: "Full Grooming", barber: "Fadi Al-Amin", date: "2025-12-26", startTime: "11:30", endTime: "12:30", price: "$50", status: "Ongoing" },
-    { id: "#BK-8503", customer: "John Doe", service: "Wash & Style", barber: "Omar Said", date: "2025-12-26", startTime: "09:30", endTime: "10:00", price: "$25", status: "Soon" },
-    { id: "#BK-8504", customer: "Sami Al-Ali", service: "Haircut", barber: "Omar Said", date: "2025-12-26", startTime: "11:00", endTime: "11:30", price: "$30", status: "Soon" },
-    { id: "#BK-8505", customer: "Youssef Karim", service: "Classic Haircut", barber: "Said Ibrahim", date: "2025-12-26", startTime: "10:30", endTime: "11:00", price: "$25", status: "Soon" },
-    { id: "#BK-8506", customer: "Rami Nasser", service: "Kids Haircut", barber: "Said Ibrahim", date: "2025-12-26", startTime: "12:00", endTime: "12:20", price: "$15", status: "Soon" },
+    { id: "#BK-8500", customer: "Ahmed Mansour", service: "Haircut", barber: "Fadi Al-Amin", date: "2025-12-26", startTime: "09:00", endTime: "09:30", price: "AED 30", status: "Soon" },
+    { id: "#BK-8501", customer: "Mohammed Ali", service: "Beard Trim", barber: "Fadi Al-Amin", date: "2025-12-26", startTime: "10:00", endTime: "10:15", price: "AED 15", status: "Soon" },
+    { id: "#BK-8502", customer: "Khalid Hassan", service: "Full Grooming", barber: "Fadi Al-Amin", date: "2025-12-26", startTime: "11:30", endTime: "12:30", price: "AED 50", status: "Ongoing" },
+    { id: "#BK-8503", customer: "John Doe", service: "Wash & Style", barber: "Omar Said", date: "2025-12-26", startTime: "09:30", endTime: "10:00", price: "AED 25", status: "Soon" },
+    { id: "#BK-8504", customer: "Sami Al-Ali", service: "Haircut", barber: "Omar Said", date: "2025-12-26", startTime: "11:00", endTime: "11:30", price: "AED 30", status: "Soon" },
+    { id: "#BK-8505", customer: "Youssef Karim", service: "Classic Haircut", barber: "Said Ibrahim", date: "2025-12-26", startTime: "10:30", endTime: "11:00", price: "AED 25", status: "Soon" },
+    { id: "#BK-8506", customer: "Rami Nasser", service: "Kids Haircut", barber: "Said Ibrahim", date: "2025-12-26", startTime: "12:00", endTime: "12:20", price: "AED 15", status: "Soon" },
     // New barbers' bookings for today
-    { id: "#BK-8509", customer: "Faisal Rahman", service: "Classic Haircut", barber: "Hassan Malik", date: "2025-12-26", startTime: "09:00", endTime: "09:30", price: "$25", status: "Soon" },
-    { id: "#BK-8510", customer: "Imran Sheikh", service: "Beard Trim", barber: "Hassan Malik", date: "2025-12-26", startTime: "10:30", endTime: "10:45", price: "$15", status: "Soon" },
-    { id: "#BK-8511", customer: "Zain Abbas", service: "Full Grooming", barber: "Tariq Ahmed", date: "2025-12-26", startTime: "10:00", endTime: "11:00", price: "$50", status: "Ongoing" },
-    { id: "#BK-8512", customer: "Adeel Qureshi", service: "Haircut", barber: "Tariq Ahmed", date: "2025-12-26", startTime: "11:30", endTime: "12:00", price: "$30", status: "Soon" },
-    { id: "#BK-8513", customer: "Kamran Iqbal", service: "Kids Haircut", barber: "Bilal Khan", date: "2025-12-26", startTime: "12:30", endTime: "12:50", price: "$15", status: "Soon" },
-    { id: "#BK-8514", customer: "Usman Farooq", service: "Classic Haircut", barber: "Bilal Khan", date: "2025-12-26", startTime: "14:00", endTime: "14:30", price: "$25", status: "Soon" },
+    { id: "#BK-8509", customer: "Faisal Rahman", service: "Classic Haircut", barber: "Hassan Malik", date: "2025-12-26", startTime: "09:00", endTime: "09:30", price: "AED 25", status: "Soon" },
+    { id: "#BK-8510", customer: "Imran Sheikh", service: "Beard Trim", barber: "Hassan Malik", date: "2025-12-26", startTime: "10:30", endTime: "10:45", price: "AED 15", status: "Soon" },
+    { id: "#BK-8511", customer: "Zain Abbas", service: "Full Grooming", barber: "Tariq Ahmed", date: "2025-12-26", startTime: "10:00", endTime: "11:00", price: "AED 50", status: "Ongoing" },
+    { id: "#BK-8512", customer: "Adeel Qureshi", service: "Haircut", barber: "Tariq Ahmed", date: "2025-12-26", startTime: "11:30", endTime: "12:00", price: "AED 30", status: "Soon" },
+    { id: "#BK-8513", customer: "Kamran Iqbal", service: "Kids Haircut", barber: "Bilal Khan", date: "2025-12-26", startTime: "12:30", endTime: "12:50", price: "AED 15", status: "Soon" },
+    { id: "#BK-8514", customer: "Usman Farooq", service: "Classic Haircut", barber: "Bilal Khan", date: "2025-12-26", startTime: "14:00", endTime: "14:30", price: "AED 25", status: "Soon" },
     // Tomorrow's bookings
-    { id: "#BK-8507", customer: "Omar Farooq", service: "Haircut", barber: "Fadi Al-Amin", date: "2025-12-27", startTime: "10:00", endTime: "10:30", price: "$30", status: "Soon" },
-    { id: "#BK-8508", customer: "Ali Raza", service: "Beard Trim", barber: "Omar Said", date: "2025-12-27", startTime: "11:00", endTime: "11:15", price: "$15", status: "Soon" },
+    { id: "#BK-8507", customer: "Omar Farooq", service: "Haircut", barber: "Fadi Al-Amin", date: "2025-12-27", startTime: "10:00", endTime: "10:30", price: "AED 30", status: "Soon" },
+    { id: "#BK-8508", customer: "Ali Raza", service: "Beard Trim", barber: "Omar Said", date: "2025-12-27", startTime: "11:00", endTime: "11:15", price: "AED 15", status: "Soon" },
     // Past bookings for history
-    { id: "#BK-8492", customer: "Ahmed Hassan", service: "Haircut", barber: "Fadi Al-Amin", date: "2025-12-25", startTime: "10:30", endTime: "11:00", price: "$30", status: "Completed" },
-    { id: "#BK-8491", customer: "Tariq Mahmoud", service: "Wash & Style", barber: "Omar Said", date: "2025-12-25", startTime: "11:15", endTime: "11:45", price: "$25", status: "Completed" },
-    { id: "#BK-8490", customer: "Bilal Nawaz", service: "Full Grooming", barber: "Fadi Al-Amin", date: "2025-12-24", startTime: "12:00", endTime: "13:00", price: "$50", status: "Completed" },
-    { id: "#BK-8489", customer: "Hamza Shah", service: "Beard Trim", barber: "Said Ibrahim", date: "2025-12-24", startTime: "14:00", endTime: "14:15", price: "$15", status: "Cancelled" },
+    { id: "#BK-8492", customer: "Ahmed Hassan", service: "Haircut", barber: "Fadi Al-Amin", date: "2025-12-25", startTime: "10:30", endTime: "11:00", price: "AED 30", status: "Completed" },
+    { id: "#BK-8491", customer: "Tariq Mahmoud", service: "Wash & Style", barber: "Omar Said", date: "2025-12-25", startTime: "11:15", endTime: "11:45", price: "AED 25", status: "Completed" },
+    { id: "#BK-8490", customer: "Bilal Nawaz", service: "Full Grooming", barber: "Fadi Al-Amin", date: "2025-12-24", startTime: "12:00", endTime: "13:00", price: "AED 50", status: "Completed" },
+    { id: "#BK-8489", customer: "Hamza Shah", service: "Beard Trim", barber: "Said Ibrahim", date: "2025-12-24", startTime: "14:00", endTime: "14:15", price: "AED 15", status: "Cancelled" },
 ];
 
 export const BARBERS_DATA = [
@@ -136,10 +136,10 @@ export const BARBERS_DATA = [
 ];
 
 export const SERVICES_DATA = [
-    { id: 1, name: "Classic Haircut", duration: "30 min", price: "$25.00", status: "Active" },
-    { id: 2, name: "Beard Trim", duration: "15 min", price: "$15.00", status: "Active" },
-    { id: 3, name: "Full Grooming", duration: "60 min", price: "$50.00", status: "Active" },
-    { id: 4, name: "Kids Haircut", duration: "20 min", price: "$15.00", status: "Disabled" },
+    { id: 1, name: "Classic Haircut", duration: "30 min", price: "AED 25.00", status: "Active" },
+    { id: 2, name: "Beard Trim", duration: "15 min", price: "AED 15.00", status: "Active" },
+    { id: 3, name: "Full Grooming", duration: "60 min", price: "AED 50.00", status: "Active" },
+    { id: 4, name: "Kids Haircut", duration: "20 min", price: "AED 15.00", status: "Disabled" },
 ];
 
 export const BRANCH_INFO = {
@@ -164,9 +164,9 @@ export const WORKING_HOURS = [
 ];
 
 export const INVOICES_DATA = [
-    { id: "#INV-1001", customer: "Ahmed Mansour", date: "2025-05-20", amount: "$30.00", method: "Cash", status: "Paid" },
-    { id: "#INV-1002", customer: "John Doe", date: "2025-05-20", amount: "$25.00", method: "Card", status: "Paid" },
-    { id: "#INV-1003", customer: "Sami Al-Ali", date: "2025-05-19", amount: "$55.00", method: "Card", status: "Unpaid" },
+    { id: "#INV-1001", customer: "Ahmed Mansour", date: "2025-05-20", amount: "AED 30.00", method: "Cash", status: "Paid" },
+    { id: "#INV-1002", customer: "John Doe", date: "2025-05-20", amount: "AED 25.00", method: "Card", status: "Paid" },
+    { id: "#INV-1003", customer: "Sami Al-Ali", date: "2025-05-19", amount: "AED 55.00", method: "Card", status: "Unpaid" },
 ];
 
 export const NOTIFICATIONS_DATA = [
@@ -185,7 +185,7 @@ export const PACKAGES_DATA = [
         name: "Full Grooming Special",
         description: "Includes a classic haircut and professional beard trim.",
         services: ["Classic Haircut", "Beard Trim"],
-        price: "$35.00",
+        price: "AED 35.00",
         status: "Active"
     },
     {
@@ -193,7 +193,7 @@ export const PACKAGES_DATA = [
         name: "Royal Treatment",
         description: "The ultimate salon experience with full grooming and styling.",
         services: ["Classic Haircut", "Full Grooming", "Wash & Style"],
-        price: "$65.00",
+        price: "AED 65.00",
         status: "Active"
     }
 ];

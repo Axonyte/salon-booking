@@ -21,6 +21,11 @@ export class BranchAdminProfileController {
     @Patch()
     @HttpCode(HttpStatus.OK)
     async updateProfile(@ReqUser() user: any, @Body() updateDto: any) {
+        // Handle empty body
+        if (!updateDto || typeof updateDto !== 'object') {
+            updateDto = {};
+        }
+
         // Prevent branch admins from changing their own role or branchId
         delete updateDto.role;
         delete updateDto.branchId;

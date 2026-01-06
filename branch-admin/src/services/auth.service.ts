@@ -85,6 +85,24 @@ class AuthService {
     }
 
     /**
+     * Upload avatar separately via correct endpoint
+     */
+    async uploadAvatar(file: File): Promise<User> {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await axiosInstance.patch<User>(
+            "/branch-admin/profile/avatar",
+            formData,
+            {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            }
+        );
+        return response.data;
+    }
+
+    /**
      * Change branch admin password
      */
     async changePassword(passwordData: any): Promise<void> {
