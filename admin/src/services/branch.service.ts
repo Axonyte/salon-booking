@@ -12,8 +12,6 @@ export interface Branch {
     name: string;
     address: string;
     phone: string;
-    email: string;
-    status: "active" | "inactive";
     isOpen?: boolean;
     workingHours?: WorkingHours[];
     mapsUrl?: string;
@@ -27,7 +25,7 @@ export interface CreateBranchRequest {
     name: string;
     address: string;
     phone: string;
-    email: string;
+    mapsUrl?: string;
 }
 
 class BranchService {

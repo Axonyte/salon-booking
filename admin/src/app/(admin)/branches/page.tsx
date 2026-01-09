@@ -7,7 +7,7 @@ import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Link from "next/link";
-import { MapPin, Phone, Mail, ArrowRight, Plus } from "lucide-react";
+import { MapPin, Phone, ArrowRight, Plus } from "lucide-react";
 import { useBranches, useCreateBranch } from "@/hooks/useBranches";
 
 
@@ -20,12 +20,12 @@ export default function BranchesPage() {
     const [name, setName] = useState("");
     const [address, setAddress] = useState("");
     const [phone, setPhone] = useState("");
-    const [email, setEmail] = useState("");
+    const [mapsUrl, setMapsUrl] = useState("");
 
     const handleCreateBranch = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        await createBranchMutation.mutateAsync({ name, address, phone, email });
+        await createBranchMutation.mutateAsync({ name, address, phone, mapsUrl: mapsUrl || undefined });
         closeModal();
         resetForm();
     };
@@ -34,7 +34,7 @@ export default function BranchesPage() {
         setName("");
         setAddress("");
         setPhone("");
-        setEmail("");
+        setMapsUrl("");
     };
 
 
@@ -84,8 +84,11 @@ export default function BranchesPage() {
                                     <div className="h-14 w-14 rounded-xl bg-brand-50 dark:bg-brand-500/10 flex items-center justify-center text-brand-500 shadow-inner">
                                         <MapPin size={24} />
                                     </div>
-                                    <span className="inline-flex rounded-full bg-success/10 px-3 py-1 text-xs font-bold text-success uppercase tracking-wider">
-                                        Active
+                                    <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${branch.isActive !== false
+                                        ? 'bg-success/10 text-success'
+                                        : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
+                                        }`}>
+                                        {branch.isActive !== false ? 'Active' : 'Inactive'}
                                     </span>
                                 </div>
 
@@ -102,10 +105,12 @@ export default function BranchesPage() {
                                         <Phone size={16} className="flex-shrink-0" />
                                         <span>{branch.phone || "+1 234 567 890"}</span>
                                     </div>
-                                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                                        <Mail size={16} className="flex-shrink-0" />
-                                        <span className="truncate">{branch.email}</span>
-                                    </div>
+                                    {branch.mapsUrl && (
+                                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                                            <MapPin size={16} className="flex-shrink-0" />
+                                            <a href={branch.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-brand-500 hover:underline truncate" onClick={(e) => e.stopPropagation()}>View on Maps</a>
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div className="flex items-center justify-end pt-4 border-t border-gray-100 dark:border-gray-800">
@@ -172,13 +177,12 @@ export default function BranchesPage() {
                             </div>
 
                             <div>
-                                <Label>Email</Label>
+                                <Label>Maps URL (optional)</Label>
                                 <Input
-                                    type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="branch@salon.com"
-                                    required
+                                    type="url"
+                                    value={mapsUrl}
+                                    onChange={(e) => setMapsUrl(e.target.value)}
+                                    placeholder="https://maps.google.com/..."
                                 />
                             </div>
                         </div>

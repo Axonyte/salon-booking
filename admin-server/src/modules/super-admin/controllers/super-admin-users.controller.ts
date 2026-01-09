@@ -42,6 +42,8 @@ export class SuperAdminUsersController {
         return this.usersService.findAll(filter);
     }
 
+    @Post('branch-admin')
+    @SuperAdminAccess({ permission: 'branch_admins' })
     async createBranchAdmin(@Body() createDto: CreateBranchAdminDto) {
         return this.usersService.create({
             ...createDto,

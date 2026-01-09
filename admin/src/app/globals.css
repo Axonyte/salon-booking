@@ -741,3 +741,10 @@ span.flatpickr-weekday,
   opacity: 0.8;
   cursor: grabbing; /* Changes the cursor to indicate dragging */
 }
+
+/* Ensure toast notifications appear above modals */
+[data-sonner-toaster],
+.react-hot-toast,
+div[style*="z-index: 999999"] {
+  z-index: 9999999 !important;
+}

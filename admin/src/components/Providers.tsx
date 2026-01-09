@@ -23,7 +23,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             <Toaster
                 position="bottom-right"
                 containerStyle={{
-                    zIndex: 99999,
+                    zIndex: 999999,
                 }}
                 toastOptions={{
                     duration: 3000,
