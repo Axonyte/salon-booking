@@ -258,8 +258,9 @@ export class AuthService extends BaseProxyService {
                 throw new UnauthorizedException('Invalid credentials');
             }
 
+            const barberId = barber.id;
             const payload = {
-                sub: barber._id,
+                sub: barberId,
                 email: barber.email,
                 name: barber.name,
                 userType: UserType.BARBER,
@@ -270,7 +271,7 @@ export class AuthService extends BaseProxyService {
             return {
                 access_token: this.jwtService.sign(payload),
                 user: {
-                    id: barber._id,
+                    id: barberId,
                     email: barber.email,
                     name: barber.name,
                     phone: barber.phone,
@@ -303,15 +304,8 @@ export class AuthService extends BaseProxyService {
 
     async getCustomerProfile(customerId: string) {
         const customer = await this.findCustomerById(customerId);
-        return {
-            id: customer._id,
-            email: customer.email,
-            name: customer.name,
-            phone: customer.phone,
-            avatar: customer.avatar,
-            isActive: customer.isActive,
-            authProviders: customer.authProviders?.map((p: AuthProvider) => p.provider) || [],
-        };
+        const { password, ...rest } = customer
+        return rest
     }
 
     async getBarberProfile(barberId: string) {
@@ -319,18 +313,8 @@ export class AuthService extends BaseProxyService {
             this.httpService.get(`${this.baseUrl}/barbers/${barberId}`)
         );
         const barber = response.data;
-        return {
-            id: barber._id,
-            email: barber.email,
-            name: barber.name,
-            phone: barber.phone,
-            branchId: barber.branchId,
-            specialization: barber.specialization,
-            avatar: barber.avatar,
-            bio: barber.bio,
-            experience: barber.experience,
-            status: barber.status,
-        };
+        const { password, ...rest } = barber
+        return rest
     }
 
     private async findCustomerByEmail(email: string): Promise<any> {
@@ -377,8 +361,9 @@ export class AuthService extends BaseProxyService {
     }
 
     private generateCustomerToken(customer: any) {
+        const customerId = customer.id;
         const payload = {
-            sub: customer._id,
+            sub: customerId,
             email: customer.email,
             name: customer.name,
             userType: UserType.CUSTOMER,
@@ -388,7 +373,7 @@ export class AuthService extends BaseProxyService {
         return {
             access_token: this.jwtService.sign(payload),
             user: {
-                id: customer._id,
+                id: customerId,
                 email: customer.email,
                 name: customer.name,
                 phone: customer.phone,

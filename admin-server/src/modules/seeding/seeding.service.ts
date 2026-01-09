@@ -99,7 +99,13 @@ export class SeedingService {
         const customers: any[] = [];
         for (const cData of customersData) {
             try {
-                const response = await axios.post(`${this.customerServiceUrl}/customers`, cData);
+                const response = await axios.post(`${this.customerServiceUrl}/customers`, {
+                    ...cData,
+                    authProviders: [{
+                        provider: 'local',
+                        email: cData.email  // Same as primary email for local auth
+                    }]
+                });
                 customers.push(response.data);
                 this.logger.log(`✅ Customer "${cData.name}" created via customer-service.`);
             } catch (error) {
