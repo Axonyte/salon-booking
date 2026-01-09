@@ -43,7 +43,7 @@ export class UsersService extends BaseProxyService {
         if (data.password) {
             data.password = await bcrypt.hash(data.password, 10);
         }
-        if (data.branchId) {
+        if ('branchId' in data) {
             data.branch_id = data.branchId;
             delete data.branchId;
         }

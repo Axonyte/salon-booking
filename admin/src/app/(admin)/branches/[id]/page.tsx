@@ -5,7 +5,7 @@ import ComponentCard from "@/components/common/ComponentCard";
 import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
-import { MapPin, Phone, Mail, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle } from "lucide-react";
+import { MapPin, Phone, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle } from "lucide-react";
 
 import Link from "next/link";
 import { useBranch } from "@/hooks/useBranches";
@@ -122,8 +122,8 @@ export default function BranchDetailPage({ params }: PageProps) {
 
                             <div className="text-center">
                                 <h3 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter mb-2">{branch.name}</h3>
-                                <span className={`inline-flex rounded-full py-1.5 px-5 text-[10px] font-black uppercase tracking-[0.2em] bg-success/10 text-success border border-success/20`}>
-                                    {branch.status || 'Active'}
+                                <span className={`inline-flex rounded-full py-1.5 px-5 text-[10px] font-black uppercase tracking-[0.2em] ${branch.isActive !== false ? 'bg-success/10 text-success border border-success/20' : 'bg-gray-200 text-gray-500 border border-gray-300'}`}>
+                                    {branch.isActive !== false ? 'Active' : 'Inactive'}
                                 </span>
                             </div>
 
@@ -146,15 +146,17 @@ export default function BranchDetailPage({ params }: PageProps) {
                                         <p className="text-sm text-gray-700 dark:text-gray-300 font-medium leading-relaxed">{branch.phone || '+1 234 567 890'}</p>
                                     </div>
                                 </div>
-                                <div className="flex items-start gap-4">
-                                    <div className="p-2.5 rounded-xl bg-gray-50/50 dark:bg-gray-800 text-gray-400">
-                                        <Mail size={20} />
+                                {branch.mapsUrl && (
+                                    <div className="flex items-start gap-4">
+                                        <div className="p-2.5 rounded-xl bg-gray-50/50 dark:bg-gray-800 text-gray-400">
+                                            <MapPin size={20} />
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">Google Maps</p>
+                                            <a href={branch.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-brand-500 hover:underline font-medium">View Location</a>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">Business Email</p>
-                                        <p className="text-sm text-gray-700 dark:text-gray-300 font-medium leading-relaxed truncate max-w-[200px]">{branch.email}</p>
-                                    </div>
-                                </div>
+                                )}
                             </div>
                         </div>
                     </ComponentCard>
