@@ -22,7 +22,7 @@ async function bootstrap() {
     credentials: true,
   });
 
-  const port = configService.get<number>('PORT') || 3003;
+  const port = configService.get<number>('PORT') || 3004;
   await app.listen(port, '0.0.0.0');
   console.log(`User Server is running on: http://0.0.0.0:${port}`);
 }

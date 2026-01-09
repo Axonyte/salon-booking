@@ -159,25 +159,25 @@ export class SeedingService {
                     bookingDate.setHours(0, 0, 0, 0);
 
                     const booking = await this.bookingsService.create({
-                        customer_id: customer.id.toString(),
-                        branch_id: branchId.toString(),
-                        barber_id: barber.id.toString(),
+                        customerId: customer.id.toString(),
+                        branchId: branchId.toString(),
+                        barberId: barber.id.toString(),
                         services: [{
-                            service_id: service.id.toString(),
+                            serviceId: service.id.toString(),
                             name: service.name,
                             price: service.price,
-                            duration_minutes: 30
+                            durationMinutes: 30
                         }],
-                        booking_date: bookingDate.toISOString(),
-                        start_time: k === 0 ? '10:00 AM' : '11:00 AM',
-                        end_time: k === 0 ? '10:30 AM' : '11:30 AM',
-                        total_duration: 30,
+                        bookingDate: bookingDate.toISOString(),
+                        startTime: k === 0 ? '10:00 AM' : '11:00 AM',
+                        endTime: k === 0 ? '10:30 AM' : '11:30 AM',
+                        totalDuration: 30,
                         notes: `Seeded booking for ${customer.name} at ${branch.name}`
                     });
 
                     const payment = await this.paymentsService.create({
-                        booking_id: booking.id,
-                        customer_id: booking.customer_id,
+                        bookingId: booking.id,
+                        customerId: booking.customerId,
                         amount: service.price,
                         status: 'completed',
                         method: 'cash',

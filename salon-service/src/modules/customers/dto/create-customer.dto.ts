@@ -1,4 +1,19 @@
-import { IsString, IsNotEmpty, IsEmail, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsNotEmpty, IsEmail, IsOptional, IsBoolean, IsArray, ValidateNested, IsEnum } from 'class-validator';
+import { Type } from 'class-transformer';
+import { PartialType } from '@nestjs/mapped-types';
+
+class AuthProviderDto {
+    @IsEnum(['local', 'google', 'apple'])
+    provider: 'local' | 'google' | 'apple';
+
+    @IsString()
+    @IsOptional()
+    providerId?: string;
+
+    @IsEmail()
+    @IsOptional()
+    email?: string;
+}
 
 export class CreateCustomerDto {
     @IsString()
@@ -10,16 +25,27 @@ export class CreateCustomerDto {
     email: string;
 
     @IsString()
-    @IsNotEmpty()
-    password: string;
+    @IsOptional()
+    password?: string;
 
     @IsString()
     @IsOptional()
     phone?: string;
+
+    @IsString()
+    @IsOptional()
+    avatar?: string;
+
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => AuthProviderDto)
+    @IsOptional()
+    authProviders?: AuthProviderDto[];
 
     @IsBoolean()
     @IsOptional()
     isActive?: boolean;
 }
 
-export class UpdateCustomerDto extends CreateCustomerDto { }
+export class UpdateCustomerDto extends PartialType(CreateCustomerDto) { }
+

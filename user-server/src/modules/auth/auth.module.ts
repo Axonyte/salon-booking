@@ -6,6 +6,8 @@ import { HttpModule } from '@nestjs/axios';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { GoogleTokenStrategy } from './strategies/google-token.strategy';
+import { AppleTokenStrategy } from './strategies/apple-token.strategy';
 
 @Module({
     imports: [
@@ -24,7 +26,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
         }),
     ],
     controllers: [AuthController],
-    providers: [AuthService, JwtStrategy],
+    providers: [AuthService, JwtStrategy, GoogleTokenStrategy, AppleTokenStrategy],
     exports: [AuthService],
 })
 export class AuthModule { }
+
