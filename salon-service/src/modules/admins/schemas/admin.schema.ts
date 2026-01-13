@@ -13,7 +13,10 @@ export enum AdminPermission {
     PACKAGES = 'packages',
     SUPER_ADMINS = 'super_admins',
     BRANCH_MANAGEMENT = 'branch_management',
-    BRANCH_ADMINS = 'branch_admins'
+    BRANCH_ADMINS = 'branch_admins',
+    BOOKINGS = 'bookings',
+    INVOICES = 'invoices',
+    REPORTS = 'reports'
 }
 
 @Schema({ timestamps: true })

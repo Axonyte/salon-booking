@@ -13,13 +13,13 @@ export class SuperAdminPaymentsController {
     constructor(private readonly paymentsService: PaymentsService) { }
 
     @Post()
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'invoices' })
     async create(@Body() createPaymentDto: any): Promise<any> {
         return this.paymentsService.create(createPaymentDto);
     }
 
     @Get()
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'invoices' })
     async findAll(
         @Query('customerId') customerId?: string,
         @Query('bookingId') bookingId?: string,
@@ -33,13 +33,13 @@ export class SuperAdminPaymentsController {
     }
 
     @Get(':id')
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'invoices' })
     async findOne(@Param('id') id: string): Promise<any> {
         return this.paymentsService.findById(id);
     }
 
     @Patch(':id/status')
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'invoices' })
     async updateStatus(
         @Param('id') id: string,
         @Body('status') status: string,
@@ -48,7 +48,7 @@ export class SuperAdminPaymentsController {
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'invoices' })
     async remove(@Param('id') id: string): Promise<void> {
         await this.paymentsService.delete(id);
     }

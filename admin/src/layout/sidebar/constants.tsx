@@ -55,6 +55,24 @@ export const mainNavItems: NavItem[] = [
         permission: "super_admins",
     },
     {
+        icon: <Calendar size={24} />,
+        name: "Bookings",
+        path: "/bookings",
+        permission: "bookings",
+    },
+    {
+        icon: <FileText size={24} />,
+        name: "Invoices",
+        path: "/invoices",
+        permission: "invoices",
+    },
+    {
+        icon: <BarChart3 size={24} />,
+        name: "Reports",
+        path: "/reports",
+        permission: "reports",
+    },
+    {
         icon: <UserCircle size={24} />,
         name: "My Profile",
         path: "/profile",

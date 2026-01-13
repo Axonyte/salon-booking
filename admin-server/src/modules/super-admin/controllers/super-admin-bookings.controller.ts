@@ -19,7 +19,7 @@ export class SuperAdminBookingsController {
     }
 
     @Get()
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'bookings' })
     async findAll(@Req() req: any) {
         return this.bookingsService.findAllBookings(req.user);
     }
