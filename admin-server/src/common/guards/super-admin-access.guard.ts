@@ -24,10 +24,17 @@ export class SuperAdminAccessGuard implements CanActivate {
         // Super Admins with the correct permission bypass logic.
         // Branch Admins must also have the permission if it's explicitly required on an endpoint.
         const userPermissions = user.permissions || [];
-        const hasPermission = userPermissions.includes(options.permission);
+
+        let hasPermission = false;
+        if (Array.isArray(options.permission)) {
+            hasPermission = options.permission.some(p => userPermissions.includes(p));
+        } else {
+            hasPermission = userPermissions.includes(options.permission);
+        }
 
         if (!hasPermission) {
-            throw new ForbiddenException(`Access denied: Missing required permission '${options.permission}'`);
+            const required = Array.isArray(options.permission) ? options.permission.join(' or ') : options.permission;
+            throw new ForbiddenException(`Access denied: Missing required permission '${required}'`);
         }
 
         return true;

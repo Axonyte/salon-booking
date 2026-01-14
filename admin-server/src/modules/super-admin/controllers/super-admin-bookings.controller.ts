@@ -49,7 +49,7 @@ export class SuperAdminBookingsController {
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'bookings' })
+    @SuperAdminAccess({ permission: 'branch_management' })
     async remove(@Param('id') id: string) {
         return this.bookingsService.delete(id);
     }

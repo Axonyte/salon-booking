@@ -35,7 +35,7 @@ export class SuperAdminUsersController {
     }
 
     @Get('branch-admins')
-    @SuperAdminAccess({ permission: 'branch_admins' })
+    @SuperAdminAccess({ permission: ['branch_admins', 'branch_management', 'branches'] })
     async findAllBranchAdmins(@Query('branchId') branchId?: string) {
         const filter: any = { role: 'BRANCH_ADMIN' };
         if (branchId) filter.branchId = branchId;
@@ -43,7 +43,7 @@ export class SuperAdminUsersController {
     }
 
     @Post('branch-admin')
-    @SuperAdminAccess({ permission: 'branch_admins' })
+    @SuperAdminAccess({ permission: ['branch_admins', 'branch_management', 'branches'] })
     async createBranchAdmin(@Body() createDto: CreateBranchAdminDto) {
         return this.usersService.create({
             ...createDto,
@@ -53,13 +53,13 @@ export class SuperAdminUsersController {
     }
 
     @Patch('branch-admin/:id')
-    @SuperAdminAccess({ permission: 'branch_admins' })
+    @SuperAdminAccess({ permission: ['branch_admins', 'branch_management', 'branches'] })
     async updateBranchAdmin(@Param('id') id: string, @Body() updateDto: UpdateBranchAdminDto) {
         return this.usersService.update(id, updateDto);
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'branch_admins' })
+    @SuperAdminAccess({ permission: ['branch_admins', 'branch_management', 'branches'] })
     async remove(@Param('id') id: string) {
         return this.usersService.delete(id);
     }

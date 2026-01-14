@@ -360,11 +360,16 @@ export default function SuperAdminsPage() {
                                         key={perm.key}
                                         type="button"
                                         onClick={() => togglePermission(perm.key)}
-                                        className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${isSelected
+                                        className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left relative ${isSelected
                                             ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-500/10'
                                             : 'border-gray-100 dark:border-gray-800 hover:border-gray-200 bg-gray-50/50 dark:bg-gray-800/50'
                                             }`}
                                     >
+                                        {(perm.key === 'branches' || perm.key === 'branch_admins') && (
+                                            <div className="absolute -top-2 -right-2 px-1.5 py-0.5 bg-brand-500 text-white text-[8px] font-black uppercase tracking-tighter rounded-full shadow-lg border border-white dark:border-gray-900 z-10 animate-bounce">
+                                                Linked
+                                            </div>
+                                        )}
                                         <div className={`p-2 rounded-lg transition-colors ${isSelected ? 'bg-brand-500 text-white' : config.color}`}>
                                             <Icon size={16} />
                                         </div>
@@ -434,11 +439,16 @@ export default function SuperAdminsPage() {
                                         key={perm.key}
                                         type="button"
                                         onClick={() => togglePermission(perm.key)}
-                                        className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${isSelected
+                                        className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left relative ${isSelected
                                             ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-500/10'
                                             : 'border-gray-100 dark:border-gray-800 hover:border-gray-200 bg-gray-50/50 dark:bg-gray-800/50'
                                             }`}
                                     >
+                                        {(perm.key === 'branches' || perm.key === 'branch_admins') && (
+                                            <div className="absolute -top-2 -right-2 px-1.5 py-0.5 bg-brand-500 text-white text-[8px] font-black uppercase tracking-tighter rounded-full shadow-lg border border-white dark:border-gray-900 z-10 animate-pulse">
+                                                Linked
+                                            </div>
+                                        )}
                                         <div className={`p-2 rounded-lg transition-colors ${isSelected ? 'bg-brand-500 text-white' : config.color}`}>
                                             <Icon size={16} />
                                         </div>
