@@ -15,7 +15,7 @@ export class SuperAdminPackagesController {
     constructor(private readonly packagesService: PackagesService) { }
 
     @Post()
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'packages' })
     async create(@Body() createPackageDto: CreatePackageDto) {
         return this.packagesService.create({
             ...createPackageDto,
@@ -24,25 +24,25 @@ export class SuperAdminPackagesController {
     }
 
     @Get()
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'packages' })
     async findAll(@Query('branchId') branchId?: string) {
         return this.packagesService.findAll({ branchId });
     }
 
     @Get(':id')
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'packages' })
     async findOne(@Param('id') id: string) {
         return this.packagesService.findById(id);
     }
 
     @Patch(':id')
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'packages' })
     async update(@Param('id') id: string, @Body() updatePackageDto: UpdatePackageDto) {
         return this.packagesService.updatePackage(id, updatePackageDto);
     }
 
     @Delete(':id')
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: 'packages' })
     async remove(@Param('id') id: string) {
         return this.packagesService.deletePackage(id);
     }

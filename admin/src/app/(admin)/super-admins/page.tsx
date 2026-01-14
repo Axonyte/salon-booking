@@ -6,17 +6,18 @@ import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
-import { ShieldCheck, Plus, Trash2, Settings, Shield, UserCog, Calendar, BarChart3, Building2, Scissors, AlertTriangle, MoreVertical, Crown, Mail, Check, X, Edit3, FileText } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Settings, Shield, UserCog, Calendar, BarChart3, Building2, Scissors, AlertTriangle, MoreVertical, Crown, Mail, Check, X, Edit3, FileText, LayoutDashboard, Package } from "lucide-react";
 import toast from "react-hot-toast";
 import { superAdminService, SuperAdmin, Permission } from "@/services/super-admin.service";
 
 const permissionConfig: Record<string, { icon: any; color: string }> = {
-    branch_management: { icon: Building2, color: "text-blue-500 bg-blue-500/10" },
-    service_management: { icon: Scissors, color: "text-purple-500 bg-purple-500/10" },
-    admin_management: { icon: UserCog, color: "text-orange-500 bg-orange-500/10" },
-    booking_view: { icon: Calendar, color: "text-green-500 bg-green-500/10" },
-    reports_view: { icon: BarChart3, color: "text-cyan-500 bg-cyan-500/10" },
-    settings: { icon: Settings, color: "text-gray-500 bg-gray-500/10" },
+    dashboard: { icon: LayoutDashboard, color: "text-blue-500 bg-blue-500/10" },
+    branches: { icon: Building2, color: "text-cyan-500 bg-cyan-500/10" },
+    services: { icon: Scissors, color: "text-purple-500 bg-purple-500/10" },
+    packages: { icon: Package, color: "text-amber-500 bg-amber-500/10" },
+    super_admins: { icon: Crown, color: "text-red-500 bg-red-500/10" },
+    branch_management: { icon: Settings, color: "text-slate-500 bg-slate-500/10" },
+    branch_admins: { icon: UserCog, color: "text-orange-500 bg-orange-500/10" },
     bookings: { icon: Calendar, color: "text-emerald-500 bg-emerald-500/10" },
     invoices: { icon: FileText, color: "text-rose-500 bg-rose-500/10" },
     reports: { icon: BarChart3, color: "text-indigo-500 bg-indigo-500/10" },

@@ -76,6 +76,8 @@ export class UsersService extends BaseProxyService {
             services: { label: 'Service Management', description: 'Manage salon services' },
             packages: { label: 'Package Management', description: 'Manage service packages' },
             super_admins: { label: 'Super Admin Management', description: 'Manage super admins' },
+            branch_management: { label: 'Branch Specific Settings', description: 'Manage settings for specific branches' },
+            branch_admins: { label: 'Branch Admin Management', description: 'Manage branch-level administrators' },
             bookings: { label: 'Booking Management', description: 'Manage all salon bookings' },
             invoices: { label: 'Invoice Management', description: 'Manage payments and invoices' },
             reports: { label: 'Reports & Analytics', description: 'View detailed business reports' },
