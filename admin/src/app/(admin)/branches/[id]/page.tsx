@@ -320,7 +320,7 @@ export default function BranchDetailPage({ params }: PageProps) {
             </Modal >
 
             {/* Unassign Confirmation Modal */}
-            < Modal isOpen={unassignModalOpen} onClose={closeUnassignModal} className="max-w-[420px] p-8 !rounded-xl" >
+            <Modal isOpen={unassignModalOpen} onClose={closeUnassignModal} className="max-w-[420px] p-8 !rounded-xl" >
                 <div className="text-center">
                     <div className="h-16 w-16 bg-error/10 text-error rounded-2xl flex items-center justify-center mx-auto mb-6">
                         <AlertTriangle size={32} />
@@ -347,7 +347,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                         </Button>
                     </div>
                 </div>
-            </Modal >
-        </div >
+            </Modal>
+        </div>
     );
 }

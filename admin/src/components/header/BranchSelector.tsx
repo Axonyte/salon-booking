@@ -165,7 +165,7 @@ export default function BranchSelector() {
                     {/* Footer Actions */}
                     <div className="p-2 border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
                         <Link
-                            href="/branches/new"
+                            href="/branches"
                             onClick={() => setIsOpen(false)}
                             className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-semibold text-brand-600 bg-brand-50 rounded-xl hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition-all active:scale-[0.98]"
                         >
