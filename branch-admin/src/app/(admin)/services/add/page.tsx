@@ -32,6 +32,13 @@ export default function AddService() {
     };
 
     return (
+        <div className="flex items-center justify-center min-h-[400px]">
+            <p className="text-gray-500 dark:text-gray-400">Add service functionality is unavailable.</p>
+        </div>
+    );
+
+    // Original content hidden for now as per request
+    return (
         <form onSubmit={handleSubmit} className="space-y-6">
             <PageBreadcrumb pageTitle="Add New Service" />
 
