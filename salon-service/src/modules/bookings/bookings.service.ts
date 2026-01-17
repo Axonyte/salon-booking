@@ -40,12 +40,7 @@ export class BookingsService {
 
         console.log('[BOOKING-SERVICE] MongoDB filter:', JSON.stringify(mongoFilter));
 
-        const results = await this.bookingsRepository.find(mongoFilter, null, {}, [
-            { path: 'customerId' },
-            { path: 'barberId' },
-            { path: 'services.serviceId' },
-            { path: 'packages.packageId' }
-        ]);
+        const results = await this.bookingsRepository.find(mongoFilter);
 
         console.log('[BOOKING-SERVICE] Results count:', results?.length || 0);
 
@@ -53,12 +48,7 @@ export class BookingsService {
     }
 
     async findById(id: string): Promise<Booking> {
-        const booking = await this.bookingsRepository.findById(id, null, {}, [
-            { path: 'customerId' },
-            { path: 'barberId' },
-            { path: 'services.serviceId' },
-            { path: 'packages.packageId' }
-        ]);
+        const booking = await this.bookingsRepository.findById(id);
         if (!booking) {
             throw new NotFoundException(`Booking with ID ${id} not found`);
         }

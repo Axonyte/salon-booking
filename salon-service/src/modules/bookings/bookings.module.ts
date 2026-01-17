@@ -2,12 +2,18 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { BookingsController } from './bookings.controller';
 import { BookingsService } from './bookings.service';
+import { BranchesModule } from '../branches/branches.module';
 import { BookingsRepository } from './repositories/bookings.repository';
 import { Booking, BookingSchema } from './schemas/booking.schema';
+import { Branch, BranchSchema } from '../branches/schemas/branch.schema';
 
 @Module({
     imports: [
-        MongooseModule.forFeature([{ name: Booking.name, schema: BookingSchema }]),
+        MongooseModule.forFeature([
+            { name: Booking.name, schema: BookingSchema },
+            { name: Branch.name, schema: BranchSchema }
+        ]),
+        BranchesModule,
     ],
     controllers: [BookingsController],
     providers: [BookingsService, BookingsRepository],

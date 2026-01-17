@@ -19,7 +19,7 @@ export class SuperAdminBarbersController {
     }
 
     @Get()
-    @SuperAdminAccess({ permission: 'branch_management' })
+    @SuperAdminAccess({ permission: ['barbers', 'branch_management'] })
     async findAll(@Query('branchId') branchId?: string) {
         return this.barbersService.findAllByBranch(branchId);
     }

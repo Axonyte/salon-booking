@@ -17,6 +17,7 @@ export enum AdminPermission {
     BRANCH_ADMINS = 'branch_admins',
     BOOKINGS = 'bookings',
     CUSTOMERS = 'customers',
+    BARBERS = 'barbers',
     INVOICES = 'invoices',
     REPORTS = 'reports'
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useSearchParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import { useBooking, useBookings, useUpdateBookingStatus, useReassignBooking, useRescheduleBooking } from "@/hooks/api/useBookingQueries";
@@ -46,6 +47,7 @@ export default function BookingDetails() {
     };
 
     const statusColor = (status: string) => {
+        if (!status) return "light";
         switch (status.toLowerCase()) {
             case "completed": return "success";
             case "confirmed": return "primary";
@@ -88,7 +90,7 @@ export default function BookingDetails() {
                                     </h2>
                                 </div>
                                 <Badge color={statusColor(booking.booking_status)} size="md">
-                                    {booking.booking_status.toUpperCase()}
+                                    {booking.booking_status?.toUpperCase() || 'UNKNOWN'}
                                 </Badge>
                             </div>
                         </div>
@@ -101,7 +103,7 @@ export default function BookingDetails() {
                                 <div className="space-y-4">
                                     {booking.reassign_history.map((h: any, i: number) => (
                                         <div key={i} className="text-xs p-3 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700">
-                                            <p className="font-bold text-gray-400 mb-2">{new Date(h.timestamp).toLocaleString()}</p>
+                                            <p className="font-bold text-gray-400 mb-2">{h.timestamp ? new Date(h.timestamp).toLocaleString() : 'N/A'}</p>
                                             <div className="flex items-center gap-2 mb-2">
                                                 <span className="text-gray-400">From</span>
                                                 <span className="font-bold">{h.old_barber_id?.name || 'Barber'}</span>
@@ -122,16 +124,16 @@ export default function BookingDetails() {
                                 <div className="space-y-4">
                                     {booking.reschedule_history.map((h: any, i: number) => (
                                         <div key={i} className="text-xs p-3 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700">
-                                            <p className="font-bold text-gray-400 mb-2">{new Date(h.timestamp).toLocaleString()}</p>
+                                            <p className="font-bold text-gray-400 mb-2">{h.timestamp ? new Date(h.timestamp).toLocaleString() : 'N/A'}</p>
                                             <div className="grid grid-cols-2 gap-2 text-[10px]">
                                                 <div className="p-2 bg-red-50 dark:bg-red-500/5 rounded-lg">
                                                     <p className="text-gray-400 mb-1">OLD</p>
-                                                    <p className="font-bold">{new Date(h.old_date).toLocaleDateString()}</p>
+                                                    <p className="font-bold">{h.old_date ? new Date(h.old_date).toLocaleDateString() : 'N/A'}</p>
                                                     <p className="font-bold">{h.old_start_time} - {h.old_end_time}</p>
                                                 </div>
                                                 <div className="p-2 bg-green-50 dark:bg-green-500/5 rounded-lg border border-green-100 dark:border-green-500/20">
                                                     <p className="text-green-500 mb-1 uppercase font-bold">NEW</p>
-                                                    <p className="font-black text-gray-800 dark:text-white">{new Date(h.new_date).toLocaleDateString()}</p>
+                                                    <p className="font-black text-gray-800 dark:text-white">{h.new_date ? new Date(h.new_date).toLocaleDateString() : 'N/A'}</p>
                                                     <p className="font-black text-gray-800 dark:text-white">{h.new_start_time} - {h.new_end_time}</p>
                                                 </div>
                                             </div>
@@ -156,7 +158,7 @@ export default function BookingDetails() {
                                 </div>
                                 <div>
                                     <p className="text-[10px] text-gray-400 uppercase font-extrabold tracking-widest">Date</p>
-                                    <p className="text-sm font-bold text-gray-800 dark:text-white">{new Date(booking.booking_date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                                    <p className="text-sm font-bold text-gray-800 dark:text-white">{booking.booking_date ? new Date(booking.booking_date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A'}</p>
                                 </div>
                             </div>
 
@@ -197,6 +199,19 @@ export default function BookingDetails() {
                                     <span className="text-gray-400 font-bold uppercase tracking-wider">Phone</span>
                                     <span className="font-bold text-gray-700 dark:text-gray-300">{booking.customer_id?.phone || 'N/A'}</span>
                                 </div>
+                                {(() => {
+                                    const cid = booking.customerId?._id || booking.customerId?.id || (typeof booking.customerId === 'string' ? booking.customerId : null) ||
+                                        booking.customer_id?._id || booking.customer_id?.id || (typeof booking.customer_id === 'string' ? booking.customer_id : null);
+                                    return cid ? (
+                                        <Link
+                                            href={`/customers/${cid}`}
+                                            className="w-full mt-4 flex items-center justify-center gap-2 py-2.5 bg-gray-50 dark:bg-gray-800 hover:bg-brand-50 dark:hover:bg-brand-500/10 text-xs font-bold text-gray-600 dark:text-gray-400 hover:text-brand-500 dark:hover:text-brand-500 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-brand-100 dark:hover:border-brand-500/20 transition-all"
+                                        >
+                                            View Full Profile
+                                            <ArrowRightIcon className="w-3 h-3" />
+                                        </Link>
+                                    ) : null;
+                                })()}
                             </div>
                         </div>
                     </ComponentCard>
@@ -251,11 +266,21 @@ export default function BookingDetails() {
                             // Check for conflicts for this barber
                             const barberBookings = bookings?.filter((bk: any) => {
                                 const bkBarberId = bk.barberId?.id || bk.barberId || bk.barber_id?.id || bk.barber_id;
-                                const bkDate = new Date(bk.bookingDate || bk.booking_date).toISOString().split("T")[0];
-                                const bookingDate = new Date(booking.booking_date).toISOString().split("T")[0];
-                                const bkStatus = (bk.status || bk.booking_status || '').toLowerCase();
 
-                                return bkBarberId === bId && bkDate === bookingDate && bk.id !== bookingId && bkStatus !== 'cancelled';
+                                const bkRawDate = bk.bookingDate || bk.booking_date;
+                                const bookingRawDate = booking.booking_date;
+
+                                if (!bkRawDate || !bookingRawDate) return false;
+
+                                try {
+                                    const bkDate = new Date(bkRawDate).toISOString().split("T")[0];
+                                    const bookingDate = new Date(bookingRawDate).toISOString().split("T")[0];
+                                    const bkStatus = (bk.status || bk.booking_status || '').toLowerCase();
+
+                                    return bkBarberId === bId && bkDate === bookingDate && bk.id !== bookingId && bkStatus !== 'cancelled';
+                                } catch (e) {
+                                    return false;
+                                }
                             }) || [];
 
                             const conflict = barberBookings.find((bk: any) => {

@@ -70,7 +70,10 @@ export class DashboardService {
                 todayRevenue,
             },
             recentActivity: recentBookings.map(b => ({
-                id: b._id,
+                id: (b as any).id || b._id,
+                customerId: (b as any).customerId?._id || (b as any).customerId?.id || (b as any).customerId,
+                branchId: (b as any).branchId?._id || (b as any).branchId?.id || (b as any).branchId,
+                barberId: (b as any).barberId?._id || (b as any).barberId?.id || (b as any).barberId,
                 type: 'booking',
                 title: 'New Booking',
                 description: `Booking at ${(b.branchId as any)?.name || 'Branch'}`,
@@ -112,7 +115,12 @@ export class DashboardService {
                 path: 'bookingId',
                 match: { branchId: bid }
             } as any),
-            this.barberModel.countDocuments({ branchId: bid.toString() }),
+            this.barberModel.countDocuments({
+                $or: [
+                    { branchId: bid },
+                    { branch_id: bid }
+                ]
+            } as any),
             this.bookingModel.distinct('customerId', { branchId: bid } as any),
             this.bookingModel.aggregate([
                 {
@@ -188,7 +196,9 @@ export class DashboardService {
             },
             activity: recentBookings.map(b => ({
                 id: (b as any).id || b._id,
+                customerId: (b as any).customerId?._id || (b as any).customerId?.id || (b as any).customerId,
                 customer: (b as any).customerId?.full_name || 'Guest',
+                barberId: (b as any).barberId?._id || (b as any).barberId?.id || (b as any).barberId,
                 barber: (b as any).barberId?.name || 'N/A',
                 service: b.services?.[0]?.name || 'Multiple',
                 time: (b as any).bookingDate,

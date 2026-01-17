@@ -58,6 +58,10 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
             case "reschedule":
                 router.push(`/branch/${branchId}/bookings/${bId}?action=reschedule`);
                 break;
+            case "customer":
+                const customerId = booking.customerId?._id || booking.customerId?.id || (typeof booking.customerId === 'string' ? booking.customerId : null) || booking.customer_id?._id || booking.customer_id?.id || (typeof booking.customer_id === 'string' ? booking.customer_id : null);
+                router.push(`/customers/${customerId}`);
+                break;
         }
         handleCloseOptionsModal();
     };
@@ -300,7 +304,8 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
                                                                 startTime: booking.startTime || booking.start_time,
                                                                 endTime: booking.endTime || booking.end_time,
                                                                 status: booking.status || booking.booking_status,
-                                                                price: `AED ${booking.services?.[0]?.price || 0}`
+                                                                price: `AED ${booking.services?.[0]?.price || 0}`,
+                                                                customerId: booking.customerId?._id || booking.customerId || booking.customer_id?._id || booking.customer_id
                                                             }}
                                                             index={index}
                                                             onOpenOptions={() => handleOpenOptions(booking)}

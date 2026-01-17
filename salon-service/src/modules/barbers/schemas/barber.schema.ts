@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Schema as MongooseSchema } from 'mongoose';
 
 @Schema({
     timestamps: true,
@@ -35,8 +35,8 @@ export class Barber extends Document {
     @Prop()
     avatar?: string;
 
-    @Prop({ required: true })
-    branchId: string;
+    @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Branch', required: true })
+    branchId: MongooseSchema.Types.ObjectId;
 
     @Prop()
     bio?: string;
