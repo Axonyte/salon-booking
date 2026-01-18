@@ -49,6 +49,9 @@ export const UpcomingBookings = ({ branchId }: { branchId: string }) => {
                             <TableCell isHeader className="py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400 min-w-[100px]">
                                 Status
                             </TableCell>
+                            <TableCell isHeader className="py-3 font-medium text-gray-500 text-end text-theme-xs dark:text-gray-400 min-w-[80px]">
+                                Action
+                            </TableCell>
                         </TableRow>
                     </TableHeader>
                     <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -62,9 +65,21 @@ export const UpcomingBookings = ({ branchId }: { branchId: string }) => {
                                             </div>
                                         </div>
                                         <div>
-                                            <p className="font-medium text-gray-800 text-theme-sm dark:text-white/90">
-                                                {booking.customer}
-                                            </p>
+                                            {(() => {
+                                                const cid = booking.customerId?._id || booking.customerId?.id || (typeof booking.customerId === 'string' ? booking.customerId : null) || booking.customer_id?._id || booking.customer_id?.id || (typeof booking.customer_id === 'string' ? booking.customer_id : null);
+                                                return cid ? (
+                                                    <Link
+                                                        href={`/customers/${cid}`}
+                                                        className="font-medium text-gray-800 text-theme-sm dark:text-white/90 hover:text-brand-500 transition-colors"
+                                                    >
+                                                        {booking.customer}
+                                                    </Link>
+                                                ) : (
+                                                    <p className="font-medium text-gray-800 text-theme-sm dark:text-white/90">
+                                                        {booking.customer}
+                                                    </p>
+                                                );
+                                            })()}
                                         </div>
                                     </div>
                                 </TableCell>
@@ -75,7 +90,12 @@ export const UpcomingBookings = ({ branchId }: { branchId: string }) => {
                                     {booking.service}
                                 </TableCell>
                                 <TableCell className="py-3 text-gray-500 text-theme-sm dark:text-gray-400">
-                                    {new Date(booking.time).toLocaleDateString()} {booking.start_time}
+                                    <Link
+                                        href={`/branch/${branchId}/bookings/${booking.id}`}
+                                        className="hover:text-brand-500 transition-colors"
+                                    >
+                                        {new Date(booking.time).toLocaleDateString()} {booking.start_time}
+                                    </Link>
                                 </TableCell>
                                 <TableCell className="py-3 text-gray-500 text-theme-sm dark:text-gray-400">
                                     <Badge
@@ -92,6 +112,14 @@ export const UpcomingBookings = ({ branchId }: { branchId: string }) => {
                                     >
                                         {booking.status}
                                     </Badge>
+                                </TableCell>
+                                <TableCell className="py-3 text-end">
+                                    <Link
+                                        href={`/branch/${branchId}/bookings/${booking.id}`}
+                                        className="inline-flex items-center justify-center px-3 py-1.5 bg-brand-500 hover:bg-brand-600 text-white text-[10px] font-bold rounded-lg transition-all shadow-sm"
+                                    >
+                                        View
+                                    </Link>
                                 </TableCell>
                             </TableRow>
                         ))}

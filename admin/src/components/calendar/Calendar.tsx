@@ -13,6 +13,7 @@ import {
 import { useModal } from "@/hooks/useModal";
 import { Modal } from "@/components/ui/modal";
 import { useBookings } from "@/hooks/api/useBookingQueries";
+import { useParams, useRouter } from "next/navigation";
 
 interface CalendarEvent extends EventInput {
   extendedProps: {
@@ -22,7 +23,10 @@ interface CalendarEvent extends EventInput {
 }
 
 const Calendar: React.FC = () => {
-  const { data: bookings, isLoading } = useBookings();
+  const params = useParams();
+  const router = useRouter();
+  const branchId = params?.id as string;
+  const { data: bookings, isLoading } = useBookings(branchId);
 
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(
     null
@@ -164,7 +168,19 @@ const Calendar: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-3 mt-6 modal-footer sm:justify-end">
+          <div className="flex flex-col sm:flex-row items-center gap-3 mt-6 modal-footer sm:justify-end">
+            {selectedEvent?.extendedProps?.bookingId && (
+              <button
+                onClick={() => {
+                  router.push(`/branch/${branchId}/bookings/${selectedEvent.extendedProps.bookingId}`);
+                  closeModal();
+                }}
+                type="button"
+                className="flex w-full justify-center rounded-lg border border-transparent bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-all sm:w-auto"
+              >
+                View Full Details
+              </button>
+            )}
             <button
               onClick={closeModal}
               type="button"
@@ -180,7 +196,7 @@ const Calendar: React.FC = () => {
 };
 
 const renderEventContent = (eventInfo: EventContentArg) => {
-  const colorClass = `fc-bg-${eventInfo.event.extendedProps.calendar.toLowerCase()}`;
+  const colorClass = `fc-bg-${(eventInfo.event.extendedProps.calendar || 'primary').toLowerCase()}`;
   return (
     <div
       className={`event-fc-color flex fc-event-main ${colorClass} p-1 rounded-sm overflow-hidden`}

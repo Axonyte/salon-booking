@@ -38,6 +38,12 @@ export const mainNavItems: NavItem[] = [
     },
     {
         icon: <Scissors size={24} />,
+        name: "Barbers",
+        path: "/barbers",
+        permission: "barbers",
+    },
+    {
+        icon: <Scissors size={24} />,
         name: "Services",
         path: "/services",
         permission: "services",

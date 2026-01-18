@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Link from "next/link";
 
 import Badge from "@/components/ui/badge/Badge";
 import {
@@ -173,16 +174,30 @@ export default function BookingsHistory() {
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
                                     Status
                                 </TableCell>
+                                <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-end text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
+                                    Actions
+                                </TableCell>
                             </TableRow>
                         </TableHeader>
                         <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
                             {filteredBookings.map((booking: any) => (
                                 <TableRow key={booking.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
                                     <TableCell className="py-4 px-6">
-                                        <span className="text-sm font-bold text-gray-800 dark:text-white group-hover:text-brand-500 transition-colors uppercase">{booking.id}</span>
+                                        <Link href={`/branch/${booking.branchId || booking.branch_id}/bookings/${booking.id}`} className="text-sm font-bold text-gray-800 dark:text-white hover:text-brand-500 transition-colors uppercase">
+                                            {booking.id}
+                                        </Link>
                                     </TableCell>
                                     <TableCell className="py-4 px-6">
-                                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{booking.customer}</span>
+                                        {(() => {
+                                            const cid = booking.customerId?._id || booking.customerId?.id || (typeof booking.customerId === 'string' ? booking.customerId : null) || booking.customer_id?._id || booking.customer_id?.id || (typeof booking.customer_id === 'string' ? booking.customer_id : null);
+                                            return cid ? (
+                                                <Link href={`/customers/${cid}`} className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-brand-500 transition-colors">
+                                                    {booking.customer}
+                                                </Link>
+                                            ) : (
+                                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{booking.customer}</span>
+                                            );
+                                        })()}
                                     </TableCell>
                                     <TableCell className="py-4 px-6">
                                         <div className="flex flex-col">
@@ -207,6 +222,14 @@ export default function BookingsHistory() {
                                         }>
                                             {booking.status}
                                         </Badge>
+                                    </TableCell>
+                                    <TableCell className="py-4 px-6 text-end">
+                                        <Link
+                                            href={`/branch/${booking.branchId || booking.branch_id}/bookings/${booking.id}`}
+                                            className="inline-flex items-center justify-center px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-lg transition-all shadow-sm hover:shadow-brand-500/20"
+                                        >
+                                            View
+                                        </Link>
                                     </TableCell>
                                 </TableRow>
                             ))}

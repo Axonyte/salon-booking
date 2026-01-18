@@ -3,12 +3,18 @@ import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import { BaseProxyService } from '../../common/services/base-proxy.service';
 import { lastValueFrom } from 'rxjs';
+import { BranchesService } from '../branches/branches.service';
+import { CustomersService } from '../customers/customers.service';
+import { BarbersService } from '../barbers/barbers.service';
 
 @Injectable()
 export class BookingsService extends BaseProxyService {
     constructor(
         protected readonly httpService: HttpService,
         protected readonly configService: ConfigService,
+        private readonly branchesService: BranchesService,
+        private readonly customersService: CustomersService,
+        private readonly barbersService: BarbersService,
     ) {
         super(httpService, configService, 'bookings');
     }
@@ -26,11 +32,51 @@ export class BookingsService extends BaseProxyService {
             params.customerId = user.userId;
         }
 
-        return this.findAll(params);
+        const bookings = await this.findAll(params);
+        if (!bookings || !Array.isArray(bookings)) return [];
+
+        // Enrich bookings
+        const [branches, customers, barbers] = await Promise.all([
+            this.branchesService.findAll(),
+            this.customersService.findAll(),
+            this.barbersService.findAll()
+        ]);
+
+        const branchMap = new Map((branches || []).map((b: any) => [b.id || b._id, b]));
+        const customerMap = new Map((customers || []).map((c: any) => [c.id || c._id, c]));
+        const barberMap = new Map((barbers || []).map((b: any) => [b.id || b._id, b]));
+
+        return bookings.map(booking => ({
+            ...booking,
+            branch: branchMap.get(booking.branchId || booking.branch_id) || null,
+            customer: customerMap.get(booking.customerId || booking.customer_id) || null,
+            barber: barberMap.get(booking.barberId || booking.barber_id) || null
+        }));
     }
 
     async findBookingById(id: string): Promise<any> {
-        return this.findById(id);
+        const booking = await this.findById(id);
+        if (!booking) return null;
+
+        // Enrich single booking
+        const [branchId, customerId, barberId] = [
+            booking.branchId || booking.branch_id,
+            booking.customerId || booking.customer_id,
+            booking.barberId || booking.barber_id
+        ];
+
+        const [branch, customer, barber] = await Promise.all([
+            branchId ? this.branchesService.findById(branchId).catch(() => null) : null,
+            customerId ? this.customersService.findById(customerId).catch(() => null) : null,
+            barberId ? this.barbersService.findById(barberId).catch(() => null) : null
+        ]);
+
+        return {
+            ...booking,
+            branch,
+            customer,
+            barber
+        };
     }
 
     async updateBookingStatus(id: string, status: string): Promise<any> {

@@ -13,6 +13,7 @@ interface BookingCardProps {
         endTime: string;
         status: string;
         price: string;
+        customerId?: string;
     };
     index: number;
     onOpenOptions: (booking: any) => void;

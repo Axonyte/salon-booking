@@ -15,7 +15,20 @@ export class BarbersService {
     }
 
     async findAll(filter: any = {}): Promise<Barber[]> {
-        return this.barbersRepository.find(filter);
+        const mongoFilter: any = { ...filter };
+
+        // Handle branchId - check both new (branchId) and old (branch_id) field names
+        const branchId = filter.branchId || filter.branch_id;
+        if (branchId && typeof branchId === 'string' && branchId.match(/^[0-9a-fA-F]{24}$/)) {
+            delete mongoFilter.branchId;
+            delete mongoFilter.branch_id;
+            mongoFilter.$or = [
+                { branchId: branchId },
+                { branch_id: branchId }
+            ];
+        }
+
+        return this.barbersRepository.find(mongoFilter, null, {});
     }
 
     async findById(id: string): Promise<Barber> {

@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Link from "next/link";
 
 import Badge from "@/components/ui/badge/Badge";
 import {
@@ -10,30 +11,43 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { useBookings } from "@/hooks/api/useBookingQueries";
+import { useBranches } from "@/hooks/api/useBranchQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 
 export default function GlobalBookingsPage() {
-    const { data: bookings, isLoading, isError } = useBookings();
+    const { data: bookings, isLoading: isBookingsLoading, isError } = useBookings();
+    const { data: allBranches, isLoading: isBranchesLoading } = useBranches();
 
+    const [branchFilter, setBranchFilter] = React.useState("All Branches");
     const [statusFilter, setStatusFilter] = React.useState("All Status");
     const [startDate, setStartDate] = React.useState("");
     const [endDate, setEndDate] = React.useState("");
+
+    const isLoading = isBookingsLoading || isBranchesLoading;
+
+    const branches = React.useMemo(() => {
+        if (!allBranches) return ["All Branches"];
+        return ["All Branches", ...allBranches.map((b: any) => b.name)];
+    }, [allBranches]);
 
     const filteredBookings = React.useMemo(() => {
         if (!bookings) return [];
         return bookings.filter((booking: any) => {
             const matchesStatus = statusFilter === "All Status" || (booking.status || booking.booking_status) === statusFilter;
 
+            const branchName = booking.branch?.name || 'Main Branch';
+            const matchesBranch = branchFilter === "All Branches" || branchName === branchFilter;
+
             const bookingDateStr = booking.bookingDate || booking.booking_date || booking.date;
-            if (!bookingDateStr) return true; // Keep it if we can't determine date
+            if (!bookingDateStr) return true;
 
             const bookingDate = new Date(bookingDateStr);
             const matchesStartDate = !startDate || bookingDate >= new Date(startDate);
             const matchesEndDate = !endDate || bookingDate <= new Date(endDate);
 
-            return matchesStatus && matchesStartDate && matchesEndDate;
+            return matchesStatus && matchesBranch && matchesStartDate && matchesEndDate;
         });
-    }, [bookings, statusFilter, startDate, endDate]);
+    }, [bookings, statusFilter, branchFilter, startDate, endDate]);
 
     const resetFilters = () => {
         setStatusFilter("All Status");
@@ -81,10 +95,10 @@ export default function GlobalBookingsPage() {
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                         >
                             <option>All Status</option>
-                            <option>Soon</option>
-                            <option>Ongoing</option>
-                            <option>Completed</option>
-                            <option>Cancelled</option>
+                            <option value="confirmed">Soon</option>
+                            <option value="ongoing">Ongoing</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
                         </select>
                     </div>
 
@@ -108,6 +122,20 @@ export default function GlobalBookingsPage() {
                             onChange={(e) => setEndDate(e.target.value)}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 transition-all"
                         />
+                    </div>
+
+                    {/* Branch Filter */}
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Branch</label>
+                        <select
+                            value={branchFilter}
+                            onChange={(e) => setBranchFilter(e.target.value)}
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
+                        >
+                            {branches.map(branch => (
+                                <option key={branch} value={branch}>{branch}</option>
+                            ))}
+                        </select>
                     </div>
                 </div>
             </div>
@@ -139,46 +167,78 @@ export default function GlobalBookingsPage() {
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
                                     Status
                                 </TableCell>
+                                <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-end text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
+                                    Actions
+                                </TableCell>
                             </TableRow>
                         </TableHeader>
                         <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-                            {filteredBookings.map((booking: any) => (
-                                <TableRow key={booking.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
-                                    <TableCell className="py-4 px-6">
-                                        <span className="text-sm font-bold text-brand-500 dark:text-brand-400">{booking.branchId?.name || booking.branch_id?.name || 'Main Branch'}</span>
-                                    </TableCell>
-                                    <TableCell className="py-4 px-6">
-                                        <span className="text-sm font-bold text-gray-800 dark:text-white group-hover:text-brand-500 transition-colors uppercase">{booking.id}</span>
-                                    </TableCell>
-                                    <TableCell className="py-4 px-6">
-                                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{booking.customerId?.name || booking.customer_id?.name || booking.customer || 'Guest'}</span>
-                                    </TableCell>
-                                    <TableCell className="py-4 px-6">
-                                        <div className="flex flex-col">
-                                            <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.services?.[0]?.name || booking.service || 'Service'}</span>
-                                            <span className="text-xs text-brand-500 font-medium">with {booking.barberId?.name || booking.barber_id?.name || booking.barber || 'Barber'}</span>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="py-4 px-6">
-                                        <div className="flex flex-col text-sm">
-                                            <span className="text-gray-800 dark:text-white font-medium">{new Date(booking.bookingDate || booking.booking_date || booking.date).toLocaleDateString()}</span>
-                                            <span className="text-gray-500 text-xs font-normal">{booking.startTime || booking.start_time} - {booking.endTime || booking.end_time}</span>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="py-4 px-6">
-                                        <span className="text-sm font-bold text-gray-900 dark:text-white">AED {booking.price || (booking.services?.[0]?.price || 0)}</span>
-                                    </TableCell>
-                                    <TableCell className="py-4 px-6">
-                                        <Badge color={
-                                            (booking.status || booking.booking_status) === "Completed" ? "success" :
-                                                (booking.status || booking.booking_status) === "Ongoing" ? "primary" :
-                                                    (booking.status || booking.booking_status) === "Cancelled" ? "error" : "warning"
-                                        }>
-                                            {booking.status || booking.booking_status}
-                                        </Badge>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
+                            {filteredBookings.map((booking: any) => {
+                                const branchId = booking.branch?.id || booking.branch?._id || booking.branchId || booking.branch_id;
+                                const branchName = booking.branch?.name || 'Main Branch';
+
+                                return (
+                                    <TableRow key={booking.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
+                                        <TableCell className="py-4 px-6">
+                                            <span className="text-sm font-bold text-brand-500 dark:text-brand-400">{branchName}</span>
+                                        </TableCell>
+                                        <TableCell className="py-4 px-6">
+                                            <Link
+                                                href={`/branch/${branchId}/bookings/${booking.id}`}
+                                                className="text-sm font-bold text-gray-800 dark:text-white hover:text-brand-500 transition-colors uppercase"
+                                            >
+                                                {booking.id}
+                                            </Link>
+                                        </TableCell>
+                                        <TableCell className="py-4 px-6">
+                                            {(() => {
+                                                const customer = booking.customer;
+                                                const cid = customer?.id || customer?._id;
+                                                const cName = customer?.name || customer?.full_name || booking.customerName || 'Guest';
+                                                return cid ? (
+                                                    <Link href={`/customers/${cid}`} className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-brand-500 transition-colors">
+                                                        {cName}
+                                                    </Link>
+                                                ) : (
+                                                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{cName}</span>
+                                                );
+                                            })()}
+                                        </TableCell>
+                                        <TableCell className="py-4 px-6">
+                                            <div className="flex flex-col">
+                                                <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.services?.[0]?.name || booking.service || 'Service'}</span>
+                                                <span className="text-xs text-brand-500 font-medium">with {booking.barber?.name || booking.barber_id?.name || 'Barber'}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="py-4 px-6">
+                                            <div className="flex flex-col text-sm">
+                                                <span className="text-gray-800 dark:text-white font-medium">{new Date(booking.bookingDate || booking.booking_date || booking.date).toLocaleDateString()}</span>
+                                                <span className="text-gray-500 text-xs font-normal">{booking.startTime || booking.start_time} - {booking.endTime || booking.end_time}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="py-4 px-6">
+                                            <span className="text-sm font-bold text-gray-900 dark:text-white">AED {booking.price || (booking.services?.[0]?.price || 0)}</span>
+                                        </TableCell>
+                                        <TableCell className="py-4 px-6">
+                                            <Badge color={
+                                                (booking.status || booking.booking_status) === "Completed" ? "success" :
+                                                    (booking.status || booking.booking_status) === "Ongoing" ? "primary" :
+                                                        (booking.status || booking.booking_status) === "Cancelled" ? "error" : "warning"
+                                            }>
+                                                {booking.status || booking.booking_status}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell className="py-4 px-6 text-end">
+                                            <Link
+                                                href={`/branch/${branchId}/bookings/${booking.id}`}
+                                                className="inline-flex items-center justify-center px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-lg transition-all shadow-sm hover:shadow-brand-500/20"
+                                            >
+                                                View
+                                            </Link>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })}
                             {filteredBookings.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={7} className="py-16 text-center">
