@@ -6,8 +6,6 @@ import { Public, UserTypes, CurrentUser } from './decorators';
 import {
     CustomerLoginDto,
     CustomerRegisterDto,
-    GoogleAuthDto,
-    AppleAuthDto,
     SetPasswordDto,
     BarberLoginDto
 } from './dto';
@@ -30,42 +28,6 @@ export class AuthController {
     @HttpCode(HttpStatus.OK)
     async customerLogin(@Body() loginDto: CustomerLoginDto) {
         return this.authService.loginCustomer(loginDto);
-    }
-
-    @Public()
-    @Post('customer/google')
-    @UseGuards(AuthGuard('google-token'))
-    @HttpCode(HttpStatus.OK)
-    async googleAuth(@Request() req: any) {
-        // User data comes from GoogleTokenStrategy.validate()
-        return this.authService.googleAuth(req.user);
-    }
-
-    @Public()
-    @Post('customer/apple')
-    @UseGuards(AuthGuard('apple-token'))
-    @HttpCode(HttpStatus.OK)
-    async appleAuth(@Request() req: any) {
-        // User data comes from AppleTokenStrategy.validate()
-        return this.authService.appleAuth(req.user);
-    }
-
-    @UseGuards(JwtAuthGuard, UserTypeGuard)
-    @UserTypes(UserType.CUSTOMER)
-    @Post('customer/link/google')
-    @UseGuards(AuthGuard('google-token'))
-    @HttpCode(HttpStatus.OK)
-    async linkGoogle(@CurrentUser() user: any, @Request() req: any) {
-        return this.authService.linkGoogle(user.sub, req.user);
-    }
-
-    @UseGuards(JwtAuthGuard, UserTypeGuard)
-    @UserTypes(UserType.CUSTOMER)
-    @Post('customer/link/apple')
-    @UseGuards(AuthGuard('apple-token'))
-    @HttpCode(HttpStatus.OK)
-    async linkApple(@CurrentUser() user: any, @Request() req: any) {
-        return this.authService.linkApple(user.sub, req.user);
     }
 
     @UseGuards(JwtAuthGuard, UserTypeGuard)

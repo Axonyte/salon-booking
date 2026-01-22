@@ -1,0 +1,359 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import {
+    Image,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors } from '../../src/constants/colors';
+
+const BookingSummary = () => {
+    const router = useRouter();
+    const [paymentMethod, setPaymentMethod] = useState('online');
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <View style={styles.header}>
+                <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                    <Ionicons name="chevron-back" size={24} color={colors.black} />
+                </TouchableOpacity>
+                <Text style={styles.headerTitle}>Booking summary</Text>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+                {/* Salon Card */}
+                <View style={styles.salonCard}>
+                    <Image
+                        source={{ uri: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop' }}
+                        style={styles.salonImage}
+                    />
+                    <View style={styles.salonInfo}>
+                        <View style={styles.salonHeaderRow}>
+                            <Text style={styles.salonName}>Hair Avenue</Text>
+                            <Text style={styles.distanceText}>2 km</Text>
+                        </View>
+                        <View style={styles.locationRow}>
+                            <Ionicons name="location-outline" size={16} color="#BCBCBC" />
+                            <Text style={styles.locationText}>Moratuwa, Colombo</Text>
+                        </View>
+                        <View style={styles.ratingRow}>
+                            <Ionicons name="star" size={16} color="#FFD700" />
+                            <Text style={styles.ratingText}>4.7 <Text style={styles.ratingCount}>(312)</Text></Text>
+                        </View>
+                    </View>
+                </View>
+
+                {/* Booking Details */}
+                <Text style={styles.sectionTitle}>Booking details</Text>
+                <View style={styles.detailsContainer}>
+                    <View style={styles.detailItem}>
+                        <Text style={styles.detailLabel}>Date</Text>
+                        <Text style={styles.detailValue}>Wed, Sep 10 at 9:30 AM</Text>
+                    </View>
+                    <View style={styles.detailItem}>
+                        <Text style={styles.detailLabel}>Stylist</Text>
+                        <Text style={styles.detailValue}>Any stylist - 40 Mins</Text>
+                    </View>
+                </View>
+
+                {/* Payment */}
+                <Text style={styles.sectionTitle}>Payment</Text>
+                <TouchableOpacity
+                    style={styles.paymentOption}
+                    onPress={() => setPaymentMethod('online')}
+                >
+                    <View style={styles.paymentTextCol}>
+                        <Text style={styles.paymentOptionTitle}>Pay Online Now</Text>
+                        <Text style={styles.paymentOptionSub}>Secure your booking instantly</Text>
+                    </View>
+                    <View style={[styles.radioButton, paymentMethod === 'online' && styles.radioButtonActive]}>
+                        {paymentMethod === 'online' && <View style={styles.radioButtonInner} />}
+                    </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={styles.paymentOption}
+                    onPress={() => setPaymentMethod('at_salon')}
+                >
+                    <View style={styles.paymentTextCol}>
+                        <Text style={styles.paymentOptionTitle}>Pay at Salon</Text>
+                        <Text style={styles.paymentOptionSub}>Settle payment after your appointment</Text>
+                    </View>
+                    <View style={[styles.radioButton, paymentMethod === 'at_salon' && styles.radioButtonActive]}>
+                        {paymentMethod === 'at_salon' && <View style={styles.radioButtonInner} />}
+                    </View>
+                </TouchableOpacity>
+
+                {/* Pricing Details */}
+                <Text style={styles.sectionTitle}>Pricing Details</Text>
+                <View style={styles.pricingContainer}>
+                    <View style={styles.priceRow}>
+                        <Text style={styles.priceLabel}>Hair Cut</Text>
+                        <Text style={styles.priceValue}>$10.00</Text>
+                    </View>
+                    <View style={styles.priceRow}>
+                        <Text style={styles.priceLabel}>Hair Wash</Text>
+                        <Text style={styles.priceValue}>$5.00</Text>
+                    </View>
+                    <View style={styles.priceRow}>
+                        <Text style={styles.priceLabel}>Discount</Text>
+                        <Text style={[styles.priceValue, { color: '#00BFA5' }]}>$3.00</Text>
+                    </View>
+                    <View style={styles.divider} />
+                    <View style={styles.totalRow}>
+                        <Text style={styles.totalLabel}>Total</Text>
+                        <Text style={styles.totalValue}>$12.00</Text>
+                    </View>
+                </View>
+            </ScrollView>
+
+            <View style={styles.footer}>
+                <TouchableOpacity style={styles.proceedButton} onPress={() => { }}>
+                    <Text style={styles.proceedButtonText}>Proceed</Text>
+                </TouchableOpacity>
+            </View>
+        </SafeAreaView>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: colors.white,
+    },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingVertical: 15,
+        gap: 15,
+    },
+    backButton: {
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: '#EFEFEF',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    headerTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+    },
+    scrollContent: {
+        paddingHorizontal: 20,
+        paddingBottom: 120,
+    },
+    salonCard: {
+        backgroundColor: colors.white,
+        borderRadius: 20,
+        padding: 12,
+        flexDirection: 'row',
+        marginTop: 10,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 10,
+        elevation: 3,
+    },
+    salonImage: {
+        width: 100,
+        height: 100,
+        borderRadius: 15,
+    },
+    salonInfo: {
+        flex: 1,
+        marginLeft: 15,
+        justifyContent: 'center',
+    },
+    salonHeaderRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 8,
+    },
+    salonName: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+    },
+    distanceText: {
+        fontSize: 12,
+        color: '#BCBCBC',
+        fontFamily: 'Inter_400Regular',
+    },
+    locationRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 8,
+    },
+    locationText: {
+        fontSize: 14,
+        color: '#8F8F8F',
+        marginLeft: 5,
+        fontFamily: 'Inter_400Regular',
+    },
+    ratingRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    ratingText: {
+        fontSize: 14,
+        fontWeight: 'bold',
+        marginLeft: 5,
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+    },
+    ratingCount: {
+        fontWeight: '400',
+        color: '#BCBCBC',
+        fontFamily: 'Inter_400Regular',
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+        marginTop: 30,
+        marginBottom: 15,
+    },
+    detailsContainer: {
+        backgroundColor: 'transparent',
+    },
+    detailItem: {
+        marginBottom: 15,
+    },
+    detailLabel: {
+        fontSize: 14,
+        color: colors.black,
+        fontFamily: 'Inter_600SemiBold',
+        marginBottom: 5,
+    },
+    detailValue: {
+        fontSize: 14,
+        color: '#8F8F8F',
+        fontFamily: 'Inter_400Regular',
+    },
+    paymentOption: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingVertical: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0F0F0',
+    },
+    paymentTextCol: {
+        flex: 1,
+    },
+    paymentOptionTitle: {
+        fontSize: 16,
+        color: colors.black,
+        fontFamily: 'Inter_600SemiBold',
+        marginBottom: 4,
+    },
+    paymentOptionSub: {
+        fontSize: 12,
+        color: '#BCBCBC',
+        fontFamily: 'Inter_400Regular',
+    },
+    radioButton: {
+        width: 24,
+        height: 24,
+        borderRadius: 12,
+        borderWidth: 2,
+        borderColor: '#E0E0E0',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    radioButtonActive: {
+        borderColor: '#235AFF',
+    },
+    radioButtonInner: {
+        width: 12,
+        height: 12,
+        borderRadius: 6,
+        backgroundColor: '#235AFF',
+    },
+    pricingContainer: {
+        marginTop: 5,
+    },
+    priceRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: 12,
+    },
+    priceLabel: {
+        fontSize: 14,
+        color: '#BCBCBC',
+        fontFamily: 'Inter_400Regular',
+    },
+    priceValue: {
+        fontSize: 14,
+        color: '#8F8F8F',
+        fontFamily: 'Inter_600SemiBold',
+    },
+    divider: {
+        height: 1,
+        backgroundColor: '#F0F0F0',
+        marginVertical: 15,
+    },
+    totalRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    totalLabel: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+    },
+    totalValue: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+    },
+    footer: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: colors.white,
+        padding: 20,
+        paddingBottom: 40,
+        borderTopWidth: 1,
+        borderTopColor: '#F0F0F0',
+    },
+    proceedButton: {
+        backgroundColor: '#235AFF',
+        paddingVertical: 18,
+        borderRadius: 15,
+        alignItems: 'center',
+        shadowColor: "#235AFF",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+        elevation: 10,
+    },
+    proceedButtonText: {
+        color: colors.white,
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
+});
+
+export default BookingSummary;
+
+

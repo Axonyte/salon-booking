@@ -26,8 +26,8 @@ export class CreateBarberDto {
     avatar?: string;
 
     @IsString()
-    @IsNotEmpty()
-    branchId: string;
+    @IsOptional()
+    branchId?: string;
 
     @IsString()
     @IsOptional()

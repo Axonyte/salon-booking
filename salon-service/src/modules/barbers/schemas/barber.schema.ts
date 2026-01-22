@@ -35,14 +35,14 @@ export class Barber extends Document {
     @Prop()
     avatar?: string;
 
-    @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Branch', required: true })
-    branchId: MongooseSchema.Types.ObjectId;
+    @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Branch', required: false })
+    branchId?: MongooseSchema.Types.ObjectId;
 
     @Prop()
     bio?: string;
 
     @Prop()
-    experience?: number;
+    experience?: string;
 
     @Prop({ type: [String], default: [] })
     services: string[];

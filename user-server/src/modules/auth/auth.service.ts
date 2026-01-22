@@ -69,10 +69,8 @@ export class AuthService extends BaseProxyService {
                 throw new UnauthorizedException('Invalid credentials');
             }
 
-            // Check if local auth is enabled
-            const hasLocalAuth = customer.authProviders?.some((p: AuthProvider) => p.provider === 'local');
-            if (!hasLocalAuth || !customer.password) {
-                throw new UnauthorizedException('Please use Google or Apple to login');
+            if (!customer.password) {
+                throw new UnauthorizedException('Local login not set up for this account');
             }
 
             const isPasswordValid = await bcrypt.compare(loginDto.password, customer.password);
@@ -88,133 +86,6 @@ export class AuthService extends BaseProxyService {
             }
             throw error;
         }
-    }
-
-    async googleAuth(userData: { providerId: string; email: string; name: string; avatar?: string }) {
-        try {
-            let customer = await this.findCustomerByEmail(userData.email);
-
-            if (customer) {
-                // Check if Google is already linked
-                const hasGoogle = customer.authProviders?.some((p: AuthProvider) => p.provider === 'google');
-
-                if (!hasGoogle) {
-                    // Link Google to existing account
-                    customer = await this.linkAuthProvider(customer._id, {
-                        provider: 'google',
-                        providerId: userData.providerId,
-                    });
-                }
-
-                // Update avatar if provided
-                if (userData.avatar && !customer.avatar) {
-                    await lastValueFrom(
-                        this.httpService.patch(`${this.baseUrl}/customers/${customer._id}`, { avatar: userData.avatar })
-                    );
-                }
-            } else {
-                // Create new customer
-                const customerData = {
-                    name: userData.name,
-                    email: userData.email,
-                    avatar: userData.avatar,
-                    authProviders: [{ provider: 'google', providerId: userData.providerId }],
-                };
-
-                const response = await lastValueFrom(
-                    this.httpService.post(`${this.baseUrl}/customers`, customerData)
-                );
-                customer = response.data;
-            }
-
-            return this.generateCustomerToken(customer);
-        } catch (error) {
-            this.handleError(error);
-        }
-    }
-
-    async appleAuth(userData: { providerId: string; email: string; name?: string }) {
-        try {
-            // For Apple, email may differ from primary email, so we search by providerId first
-            let customer = await this.findCustomerByAppleId(userData.providerId);
-
-            if (!customer) {
-                // Try to find by email (for linking)
-                customer = await this.findCustomerByEmail(userData.email);
-            }
-
-            if (customer) {
-                // Check if Apple is already linked
-                const hasApple = customer.authProviders?.some((p: AuthProvider) => p.provider === 'apple');
-
-                if (!hasApple) {
-                    // Link Apple to existing account
-                    customer = await this.linkAuthProvider(customer._id, {
-                        provider: 'apple',
-                        providerId: userData.providerId,
-                        email: userData.email,  // Store Apple's email separately
-                    });
-                }
-            } else {
-                // Create new customer
-                const customerData = {
-                    name: userData.name || userData.email.split('@')[0],
-                    email: userData.email,
-                    authProviders: [{
-                        provider: 'apple',
-                        providerId: userData.providerId,
-                        email: userData.email
-                    }],
-                };
-
-                const response = await lastValueFrom(
-                    this.httpService.post(`${this.baseUrl}/customers`, customerData)
-                );
-                customer = response.data;
-            }
-
-            return this.generateCustomerToken(customer);
-        } catch (error) {
-            this.handleError(error);
-        }
-    }
-
-    async linkGoogle(customerId: string, userData: { providerId: string; email: string }) {
-        const customer = await this.findCustomerById(customerId);
-
-        // Verify email matches
-        if (customer.email !== userData.email) {
-            throw new BadRequestException('Google email must match your account email');
-        }
-
-        const hasGoogle = customer.authProviders?.some((p: AuthProvider) => p.provider === 'google');
-        if (hasGoogle) {
-            throw new BadRequestException('Google is already linked');
-        }
-
-        await this.linkAuthProvider(customerId, {
-            provider: 'google',
-            providerId: userData.providerId,
-        });
-
-        return { message: 'Google linked successfully' };
-    }
-
-    async linkApple(customerId: string, userData: { providerId: string; email: string }) {
-        const customer = await this.findCustomerById(customerId);
-
-        const hasApple = customer.authProviders?.some((p: AuthProvider) => p.provider === 'apple');
-        if (hasApple) {
-            throw new BadRequestException('Apple is already linked');
-        }
-
-        await this.linkAuthProvider(customerId, {
-            provider: 'apple',
-            providerId: userData.providerId,
-            email: userData.email,
-        });
-
-        return { message: 'Apple linked successfully' };
     }
 
     async setPassword(customerId: string, password: string) {
@@ -241,7 +112,6 @@ export class AuthService extends BaseProxyService {
     }
 
     // ============= BARBER AUTH =============
-
     async loginBarber(loginDto: { email: string; password: string }) {
         try {
             const response = await lastValueFrom(
@@ -291,7 +161,17 @@ export class AuthService extends BaseProxyService {
         }
     }
 
-    // ============= HELPERS =============
+    private async findBarberByEmail(email: string): Promise<any> {
+        try {
+            const response = await lastValueFrom(
+                this.httpService.get(`${this.baseUrl}/barbers/email/${email}`)
+            );
+            return response.data;
+        } catch (error) {
+            if (error.response?.status === 404) return null;
+            throw error;
+        }
+    }
 
     async validateToken(token: string) {
         try {
@@ -336,28 +216,31 @@ export class AuthService extends BaseProxyService {
         return response.data;
     }
 
-    private async findCustomerByAppleId(appleId: string): Promise<any> {
-        try {
-            const response = await lastValueFrom(
-                this.httpService.get(`${this.baseUrl}/customers`, {
-                    params: { 'authProviders.providerId': appleId }
-                })
-            );
-            const customers = response.data;
-            return customers.length > 0 ? customers[0] : null;
-        } catch {
-            return null;
-        }
-    }
+    private generateBarberToken(barber: any) {
+        const barberId = barber.id;
+        const payload = {
+            sub: barberId,
+            email: barber.email,
+            name: barber.name,
+            userType: UserType.BARBER,
+            branchId: barber.branchId,
+            passwordHash: barber.password,
+        };
 
-    private async linkAuthProvider(customerId: string, provider: AuthProvider): Promise<any> {
-        const customer = await this.findCustomerById(customerId);
-        const authProviders = [...(customer.authProviders || []), provider];
-
-        const response = await lastValueFrom(
-            this.httpService.patch(`${this.baseUrl}/customers/${customerId}`, { authProviders })
-        );
-        return response.data;
+        return {
+            access_token: this.jwtService.sign(payload),
+            user: {
+                id: barberId,
+                email: barber.email,
+                name: barber.name,
+                phone: barber.phone,
+                userType: UserType.BARBER,
+                branchId: barber.branchId,
+                specialization: barber.specialization,
+                avatar: barber.avatar,
+                status: barber.status,
+            },
+        };
     }
 
     private generateCustomerToken(customer: any) {
