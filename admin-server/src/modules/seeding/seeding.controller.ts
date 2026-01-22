@@ -1,5 +1,6 @@
 import { Controller, Post } from '@nestjs/common';
 import { SeedingService } from './seeding.service';
+import { getTranslation } from '../../common/utils/translation.util';
 
 @Controller('seed')
 export class SeedingController {
@@ -8,6 +9,7 @@ export class SeedingController {
     @Post()
     async seed() {
         await this.seedingService.seed();
-        return { message: 'Seeding completed successfully' };
+        return { message: getTranslation('SUCCESS.SEEDING_COMPLETED') };
     }
 }
+

@@ -17,7 +17,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                const lang = localStorage.getItem('language') || 'en';
+                document.documentElement.lang = lang;
+                document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+              } catch (e) {}
+            `,
+          }}
+        />
+      </head>
       <body className={`${outfit.className} dark:bg-gray-900`}>
         <QueryProvider>
           <ThemeProvider>

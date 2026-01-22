@@ -27,8 +27,63 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      exceptionFactory: (errors) => {
+        const { getTranslation } = require('./common/utils/translation.util');
+        const formattedErrors = errors.map((err) => {
+          const constraints = err.constraints || {};
+          const field = err.property;
+
+          // Try to translate each constraint
+          const translatedMessages = Object.keys(constraints).map((key) => {
+            // Map class-validator keys to our translation keys
+            let translationKey = `VALIDATION.${key.toUpperCase()}`;
+
+            // Special mappings
+            const mapping: Record<string, string> = {
+              isNotEmpty: 'VALIDATION.REQUIRED',
+              isString: 'VALIDATION.MUST_BE_STRING',
+              isNumber: 'VALIDATION.MUST_BE_NUMBER',
+              isEmail: 'VALIDATION.EMAIL',
+              minLength: 'VALIDATION.MIN_LENGTH',
+              maxLength: 'VALIDATION.MAX_LENGTH',
+              min: 'VALIDATION.MIN_VALUE',
+              max: 'VALIDATION.MAX_VALUE',
+              isMongoId: 'VALIDATION.INVALID_ID',
+              isArray: 'VALIDATION.ARRAY_REQUIRED',
+            };
+
+            if (mapping[key]) translationKey = mapping[key];
+
+            const translatedField = getTranslation(`FIELD.${field.toUpperCase()}`);
+            const message = getTranslation(translationKey, {
+              field: translatedField !== `FIELD.${field.toUpperCase()}`
+                ? translatedField
+                : field.charAt(0).toUpperCase() + field.slice(1),
+              min: err.contexts?.[key]?.min || '',
+              max: err.contexts?.[key]?.max || '',
+            });
+
+
+            return message === translationKey ? constraints[key] : message;
+          });
+
+          return {
+            field: err.property,
+            errors: translatedMessages,
+          };
+        });
+
+        const { BadRequestException } = require('@nestjs/common');
+        return new BadRequestException({
+          statusCode: 400,
+          message: formattedErrors[0]?.errors[0] || 'Validation failed',
+          errors: formattedErrors,
+        });
+      },
     }),
   );
+
+
 
   app.enableCors({
     origin: allowedOrigins,

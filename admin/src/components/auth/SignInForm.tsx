@@ -42,13 +42,6 @@ export default function SignInForm() {
 
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full">
-      <div className="w-full max-w-md mx-auto mb-5 text-right">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 dark:border-gray-800">
-          <span className="text-xs font-bold text-brand-500 uppercase">EN</span>
-          <div className="w-px h-3 bg-gray-200"></div>
-          <span className="text-xs font-medium text-gray-400 uppercase">AR</span>
-        </div>
-      </div>
 
       <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
         <div>

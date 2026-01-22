@@ -1,5 +1,4 @@
-import { Controller, Post, Get, Body, UseGuards, Request, HttpCode, HttpStatus, Headers } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Controller, Post, Get, Body, UseGuards, HttpCode, HttpStatus, Headers } from '@nestjs/common';
 import { AuthService, UserType } from './auth.service';
 import { JwtAuthGuard, UserTypeGuard } from './guards';
 import { Public, UserTypes, CurrentUser } from './decorators';
@@ -46,7 +45,6 @@ export class AuthController {
     }
 
     // ============= BARBER AUTH =============
-
     @Public()
     @Post('barber/login')
     @HttpCode(HttpStatus.OK)
@@ -62,7 +60,6 @@ export class AuthController {
     }
 
     // ============= COMMON =============
-
     @Public()
     @Get('validate')
     async validate(@Headers('authorization') authorization: string) {

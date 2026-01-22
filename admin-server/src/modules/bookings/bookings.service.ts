@@ -6,6 +6,8 @@ import { lastValueFrom } from 'rxjs';
 import { BranchesService } from '../branches/branches.service';
 import { CustomersService } from '../customers/customers.service';
 import { BarbersService } from '../barbers/barbers.service';
+import { getTranslation } from '../../common/utils/translation.util';
+
 
 @Injectable()
 export class BookingsService extends BaseProxyService {
@@ -87,7 +89,7 @@ export class BookingsService extends BaseProxyService {
         // Fetch the existing booking
         const booking = await this.findById(id);
         if (!booking) {
-            throw new NotFoundException('Booking not found');
+            throw new NotFoundException(getTranslation('ERROR.GENERIC.NOT_FOUND', { item: getTranslation('ITEM.BOOKING') }));
         }
 
         // Get old barber ID (handle both camelCase and snake_case)
@@ -140,7 +142,7 @@ export class BookingsService extends BaseProxyService {
         // Fetch the existing booking
         const booking = await this.findById(id);
         if (!booking) {
-            throw new NotFoundException('Booking not found');
+            throw new NotFoundException(getTranslation('ERROR.GENERIC.NOT_FOUND', { item: getTranslation('ITEM.BOOKING') }));
         }
 
         // Add to reschedule history (use camelCase for new schema)

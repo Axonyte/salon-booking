@@ -5,6 +5,7 @@ import { UserTypeGuard } from '../../../common/guards/user-type.guard';
 import { AdminRole, Auth } from '../../../common/decorators/user-type.decorator';
 import { ReqUser } from '../../../common/decorators/user.decorator';
 import { UsersService } from '../../users/users.service';
+import { getTranslation } from '../../../common/utils/translation.util';
 
 @Controller('super-admin/profile')
 @UseGuards(JwtAuthGuard, UserTypeGuard)
@@ -24,7 +25,7 @@ export class SuperAdminProfileController {
         @UploadedFile() file: Express.Multer.File,
     ) {
         if (!file) {
-            throw new BadRequestException('File is required');
+            throw new BadRequestException(getTranslation('ERROR.GENERIC.FILE_REQUIRED'));
         }
 
         // Orchestration: 1. Upload to storage

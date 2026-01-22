@@ -5,6 +5,8 @@ import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { UserTypeGuard } from '../../../common/guards/user-type.guard';
 import { AdminRole, Auth } from '../../../common/decorators/user-type.decorator';
 import { ReqUser } from '../../../common/decorators/user.decorator';
+import { getTranslation } from '../../../common/utils/translation.util';
+
 
 @Controller('branch-admin/profile')
 @UseGuards(JwtAuthGuard, UserTypeGuard)
@@ -41,7 +43,7 @@ export class BranchAdminProfileController {
         @UploadedFile() file: Express.Multer.File,
     ) {
         if (!file) {
-            throw new BadRequestException('File is required');
+            throw new BadRequestException(getTranslation('ERROR.GENERIC.FILE_REQUIRED'));
         }
 
         const subPath = `admin/${user.userId}`;

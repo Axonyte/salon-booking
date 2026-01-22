@@ -4,6 +4,8 @@ import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { comparePasswords } from '../utils/password.util';
 import { AdminRole, Admin } from '../users/interfaces/admin.interface';
+import { getTranslation } from '../../common/utils/translation.util';
+
 
 @Injectable()
 export class AuthService {
@@ -17,19 +19,19 @@ export class AuthService {
         // 1. Find admin user by email
         const user = await this.usersService.findByEmail(loginDto.email);
         if (!user) {
-            throw new UnauthorizedException('Invalid credentials');
+            throw new UnauthorizedException(getTranslation('ERROR.AUTH.INVALID_CREDENTIALS'));
         }
 
         // 2. Check role matches expected (cast through unknown for type compatibility)
         const userRole = user.role as unknown as AdminRole;
         if (userRole !== expectedRole) {
-            throw new ForbiddenException(`Access denied. This endpoint is for ${expectedRole} only.`);
+            throw new ForbiddenException(getTranslation('ERROR.ACCESS.FORBIDDEN'));
         }
 
         // 3. Verify password
         const isPasswordMatching = await comparePasswords(loginDto.password, user.password);
         if (!isPasswordMatching) {
-            throw new UnauthorizedException('Invalid credentials');
+            throw new UnauthorizedException(getTranslation('ERROR.AUTH.INVALID_CREDENTIALS'));
         }
 
         // 4. Create JWT payload and return response
@@ -50,12 +52,12 @@ export class AuthService {
     async validateToken(payload: any) {
         const user = await this.usersService.findById(payload.sub);
         if (!user) {
-            throw new UnauthorizedException('User no longer exists');
+            throw new UnauthorizedException(getTranslation('ERROR.AUTH.USER_NOT_FOUND'));
         }
 
         // 1. Password hash check (Security)
         if (payload.passwordHash && payload.passwordHash !== user.password) {
-            throw new UnauthorizedException('Password has been changed. Please login again.');
+            throw new UnauthorizedException(getTranslation('ERROR.AUTH.PASSWORD_CHANGED'));
         }
 
         // 2. Data synchronization check

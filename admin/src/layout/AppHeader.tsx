@@ -2,14 +2,15 @@
 import NotificationDropdown from "@/components/header/NotificationDropdown";
 import UserDropdown from "@/components/header/UserDropdown";
 import { useSidebar } from "@/context/SidebarContext";
-import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import BranchSelector from "@/components/header/BranchSelector";
 import { useProfile } from "@/hooks/useProfile";
+import LanguageSwitcher from "@/components/common/LanguageSwitcher";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
+
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
   const { data: user } = useProfile();
 
@@ -116,6 +117,9 @@ const AppHeader: React.FC = () => {
           )}
           <div className="flex items-center justify-between w-full lg:w-auto gap-4">
             <div className="flex items-center gap-2 2xsm:gap-3">
+              {/* Language Switch */}
+              <LanguageSwitcher />
+
               <NotificationDropdown />
             </div>
             <UserDropdown />

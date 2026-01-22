@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -16,6 +16,7 @@ import { SuperAdminModule } from './modules/super-admin/super-admin.module';
 import { GalleryModule } from './modules/gallery/gallery.module';
 import { BranchAdminModule } from './modules/branch-admin/branch-admin.module';
 import { CustomersModule } from './modules/customers/customers.module';
+import { LanguageMiddleware } from './common/middleware/language.middleware';
 
 
 @Module({
@@ -42,4 +43,10 @@ import { CustomersModule } from './modules/customers/customers.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(LanguageMiddleware)
+      .forRoutes('*');
+  }
+}

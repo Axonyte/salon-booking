@@ -2,6 +2,7 @@ import { Injectable, CanActivate, ExecutionContext, UnauthorizedException, Forbi
 import { Reflector } from '@nestjs/core';
 import { AdminRole, AUTH_KEY } from '../decorators/user-type.decorator';
 import { UsersService } from '../../modules/users/users.service';
+import { getTranslation } from '../utils/translation.util';
 
 /**
  * UserTypeGuard - Checks if the authenticated admin user matches any of the required roles
@@ -31,33 +32,33 @@ export class UserTypeGuard implements CanActivate {
 
         // 2. User must be authenticated (Token must be valid)
         if (!payload || !payload.sub) {
-            throw new UnauthorizedException('Authentication required');
+            throw new UnauthorizedException(getTranslation('ERROR.AUTH.AUTHENTICATION_REQUIRED'));
         }
 
         const payloadAdminRole = payload.role as AdminRole;
 
         // 3. PRE-VERIFICATION: Does the token claim to have the required access?
         if (!requiredRoles.includes(payloadAdminRole)) {
-            throw new ForbiddenException('Access denied. You do not have permission to access this resource.');
+            throw new ForbiddenException(getTranslation('ERROR.ACCESS.FORBIDDEN'));
         }
 
         // 4. ACTIVE VERIFICATION: Fetch from DB to ensure user exists and password hash matches
         const user = await this.usersService.findById(payload.sub);
 
         if (!user) {
-            throw new UnauthorizedException('User no longer exists');
+            throw new UnauthorizedException(getTranslation('ERROR.AUTH.USER_NOT_FOUND'));
         }
 
         // 5. Password Invalidation Check
         if (payload.passwordHash && payload.passwordHash !== user.password) {
-            throw new UnauthorizedException('Password has been changed. Please login again.');
+            throw new UnauthorizedException(getTranslation('ERROR.AUTH.PASSWORD_CHANGED'));
         }
 
         // 6. FINAL AUTHORIZATION: Check again with fresh DB data
         const dbAdminRole = user.role as unknown as AdminRole;
 
         if (!requiredRoles.includes(dbAdminRole)) {
-            throw new ForbiddenException('Access denied. Your role or permissions have been updated.');
+            throw new ForbiddenException(getTranslation('ERROR.ACCESS.ROLE_UPDATED'));
         }
 
         // 7. Update request.user with the fresh DB data

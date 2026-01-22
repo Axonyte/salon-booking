@@ -2,6 +2,7 @@ import { Injectable, CanActivate, ExecutionContext, ForbiddenException, HttpExce
 import { Reflector } from '@nestjs/core';
 import { SUPER_ADMIN_ACCESS_KEY, SuperAdminAccessOptions } from '../decorators/super-admin-access.decorator';
 import { AdminRole } from '../decorators/user-type.decorator';
+import { getTranslation } from '../utils/translation.util';
 
 @Injectable()
 export class SuperAdminAccessGuard implements CanActivate {
@@ -34,7 +35,7 @@ export class SuperAdminAccessGuard implements CanActivate {
 
         if (!hasPermission) {
             const required = Array.isArray(options.permission) ? options.permission.join(' or ') : options.permission;
-            throw new ForbiddenException(`Access denied: Missing required permission '${required}'`);
+            throw new ForbiddenException(getTranslation('ERROR.ACCESS.PERMISSION_DENIED', { permission: required }));
         }
 
         return true;
