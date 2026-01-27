@@ -1,0 +1,161 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors } from '../../src/constants/colors';
+
+const languages = [
+    {
+        id: '1',
+        name: 'Arabic',
+        code: 'ar',
+        flag: 'https://flagcdn.com/w160/sa.png'
+    },
+    {
+        id: '2',
+        name: 'English',
+        code: 'en',
+        flag: 'https://flagcdn.com/w160/us.png'
+    },
+];
+
+const LanguageSelection = () => {
+    const router = useRouter();
+    const params = useLocalSearchParams();
+    const role = params.role || 'customer';
+    const action = params.action;
+
+    const [selectedLanguage, setSelectedLanguage] = useState('en');
+
+    const handleContinue = () => {
+        if (action === 'register') {
+            router.push({ pathname: '/auth/sign-up', params: { role, language: selectedLanguage } });
+        } else {
+            if (role === 'barber') {
+                router.replace('/barber/complete-profile-step1');
+            } else {
+                router.replace('/home');
+            }
+        }
+    };
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <View style={styles.header}>
+                <Text style={styles.logoText}>Logo Here</Text>
+            </View>
+
+            <View style={styles.content}>
+                <Text style={styles.title}>Select Your Language</Text>
+
+                <View style={styles.languageList}>
+                    {languages.map((item) => {
+                        const isSelected = selectedLanguage === item.code;
+                        return (
+                            <TouchableOpacity
+                                key={item.id}
+                                style={[styles.languageItem, isSelected && styles.selectedLanguageItem]}
+                                onPress={() => setSelectedLanguage(item.code)}
+                            >
+                                <Text style={styles.languageName}>{item.name}</Text>
+                                <View style={styles.flagContainer}>
+                                    <Image
+                                        source={{ uri: item.flag }}
+                                        style={styles.flagImage}
+                                        resizeMode="cover"
+                                    />
+                                </View>
+                            </TouchableOpacity>
+                        );
+                    })}
+                </View>
+            </View>
+
+            <View style={styles.bottomContainer}>
+                <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
+                    <Text style={styles.buttonText}>Continue</Text>
+                </TouchableOpacity>
+            </View>
+        </SafeAreaView>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: colors.white,
+    },
+    header: {
+        alignItems: 'center',
+        marginTop: 40,
+        marginBottom: 70,
+    },
+    logoText: {
+        fontSize: 32,
+        fontWeight: 'bold',
+        color: '#235AFF',
+        fontFamily: 'Montserrat_700Bold',
+    },
+    content: {
+        flex: 1,
+        paddingHorizontal: 20,
+    },
+    title: {
+        fontSize: 25,
+        fontWeight: 'bold',
+        color: colors.black,
+        marginBottom: 23,
+        fontFamily: 'SF-Pro-Display-Bold',
+    },
+    languageList: {
+        gap: 14,
+    },
+    languageItem: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingVertical: 17,
+        paddingHorizontal: 17,
+        borderWidth: 1,
+        borderColor: '#0000004D',
+        borderRadius: 15,
+        backgroundColor: colors.white,
+    },
+    selectedLanguageItem: {
+        borderColor: '#235AFF',
+    },
+    languageName: {
+        fontSize: 14,
+        color: '#000000ff',
+        fontFamily: 'SF-Pro-Display-Medium',
+    },
+    flagContainer: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        backgroundColor: '#F5F5F5',
+        overflow: 'hidden',
+    },
+    flagImage: {
+        width: '100%',
+        height: '100%',
+    },
+    bottomContainer: {
+        paddingHorizontal: 20,
+        paddingBottom: 40,
+    },
+    continueButton: {
+        backgroundColor: '#235AFF',
+        paddingVertical: 10,
+        borderRadius: 12,
+        alignItems: 'center',
+    },
+    buttonText: {
+        color: colors.white,
+        fontSize: 14,
+        fontWeight: 'bold',
+        fontFamily: 'Montserrat_700Bold',
+    },
+});
+
+export default LanguageSelection;
