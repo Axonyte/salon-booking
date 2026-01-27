@@ -83,40 +83,43 @@ const CalendarDayView = () => {
             <View style={styles.header}>
                 <TouchableOpacity
                     style={styles.backButton}
-                    onPress={() => router.canGoBack() && router.back()}
+                    onPress={() => router.back()}
                 >
                     <Ionicons name="chevron-back" size={24} color={colors.black} />
                 </TouchableOpacity>
-                <View style={styles.headerTitleContainer}>
-                    <Text style={styles.dayText}>{selectedDate.day}</Text>
-                    <Text style={styles.headerTitle}>{selectedDate.date}</Text>
-                </View>
+                <Text style={styles.headerTitle}>Calendar View</Text>
             </View>
 
-            {/* Legend */}
-            <View style={styles.legendContainer}>
-                <Text style={styles.legendTitle}>Time</Text>
-                <View style={styles.legendItems}>
-                    <View style={styles.legendItem}>
-                        <View style={[styles.legendDot, { backgroundColor: '#235AFF' }]} />
-                        <Text style={styles.legendText}>Booked</Text>
-                    </View>
-                    <View style={styles.legendItem}>
-                        <View style={[styles.legendDot, { backgroundColor: '#00C853' }]} />
-                        <Text style={styles.legendText}>Free</Text>
-                    </View>
-                    <View style={styles.legendItem}>
-                        <View style={[styles.legendDot, { backgroundColor: '#FF3B30' }]} />
-                        <Text style={styles.legendText}>Blocked</Text>
-                    </View>
-                </View>
-            </View>
-
-            {/* Time Slots */}
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
             >
+                {/* Date Card */}
+                <View style={styles.dateCard}>
+                    <Text style={styles.dateCardDay}>{selectedDate.day}</Text>
+                    <Text style={styles.dateCardDate}>{selectedDate.date}</Text>
+                </View>
+
+                {/* Legend */}
+                <View style={styles.legendContainer}>
+                    <Text style={styles.legendTitle}>Time</Text>
+                    <View style={styles.legendItems}>
+                        <View style={styles.legendItem}>
+                            <View style={[styles.legendDot, { backgroundColor: '#235AFF' }]} />
+                            <Text style={styles.legendLabel}>Booked</Text>
+                        </View>
+                        <View style={styles.legendItem}>
+                            <View style={[styles.legendDot, { backgroundColor: '#00C853' }]} />
+                            <Text style={styles.legendLabel}>Free</Text>
+                        </View>
+                        <View style={styles.legendItem}>
+                            <View style={[styles.legendDot, { backgroundColor: '#FF3B30' }]} />
+                            <Text style={styles.legendLabel}>Blocked</Text>
+                        </View>
+                    </View>
+                </View>
+
+                {/* Time Slots */}
                 {timeSlots.map((slot) => (
                     <TouchableOpacity
                         key={slot.id}
@@ -126,7 +129,15 @@ const CalendarDayView = () => {
                         ]}
                         onPress={() => {
                             if (slot.status === 'booked') {
-                                router.push('/barber/booking-summary');
+                                router.push({
+                                    pathname: '/barber/booking-detail',
+                                    params: {
+                                        id: slot.id,
+                                        customerName: 'John Smith',
+                                        customerImage: 'https://images.unsplash.com/photo-1599351431247-f10b21ce5037?q=80&w=2544&auto=format&fit=crop',
+                                        status: 'Upcoming'
+                                    }
+                                });
                             }
                         }}
                     >
@@ -149,66 +160,78 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 15,
-        gap: 12,
+        gap: 15,
     },
     backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        backgroundColor: colors.white,
-        borderWidth: 1,
-        borderColor: '#EFEFEF',
         justifyContent: 'center',
         alignItems: 'center',
     },
-    headerTitleContainer: {
-        flex: 1,
-    },
     headerTitle: {
-        fontSize: 20,
+        fontSize: 18,
         fontWeight: 'bold',
         color: colors.black,
         fontFamily: 'Inter_700Bold',
     },
-    dayText: {
-        fontSize: 12,
+    scrollContent: {
+        paddingHorizontal: 20,
+        paddingBottom: 40,
+    },
+    dateCard: {
+        backgroundColor: colors.white,
+        borderRadius: 15,
+        padding: 20,
+        marginTop: 10,
+        marginBottom: 30,
+        borderWidth: 1,
+        borderColor: '#F5F5F5',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.05,
+        shadowRadius: 15,
+        elevation: 2,
+    },
+    dateCardDay: {
+        fontSize: 14,
         color: '#999',
         fontFamily: 'Inter_400Regular',
-        marginBottom: 2,
+        marginBottom: 4,
     },
-    legendContainer: {
-        paddingHorizontal: 20,
-        marginBottom: 20,
-    },
-    legendTitle: {
-        fontSize: 16,
+    dateCardDate: {
+        fontSize: 18,
         fontWeight: 'bold',
         color: colors.black,
-        marginBottom: 12,
+        fontFamily: 'Inter_700Bold',
+    },
+    legendContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 25,
+    },
+    legendTitle: {
+        fontSize: 22,
+        fontWeight: 'bold',
+        color: colors.black,
         fontFamily: 'Inter_700Bold',
     },
     legendItems: {
         flexDirection: 'row',
-        gap: 20,
+        gap: 12,
     },
     legendItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 6,
+        gap: 8,
     },
-    legendDot: {
-        width: 12,
-        height: 12,
-        borderRadius: 6,
-    },
-    legendText: {
-        fontSize: 14,
-        color: colors.black,
+    legendLabel: {
+        fontSize: 12,
+        color: '#999',
         fontFamily: 'Inter_400Regular',
     },
-    scrollContent: {
-        paddingHorizontal: 20,
-        paddingBottom: 20,
+    legendDot: {
+        width: 14,
+        height: 14,
+        borderRadius: 7,
     },
     timeSlot: {
         flexDirection: 'row',
@@ -216,14 +239,15 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: colors.white,
         borderWidth: 1,
-        borderRadius: 12,
-        padding: 16,
-        marginBottom: 12,
+        borderRadius: 10,
+        padding: 18,
+        marginBottom: 15,
     },
     timeText: {
         fontSize: 16,
+        fontWeight: 'bold',
         color: colors.black,
-        fontFamily: 'Inter_500Medium',
+        fontFamily: 'Inter_700Bold',
     },
 });
 

@@ -66,7 +66,19 @@ const BarberDashboard = () => {
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Today Booking</Text>
                     {todayBookings.map((booking) => (
-                        <BookingCard key={booking.id} booking={booking} onCancel={() => { }} />
+                        <BookingCard
+                            key={booking.id}
+                            booking={booking}
+                            onPress={() => router.push({
+                                pathname: '/barber/booking-detail',
+                                params: {
+                                    id: booking.id,
+                                    customerName: booking.customerName,
+                                    customerImage: booking.customerImage,
+                                    status: 'Upcoming'
+                                }
+                            })}
+                        />
                     ))}
                 </View>
             </ScrollView>

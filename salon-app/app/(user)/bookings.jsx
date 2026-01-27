@@ -3,9 +3,11 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
     FlatList,
+    Modal,
     StyleSheet,
     Text,
     TouchableOpacity,
+    TouchableWithoutFeedback,
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,6 +18,11 @@ import { colors } from '../../src/constants/colors';
 const Bookings = () => {
     const router = useRouter();
     const [activeTab, setActiveTab] = useState('Upcoming');
+    const [showOptionsModal, setShowOptionsModal] = useState(false);
+    const [showCancelConfirmModal, setShowCancelConfirmModal] = useState(false);
+    const [showCancelSuccessModal, setShowCancelSuccessModal] = useState(false);
+    const [bookingIdToCancel, setBookingIdToCancel] = useState(null);
+    const [selectedBooking, setSelectedBooking] = useState(null);
     const [bookings, setBookings] = useState([
         {
             id: '1',
@@ -65,34 +72,62 @@ const Bookings = () => {
     ]);
 
     const handleCancelBooking = (bookingId) => {
+        setBookingIdToCancel(bookingId);
+        setShowCancelConfirmModal(true);
+    };
+
+    const confirmCancellation = () => {
         setBookings(prev => prev.map(b =>
-            b.id === bookingId ? { ...b, status: 'Cancelled' } : b
+            b.id === bookingIdToCancel ? { ...b, status: 'Cancelled' } : b
         ));
+        setShowCancelConfirmModal(false);
+        setTimeout(() => {
+            setShowCancelSuccessModal(true);
+        }, 500);
+    };
+
+    const handleViewDetails = (item) => {
+        setSelectedBooking(item);
+        setShowOptionsModal(true);
+    };
+
+    const handleViewReceipt = () => {
+        setShowOptionsModal(false);
+        router.push('/(user)/payment-receipt');
+    };
+
+    const handleViewBookingDetails = () => {
+        setShowOptionsModal(false);
+        router.push({
+            pathname: '/(user)/booking-detail',
+            params: { status: selectedBooking?.status || 'Upcoming' }
+        });
+    };
+
+    const handleBookRepeat = () => {
+        setShowOptionsModal(false);
+        router.push('/(user)/home');
+    };
+
+    const handleLeaveFeedback = () => {
+        setShowOptionsModal(false);
+        router.push({
+            pathname: '/(user)/booking-detail',
+            params: { status: 'Completed', openFeedback: 'true' }
+        });
     };
 
     const renderBookingCard = ({ item }) => (
         <BookingCard
             item={item}
             onCancel={handleCancelBooking}
-            onViewReceipt={() => {
-                if (item.status === 'Completed') {
-                    router.push({
-                        pathname: '/booking-detail',
-                        params: { status: 'Completed' }
-                    });
-                } else {
-                    router.push('/booking-detail');
-                }
-            }}
+            onViewDetails={() => handleViewDetails(item)}
         />
     );
 
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.canGoBack() && router.back()} style={styles.backButton}>
-                    <Ionicons name="chevron-back" size={24} color={colors.black} />
-                </TouchableOpacity>
                 <Text style={styles.headerTitle}>Bookings</Text>
             </View>
 
@@ -124,6 +159,119 @@ const Bookings = () => {
                     </View>
                 }
             />
+
+            {/* Options Modal */}
+            <Modal
+                visible={showOptionsModal}
+                transparent={true}
+                animationType="slide"
+                onRequestClose={() => setShowOptionsModal(false)}
+            >
+                <TouchableWithoutFeedback onPress={() => setShowOptionsModal(false)}>
+                    <View style={styles.modalOverlay}>
+                        <TouchableWithoutFeedback>
+                            <View style={styles.optionsModal}>
+                                <Text style={styles.modalTitle}>Options</Text>
+
+                                <TouchableOpacity
+                                    style={styles.optionButton}
+                                    onPress={handleViewReceipt}
+                                >
+                                    <Text style={styles.optionButtonText}>View Receipt</Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={styles.optionButton}
+                                    onPress={handleViewBookingDetails}
+                                >
+                                    <Text style={styles.optionButtonText}>View Details</Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={styles.optionButton}
+                                    onPress={handleBookRepeat}
+                                >
+                                    <Text style={styles.optionButtonText}>Book a Repeat</Text>
+                                </TouchableOpacity>
+
+                                {selectedBooking?.status === 'Completed' && (
+                                    <TouchableOpacity
+                                        style={styles.feedbackButton}
+                                        onPress={handleLeaveFeedback}
+                                    >
+                                        <Text style={styles.feedbackButtonText}>Leave your Feedback</Text>
+                                    </TouchableOpacity>
+                                )}
+                            </View>
+                        </TouchableWithoutFeedback>
+                    </View>
+                </TouchableWithoutFeedback>
+            </Modal>
+
+            {/* Cancel Confirmation Modal */}
+            <Modal
+                visible={showCancelConfirmModal}
+                transparent={true}
+                animationType="slide"
+                onRequestClose={() => setShowCancelConfirmModal(false)}
+            >
+                <TouchableWithoutFeedback onPress={() => setShowCancelConfirmModal(false)}>
+                    <View style={styles.modalOverlay}>
+                        <TouchableWithoutFeedback>
+                            <View style={styles.cancelModal}>
+                                <View style={styles.modalHandle} />
+                                <Text style={styles.cancelTitle}>Cancel Booking</Text>
+                                <Text style={styles.cancelSubTitle}>Are you sure you want to cancel?</Text>
+                                <Text style={styles.cancelDescription}>
+                                    Canceling your appointment will remove it from your upcoming bookings.
+                                </Text>
+
+                                <TouchableOpacity
+                                    style={styles.outlinedCancelButton}
+                                    onPress={confirmCancellation}
+                                >
+                                    <Text style={styles.outlinedCancelButtonText}>Yes, Cancel Booking</Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={styles.solidKeepButton}
+                                    onPress={() => setShowCancelConfirmModal(false)}
+                                >
+                                    <Text style={styles.solidKeepButtonText}>Keep Appointment</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </TouchableWithoutFeedback>
+                    </View>
+                </TouchableWithoutFeedback>
+            </Modal>
+
+            {/* Cancel Success Modal */}
+            <Modal
+                visible={showCancelSuccessModal}
+                transparent={true}
+                animationType="fade"
+                onRequestClose={() => setShowCancelSuccessModal(false)}
+            >
+                <TouchableWithoutFeedback onPress={() => setShowCancelSuccessModal(false)}>
+                    <View style={styles.modalOverlayCenter}>
+                        <TouchableWithoutFeedback>
+                            <View style={styles.successModal}>
+                                <View style={styles.checkmarkCircle}>
+                                    <Ionicons name="checkmark" size={50} color={colors.white} />
+                                </View>
+                                <Text style={styles.successTitle}>Booking Cancelled</Text>
+                                <Text style={styles.successText}>Your appointment has been successfully canceled.</Text>
+                                <TouchableOpacity
+                                    style={styles.backToBookingsButton}
+                                    onPress={() => setShowCancelSuccessModal(false)}
+                                >
+                                    <Text style={styles.backToBookingsButtonText}>Back to Bookings</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </TouchableWithoutFeedback>
+                    </View>
+                </TouchableWithoutFeedback>
+            </Modal>
 
             <BottomTabs />
         </SafeAreaView>
@@ -193,6 +341,7 @@ const styles = StyleSheet.create({
     },
     listContent: {
         paddingHorizontal: 20,
+        paddingTop: 10,
         paddingBottom: 20,
     },
     card: {
@@ -294,7 +443,168 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: '#A0A0A0',
         fontFamily: 'Inter_400Regular',
-    }
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        justifyContent: 'flex-end',
+    },
+    optionsModal: {
+        backgroundColor: colors.white,
+        borderTopLeftRadius: 30,
+        borderTopRightRadius: 30,
+        padding: 25,
+        paddingBottom: 40,
+    },
+    modalTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+        textAlign: 'center',
+        marginBottom: 20,
+    },
+    optionButton: {
+        borderWidth: 1,
+        borderColor: '#235AFF',
+        borderRadius: 15,
+        paddingVertical: 16,
+        alignItems: 'center',
+        marginBottom: 12,
+        backgroundColor: colors.white,
+    },
+    optionButtonText: {
+        color: '#235AFF',
+        fontSize: 16,
+        fontWeight: '600',
+        fontFamily: 'Inter_600SemiBold',
+    },
+    feedbackButton: {
+        backgroundColor: '#235AFF',
+        borderRadius: 15,
+        paddingVertical: 16,
+        alignItems: 'center',
+        marginTop: 4,
+    },
+    feedbackButtonText: {
+        color: colors.white,
+        fontSize: 16,
+        fontWeight: '600',
+        fontFamily: 'Inter_600SemiBold',
+    },
+    cancelModal: {
+        backgroundColor: colors.white,
+        borderTopLeftRadius: 30,
+        borderTopRightRadius: 30,
+        padding: 25,
+        paddingBottom: 40,
+    },
+    modalHandle: {
+        width: 50,
+        height: 5,
+        backgroundColor: '#E0E0E0',
+        borderRadius: 3,
+        alignSelf: 'center',
+        marginBottom: 15,
+    },
+    cancelTitle: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+        textAlign: 'center',
+        marginBottom: 20,
+    },
+    cancelSubTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+        marginBottom: 10,
+    },
+    cancelDescription: {
+        fontSize: 14,
+        color: '#8F8F8F',
+        fontFamily: 'Inter_400Regular',
+        lineHeight: 20,
+        marginBottom: 30,
+    },
+    outlinedCancelButton: {
+        borderWidth: 1,
+        borderColor: '#235AFF',
+        borderRadius: 15,
+        paddingVertical: 18,
+        alignItems: 'center',
+        marginBottom: 12,
+    },
+    outlinedCancelButtonText: {
+        color: '#235AFF',
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
+    solidKeepButton: {
+        backgroundColor: '#235AFF',
+        borderRadius: 15,
+        paddingVertical: 18,
+        alignItems: 'center',
+    },
+    solidKeepButtonText: {
+        color: colors.white,
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
+    modalOverlayCenter: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    successModal: {
+        backgroundColor: colors.white,
+        borderRadius: 25,
+        padding: 40,
+        width: '85%',
+        alignItems: 'center',
+    },
+    checkmarkCircle: {
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        backgroundColor: '#235AFF',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 25,
+    },
+    successTitle: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+        marginBottom: 12,
+        textAlign: 'center',
+    },
+    successText: {
+        fontSize: 14,
+        color: '#8F8F8F',
+        fontFamily: 'Inter_400Regular',
+        textAlign: 'center',
+        marginBottom: 30,
+    },
+    backToBookingsButton: {
+        backgroundColor: '#235AFF',
+        paddingVertical: 18,
+        borderRadius: 15,
+        width: '100%',
+        alignItems: 'center',
+    },
+    backToBookingsButtonText: {
+        color: colors.white,
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
 });
 
 export default Bookings;

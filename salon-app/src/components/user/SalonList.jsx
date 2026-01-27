@@ -21,13 +21,12 @@ const SalonList = () => {
 const styles = StyleSheet.create({
     container: {
         paddingHorizontal: 20,
-        marginTop: 25,
     },
     title: {
         fontSize: 20,
         fontWeight: 'bold',
         color: colors.black,
-        marginBottom: 15,
+        marginBottom: 25,
     },
 });
 

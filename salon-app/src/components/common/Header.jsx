@@ -60,20 +60,22 @@ const Header = () => {
 
     return (
         <View style={styles.container}>
-            <View style={styles.locationContainer}>
-                <View style={styles.locationRow}>
-                    <Ionicons name="location-outline" size={24} color={colors.blue} />
-                    <Text style={styles.locationLabel}>Location</Text>
+            <View style={styles.locationWrapper}>
+                <View style={styles.locationIconContainer}>
+                    <Ionicons name="location-outline" size={20} color={colors.blue} />
                 </View>
-                <TouchableOpacity style={styles.addressRow} onPress={handleLocationPress}>
-                    <Text style={styles.addressText}>{location}</Text>
-                    <Ionicons name="chevron-down" size={20} color={colors.black} />
-                </TouchableOpacity>
+                <View style={styles.locationTextContainer}>
+                    <Text style={styles.locationLabel}>Location</Text>
+                    <TouchableOpacity style={styles.addressRow} onPress={handleLocationPress}>
+                        <Text style={styles.addressText}>{location}</Text>
+                        <Ionicons name="chevron-down" size={16} color="#666" />
+                    </TouchableOpacity>
+                </View>
             </View>
 
             <TouchableOpacity onPress={() => setModalVisible(true)}>
                 <View style={styles.iconWrapper}>
-                    <Ionicons name="notifications-outline" size={24} color={colors.black} />
+                    <Ionicons name="notifications-outline" size={22} color={colors.black} />
                     <View style={styles.badge} />
                 </View>
             </TouchableOpacity>
@@ -168,22 +170,27 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         paddingHorizontal: 20,
-        marginTop: 20,
         marginBottom: 30,
     },
-    locationContainer: {
-        flex: 1,
-    },
-    locationRow: {
+    locationWrapper: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 4,
+        flex: 1,
+    },
+    locationIconContainer: {
+        width: 24,
+        height: 24,
+        backgroundColor: '#F5F7FF',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    locationTextContainer: {
+        marginLeft: 0,
     },
     locationLabel: {
         fontSize: 14,
-        color: colors.secondary,
-        marginLeft: 4,
-        fontWeight: '500',
+        color: '#939393',
+        marginBottom: 4,
     },
     addressRow: {
         flexDirection: 'row',
@@ -191,28 +198,33 @@ const styles = StyleSheet.create({
     },
     addressText: {
         fontSize: 16,
-        fontWeight: '500',
-        color: colors.black,
+        fontWeight: '700',
+        color: '#0B0C15',
         marginRight: 4,
     },
     iconWrapper: {
-        padding: 8,
+        width: 44,
+        height: 44,
         backgroundColor: colors.white,
         borderRadius: 12,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#F5F5F5',
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
+        shadowOpacity: 0.05,
+        shadowRadius: 5,
+        elevation: 2,
     },
     badge: {
         position: 'absolute',
-        top: 8,
-        right: 10,
+        top: 10,
+        right: 12,
         width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: colors.primary,
+        backgroundColor: '#FF4141',
         borderWidth: 1.5,
         borderColor: colors.white,
     },
@@ -236,7 +248,7 @@ const styles = StyleSheet.create({
     // Search Modal Styles
     searchModalContainer: {
         flex: 1,
-        backgroundColor: colors.white,
+        backgroundColor: '#ffffff',
         paddingHorizontal: 20,
         paddingTop: 50,
     },
@@ -256,11 +268,11 @@ const styles = StyleSheet.create({
     searchInputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.gray,
-        borderRadius: 10,
+        backgroundColor: '#F5F5F5',
         paddingHorizontal: 15,
+        borderRadius: 10,
         height: 50,
-        marginBottom: 25,
+        marginBottom: 24,
     },
     searchIcon: {
         marginRight: 10,
@@ -268,7 +280,7 @@ const styles = StyleSheet.create({
     searchInput: {
         flex: 1,
         fontSize: 14,
-        color: colors.grayalt,
+        color: '#939393',
         fontFamily: 'Inter_400Regular',
     },
     recentTitle: {
@@ -276,7 +288,7 @@ const styles = StyleSheet.create({
         fontWeight: 'semi-bold',
         fontFamily: 'Inter_600SemiBold',
         color: colors.black,
-        marginBottom: 25,
+        marginBottom: 24,
     },
     listContainer: {
         paddingBottom: 20,
@@ -296,12 +308,12 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'medium',
         fontFamily: 'Inter_600SemiBold',
-        color: colors.black,
+        color: '#0B0C15',
         marginBottom: 2,
     },
     locationAddress: {
         fontSize: 14,
-        color: colors.secondary,
+        color: '#939393',
         fontFamily: 'Inter_400Regular',
     },
     bottomButtonContainer: {

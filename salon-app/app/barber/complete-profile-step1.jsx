@@ -1,18 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
     Image,
-    Modal,
-    Platform,
     ScrollView,
     StyleSheet,
     Text,
     TextInput,
     TouchableOpacity,
-    View,
+    View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
@@ -31,10 +28,8 @@ const CompleteProfileStep1 = () => {
     const [selectedDays, setSelectedDays] = useState([]);
 
     // Time selection state
-    const [startTime, setStartTime] = useState(new Date());
-    const [endTime, setEndTime] = useState(new Date());
-    const [showStartTimePicker, setShowStartTimePicker] = useState(false);
-    const [showEndTimePicker, setShowEndTimePicker] = useState(false);
+    const [startTime, setStartTime] = useState('09:00 AM');
+    const [endTime, setEndTime] = useState('05:00 PM');
 
     const experienceOptions = [
         '1 Year',
@@ -72,45 +67,26 @@ const CompleteProfileStep1 = () => {
         }
     };
 
-    const formatTime = (date) => {
-        return date.toLocaleTimeString('en-US', {
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true,
-        });
-    };
-
-    const handleStartTimeChange = (event, selectedDate) => {
-        if (Platform.OS === 'android') {
-            setShowStartTimePicker(false);
-        }
-        if (selectedDate) {
-            setStartTime(selectedDate);
-        }
-    };
-
-    const handleEndTimeChange = (event, selectedDate) => {
-        if (Platform.OS === 'android') {
-            setShowEndTimePicker(false);
-        }
-        if (selectedDate) {
-            setEndTime(selectedDate);
-        }
+    const formatTime = (time) => {
+        return time;
     };
 
     return (
         <SafeAreaView style={styles.container}>
             {/* Header */}
             <View style={styles.header}>
+                <View style={styles.topRow}>
+                    <View style={styles.stepIndicatorContainer}>
+                        <View style={[styles.stepBar, styles.stepBarActive]} />
+                        <View style={styles.stepBar} />
+                        <View style={styles.stepBar} />
+                    </View>
+                    <Text style={styles.stepText}>Step 1 Of 3</Text>
+                </View>
+
                 <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
                     <Ionicons name="chevron-back" size={24} color={colors.black} />
                 </TouchableOpacity>
-                <View style={styles.stepIndicatorContainer}>
-                    <View style={[styles.stepBar, styles.stepBarActive]} />
-                    <View style={styles.stepBar} />
-                    <View style={styles.stepBar} />
-                </View>
-                <Text style={styles.stepText}>Step 1 Of 3</Text>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
@@ -214,197 +190,36 @@ const CompleteProfileStep1 = () => {
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Select Your Time</Text>
                     <View style={styles.timePickersRow}>
-                        <TouchableOpacity
-                            style={styles.timePickerButton}
-                            onPress={() => {
-                                console.log('Start time picker pressed');
-                                setShowStartTimePicker(true);
-                            }}
-                        >
+                        <View style={styles.timePickerButton}>
                             <Text style={styles.timePickerLabel}>Start Time</Text>
                             <View style={styles.timePickerValue}>
-                                <Text style={styles.timePickerText}>{formatTime(startTime)}</Text>
+                                <TextInput
+                                    style={styles.timePickerText}
+                                    value={startTime}
+                                    onChangeText={setStartTime}
+                                    placeholder="09:00 AM"
+                                />
                                 <Ionicons name="time-outline" size={20} color="#999" />
                             </View>
-                        </TouchableOpacity>
+                        </View>
 
-                        <TouchableOpacity
-                            style={styles.timePickerButton}
-                            onPress={() => {
-                                console.log('End time picker pressed');
-                                setShowEndTimePicker(true);
-                            }}
-                        >
+                        <View style={styles.timePickerButton}>
                             <Text style={styles.timePickerLabel}>End Time</Text>
                             <View style={styles.timePickerValue}>
-                                <Text style={styles.timePickerText}>{formatTime(endTime)}</Text>
+                                <TextInput
+                                    style={styles.timePickerText}
+                                    value={endTime}
+                                    onChangeText={setEndTime}
+                                    placeholder="05:00 PM"
+                                />
                                 <Ionicons name="time-outline" size={20} color="#999" />
                             </View>
-                        </TouchableOpacity>
+                        </View>
                     </View>
                 </View>
             </ScrollView>
 
-            {/* Time Pickers - Outside ScrollView */}
-            {Platform.OS === 'web' ? (
-                <>
-                    {/* Web Time Picker Modal for Start Time */}
-                    {showStartTimePicker && (
-                        <Modal transparent animationType="fade">
-                            <View style={styles.modalOverlay}>
-                                <TouchableOpacity
-                                    style={styles.modalBlur}
-                                    activeOpacity={1}
-                                    onPress={() => setShowStartTimePicker(false)}
-                                />
-                                <View style={styles.timePickerModal}>
-                                    <View style={styles.timePickerHeader}>
-                                        <Text style={styles.timePickerTitle}>Select Start Time</Text>
-                                        <TouchableOpacity onPress={() => setShowStartTimePicker(false)}>
-                                            <Text style={styles.timePickerDone}>Done</Text>
-                                        </TouchableOpacity>
-                                    </View>
-                                    <View style={styles.webTimePickerContainer}>
-                                        <input
-                                            type="time"
-                                            value={startTime.toTimeString().slice(0, 5)}
-                                            onChange={(e) => {
-                                                const [hours, minutes] = e.target.value.split(':');
-                                                const newTime = new Date();
-                                                newTime.setHours(parseInt(hours), parseInt(minutes));
-                                                setStartTime(newTime);
-                                            }}
-                                            style={{
-                                                fontSize: 18,
-                                                padding: 15,
-                                                border: '1px solid #E0E0E0',
-                                                borderRadius: 8,
-                                                width: '100%',
-                                            }}
-                                        />
-                                    </View>
-                                </View>
-                            </View>
-                        </Modal>
-                    )}
 
-                    {/* Web Time Picker Modal for End Time */}
-                    {showEndTimePicker && (
-                        <Modal transparent animationType="fade">
-                            <View style={styles.modalOverlay}>
-                                <TouchableOpacity
-                                    style={styles.modalBlur}
-                                    activeOpacity={1}
-                                    onPress={() => setShowEndTimePicker(false)}
-                                />
-                                <View style={styles.timePickerModal}>
-                                    <View style={styles.timePickerHeader}>
-                                        <Text style={styles.timePickerTitle}>Select End Time</Text>
-                                        <TouchableOpacity onPress={() => setShowEndTimePicker(false)}>
-                                            <Text style={styles.timePickerDone}>Done</Text>
-                                        </TouchableOpacity>
-                                    </View>
-                                    <View style={styles.webTimePickerContainer}>
-                                        <input
-                                            type="time"
-                                            value={endTime.toTimeString().slice(0, 5)}
-                                            onChange={(e) => {
-                                                const [hours, minutes] = e.target.value.split(':');
-                                                const newTime = new Date();
-                                                newTime.setHours(parseInt(hours), parseInt(minutes));
-                                                setEndTime(newTime);
-                                            }}
-                                            style={{
-                                                fontSize: 18,
-                                                padding: 15,
-                                                border: '1px solid #E0E0E0',
-                                                borderRadius: 8,
-                                                width: '100%',
-                                            }}
-                                        />
-                                    </View>
-                                </View>
-                            </View>
-                        </Modal>
-                    )}
-                </>
-            ) : (
-                <>
-                    {/* iOS Time Pickers */}
-                    {showStartTimePicker && Platform.OS === 'ios' && (
-                        <Modal transparent animationType="slide">
-                            <View style={styles.modalOverlay}>
-                                <TouchableOpacity
-                                    style={styles.modalBlur}
-                                    activeOpacity={1}
-                                    onPress={() => setShowStartTimePicker(false)}
-                                />
-                                <View style={styles.timePickerModal}>
-                                    <View style={styles.timePickerHeader}>
-                                        <TouchableOpacity onPress={() => setShowStartTimePicker(false)}>
-                                            <Text style={styles.timePickerDone}>Done</Text>
-                                        </TouchableOpacity>
-                                    </View>
-                                    <DateTimePicker
-                                        value={startTime}
-                                        mode="time"
-                                        display="spinner"
-                                        onChange={handleStartTimeChange}
-                                        style={styles.timePicker}
-                                    />
-                                </View>
-                            </View>
-                        </Modal>
-                    )}
-
-                    {/* Android Time Picker for Start Time */}
-                    {showStartTimePicker && Platform.OS === 'android' && (
-                        <DateTimePicker
-                            value={startTime}
-                            mode="time"
-                            display="default"
-                            onChange={handleStartTimeChange}
-                        />
-                    )}
-
-                    {/* iOS Time Picker for End Time */}
-                    {showEndTimePicker && Platform.OS === 'ios' && (
-                        <Modal transparent animationType="slide">
-                            <View style={styles.modalOverlay}>
-                                <TouchableOpacity
-                                    style={styles.modalBlur}
-                                    activeOpacity={1}
-                                    onPress={() => setShowEndTimePicker(false)}
-                                />
-                                <View style={styles.timePickerModal}>
-                                    <View style={styles.timePickerHeader}>
-                                        <TouchableOpacity onPress={() => setShowEndTimePicker(false)}>
-                                            <Text style={styles.timePickerDone}>Done</Text>
-                                        </TouchableOpacity>
-                                    </View>
-                                    <DateTimePicker
-                                        value={endTime}
-                                        mode="time"
-                                        display="spinner"
-                                        onChange={handleEndTimeChange}
-                                        style={styles.timePicker}
-                                    />
-                                </View>
-                            </View>
-                        </Modal>
-                    )}
-
-                    {/* Android Time Picker for End Time */}
-                    {showEndTimePicker && Platform.OS === 'android' && (
-                        <DateTimePicker
-                            value={endTime}
-                            mode="time"
-                            display="default"
-                            onChange={handleEndTimeChange}
-                        />
-                    )}
-                </>
-            )}
 
             {/* Footer with Next Button */}
             <View style={styles.footer}>
@@ -430,37 +245,42 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingTop: 10,
         paddingBottom: 15,
+        gap: 20,
+    },
+    topRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
     },
     backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        backgroundColor: colors.white,
-        borderWidth: 1,
-        borderColor: '#EFEFEF',
-        justifyContent: 'center',
+        flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 15,
+        marginLeft: -5, // Align with left edge better
+    },
+    backButtonText: {
+        fontSize: 18,
+        color: colors.black,
+        fontFamily: 'Inter_500Medium',
+        marginLeft: 5,
     },
     stepIndicatorContainer: {
         flexDirection: 'row',
         gap: 8,
-        marginBottom: 8,
+        width: '40%',
     },
     stepBar: {
         flex: 1,
-        height: 4,
-        backgroundColor: '#E0E0E0',
-        borderRadius: 2,
+        height: 6,
+        backgroundColor: '#D1DFFF', // Lighter blue for inactive
+        borderRadius: 3,
     },
     stepBarActive: {
         backgroundColor: '#235AFF',
     },
     stepText: {
-        fontSize: 12,
-        color: '#999',
-        textAlign: 'right',
-        fontFamily: 'Inter_400Regular',
+        fontSize: 14,
+        color: colors.black,
+        fontFamily: 'Inter_500Medium',
     },
     scrollContent: {
         paddingHorizontal: 20,
@@ -506,7 +326,7 @@ const styles = StyleSheet.create({
     inputContainer: {
         borderWidth: 1,
         borderColor: '#E0E0E0',
-        borderRadius: 12,
+        borderRadius: 15,
         paddingHorizontal: 15,
         marginBottom: 15,
         backgroundColor: colors.white,
@@ -569,7 +389,7 @@ const styles = StyleSheet.create({
     dayButton: {
         paddingHorizontal: 20,
         paddingVertical: 12,
-        borderRadius: 25,
+        borderRadius: 5,
         borderWidth: 1,
         borderColor: '#E0E0E0',
         backgroundColor: colors.white,

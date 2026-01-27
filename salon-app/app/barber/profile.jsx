@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
     Image,
+    Modal,
     ScrollView,
     StyleSheet,
     Text,
@@ -16,13 +16,33 @@ import BarberBottomNav from '../../src/components/barber/BottomNav';
 import { colors } from '../../src/constants/colors';
 
 const BarberProfile = () => {
-    const router = useRouter();
-    const [profileImage, setProfileImage] = useState(null);
-    const [name, setName] = useState('John Doe');
-    const [email, setEmail] = useState('johndoe@example.com');
-    const [phone, setPhone] = useState('+1 234 567 8900');
+    const [activeTab, setActiveTab] = useState('profile'); // 'profile', 'gallery', 'password'
 
-    const pickImage = async () => {
+    // Profile tab state
+    const [profileImage, setProfileImage] = useState(null);
+    const [fullName, setFullName] = useState('');
+    const [bio, setBio] = useState('');
+    const [experience, setExperience] = useState('+1 Year');
+    const [selectedDays, setSelectedDays] = useState(['Monday']);
+    const [startTime, setStartTime] = useState('9:00 AM');
+    const [endTime, setEndTime] = useState('5:00 PM');
+    const [showExperiencePicker, setShowExperiencePicker] = useState(false);
+
+    // Gallery tab state
+    const [galleryImages, setGalleryImages] = useState([]);
+
+    // Password tab state
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const experienceOptions = ['+1 Year', '+2 Years', '+3 Years', '+4 Years', '+5 Years', '+6 Years', '+7 Years', '+8 Years', '+9 Years', '+10 Years'];
+
+    const pickProfileImage = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ImagePicker.MediaTypeOptions.Images,
             allowsEditing: true,
@@ -35,138 +55,349 @@ const BarberProfile = () => {
         }
     };
 
-    const handleSave = () => {
-        // In real app, save to backend
-        console.log('Profile saved');
-        router.back();
+    const pickGalleryImage = async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            allowsEditing: true,
+            quality: 1,
+        });
+
+        if (!result.canceled) {
+            setGalleryImages([...galleryImages, result.assets[0].uri]);
+        }
+    };
+
+    const removeGalleryImage = (index) => {
+        const newImages = galleryImages.filter((_, i) => i !== index);
+        setGalleryImages(newImages);
+    };
+
+    const toggleDay = (day) => {
+        if (selectedDays.includes(day)) {
+            setSelectedDays(selectedDays.filter(d => d !== day));
+        } else {
+            setSelectedDays([...selectedDays, day]);
+        }
+    };
+
+    const selectExperience = (exp) => {
+        setExperience(exp);
+        setShowExperiencePicker(false);
+    };
+
+    const handleUpdate = () => {
+        console.log('Update clicked for tab:', activeTab);
+        // Handle update logic based on active tab
+    };
+
+    const getHeaderTitle = () => {
+        switch (activeTab) {
+            case 'profile':
+                return 'Profile Settings';
+            case 'gallery':
+                return 'Gallery Settings';
+            case 'password':
+                return 'Password Setting';
+            default:
+                return 'Profile Settings';
+        }
     };
 
     return (
         <SafeAreaView style={styles.container}>
             {/* Header */}
             <View style={styles.header}>
+                <Text style={styles.headerTitle}>{getHeaderTitle()}</Text>
+            </View>
+
+            {/* Tab Navigation */}
+            <View style={styles.tabContainer}>
                 <TouchableOpacity
-                    style={styles.backButton}
-                    onPress={() => router.canGoBack() && router.back()}
+                    style={styles.tab}
+                    onPress={() => setActiveTab('profile')}
                 >
-                    <Ionicons name="chevron-back" size={24} color={colors.black} />
+                    <Text style={[styles.tabText, activeTab === 'profile' && styles.tabTextActive]}>
+                        Profile
+                    </Text>
+                    {activeTab === 'profile' && <View style={styles.tabIndicator} />}
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Profile</Text>
-                <View style={styles.placeholder} />
+
+                <TouchableOpacity
+                    style={styles.tab}
+                    onPress={() => setActiveTab('gallery')}
+                >
+                    <Text style={[styles.tabText, activeTab === 'gallery' && styles.tabTextActive]}>
+                        Gallery
+                    </Text>
+                    {activeTab === 'gallery' && <View style={styles.tabIndicator} />}
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={styles.tab}
+                    onPress={() => setActiveTab('password')}
+                >
+                    <Text style={[styles.tabText, activeTab === 'password' && styles.tabTextActive]}>
+                        Password
+                    </Text>
+                    {activeTab === 'password' && <View style={styles.tabIndicator} />}
+                </TouchableOpacity>
             </View>
 
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
             >
-                {/* Profile Picture */}
-                <View style={styles.profileSection}>
-                    <TouchableOpacity
-                        style={styles.profileImageContainer}
-                        onPress={pickImage}
-                    >
-                        {profileImage ? (
-                            <Image source={{ uri: profileImage }} style={styles.profileImage} />
-                        ) : (
-                            <View style={styles.profileImagePlaceholder}>
-                                <Ionicons name="person" size={50} color="#999" />
+                {/* Profile Tab */}
+                {activeTab === 'profile' && (
+                    <View style={styles.tabContent}>
+                        {/* Profile Picture Upload */}
+                        <TouchableOpacity
+                            style={styles.profilePictureContainer}
+                            onPress={pickProfileImage}
+                        >
+                            {profileImage ? (
+                                <Image source={{ uri: profileImage }} style={styles.profileImage} />
+                            ) : (
+                                <View style={styles.profilePicturePlaceholder}>
+                                    <Ionicons name="camera-outline" size={40} color="#999" />
+                                </View>
+                            )}
+                        </TouchableOpacity>
+                        <Text style={styles.uploadText}>Upload Profile Picture</Text>
+
+                        {/* Full Name */}
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Your Full Name"
+                            value={fullName}
+                            onChangeText={setFullName}
+                            placeholderTextColor="#999"
+                        />
+
+                        {/* Bio */}
+                        <TextInput
+                            style={[styles.input, styles.bioInput]}
+                            placeholder="Enter Your Bio"
+                            value={bio}
+                            onChangeText={setBio}
+                            multiline
+                            numberOfLines={4}
+                            textAlignVertical="top"
+                            placeholderTextColor="#999"
+                        />
+
+                        {/* Experience Dropdown */}
+                        <TouchableOpacity
+                            style={styles.pickerContainer}
+                            onPress={() => setShowExperiencePicker(true)}
+                        >
+                            <Text style={styles.pickerText}>
+                                Enter Your Experience ({experience})
+                            </Text>
+                            <Ionicons name="chevron-down" size={20} color="#999" />
+                        </TouchableOpacity>
+
+                        {/* Available Week Days */}
+                        <Text style={styles.sectionTitle}>Available Week Days Time</Text>
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            style={styles.daysScroll}
+                            contentContainerStyle={styles.daysContainer}
+                        >
+                            {weekDays.map((day) => (
+                                <TouchableOpacity
+                                    key={day}
+                                    style={[
+                                        styles.dayButton,
+                                        selectedDays.includes(day) && styles.dayButtonActive
+                                    ]}
+                                    onPress={() => toggleDay(day)}
+                                >
+                                    <Text style={[
+                                        styles.dayButtonText,
+                                        selectedDays.includes(day) && styles.dayButtonTextActive
+                                    ]}>
+                                        {day}
+                                    </Text>
+                                </TouchableOpacity>
+                            ))}
+                        </ScrollView>
+
+                        {/* Select Time */}
+                        <Text style={styles.sectionTitle}>Select Your Time</Text>
+                        <View style={styles.timeContainer}>
+                            <View style={styles.timeInput}>
+                                <Ionicons name="time-outline" size={20} color="#999" />
+                                <TextInput
+                                    style={styles.timeTextInput}
+                                    placeholder="Start Time"
+                                    value={startTime}
+                                    onChangeText={setStartTime}
+                                    placeholderTextColor="#999"
+                                />
+                            </View>
+
+                            <View style={styles.timeInput}>
+                                <Ionicons name="time-outline" size={20} color="#999" />
+                                <TextInput
+                                    style={styles.timeTextInput}
+                                    placeholder="End Time"
+                                    value={endTime}
+                                    onChangeText={setEndTime}
+                                    placeholderTextColor="#999"
+                                />
+                            </View>
+                        </View>
+                    </View>
+                )}
+
+                {/* Gallery Tab */}
+                {activeTab === 'gallery' && (
+                    <View style={styles.tabContent}>
+                        {/* Upload Area */}
+                        <TouchableOpacity
+                            style={styles.galleryUploadArea}
+                            onPress={pickGalleryImage}
+                        >
+                            <Ionicons name="camera-outline" size={40} color="#999" />
+                            <Text style={styles.galleryUploadText}>Upload Portfolio Picture</Text>
+                        </TouchableOpacity>
+
+                        {/* Gallery Images */}
+                        {galleryImages.length > 0 && (
+                            <View style={styles.galleryGrid}>
+                                {galleryImages.map((image, index) => (
+                                    <View key={index} style={styles.galleryImageContainer}>
+                                        <Image source={{ uri: image }} style={styles.galleryImage} />
+                                        <TouchableOpacity
+                                            style={styles.deleteButton}
+                                            onPress={() => removeGalleryImage(index)}
+                                        >
+                                            <Ionicons name="close" size={16} color="#fff" />
+                                        </TouchableOpacity>
+                                    </View>
+                                ))}
                             </View>
                         )}
-                        <View style={styles.cameraIconContainer}>
-                            <Ionicons name="camera" size={20} color={colors.white} />
-                        </View>
-                    </TouchableOpacity>
-                </View>
+                    </View>
+                )}
 
-                {/* Form Fields */}
-                <View style={styles.formSection}>
-                    <View style={styles.inputGroup}>
-                        <Text style={styles.label}>Full Name</Text>
-                        <View style={styles.inputContainer}>
-                            <Ionicons name="person-outline" size={20} color="#999" style={styles.inputIcon} />
+                {/* Password Tab */}
+                {activeTab === 'password' && (
+                    <View style={styles.tabContent}>
+                        {/* Current Password */}
+                        <View style={styles.passwordInputContainer}>
                             <TextInput
-                                style={styles.input}
-                                value={name}
-                                onChangeText={setName}
-                                placeholder="Enter your name"
+                                style={styles.passwordInput}
+                                placeholder="Current Password"
+                                value={currentPassword}
+                                onChangeText={setCurrentPassword}
+                                secureTextEntry={!showCurrentPassword}
+                                placeholderTextColor="#999"
                             />
+                            <TouchableOpacity
+                                onPress={() => setShowCurrentPassword(!showCurrentPassword)}
+                            >
+                                <Ionicons
+                                    name={showCurrentPassword ? 'eye-outline' : 'eye-off-outline'}
+                                    size={22}
+                                    color="#999"
+                                />
+                            </TouchableOpacity>
+                        </View>
+
+                        {/* New Password */}
+                        <View style={styles.passwordInputContainer}>
+                            <TextInput
+                                style={styles.passwordInput}
+                                placeholder="New Password"
+                                value={newPassword}
+                                onChangeText={setNewPassword}
+                                secureTextEntry={!showNewPassword}
+                                placeholderTextColor="#999"
+                            />
+                            <TouchableOpacity
+                                onPress={() => setShowNewPassword(!showNewPassword)}
+                            >
+                                <Ionicons
+                                    name={showNewPassword ? 'eye-outline' : 'eye-off-outline'}
+                                    size={22}
+                                    color="#999"
+                                />
+                            </TouchableOpacity>
+                        </View>
+
+                        {/* Confirm Password */}
+                        <View style={styles.passwordInputContainer}>
+                            <TextInput
+                                style={styles.passwordInput}
+                                placeholder="Confirm Password"
+                                value={confirmPassword}
+                                onChangeText={setConfirmPassword}
+                                secureTextEntry={!showConfirmPassword}
+                                placeholderTextColor="#999"
+                            />
+                            <TouchableOpacity
+                                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                            >
+                                <Ionicons
+                                    name={showConfirmPassword ? 'eye-outline' : 'eye-off-outline'}
+                                    size={22}
+                                    color="#999"
+                                />
+                            </TouchableOpacity>
                         </View>
                     </View>
-
-                    <View style={styles.inputGroup}>
-                        <Text style={styles.label}>Email</Text>
-                        <View style={styles.inputContainer}>
-                            <Ionicons name="mail-outline" size={20} color="#999" style={styles.inputIcon} />
-                            <TextInput
-                                style={styles.input}
-                                value={email}
-                                onChangeText={setEmail}
-                                placeholder="Enter your email"
-                                keyboardType="email-address"
-                            />
-                        </View>
-                    </View>
-
-                    <View style={styles.inputGroup}>
-                        <Text style={styles.label}>Phone Number</Text>
-                        <View style={styles.inputContainer}>
-                            <Ionicons name="call-outline" size={20} color="#999" style={styles.inputIcon} />
-                            <TextInput
-                                style={styles.input}
-                                value={phone}
-                                onChangeText={setPhone}
-                                placeholder="Enter your phone number"
-                                keyboardType="phone-pad"
-                            />
-                        </View>
-                    </View>
-                </View>
-
-                {/* Settings Options */}
-                <View style={styles.settingsSection}>
-                    <TouchableOpacity style={styles.settingItem}>
-                        <View style={styles.settingLeft}>
-                            <Ionicons name="lock-closed-outline" size={22} color="#235AFF" />
-                            <Text style={styles.settingText}>Change Password</Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={20} color="#999" />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={styles.settingItem}>
-                        <View style={styles.settingLeft}>
-                            <Ionicons name="notifications-outline" size={22} color="#235AFF" />
-                            <Text style={styles.settingText}>Notifications</Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={20} color="#999" />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={styles.settingItem}>
-                        <View style={styles.settingLeft}>
-                            <Ionicons name="help-circle-outline" size={22} color="#235AFF" />
-                            <Text style={styles.settingText}>Help & Support</Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={20} color="#999" />
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={styles.settingItem}>
-                        <View style={styles.settingLeft}>
-                            <Ionicons name="log-out-outline" size={22} color="#FF3B30" />
-                            <Text style={[styles.settingText, styles.logoutText]}>Logout</Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={20} color="#999" />
-                    </TouchableOpacity>
-                </View>
+                )}
             </ScrollView>
 
-            {/* Save Button */}
+            {/* Update Button */}
             <View style={styles.footer}>
                 <TouchableOpacity
-                    style={styles.saveButton}
-                    onPress={handleSave}
+                    style={styles.updateButton}
+                    onPress={handleUpdate}
                 >
-                    <Text style={styles.saveButtonText}>Save Changes</Text>
+                    <Text style={styles.updateButtonText}>Update</Text>
                 </TouchableOpacity>
             </View>
+
+            {/* Experience Picker Modal */}
+            <Modal
+                visible={showExperiencePicker}
+                transparent={true}
+                animationType="slide"
+                onRequestClose={() => setShowExperiencePicker(false)}
+            >
+                <TouchableOpacity
+                    style={styles.modalOverlay}
+                    activeOpacity={1}
+                    onPress={() => setShowExperiencePicker(false)}
+                >
+                    <View style={styles.modalContent}>
+                        <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>Select Experience</Text>
+                            <TouchableOpacity onPress={() => setShowExperiencePicker(false)}>
+                                <Ionicons name="close" size={24} color={colors.black} />
+                            </TouchableOpacity>
+                        </View>
+                        <ScrollView>
+                            {experienceOptions.map((option) => (
+                                <TouchableOpacity
+                                    key={option}
+                                    style={styles.modalOption}
+                                    onPress={() => selectExperience(option)}
+                                >
+                                    <Text style={styles.modalOptionText}>{option}</Text>
+                                    {experience === option && (
+                                        <Ionicons name="checkmark" size={24} color="#235AFF" />
+                                    )}
+                                </TouchableOpacity>
+                            ))}
+                        </ScrollView>
+                    </View>
+                </TouchableOpacity>
+            </Modal>
 
             {/* Bottom Navigation */}
             <BarberBottomNav activeRoute="/barber/profile" />
@@ -180,123 +411,230 @@ const styles = StyleSheet.create({
         backgroundColor: colors.white,
     },
     header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 15,
     },
-    backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        backgroundColor: colors.white,
-        borderWidth: 1,
-        borderColor: '#EFEFEF',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
     headerTitle: {
-        fontSize: 20,
+        fontSize: 22,
         fontWeight: 'bold',
         color: colors.black,
         fontFamily: 'Inter_700Bold',
     },
-    placeholder: {
-        width: 40,
+    tabContainer: {
+        flexDirection: 'row',
+        paddingHorizontal: 20,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0F0F0',
+    },
+    tab: {
+        flex: 1,
+        alignItems: 'center',
+        paddingVertical: 12,
+        position: 'relative',
+    },
+    tabText: {
+        fontSize: 16,
+        color: '#999',
+        fontFamily: 'Inter_400Regular',
+    },
+    tabTextActive: {
+        color: '#235AFF',
+        fontWeight: '600',
+        fontFamily: 'Inter_600SemiBold',
+    },
+    tabIndicator: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 2,
+        backgroundColor: '#235AFF',
     },
     scrollContent: {
         paddingBottom: 180,
     },
-    profileSection: {
-        alignItems: 'center',
-        paddingVertical: 30,
+    tabContent: {
+        paddingHorizontal: 20,
+        paddingTop: 30,
     },
-    profileImageContainer: {
-        position: 'relative',
+    profilePictureContainer: {
+        alignSelf: 'center',
+        marginBottom: 10,
+    },
+    profilePicturePlaceholder: {
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        borderWidth: 2,
+        borderColor: '#E0E0E0',
+        borderStyle: 'dashed',
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#FAFAFA',
     },
     profileImage: {
-        width: 120,
-        height: 120,
-        borderRadius: 60,
+        width: 100,
+        height: 100,
+        borderRadius: 50,
     },
-    profileImagePlaceholder: {
-        width: 120,
-        height: 120,
-        borderRadius: 60,
-        backgroundColor: '#F0F0F0',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    cameraIconContainer: {
-        position: 'absolute',
-        bottom: 0,
-        right: 0,
-        backgroundColor: '#235AFF',
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderWidth: 3,
-        borderColor: colors.white,
-    },
-    formSection: {
-        paddingHorizontal: 20,
-        marginBottom: 20,
-    },
-    inputGroup: {
-        marginBottom: 20,
-    },
-    label: {
+    uploadText: {
+        textAlign: 'center',
         fontSize: 14,
-        fontWeight: '600',
-        color: colors.black,
-        marginBottom: 8,
-        fontFamily: 'Inter_600SemiBold',
-    },
-    inputContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#F8F8F8',
-        borderRadius: 12,
-        paddingHorizontal: 15,
-        borderWidth: 1,
-        borderColor: '#E0E0E0',
-    },
-    inputIcon: {
-        marginRight: 10,
-    },
-    input: {
-        flex: 1,
-        paddingVertical: 15,
-        fontSize: 14,
-        color: colors.black,
+        color: '#666',
+        marginBottom: 30,
         fontFamily: 'Inter_400Regular',
     },
-    settingsSection: {
-        paddingHorizontal: 20,
+    input: {
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: '#E0E0E0',
+        borderRadius: 12,
+        paddingHorizontal: 15,
+        paddingVertical: 15,
+        fontSize: 15,
+        color: colors.black,
+        marginBottom: 15,
+        fontFamily: 'Inter_400Regular',
     },
-    settingItem: {
+    bioInput: {
+        height: 100,
+        paddingTop: 15,
+    },
+    pickerContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: '#E0E0E0',
+        borderRadius: 12,
+        paddingHorizontal: 15,
         paddingVertical: 15,
-        borderBottomWidth: 1,
-        borderBottomColor: '#F0F0F0',
+        marginBottom: 20,
     },
-    settingLeft: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-    },
-    settingText: {
-        fontSize: 16,
+    pickerText: {
+        fontSize: 15,
         color: colors.black,
         fontFamily: 'Inter_400Regular',
     },
-    logoutText: {
-        color: '#FF3B30',
+    sectionTitle: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: colors.black,
+        marginBottom: 15,
+        fontFamily: 'Inter_700Bold',
+    },
+    daysScroll: {
+        marginBottom: 25,
+    },
+    daysContainer: {
+        gap: 10,
+    },
+    dayButton: {
+        paddingHorizontal: 20,
+        paddingVertical: 10,
+        borderRadius: 8,
+        backgroundColor: '#F5F5F5',
+    },
+    dayButtonActive: {
+        backgroundColor: '#235AFF',
+    },
+    dayButtonText: {
+        fontSize: 14,
+        color: '#666',
+        fontFamily: 'Inter_400Regular',
+    },
+    dayButtonTextActive: {
+        color: colors.white,
+        fontWeight: '600',
+        fontFamily: 'Inter_600SemiBold',
+    },
+    timeContainer: {
+        flexDirection: 'row',
+        gap: 15,
+        marginBottom: 25,
+    },
+    timeInput: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: '#E0E0E0',
+        borderRadius: 12,
+        paddingHorizontal: 15,
+        paddingVertical: 15,
+        gap: 10,
+    },
+    timeTextInput: {
+        flex: 1,
+        fontSize: 15,
+        color: colors.black,
+        fontFamily: 'Inter_400Regular',
+    },
+    timeText: {
+        fontSize: 15,
+        color: colors.black,
+        fontFamily: 'Inter_400Regular',
+    },
+    galleryUploadArea: {
+        borderWidth: 2,
+        borderColor: '#E0E0E0',
+        borderStyle: 'dashed',
+        borderRadius: 12,
+        paddingVertical: 60,
+        alignItems: 'center',
+        marginBottom: 30,
+        backgroundColor: '#FAFAFA',
+    },
+    galleryUploadText: {
+        marginTop: 10,
+        fontSize: 14,
+        color: '#999',
+        fontFamily: 'Inter_400Regular',
+    },
+    galleryGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 15,
+    },
+    galleryImageContainer: {
+        position: 'relative',
+        width: '30%',
+        aspectRatio: 1,
+    },
+    galleryImage: {
+        width: '100%',
+        height: '100%',
+        borderRadius: 12,
+    },
+    deleteButton: {
+        position: 'absolute',
+        top: 5,
+        right: 5,
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        width: 24,
+        height: 24,
+        borderRadius: 12,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    passwordInputContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: '#E0E0E0',
+        borderRadius: 12,
+        paddingHorizontal: 15,
+        paddingVertical: 15,
+        marginBottom: 15,
+    },
+    passwordInput: {
+        flex: 1,
+        fontSize: 15,
+        color: colors.black,
+        fontFamily: 'Inter_400Regular',
     },
     footer: {
         position: 'absolute',
@@ -307,20 +645,59 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingVertical: 15,
     },
-    saveButton: {
+    updateButton: {
         backgroundColor: '#235AFF',
         borderRadius: 12,
         paddingVertical: 16,
         alignItems: 'center',
     },
-    saveButtonText: {
+    updateButtonText: {
         fontSize: 16,
         fontWeight: 'bold',
         color: colors.white,
         fontFamily: 'Inter_700Bold',
     },
+    modalOverlay: {
+        flex: 1,
+        justifyContent: 'flex-end',
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    },
+    modalContent: {
+        backgroundColor: colors.white,
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        paddingBottom: 20,
+        maxHeight: '60%',
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingVertical: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0F0F0',
+    },
+    modalTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.black,
+        fontFamily: 'Inter_700Bold',
+    },
+    modalOption: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingVertical: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F5F5F5',
+    },
+    modalOptionText: {
+        fontSize: 16,
+        color: colors.black,
+        fontFamily: 'Inter_400Regular',
+    },
 });
 
 export default BarberProfile;
-
-

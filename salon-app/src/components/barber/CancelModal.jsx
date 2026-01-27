@@ -1,60 +1,62 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
 
 const CancelModal = ({ visible, onCancel, onKeep, reason, setReason }) => {
-    if (!visible) return null;
-
     return (
-        <View style={styles.modalOverlay}>
-            <TouchableOpacity
-                style={styles.modalBackground}
-                activeOpacity={1}
-                onPress={onKeep}
-            />
-            <View style={styles.modalContent}>
-                <View style={styles.modalHandle} />
-                <Text style={styles.modalTitle}>Cancel Booking</Text>
-
-                <Text style={styles.inputLabel}>Type Your Reason</Text>
-                <View style={styles.textAreaContainer}>
-                    <TextInput
-                        style={styles.textArea}
-                        multiline
-                        numberOfLines={4}
-                        placeholder=""
-                        value={reason}
-                        onChangeText={setReason}
-                        textAlignVertical="top"
-                    />
-                </View>
-
+        <Modal
+            visible={visible}
+            transparent={true}
+            animationType="fade"
+            onRequestClose={onKeep}
+        >
+            <View style={styles.modalOverlay}>
                 <TouchableOpacity
-                    style={styles.modalCancelButton}
-                    onPress={onCancel}
-                >
-                    <Text style={styles.modalCancelButtonText}>Yes, Cancel Booking</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    style={styles.modalKeepButton}
+                    style={styles.modalBackground}
+                    activeOpacity={1}
                     onPress={onKeep}
-                >
-                    <Text style={styles.modalKeepButtonText}>Keep Appointment</Text>
-                </TouchableOpacity>
+                />
+                <View style={styles.modalContent}>
+                    <View style={styles.modalHandle} />
+                    <Text style={styles.modalTitle}>Cancel Booking</Text>
+
+                    <Text style={styles.inputLabel}>Type Your Reason</Text>
+                    <View style={styles.textAreaContainer}>
+                        <TextInput
+                            style={styles.textArea}
+                            multiline
+                            numberOfLines={4}
+                            placeholder=""
+                            value={reason}
+                            onChangeText={setReason}
+                            textAlignVertical="top"
+                        />
+                    </View>
+
+                    <TouchableOpacity
+                        style={styles.modalCancelButton}
+                        onPress={onCancel}
+                    >
+                        <Text style={styles.modalCancelButtonText}>Yes, Cancel Booking</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={styles.modalKeepButton}
+                        onPress={onKeep}
+                    >
+                        <Text style={styles.modalKeepButtonText}>Keep Appointment</Text>
+                    </TouchableOpacity>
+                </View>
             </View>
-        </View>
+        </Modal>
     );
 };
 
 const styles = StyleSheet.create({
     modalOverlay: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        justifyContent: 'flex-end',
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
         zIndex: 1000,
     },
     modalBackground: {
@@ -67,10 +69,15 @@ const styles = StyleSheet.create({
     },
     modalContent: {
         backgroundColor: colors.white,
-        borderTopLeftRadius: 20,
-        borderTopRightRadius: 20,
+        borderRadius: 20,
         padding: 20,
-        paddingBottom: 40,
+        paddingBottom: 30,
+        width: '85%',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.3,
+        shadowRadius: 20,
+        elevation: 10,
     },
     modalHandle: {
         width: 40,

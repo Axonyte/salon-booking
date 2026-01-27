@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Image,
     Modal,
@@ -9,6 +9,7 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
+    TouchableWithoutFeedback,
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,13 +17,31 @@ import { colors } from '../../src/constants/colors';
 
 const BookingDetail = () => {
     const router = useRouter();
-    const { status } = useLocalSearchParams();
+    const { status, openFeedback } = useLocalSearchParams();
     const [showFeedbackModal, setShowFeedbackModal] = useState(false);
     const [showThankYouModal, setShowThankYouModal] = useState(false);
     const [rating, setRating] = useState(0);
     const [feedback, setFeedback] = useState('');
+    const [isFeedbackSubmitted, setIsFeedbackSubmitted] = useState(false);
+
+    const ratingLabels = {
+        0: '',
+        1: 'Terrible',
+        2: 'Poor',
+        3: 'OK',
+        4: 'Good',
+        5: 'Excellent'
+    };
+
+    // Auto-open feedback modal if openFeedback param is true
+    useEffect(() => {
+        if (openFeedback === 'true' && status === 'Completed') {
+            setShowFeedbackModal(true);
+        }
+    }, [openFeedback, status]);
 
     const handleSubmitFeedback = () => {
+        setIsFeedbackSubmitted(true);
         setShowFeedbackModal(false);
         setShowThankYouModal(true);
     };
@@ -108,14 +127,28 @@ const BookingDetail = () => {
             </ScrollView>
 
             <View style={styles.footer}>
-                <TouchableOpacity
-                    style={styles.startButton}
-                    onPress={() => status === 'Completed' ? setShowFeedbackModal(true) : null}
-                >
-                    <Text style={styles.startButtonText}>
-                        {status === 'Completed' ? 'Leave Your Feedback' : 'Start'}
-                    </Text>
-                </TouchableOpacity>
+                <View style={styles.footerButtonRow}>
+                    {status === 'Completed' ? (
+                        !isFeedbackSubmitted && (
+                            <TouchableOpacity
+                                style={styles.feedbackButton}
+                                onPress={() => setShowFeedbackModal(true)}
+                            >
+                                <Text style={styles.feedbackButtonText}>Leave Feedback</Text>
+                            </TouchableOpacity>
+                        )
+                    ) : status !== 'Cancelled' ? (
+                        <TouchableOpacity
+                            style={styles.editButton}
+                            onPress={() => {
+                                // In a real app, we'd pre-fill context here
+                                router.push('/(user)/salon-details');
+                            }}
+                        >
+                            <Text style={styles.editButtonText}>Add more services</Text>
+                        </TouchableOpacity>
+                    ) : null}
+                </View>
             </View>
 
             {/* Feedback Modal */}
@@ -125,73 +158,83 @@ const BookingDetail = () => {
                 animationType="slide"
                 onRequestClose={() => setShowFeedbackModal(false)}
             >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.feedbackModal}>
-                        <View style={styles.modalHandle} />
-                        <TouchableOpacity
-                            style={styles.closeButton}
-                            onPress={() => setShowFeedbackModal(false)}
-                        >
-                            <Ionicons name="close" size={24} color="#8F8F8F" />
-                        </TouchableOpacity>
-
-                        <View style={styles.starsContainer}>
-                            {[1, 2, 3, 4, 5].map((star) => (
-                                <TouchableOpacity key={star} onPress={() => setRating(star)}>
-                                    <Ionicons
-                                        name={star <= rating ? "star" : "star-outline"}
-                                        size={50}
-                                        color="#FFD700"
-                                    />
+                <TouchableWithoutFeedback onPress={() => setShowFeedbackModal(false)}>
+                    <View style={styles.modalOverlay}>
+                        <TouchableWithoutFeedback>
+                            <View style={styles.feedbackModal}>
+                                <View style={styles.modalHandle} />
+                                <TouchableOpacity
+                                    style={styles.closeButton}
+                                    onPress={() => setShowFeedbackModal(false)}
+                                >
+                                    <Ionicons name="close" size={24} color="#8F8F8F" />
                                 </TouchableOpacity>
-                            ))}
-                        </View>
 
-                        <Text style={styles.ratingLabel}>Excellent</Text>
-                        <Text style={styles.ratingSubtext}>You rated Sergio Ramos's 4 star</Text>
+                                <View style={styles.starsContainer}>
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <TouchableOpacity key={star} onPress={() => setRating(star)}>
+                                            <Ionicons
+                                                name={star <= rating ? "star" : "star-outline"}
+                                                size={50}
+                                                color="#FFD700"
+                                            />
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
 
-                        <TextInput
-                            style={styles.feedbackInput}
-                            placeholder="Lorem ipsum dolor sit amet consectetur. Et ut egestas volutpat a a ut et pulvinar adipiscing. Diam in nunc sapien proin velit. Suscipit egestas id porta egestas fames lorem"
-                            multiline
-                            numberOfLines={6}
-                            value={feedback}
-                            onChangeText={setFeedback}
-                            textAlignVertical="top"
-                        />
+                                <Text style={styles.ratingLabel}>{ratingLabels[rating] || 'Rate Us'}</Text>
+                                <Text style={styles.ratingSubtext}>
+                                    {rating > 0 ? `You rated John Smith ${rating} stars` : 'Select stars to rate'}
+                                </Text>
 
-                        <TouchableOpacity
-                            style={styles.updateButton}
-                            onPress={handleSubmitFeedback}
-                        >
-                            <Text style={styles.updateButtonText}>Update</Text>
-                        </TouchableOpacity>
+                                <TextInput
+                                    style={styles.feedbackInput}
+                                    placeholder="Tell us what you loved or what we can improve..."
+                                    multiline
+                                    numberOfLines={6}
+                                    value={feedback}
+                                    onChangeText={setFeedback}
+                                    textAlignVertical="top"
+                                />
+
+                                <TouchableOpacity
+                                    style={styles.updateButton}
+                                    onPress={handleSubmitFeedback}
+                                >
+                                    <Text style={styles.updateButtonText}>Update</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </TouchableWithoutFeedback>
                     </View>
-                </View>
+                </TouchableWithoutFeedback>
             </Modal>
 
             {/* Thank You Modal */}
             <Modal
                 visible={showThankYouModal}
                 transparent={true}
-                animationType="slide"
+                animationType="fade"
                 onRequestClose={() => setShowThankYouModal(false)}
             >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.thankYouModal}>
-                        <View style={styles.checkmarkCircle}>
-                            <Ionicons name="checkmark" size={50} color={colors.white} />
-                        </View>
-                        <Text style={styles.thankYouTitle}>Thank you</Text>
-                        <Text style={styles.thankYouText}>Thank you for your valuable feedback</Text>
-                        <TouchableOpacity
-                            style={styles.backToHomeButton}
-                            onPress={handleBackToHome}
-                        >
-                            <Text style={styles.backToHomeButtonText}>Back to Home</Text>
-                        </TouchableOpacity>
+                <TouchableWithoutFeedback onPress={() => setShowThankYouModal(false)}>
+                    <View style={styles.modalOverlayCenter}>
+                        <TouchableWithoutFeedback>
+                            <View style={styles.thankYouModal}>
+                                <View style={styles.checkmarkCircle}>
+                                    <Ionicons name="checkmark" size={50} color={colors.white} />
+                                </View>
+                                <Text style={styles.thankYouTitle}>Thank you</Text>
+                                <Text style={styles.thankYouText}>Thank you for your valuable feedback</Text>
+                                <TouchableOpacity
+                                    style={styles.backToHomeButton}
+                                    onPress={handleBackToHome}
+                                >
+                                    <Text style={styles.backToHomeButtonText} numberOfLines={1}>Back to Home</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </TouchableWithoutFeedback>
                     </View>
-                </View>
+                </TouchableWithoutFeedback>
             </Modal>
         </SafeAreaView>
     );
@@ -385,18 +428,59 @@ const styles = StyleSheet.create({
         borderTopWidth: 1,
         borderTopColor: '#F0F0F0',
     },
-    startButton: {
+    footerButtonRow: {
+        flexDirection: 'row',
+        gap: 12,
+    },
+    editButton: {
+        flex: 1,
+        backgroundColor: colors.white,
+        paddingVertical: 18,
+        borderWidth: 1,
+        borderColor: '#235AFF',
+        borderRadius: 15,
+        alignItems: 'center',
+    },
+    editButtonText: {
+        color: '#235AFF',
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
+    feedbackButton: {
+        flex: 1,
         backgroundColor: '#235AFF',
         paddingVertical: 18,
         borderRadius: 15,
         alignItems: 'center',
-        shadowColor: "#235AFF",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 10,
     },
-    startButtonText: {
+    feedbackButtonText: {
+        color: colors.white,
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
+    outlinedButton: {
+        backgroundColor: colors.white,
+        paddingVertical: 18,
+        borderWidth: 1,
+        borderColor: '#235AFF',
+        borderRadius: 15,
+        alignItems: 'center',
+    },
+    outlinedButtonText: {
+        color: '#235AFF',
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
+    solidButton: {
+        backgroundColor: '#235AFF',
+        paddingVertical: 18,
+        borderRadius: 15,
+        alignItems: 'center',
+    },
+    solidButtonText: {
         color: colors.white,
         fontSize: 18,
         fontWeight: 'bold',
@@ -413,6 +497,12 @@ const styles = StyleSheet.create({
         borderTopRightRadius: 30,
         padding: 25,
         paddingBottom: 40,
+    },
+    modalOverlayCenter: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     modalHandle: {
         width: 50,
@@ -475,10 +565,9 @@ const styles = StyleSheet.create({
     thankYouModal: {
         backgroundColor: colors.white,
         borderRadius: 25,
-        padding: 40,
-        marginHorizontal: 30,
+        padding: 30,
+        width: '85%',
         alignItems: 'center',
-        alignSelf: 'center',
     },
     checkmarkCircle: {
         width: 100,
@@ -506,10 +595,10 @@ const styles = StyleSheet.create({
     backToHomeButton: {
         backgroundColor: '#235AFF',
         paddingVertical: 18,
-        paddingHorizontal: 50,
         borderRadius: 15,
         width: '100%',
         alignItems: 'center',
+        justifyContent: 'center',
     },
     backToHomeButtonText: {
         color: colors.white,

@@ -3,16 +3,19 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
+import { useAppBooking } from '../../context/BookingContext';
 
 const SalonCard = (props) => {
-    const { name, address, rating, reviews, distance, image } = props;
+    const { id, name, address, rating, reviews, distance, image, branchId } = props;
     const router = useRouter();
+    const { setSalon } = useAppBooking();
     const imageSource = typeof image === 'string' ? { uri: image } : image;
 
     const handlePress = () => {
+        setSalon(id, name, branchId || id);
         router.push({
             pathname: '/salon-details',
-            params: { ...props, image: typeof image === 'string' ? image : "" } // Pass string image or handle local image differently if needed, simple approach for now
+            params: { ...props, image: typeof image === 'string' ? image : "" }
         });
     };
 
@@ -40,7 +43,7 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
         backgroundColor: colors.white,
-        borderRadius: 15,
+        borderRadius: 10,
         marginBottom: 15,
         overflow: 'hidden',
         padding: 10,
@@ -49,8 +52,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     image: {
-        width: 80,
-        height: 80,
+        width: 90,
+        height: 90,
         borderRadius: 10,
         backgroundColor: colors.lightGray,
     },

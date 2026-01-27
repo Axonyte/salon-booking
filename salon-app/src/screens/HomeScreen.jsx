@@ -22,7 +22,7 @@ const HomeScreen = () => {
                 </ScrollView>
             </View>
             <BottomTabs />
-        </SafeAreaView>
+        </SafeAreaView >
     );
 };
 

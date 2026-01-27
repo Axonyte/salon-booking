@@ -60,7 +60,7 @@ const ManageServices = () => {
             <View style={styles.header}>
                 <TouchableOpacity
                     style={styles.backButton}
-                    onPress={() => router.canGoBack() && router.back()}
+                    onPress={() => router.back()}
                 >
                     <Ionicons name="chevron-back" size={24} color={colors.black} />
                 </TouchableOpacity>
@@ -88,7 +88,7 @@ const ManageServices = () => {
                                 service.selected && styles.checkboxSelected
                             ]}>
                                 {service.selected && (
-                                    <Ionicons name="checkmark" size={16} color="#235AFF" />
+                                    <View style={styles.checkboxCircle} />
                                 )}
                             </View>
                         </TouchableOpacity>
@@ -102,12 +102,13 @@ const ManageServices = () => {
                         <View style={styles.selectedServicesContainer}>
                             {selectedServices.map((service) => (
                                 <View key={service.id} style={styles.selectedServicePill}>
-                                    <Text style={styles.selectedServiceText}>{service.name}</Text>
+                                    <Text style={styles.selectedServicePillText}>{service.name}</Text>
                                     <TouchableOpacity
                                         onPress={() => removeSelectedService(service.id)}
-                                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                                     >
-                                        <Ionicons name="close" size={18} color={colors.white} />
+                                        <View style={styles.pillCloseIcon}>
+                                            <Ionicons name="close" size={12} color={colors.black} />
+                                        </View>
                                     </TouchableOpacity>
                                 </View>
                             ))}
@@ -129,12 +130,12 @@ const ManageServices = () => {
             {/* Success Modal */}
             {showSuccessModal && (
                 <View style={styles.successModalOverlay}>
-                    <BlurView intensity={50} style={styles.blurBackground}>
+                    <BlurView intensity={100} tint="dark" style={styles.blurBackground}>
                         <View style={styles.blurTouchable} />
                     </BlurView>
                     <View style={styles.successModalContent}>
                         <View style={styles.checkmarkCircle}>
-                            <Ionicons name="checkmark" size={40} color={colors.white} />
+                            <Ionicons name="checkmark" size={30} color={colors.white} />
                         </View>
                         <Text style={styles.successTitle}>Successfully Manage Your Service</Text>
                         <Text style={styles.successMessage}>
@@ -163,14 +164,9 @@ const styles = StyleSheet.create({
         paddingVertical: 15,
     },
     backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        backgroundColor: colors.white,
-        borderWidth: 1,
-        borderColor: '#EFEFEF',
-        justifyContent: 'center',
+        flexDirection: 'row',
         alignItems: 'center',
+        gap: 5,
     },
     backText: {
         fontSize: 16,
@@ -208,23 +204,28 @@ const styles = StyleSheet.create({
         fontFamily: 'Inter_400Regular',
     },
     checkbox: {
-        width: 24,
-        height: 24,
-        borderRadius: 12,
-        borderWidth: 2,
-        borderColor: '#E0E0E0',
+        width: 22,
+        height: 22,
+        borderRadius: 11,
+        borderWidth: 1,
+        borderColor: '#D1D1D1',
         justifyContent: 'center',
         alignItems: 'center',
     },
     checkboxSelected: {
         borderColor: '#235AFF',
-        backgroundColor: colors.white,
+    },
+    checkboxCircle: {
+        width: 14,
+        height: 14,
+        borderRadius: 7,
+        backgroundColor: '#235AFF',
     },
     selectedSection: {
-        marginTop: 10,
+        marginTop: 20,
     },
     selectedTitle: {
-        fontSize: 18,
+        fontSize: 16,
         fontWeight: 'bold',
         color: colors.black,
         marginBottom: 15,
@@ -233,21 +234,29 @@ const styles = StyleSheet.create({
     selectedServicesContainer: {
         flexDirection: 'row',
         flexWrap: 'wrap',
-        gap: 10,
+        gap: 12,
     },
     selectedServicePill: {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: '#235AFF',
-        borderRadius: 20,
-        paddingVertical: 8,
-        paddingHorizontal: 15,
+        borderRadius: 10,
+        paddingVertical: 10,
+        paddingHorizontal: 12,
         gap: 8,
     },
-    selectedServiceText: {
+    selectedServicePillText: {
         fontSize: 14,
         color: colors.white,
         fontFamily: 'Inter_600SemiBold',
+    },
+    pillCloseIcon: {
+        width: 16,
+        height: 16,
+        borderRadius: 8,
+        backgroundColor: 'rgba(255,255,255,0.8)',
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     footer: {
         position: 'absolute',
@@ -256,18 +265,19 @@ const styles = StyleSheet.create({
         right: 0,
         backgroundColor: colors.white,
         paddingHorizontal: 20,
-        paddingVertical: 15,
+        paddingVertical: 20,
+        paddingBottom: 40,
         borderTopWidth: 1,
         borderTopColor: '#F0F0F0',
     },
     continueButton: {
         backgroundColor: '#235AFF',
-        borderRadius: 12,
-        paddingVertical: 16,
+        borderRadius: 10,
+        paddingVertical: 18,
         alignItems: 'center',
     },
     continueButtonText: {
-        fontSize: 16,
+        fontSize: 18,
         fontWeight: 'bold',
         color: colors.white,
         fontFamily: 'Inter_700Bold',
@@ -291,57 +301,60 @@ const styles = StyleSheet.create({
     },
     blurTouchable: {
         flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        backgroundColor: 'rgba(0, 0, 0, 0.4)',
     },
     successModalContent: {
         backgroundColor: colors.white,
         borderRadius: 20,
-        padding: 30,
-        marginHorizontal: 40,
+        paddingHorizontal: 30,
+        paddingVertical: 40,
+        marginHorizontal: 30,
+        width: '85%',
         alignItems: 'center',
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.3,
+        shadowOpacity: 0.1,
         shadowRadius: 20,
         elevation: 10,
     },
     checkmarkCircle: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
+        width: 60,
+        height: 60,
+        borderRadius: 30,
         backgroundColor: '#235AFF',
         justifyContent: 'center',
         alignItems: 'center',
-        marginBottom: 20,
+        marginBottom: 25,
     },
     successTitle: {
         fontSize: 20,
         fontWeight: 'bold',
         color: colors.black,
-        marginBottom: 10,
+        marginBottom: 12,
         textAlign: 'center',
         fontFamily: 'Inter_700Bold',
     },
     successMessage: {
         fontSize: 14,
-        color: '#999',
+        color: '#8F8F8F',
         textAlign: 'center',
-        marginBottom: 25,
+        marginBottom: 30,
         fontFamily: 'Inter_400Regular',
-        lineHeight: 20,
+        lineHeight: 22,
     },
     backToHomeButton: {
-        backgroundColor: '#235AFF',
+        backgroundColor: colors.white,
         borderRadius: 12,
-        paddingVertical: 14,
-        paddingHorizontal: 40,
+        paddingVertical: 18,
         width: '100%',
         alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#235AFF',
     },
     backToHomeButtonText: {
-        fontSize: 16,
+        fontSize: 18,
         fontWeight: 'bold',
-        color: colors.white,
+        color: '#235AFF',
         fontFamily: 'Inter_700Bold',
     },
 });

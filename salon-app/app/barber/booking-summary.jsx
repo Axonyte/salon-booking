@@ -38,7 +38,7 @@ const BookingSummary = () => {
             <View style={styles.header}>
                 <TouchableOpacity
                     style={styles.backButton}
-                    onPress={() => router.canGoBack() && router.back()}
+                    onPress={() => router.back()}
                 >
                     <Ionicons name="chevron-back" size={24} color={colors.black} />
                 </TouchableOpacity>
@@ -118,14 +118,6 @@ const styles = StyleSheet.create({
         backgroundColor: colors.white,
     },
     backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        backgroundColor: colors.white,
-        borderWidth: 1,
-        borderColor: '#EFEFEF',
-        justifyContent: 'center',
-        alignItems: 'center',
     },
     headerTitle: {
         fontSize: 18,

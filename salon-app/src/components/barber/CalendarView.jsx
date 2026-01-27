@@ -76,7 +76,7 @@ const CalendarView = ({ visible, onClose }) => {
     return (
         <Modal
             visible={visible}
-            animationType="slide"
+            animationType="fade"
             transparent={true}
             onRequestClose={onClose}
         >
@@ -122,15 +122,24 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
     },
     backdrop: {
-        flex: 1,
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
     },
     modalContent: {
         backgroundColor: colors.white,
-        borderTopLeftRadius: 20,
-        borderTopRightRadius: 20,
-        paddingHorizontal: 20,
-        paddingBottom: 40,
+        borderRadius: 20,
+        paddingHorizontal: 10,
+        paddingBottom: 20,
+        width: '100%',
         maxHeight: '80%',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.3,
+        shadowRadius: 20,
+        elevation: 10,
     },
     handle: {
         width: 40,
@@ -185,19 +194,21 @@ const styles = StyleSheet.create({
         fontFamily: 'Inter_400Regular',
     },
     selectedDay: {
-        // Selected state styling handled by text color and dot
+        // Selected state styling handled by dot only
     },
     selectedDayText: {
-        color: '#235AFF',
+        color: colors.black,
         fontWeight: 'bold',
         fontFamily: 'Inter_700Bold',
     },
     blueDot: {
-        width: 4,
-        height: 4,
-        borderRadius: 2,
+        width: 6,
+        height: 6,
+        borderRadius: 3,
         backgroundColor: '#235AFF',
-        marginTop: 2,
+        position: 'absolute',
+        top: 2,
+        right: -2,
     },
 });
 

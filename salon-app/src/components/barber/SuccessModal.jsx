@@ -1,31 +1,36 @@
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
 
 const SuccessModal = ({ visible, title, message, onBack }) => {
-    if (!visible) return null;
-
     return (
-        <View style={styles.successModalOverlay}>
-            <BlurView intensity={50} style={styles.blurBackground}>
-                <View style={styles.blurTouchable} />
-            </BlurView>
-            <View style={styles.successModalContent}>
-                <View style={styles.checkmarkCircle}>
-                    <Ionicons name="checkmark" size={40} color={colors.white} />
+        <Modal
+            visible={visible}
+            transparent={true}
+            animationType="fade"
+            onRequestClose={onBack}
+        >
+            <View style={styles.successModalOverlay}>
+                <BlurView intensity={50} style={styles.blurBackground}>
+                    <View style={styles.blurTouchable} />
+                </BlurView>
+                <View style={styles.successModalContent}>
+                    <View style={styles.checkmarkCircle}>
+                        <Ionicons name="checkmark" size={40} color={colors.white} />
+                    </View>
+                    <Text style={styles.successTitle}>{title}</Text>
+                    <Text style={styles.successMessage}>{message}</Text>
+                    <TouchableOpacity
+                        style={styles.backToHomeButton}
+                        onPress={onBack}
+                    >
+                        <Text style={styles.backToHomeButtonText}>Back to Home</Text>
+                    </TouchableOpacity>
                 </View>
-                <Text style={styles.successTitle}>{title}</Text>
-                <Text style={styles.successMessage}>{message}</Text>
-                <TouchableOpacity
-                    style={styles.backToHomeButton}
-                    onPress={onBack}
-                >
-                    <Text style={styles.backToHomeButtonText}>Back to Home</Text>
-                </TouchableOpacity>
             </View>
-        </View>
+        </Modal>
     );
 };
 

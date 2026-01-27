@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
 
-const BookingCard = ({ booking, onCancel, showCancelButton = true }) => (
+const BookingCard = ({ booking, onPress, showButton = true }) => (
     <View style={styles.bookingCard}>
         <View style={styles.bookingHeader}>
             <View style={styles.customerInfo}>
@@ -28,11 +28,11 @@ const BookingCard = ({ booking, onCancel, showCancelButton = true }) => (
             ))}
         </View>
 
-        {showCancelButton && (
+        {showButton && (
             <>
                 <View style={styles.dottedSeparator} />
-                <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
-                    <Text style={styles.cancelButtonText}>Cancel Booking</Text>
+                <TouchableOpacity style={styles.viewDetailsButton} onPress={onPress}>
+                    <Text style={styles.viewDetailsButtonText}>View Details</Text>
                 </TouchableOpacity>
             </>
         )}
@@ -76,12 +76,14 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: '#999',
         fontFamily: 'Inter_400Regular',
+        textAlign: 'right',
     },
     detailValue: {
         fontSize: 14,
         color: colors.black,
         fontFamily: 'Inter_600SemiBold',
         marginBottom: 4,
+        textAlign: 'right',
     },
     servicesContainer: {
         flexDirection: 'row',
@@ -109,13 +111,13 @@ const styles = StyleSheet.create({
         marginVertical: 15,
         marginHorizontal: -15,
     },
-    cancelButton: {
+    viewDetailsButton: {
         backgroundColor: '#235AFF',
         borderRadius: 10,
         paddingVertical: 12,
         alignItems: 'center',
     },
-    cancelButtonText: {
+    viewDetailsButtonText: {
         fontSize: 14,
         fontWeight: 'bold',
         color: colors.white,

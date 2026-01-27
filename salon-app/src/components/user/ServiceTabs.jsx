@@ -21,18 +21,19 @@ const ServiceTabs = () => {
                 {categories.map((item) => {
                     const isSelected = selected === item.id;
                     return (
-                        <TouchableOpacity
-                            key={item.id}
-                            style={[styles.tab, isSelected && styles.activeTab]}
-                            onPress={() => setSelected(item.id)}
-                        >
-                            {item.type === 'Ionicons' ? (
-                                <Ionicons name={item.icon} size={20} color={isSelected ? colors.white : colors.secondary} />
-                            ) : (
-                                <MaterialCommunityIcons name={item.icon} size={20} color={isSelected ? colors.white : colors.secondary} />
-                            )}
-                            <Text style={[styles.tabText, isSelected && styles.activeTabText]}>{item.name}</Text>
-                        </TouchableOpacity>
+                        <View key={item.id} style={[styles.tabShadow, isSelected && styles.activeTabShadow]}>
+                            <TouchableOpacity
+                                style={[styles.tab, isSelected && styles.activeTab]}
+                                onPress={() => setSelected(item.id)}
+                            >
+                                {item.type === 'Ionicons' ? (
+                                    <Ionicons name={item.icon} size={20} color={isSelected ? colors.white : "#939393"} />
+                                ) : (
+                                    <MaterialCommunityIcons name={item.icon} size={20} color={isSelected ? colors.white : "#939393"} />
+                                )}
+                                <Text style={[styles.tabText, isSelected && styles.activeTabText]}>{item.name}</Text>
+                            </TouchableOpacity>
+                        </View>
                     );
                 })}
             </ScrollView>
@@ -43,37 +44,51 @@ const ServiceTabs = () => {
 const styles = StyleSheet.create({
     container: {
         paddingLeft: 20,
-        marginTop: 20,
+        marginTop: 32,
+        marginBottom: 30
     },
     title: {
         fontSize: 20,
         fontWeight: 'bold',
         color: colors.black,
-        marginBottom: 15,
+        marginBottom: 0,
+        fontFamily: 'Inter_700Bold',
     },
     scrollContent: {
         paddingRight: 20,
+        paddingVertical: 25,
+    },
+    tabShadow: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 8,
+        marginRight: 15,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.06,
+        shadowRadius: 15,
+        elevation: 3,
+    },
+    activeTabShadow: {
+        backgroundColor: '#235AFF',
+        elevation: 0,
+        shadowOpacity: 0,
     },
     tab: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.white,
         paddingVertical: 12,
-        paddingHorizontal: 10,
-        borderRadius: 8,
-        marginRight: 12,
-        borderWidth: 1,
-        borderColor: colors.lightGray,
+        paddingHorizontal: 20,
+        borderRadius: 30,
     },
     activeTab: {
-        backgroundColor: '#235AFF', 
-        borderColor: '#235AFF',
+        backgroundColor: '#235AFF',
     },
     tabText: {
         marginLeft: 8,
         fontSize: 14,
-        color: colors.secondary,
+        color: '#939393',
         fontWeight: '500',
+        fontFamily: 'Inter_500Medium',
     },
     activeTabText: {
         color: colors.white,

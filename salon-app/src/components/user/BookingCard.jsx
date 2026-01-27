@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
 
-const BookingCard = ({ item, onCancel, onViewReceipt }) => (
+const BookingCard = ({ item, onCancel, onViewDetails }) => (
     <View style={styles.card}>
         <View style={styles.cardHeader}>
             <Text style={styles.cardDate}>{item.date}</Text>
@@ -21,26 +21,26 @@ const BookingCard = ({ item, onCancel, onViewReceipt }) => (
         {item.status === 'Upcoming' && (
             <View style={styles.cardActions}>
                 <TouchableOpacity
-                    style={styles.cancelButton}
+                    style={styles.outlinedButton}
                     onPress={() => onCancel(item.id)}
                 >
-                    <Text style={styles.cancelButtonText}>Cancel Booking</Text>
+                    <Text style={styles.outlinedButtonText}>Cancel Booking</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                    style={styles.viewReceiptButton}
-                    onPress={onViewReceipt}
+                    style={styles.outlinedButton}
+                    onPress={onViewDetails}
                 >
-                    <Text style={styles.viewReceiptButtonText}>View Receipt</Text>
+                    <Text style={styles.outlinedButtonText}>View Details</Text>
                 </TouchableOpacity>
             </View>
         )}
         {item.status === 'Completed' && (
             <View style={styles.cardActions}>
                 <TouchableOpacity
-                    style={[styles.viewReceiptButton, { flex: 1 }]}
-                    onPress={onViewReceipt}
+                    style={[styles.outlinedButton, { flex: 1 }]}
+                    onPress={onViewDetails}
                 >
-                    <Text style={styles.viewReceiptButtonText}>View Receipt</Text>
+                    <Text style={styles.outlinedButtonText}>View Details</Text>
                 </TouchableOpacity>
             </View>
         )}
@@ -51,13 +51,13 @@ const styles = StyleSheet.create({
     card: {
         backgroundColor: colors.white,
         borderRadius: 20,
-        padding: 15,
+        padding: 12,
         marginBottom: 20,
         shadowColor: "#000",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 10,
-        elevation: 3,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.08,
+        shadowRadius: 6,
+        elevation: 6,
     },
     cardDate: {
         fontSize: 14,
@@ -78,7 +78,6 @@ const styles = StyleSheet.create({
     },
     cardContent: {
         flexDirection: 'row',
-        marginBottom: 20,
     },
     salonImage: {
         width: 80,
@@ -109,32 +108,20 @@ const styles = StyleSheet.create({
         fontFamily: 'Inter_400Regular',
     },
     cardActions: {
+        marginTop: 15,
         flexDirection: 'row',
         gap: 12,
     },
-    cancelButton: {
+    outlinedButton: {
         flex: 1,
         borderWidth: 1,
-        borderColor: '#2C5FFF',
+        borderColor: '#235AFF',
         borderRadius: 12,
         paddingVertical: 12,
         alignItems: 'center',
     },
-    cancelButtonText: {
-        color: '#2C5FFF',
-        fontSize: 14,
-        fontWeight: '600',
-        fontFamily: 'Inter_600SemiBold',
-    },
-    viewReceiptButton: {
-        flex: 1,
-        backgroundColor: '#2C5FFF',
-        borderRadius: 12,
-        paddingVertical: 12,
-        alignItems: 'center',
-    },
-    viewReceiptButtonText: {
-        color: colors.white,
+    outlinedButtonText: {
+        color: '#235AFF',
         fontSize: 14,
         fontWeight: '600',
         fontFamily: 'Inter_600SemiBold',

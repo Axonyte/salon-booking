@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../constants/colors';
 
 const BarberBottomNav = ({ activeRoute }) => {
     const router = useRouter();
+    const insets = useSafeAreaInsets();
 
     const tabs = [
         { name: 'Home', route: '/barber/dashboard', icon: 'home-outline', iconActive: 'home', label: 'Home' },
@@ -21,7 +22,7 @@ const BarberBottomNav = ({ activeRoute }) => {
     };
 
     return (
-        <View style={styles.bottomNav}>
+        <View style={[styles.bottomNav, { paddingBottom: Math.max(insets.bottom, 15) }]}>
             {tabs.map((tab) => {
                 const isActive = activeRoute === tab.route;
                 return (
@@ -55,7 +56,6 @@ const styles = StyleSheet.create({
         backgroundColor: colors.white,
         borderTopWidth: 1,
         borderTopColor: '#F0F0F0',
-        paddingBottom: 20,
         paddingTop: 10,
         paddingHorizontal: 20,
         elevation: 8,

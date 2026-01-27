@@ -50,15 +50,18 @@ const CompleteProfileStep3 = () => {
         <SafeAreaView style={styles.container}>
             {/* Header */}
             <View style={styles.header}>
+                <View style={styles.topRow}>
+                    <View style={styles.stepIndicatorContainer}>
+                        <View style={[styles.stepBar, styles.stepBarActive]} />
+                        <View style={[styles.stepBar, styles.stepBarActive]} />
+                        <View style={[styles.stepBar, styles.stepBarActive]} />
+                    </View>
+                    <Text style={styles.stepText}>Step 3 Of 3</Text>
+                </View>
+
                 <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
                     <Ionicons name="chevron-back" size={24} color={colors.black} />
                 </TouchableOpacity>
-                <View style={styles.stepIndicatorContainer}>
-                    <View style={[styles.stepBar, styles.stepBarActive]} />
-                    <View style={[styles.stepBar, styles.stepBarActive]} />
-                    <View style={[styles.stepBar, styles.stepBarActive]} />
-                </View>
-                <Text style={styles.stepText}>Step 3 Of 3</Text>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
@@ -110,37 +113,42 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingTop: 10,
         paddingBottom: 15,
+        gap: 20,
+    },
+    topRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
     },
     backButton: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        backgroundColor: colors.white,
-        borderWidth: 1,
-        borderColor: '#EFEFEF',
-        justifyContent: 'center',
+        flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 15,
+        marginLeft: -5, // Align with left edge better
+    },
+    backButtonText: {
+        fontSize: 18,
+        color: colors.black,
+        fontFamily: 'Inter_500Medium',
+        marginLeft: 5,
     },
     stepIndicatorContainer: {
         flexDirection: 'row',
         gap: 8,
-        marginBottom: 8,
+        width: '40%',
     },
     stepBar: {
         flex: 1,
-        height: 4,
-        backgroundColor: '#E0E0E0',
-        borderRadius: 2,
+        height: 6,
+        backgroundColor: '#D1DFFF', // Lighter blue for inactive
+        borderRadius: 3,
     },
     stepBarActive: {
         backgroundColor: '#235AFF',
     },
     stepText: {
-        fontSize: 12,
-        color: '#999',
-        textAlign: 'right',
-        fontFamily: 'Inter_400Regular',
+        fontSize: 14,
+        color: colors.black,
+        fontFamily: 'Inter_500Medium',
     },
     scrollContent: {
         paddingHorizontal: 20,

@@ -31,57 +31,59 @@ const Banner = () => {
 
 const styles = StyleSheet.create({
     container: {
-        marginHorizontal: 20,
+        marginHorizontal: 15, // Adjusted to match general padding
         borderRadius: 15,
         overflow: 'hidden',
+        backgroundColor: colors.gray, // Fallback background
     },
     banner: {
         width: '100%',
-        justifyContent: 'center',
-        paddingHorizontal: 15,
-        paddingVertical: 10,
     },
     overlay: {
         ...StyleSheet.absoluteFillObject,
-        // backgroundColor: 'rgba(0,0,0,0.3)',
+        // backgroundColor: 'rgba(0,0,0,0.1)', // Optional subtle overlay
     },
     content: {
-        padding: 20,
-        flex: 1,
-        justifyContent: 'space-between',
+        paddingTop: 15,
+        paddingBottom: 20,
+        paddingHorizontal: 15,
+        alignItems: 'flex-start', // Centers text to the left
     },
     textContainer: {
-        marginTop: 10,
+        // No extra margins needed here as paddings are handled in content
     },
     morningSpecial: {
         color: colors.white,
         fontSize: 16,
         fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
     },
     discount: {
         color: colors.white,
         fontSize: 28,
         fontWeight: 'bold',
-        marginTop: 5,
+        marginTop: 2,
+        fontFamily: 'Inter_700Bold',
     },
     subText: {
-        color: colors.gray,
+        color: '#ffffff', // Slightly transparent white for better legibility
         fontSize: 12,
-        marginTop: 5,
+        marginTop: 2,
         fontWeight: '400',
+        fontFamily: 'Inter_400Regular',
     },
     button: {
         backgroundColor: colors.white,
         paddingVertical: 8,
-        paddingHorizontal: 10,
+        paddingHorizontal: 14,
         borderRadius: 8,
-        alignSelf: 'flex-start',
-        marginTop: 12,
+        marginTop: 15,
     },
     buttonText: {
-        color: colors.black,
-        fontWeight: '500',
+        color: '#0B0C15',
+        fontWeight: '600',
         fontSize: 12,
+        fontFamily: 'Inter_600SemiBold',
     },
 });
 

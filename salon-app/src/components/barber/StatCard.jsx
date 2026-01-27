@@ -27,7 +27,8 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: '#235AFF',
         padding: 15,
-        marginBottom: 15,
+        minHeight: 120, // Ensure equal height
+        justifyContent: 'space-between',
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,

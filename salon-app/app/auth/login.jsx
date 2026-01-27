@@ -1,98 +1,91 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 
 const Login = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
-    const role = params.role || 'customer'; // Get role from params, default to customer
+    const role = params.role || 'customer';
 
     const [secureTextEntry, setSecureTextEntry] = useState(true);
     const [rememberMe, setRememberMe] = useState(false);
 
     return (
         <SafeAreaView style={styles.container}>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
-                <View style={styles.headerRow}>
-                    <TouchableOpacity onPress={() => router.canGoBack() && router.back()} style={styles.backButton}>
-                        <Ionicons name="chevron-back" size={24} color={colors.black} />
-                    </TouchableOpacity>
+            <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                style={{ flex: 1 }}
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+            >
+                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
                     <View style={styles.logoContainer}>
                         <Text style={styles.logoText}>Logo Here</Text>
                     </View>
-                    <View style={{ width: 24 }} />
-                </View>
 
-                <View style={styles.formContainer}>
-                    <Text style={styles.title}>Login</Text>
+                    <View style={styles.formContainer}>
+                        <Text style={styles.title}>Login</Text>
 
-                    <View style={styles.inputContainer}>
-                        <TextInput placeholder="Email Address" style={styles.input} keyboardType="email-address" />
-                    </View>
-
-                    <View style={styles.inputContainer}>
-                        <TextInput
-                            placeholder="Enter Your Password"
-                            secureTextEntry={secureTextEntry}
-                            style={styles.input}
-                        />
-                        <TouchableOpacity onPress={() => setSecureTextEntry(!secureTextEntry)} style={styles.eyeIcon}>
-                            <Ionicons name={secureTextEntry ? "eye-off-outline" : "eye-outline"} size={20} color={colors.black} />
-                        </TouchableOpacity>
-                    </View>
-
-                    <View style={styles.optionsRow}>
-                        <View style={styles.rememberContainer}>
-                            <TouchableOpacity onPress={() => setRememberMe(!rememberMe)} style={[styles.checkbox, rememberMe && styles.checkedCheckbox]}>
-                                {rememberMe && <Ionicons name="checkmark" size={16} color={colors.white} />}
-                            </TouchableOpacity>
-                            <Text style={styles.checkboxText}>Remember Me</Text>
+                        <View style={styles.inputContainer}>
+                            <TextInput
+                                placeholder="Email Address"
+                                style={styles.input}
+                                keyboardType="email-address"
+                                placeholderTextColor="#00000080"
+                            />
                         </View>
-                        <TouchableOpacity onPress={() => router.push('/auth/forgot-password')}>
-                            <Text style={styles.forgotText}>Forgot Password?</Text>
+
+                        <View style={styles.inputContainer}>
+                            <TextInput
+                                placeholder="Enter Your Password"
+                                secureTextEntry={secureTextEntry}
+                                style={styles.input}
+                                placeholderTextColor="#00000080"
+                            />
+                            <TouchableOpacity
+                                onPress={() => setSecureTextEntry(!secureTextEntry)}
+                                style={styles.eyeIcon}
+                                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            >
+                                <Ionicons name={secureTextEntry ? "eye-off-outline" : "eye-outline"} size={22} color={colors.black} />
+                            </TouchableOpacity>
+                        </View>
+
+                        <View style={styles.optionsRow}>
+                            <View style={styles.rememberContainer}>
+                                <TouchableOpacity onPress={() => setRememberMe(!rememberMe)} style={[styles.checkbox, rememberMe && styles.checkedCheckbox]}>
+                                    {rememberMe && <Ionicons name="checkmark" size={16} color={colors.white} />}
+                                </TouchableOpacity>
+                                <Text style={styles.checkboxText}>Remember Me</Text>
+                            </View>
+                            <TouchableOpacity onPress={() => router.push({ pathname: '/auth/forgot-password', params: { role } })}>
+                                <Text style={styles.forgotText}>Forgot Password?</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+
+                    <View style={styles.bottomContainer}>
+                        <TouchableOpacity style={styles.loginButton} onPress={() => {
+                            if (role === 'barber') {
+                                router.replace('/barber/complete-profile-step1');
+                            } else {
+                                router.replace('/home');
+                            }
+                        }}>
+                            <Text style={styles.buttonText}>Login</Text>
                         </TouchableOpacity>
+
+                        <View style={styles.footer}>
+                            <Text style={styles.footerText}>Not a Customer yet? </Text>
+                            <TouchableOpacity onPress={() => router.push({ pathname: '/auth/language-selection', params: { role: 'customer', action: 'register' } })}>
+                                <Text style={styles.signUpText}>Sign Up</Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
-
-                    <View style={styles.dividerContainer}>
-                        <Text style={styles.orText}>Or</Text>
-                    </View>
-
-                    <TouchableOpacity style={styles.socialButtonBlack}>
-                        <Ionicons name="logo-apple" size={20} color={colors.white} style={styles.socialIcon} />
-                        <Text style={styles.socialButtonTextWhite}>Continue with Apple</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={styles.socialButtonGray}>
-                        <Ionicons name="logo-google" size={20} color="#EA4335" style={styles.socialIcon} />
-                        <Text style={styles.socialButtonTextBlack}>Continue with Google</Text>
-                    </TouchableOpacity>
-                </View>
-
-                <View style={styles.bottomContainer}>
-                    <TouchableOpacity style={styles.loginButton} onPress={() => {
-                        // Redirect based on role
-                        // In a real app, you'd check if barber has completed profile from backend
-                        // For now, redirect barbers to profile completion
-                        if (role === 'barber') {
-                            router.replace('/barber/complete-profile-step1');
-                        } else {
-                            router.replace('/home');
-                        }
-                    }}>
-                        <Text style={styles.buttonText}>Login</Text>
-                    </TouchableOpacity>
-
-                    <View style={styles.footer}>
-                        <Text style={styles.footerText}>Not a Customer yet? </Text>
-                        <TouchableOpacity onPress={() => router.push('/auth/sign-up')}>
-                            <Text style={styles.signUpText}>Sign Up</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </ScrollView>
+                </ScrollView>
+            </KeyboardAvoidingView>
         </SafeAreaView>
     );
 };
@@ -101,19 +94,23 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: colors.white,
-        padding: 20,
+        paddingHorizontal: 20,
+    },
+    backButton: {
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: '#EFEFEF',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 10,
     },
     logoContainer: {
         alignItems: 'center',
-    },
-    headerRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginVertical: 40,
-    },
-    backButton: {
-        padding: 5,
+        marginTop: 40,
+        marginBottom: 70,
     },
     logoText: {
         fontSize: 24,
@@ -129,17 +126,18 @@ const styles = StyleSheet.create({
     inputContainer: {
         marginBottom: 15,
         borderWidth: 1,
-        borderColor: '#E0E0E0',
-        borderRadius: 10,
+        borderColor: '#0000004D',
+        borderRadius: 15,
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 15,
     },
     input: {
         flex: 1,
-        paddingVertical: 12,
+        paddingVertical: 17,
         fontSize: 14,
         color: colors.black,
+        fontFamily: 'SF-Pro-Display-Medium',
     },
     eyeIcon: {
         marginLeft: 10,
@@ -218,7 +216,7 @@ const styles = StyleSheet.create({
     },
     loginButton: {
         backgroundColor: '#235AFF',
-        paddingVertical: 15,
+        paddingVertical: 10,
         borderRadius: 10,
         alignItems: 'center',
         marginBottom: 20,
@@ -242,7 +240,6 @@ const styles = StyleSheet.create({
     },
     formContainer: {
         flex: 1,
-        justifyContent: 'center',
     },
     bottomContainer: {
         marginBottom: 20,

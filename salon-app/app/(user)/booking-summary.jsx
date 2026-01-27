@@ -11,10 +11,16 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import { useAppBooking } from '../../src/context/BookingContext';
 
 const BookingSummary = () => {
     const router = useRouter();
+    const { bookingData } = useAppBooking();
     const [paymentMethod, setPaymentMethod] = useState('online');
+
+    const subtotal = bookingData.selectedServices.reduce((acc, s) => acc + (s.price || 0), 0);
+    const discount = 3.00;
+    const total = Math.max(0, subtotal - discount);
 
     return (
         <SafeAreaView style={styles.container}>
@@ -34,7 +40,7 @@ const BookingSummary = () => {
                     />
                     <View style={styles.salonInfo}>
                         <View style={styles.salonHeaderRow}>
-                            <Text style={styles.salonName}>Hair Avenue</Text>
+                            <Text style={styles.salonName}>{bookingData.salonName || 'Salon Name'}</Text>
                             <Text style={styles.distanceText}>2 km</Text>
                         </View>
                         <View style={styles.locationRow}>
@@ -53,11 +59,13 @@ const BookingSummary = () => {
                 <View style={styles.detailsContainer}>
                     <View style={styles.detailItem}>
                         <Text style={styles.detailLabel}>Date</Text>
-                        <Text style={styles.detailValue}>Wed, Sep 10 at 9:30 AM</Text>
+                        <Text style={styles.detailValue}>
+                            {bookingData.selectedDate || 'Sep 10'} at {Array.isArray(bookingData.selectedTime) ? bookingData.selectedTime.join(', ') : (bookingData.selectedTime || '9:30 AM')}
+                        </Text>
                     </View>
                     <View style={styles.detailItem}>
                         <Text style={styles.detailLabel}>Stylist</Text>
-                        <Text style={styles.detailValue}>Any stylist - 40 Mins</Text>
+                        <Text style={styles.detailValue}>{bookingData.barberName || 'Any stylist'} - {bookingData.selectedServices.reduce((acc, s) => acc + (s.duration || 0), 0)} Mins</Text>
                     </View>
                 </View>
 
@@ -92,28 +100,36 @@ const BookingSummary = () => {
                 {/* Pricing Details */}
                 <Text style={styles.sectionTitle}>Pricing Details</Text>
                 <View style={styles.pricingContainer}>
-                    <View style={styles.priceRow}>
-                        <Text style={styles.priceLabel}>Hair Cut</Text>
-                        <Text style={styles.priceValue}>$10.00</Text>
-                    </View>
-                    <View style={styles.priceRow}>
-                        <Text style={styles.priceLabel}>Hair Wash</Text>
-                        <Text style={styles.priceValue}>$5.00</Text>
-                    </View>
+                    {bookingData.selectedServices.map((service, index) => (
+                        <View key={index} style={styles.priceRow}>
+                            <Text style={styles.priceLabel}>{service.name}</Text>
+                            <Text style={styles.priceValue}>${(service.price || 0).toFixed(2)}</Text>
+                        </View>
+                    ))}
                     <View style={styles.priceRow}>
                         <Text style={styles.priceLabel}>Discount</Text>
-                        <Text style={[styles.priceValue, { color: '#00BFA5' }]}>$3.00</Text>
+                        <Text style={[styles.priceValue, { color: '#00BFA5' }]}>${discount.toFixed(2)}</Text>
                     </View>
                     <View style={styles.divider} />
                     <View style={styles.totalRow}>
                         <Text style={styles.totalLabel}>Total</Text>
-                        <Text style={styles.totalValue}>$12.00</Text>
+                        <Text style={styles.totalValue}>${total.toFixed(2)}</Text>
                     </View>
                 </View>
             </ScrollView>
 
             <View style={styles.footer}>
-                <TouchableOpacity style={styles.proceedButton} onPress={() => { }}>
+                <TouchableOpacity
+                    style={styles.proceedButton}
+                    onPress={() => {
+                        if (paymentMethod === 'online') {
+                            router.push('/(user)/payment-method');
+                        } else {
+                            // Handle pay at salon flow
+                            console.log('Pay at salon selected');
+                        }
+                    }}
+                >
                     <Text style={styles.proceedButtonText}>Proceed</Text>
                 </TouchableOpacity>
             </View>

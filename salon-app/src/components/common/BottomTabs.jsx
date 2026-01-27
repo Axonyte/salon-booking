@@ -1,17 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname, useRouter } from 'expo-router';
-import React from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../constants/colors';
 
 const BottomTabs = () => {
     const router = useRouter();
     const pathname = usePathname();
+    const insets = useSafeAreaInsets();
 
     const tabs = [
         { name: 'Home', icon: 'home', iconOutline: 'home-outline', path: '/home' },
         { name: 'Bookings', icon: 'calendar', iconOutline: 'calendar-outline', path: '/bookings' },
-        { name: 'Favourites', icon: 'heart', iconOutline: 'heart-outline', path: '/favourites' },
         { name: 'Profile', icon: 'person', iconOutline: 'person-outline', path: '/profile' },
     ];
 
@@ -22,7 +22,7 @@ const BottomTabs = () => {
     };
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 15) }]}>
             {tabs.map((tab) => {
                 const isActive = pathname === tab.path || (pathname === '/' && tab.path === '/home');
                 return (
@@ -53,7 +53,6 @@ const styles = StyleSheet.create({
         backgroundColor: colors.white,
         borderTopWidth: 1,
         borderTopColor: colors.gray,
-        paddingBottom: Platform.OS === 'ios' ? 25 : 10, // Adjust for iPhone notch if needed, though SafeAreaView in Home might handle it
     },
     tab: {
         alignItems: 'center',
@@ -71,4 +70,3 @@ const styles = StyleSheet.create({
 });
 
 export default BottomTabs;
-

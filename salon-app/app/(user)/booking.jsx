@@ -10,8 +10,9 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import { useAppBooking } from '../../src/context/BookingContext';
 
 const { width } = Dimensions.get('window');
 const GAP = 12;
@@ -20,6 +21,8 @@ const BOX_WIDTH = (width - 40 - (3 * GAP)) / 4;
 const Booking = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
+    const { setDateTime } = useAppBooking();
+    const insets = useSafeAreaInsets();
     const serviceCount = parseInt(params.serviceCount || '1');
 
     const [selectedDate, setSelectedDate] = useState('Sep 10');
@@ -58,7 +61,7 @@ const Booking = () => {
             <Modal
                 visible={isCalendarVisible}
                 transparent
-                animationType="slide"
+                animationType="fade"
                 onRequestClose={() => setIsCalendarVisible(false)}
             >
                 <View style={styles.modalOverlay}>
@@ -181,13 +184,16 @@ const Booking = () => {
                 </View>
             </ScrollView>
 
-            <View style={styles.footer}>
+            <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 20) }]}>
                 <TouchableOpacity
                     style={[
                         styles.appointmentButton,
                         selectedTimes.length < serviceCount && { opacity: 0.6 }
                     ]}
-                    onPress={() => router.push('/booking-summary')}
+                    onPress={() => {
+                        setDateTime(selectedDate, selectedTimes);
+                        router.push('/booking-summary');
+                    }}
                     disabled={selectedTimes.length < serviceCount}
                 >
                     <Text style={styles.appointmentButtonText}>
@@ -344,7 +350,6 @@ const styles = StyleSheet.create({
         right: 0,
         backgroundColor: colors.white,
         padding: 20,
-        paddingBottom: 40,
         borderTopWidth: 1,
         borderTopColor: '#F0F0F0',
     },
@@ -368,17 +373,23 @@ const styles = StyleSheet.create({
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0,0,0,0.5)',
-        justifyContent: 'flex-end',
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     modalBlur: {
         flex: 1,
     },
     calendarSheet: {
         backgroundColor: colors.white,
-        borderTopLeftRadius: 30,
-        borderTopRightRadius: 30,
-        paddingBottom: 40,
+        borderRadius: 25,
+        paddingBottom: 20,
         maxHeight: '85%',
+        width: '90%',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.3,
+        shadowRadius: 20,
+        elevation: 10,
     },
     sheetHeader: {
         alignItems: 'center',

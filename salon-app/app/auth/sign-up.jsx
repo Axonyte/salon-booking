@@ -1,14 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 
 const SignUp = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
-    const role = params.role || 'customer'; // Get role from params, default to customer
+    const role = params.role || 'customer';
 
     const [secureTextEntry, setSecureTextEntry] = useState(true);
     const [confirmSecureTextEntry, setConfirmSecureTextEntry] = useState(true);
@@ -16,82 +16,87 @@ const SignUp = () => {
 
     return (
         <SafeAreaView style={styles.container}>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
-                <View style={styles.headerRow}>
-                    <TouchableOpacity onPress={() => router.canGoBack() && router.back()} style={styles.backButton}>
-                        <Ionicons name="chevron-back" size={24} color={colors.black} />
-                    </TouchableOpacity>
+            <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                style={{ flex: 1 }}
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+            >
+                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
                     <View style={styles.logoContainer}>
                         <Text style={styles.logoText}>Logo Here</Text>
                     </View>
-                    <View style={{ width: 24 }} />
-                </View>
 
-                <View style={styles.formContainer}>
-                    <Text style={styles.title}>Sign Up</Text>
+                    <View style={styles.formContainer}>
+                        <Text style={styles.title}>Sign Up</Text>
 
-                    <View style={styles.inputContainer}>
-                        <TextInput placeholder="First Name" style={styles.input} />
-                    </View>
-                    <View style={styles.inputContainer}>
-                        <TextInput placeholder="Last Name" style={styles.input} />
-                    </View>
-                    <View style={styles.inputContainer}>
-                        <TextInput placeholder="Phone Number" keyboardType="phone-pad" style={styles.input} />
+                        <View style={styles.inputContainer}>
+                            <TextInput placeholder="First Name" style={styles.input} placeholderTextColor="#00000080" />
+                        </View>
+                        <View style={styles.inputContainer}>
+                            <TextInput placeholder="Last Name" style={styles.input} placeholderTextColor="#00000080" />
+                        </View>
+                        <View style={styles.inputContainer}>
+                            <TextInput placeholder="Phone Number" keyboardType="phone-pad" style={styles.input} placeholderTextColor="#00000080" />
+                        </View>
+
+                        <View style={styles.inputContainer}>
+                            <TextInput
+                                placeholder="Enter Your Password"
+                                secureTextEntry={secureTextEntry}
+                                style={styles.input}
+                                placeholderTextColor="#00000080"
+                            />
+                            <TouchableOpacity
+                                onPress={() => setSecureTextEntry(!secureTextEntry)}
+                                style={styles.eyeIcon}
+                                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            >
+                                <Ionicons name={secureTextEntry ? "eye-off-outline" : "eye-outline"} size={22} color={colors.black} />
+                            </TouchableOpacity>
+                        </View>
+
+                        <View style={styles.inputContainer}>
+                            <TextInput
+                                placeholder="Confirm Password"
+                                secureTextEntry={confirmSecureTextEntry}
+                                style={styles.input}
+                                placeholderTextColor="#00000080"
+                            />
+                            <TouchableOpacity
+                                onPress={() => setConfirmSecureTextEntry(!confirmSecureTextEntry)}
+                                style={styles.eyeIcon}
+                                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            >
+                                <Ionicons name={confirmSecureTextEntry ? "eye-off-outline" : "eye-outline"} size={22} color={colors.black} />
+                            </TouchableOpacity>
+                        </View>
+
+                        <View style={styles.checkboxContainer}>
+                            <TouchableOpacity onPress={() => setAgree(!agree)} style={[styles.checkbox, agree && styles.checkedCheckbox]}>
+                                {agree && <Ionicons name="checkmark" size={16} color={colors.white} />}
+                            </TouchableOpacity>
+                            <Text style={styles.checkboxText}>
+                                By signing up, you agree to our Privacy Policy and Terms of use
+                            </Text>
+                        </View>
                     </View>
 
-                    <View style={styles.inputContainer}>
-                        <TextInput
-                            placeholder="Enter Your Password"
-                            secureTextEntry={secureTextEntry}
-                            style={styles.input}
-                        />
-                        <TouchableOpacity onPress={() => setSecureTextEntry(!secureTextEntry)} style={styles.eyeIcon}>
-                            <Ionicons name={secureTextEntry ? "eye-off-outline" : "eye-outline"} size={20} color={colors.gray} />
+                    <View style={styles.bottomContainer}>
+                        <TouchableOpacity style={styles.registerButton} onPress={() => {
+                            router.push({ pathname: '/auth/otp-verification', params: { role, type: 'signup' } });
+                        }}>
+                            <Text style={styles.buttonText}>Register</Text>
                         </TouchableOpacity>
-                    </View>
 
-                    <View style={styles.inputContainer}>
-                        <TextInput
-                            placeholder="Confirm Password"
-                            secureTextEntry={confirmSecureTextEntry}
-                            style={styles.input}
-                        />
-                        <TouchableOpacity onPress={() => setConfirmSecureTextEntry(!confirmSecureTextEntry)} style={styles.eyeIcon}>
-                            <Ionicons name={confirmSecureTextEntry ? "eye-off-outline" : "eye-outline"} size={20} color={colors.gray} />
-                        </TouchableOpacity>
+                        <View style={styles.footer}>
+                            <Text style={styles.footerText}>Already Have an Account? </Text>
+                            <TouchableOpacity onPress={() => router.push('/auth/login')}>
+                                <Text style={styles.loginText}>Login</Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
-
-                    <View style={styles.checkboxContainer}>
-                        <TouchableOpacity onPress={() => setAgree(!agree)} style={[styles.checkbox, agree && styles.checkedCheckbox]}>
-                            {agree && <Ionicons name="checkmark" size={16} color={colors.black} />}
-                        </TouchableOpacity>
-                        <Text style={styles.checkboxText}>
-                            By signing up, you agree to our Privacy Policy and Terms of use
-                        </Text>
-                    </View>
-                </View>
-
-                <View style={styles.bottomContainer}>
-                    <TouchableOpacity style={styles.registerButton} onPress={() => {
-                        // Redirect based on role selected in role-selection screen
-                        if (role === 'barber') {
-                            router.replace('/barber/complete-profile-step1');
-                        } else {
-                            router.replace('/home');
-                        }
-                    }}>
-                        <Text style={styles.buttonText}>Register</Text>
-                    </TouchableOpacity>
-
-                    <View style={styles.footer}>
-                        <Text style={styles.footerText}>Already Have an Account? </Text>
-                        <TouchableOpacity onPress={() => router.push('/auth/login')}>
-                            <Text style={styles.loginText}>Login</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </ScrollView>
+                </ScrollView>
+            </KeyboardAvoidingView>
         </SafeAreaView>
     );
 };
@@ -100,19 +105,11 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: colors.white,
-        padding: 20,
+        paddingHorizontal: 20,
     },
     logoContainer: {
         alignItems: 'center',
-    },
-    headerRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginVertical: 20,
-    },
-    backButton: {
-        padding: 5,
+        marginBottom: 70,
     },
     logoText: {
         fontSize: 24,
@@ -121,24 +118,24 @@ const styles = StyleSheet.create({
         fontFamily: 'SF-Pro-Display-Bold',
     },
     title: {
-        fontSize: 24,
+        fontSize: 25,
         fontWeight: 'bold',
-        marginBottom: 20,
+        marginBottom: 23,
         color: colors.black,
         fontFamily: 'SF-Pro-Display-Bold',
     },
     inputContainer: {
         marginBottom: 15,
         borderWidth: 1,
-        borderColor: '#E0E0E0',
-        borderRadius: 10,
+        borderColor: '#0000004D',
+        borderRadius: 15,
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 15,
     },
     input: {
         flex: 1,
-        paddingVertical: 12,
+        paddingVertical: 17,
         fontSize: 14,
         color: colors.black,
         fontFamily: 'SF-Pro-Display-Medium',
@@ -175,7 +172,7 @@ const styles = StyleSheet.create({
     },
     registerButton: {
         backgroundColor: '#235AFF',
-        paddingVertical: 15,
+        paddingVertical: 10,
         borderRadius: 10,
         alignItems: 'center',
         marginBottom: 20,

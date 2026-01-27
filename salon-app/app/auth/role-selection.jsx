@@ -1,70 +1,50 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 
 const RoleSelection = () => {
     const router = useRouter();
-    const [selectedRole, setSelectedRole] = useState('customer'); // Default to customer
 
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.content}>
-                <Text style={styles.title}>Select Your Role</Text>
-
-                <View style={styles.cardsContainer}>
-                    {/* Customer Card */}
+        <View style={styles.container}>
+            <ImageBackground
+                source={require('../../assets/images/login-bg.png')}
+                style={styles.backgroundImage}
+                resizeMode="cover"
+            />
+            <SafeAreaView style={styles.safeArea}>
+                <View style={styles.buttonContainer}>
+                    <LinearGradient
+                        colors={['transparent', 'rgba(255,255,255,0.5)', colors.white]}
+                        locations={[0, 0.3, 0.7]}
+                        style={styles.gradientTop}
+                    />
                     <TouchableOpacity
-                        style={[styles.card, selectedRole === 'customer' && styles.selectedCard]}
-                        onPress={() => setSelectedRole('customer')}
+                        style={styles.customerRegisterButton}
+                        onPress={() => router.push({ pathname: '/auth/language-selection', params: { role: 'customer', action: 'register' } })}
                     >
-                        <Image
-                            source={selectedRole === 'customer'
-                                ? require('../../assets/images/user-active.png')
-                                : require('../../assets/images/user-inactive.png')
-                            }
-                            style={styles.roleImage}
-                            resizeMode="contain"
-                        />
-                        <Text style={[styles.cardText, selectedRole === 'customer' && styles.selectedCardText]}>I Am Customer</Text>
+                        <Text style={styles.buttonText}>Customer Register</Text>
                     </TouchableOpacity>
 
-                    {/* Barber Card */}
                     <TouchableOpacity
-                        style={[styles.card, selectedRole === 'barber' && styles.selectedCard]}
-                        onPress={() => setSelectedRole('barber')}
+                        style={styles.customerLoginButton}
+                        onPress={() => router.push({ pathname: '/auth/login', params: { role: 'customer' } })}
                     >
-                        <Image
-                            source={selectedRole === 'barber'
-                                ? require('../../assets/images/barber-active.png')
-                                : require('../../assets/images/barber-inactive.png')
-                            }
-                            style={styles.roleImage}
-                            resizeMode="contain"
-                        />
-                        <Text style={[styles.cardText, selectedRole === 'barber' && styles.selectedCardText]}>I Am Barber</Text>
+                        <Text style={styles.buttonText}>Customer Login</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={styles.employeeLoginButton}
+                        onPress={() => router.push({ pathname: '/auth/login', params: { role: 'barber' } })}
+                    >
+                        <Text style={styles.buttonText}>Employee Login</Text>
                     </TouchableOpacity>
                 </View>
-            </View>
-
-            <View style={styles.buttonContainer}>
-                <TouchableOpacity
-                    style={styles.registerButton}
-                    onPress={() => router.push({ pathname: '/auth/sign-up', params: { role: selectedRole } })}
-                >
-                    <Text style={styles.registerButtonText}>Register</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    style={styles.loginButton}
-                    onPress={() => router.push({ pathname: '/auth/login', params: { role: selectedRole } })}
-                >
-                    <Text style={styles.loginButtonText}>Login</Text>
-                </TouchableOpacity>
-            </View>
-
-        </SafeAreaView>
+            </SafeAreaView>
+        </View>
     );
 };
 
@@ -73,93 +53,79 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: colors.white,
     },
-    content: {
+    backgroundImage: {
         flex: 1,
-        paddingTop: 40,
-        justifyContent: 'flex-start',
-        paddingHorizontal: 20,
+        width: '100%',
     },
-    title: {
-        fontSize: 25,
-        fontWeight: 'medium',
-        marginBottom: 30,
-        textAlign: 'left',
-        color: colors.black,
-        fontFamily: 'SF-Pro-Display-Medium',
+
+    safeArea: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
     },
-    cardsContainer: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginBottom: 40,
+    gradientTop: {
+        position: 'absolute',
+        top: -70,
+        left: 0,
+        right: 0,
+        height: 100,
     },
-    card: {
-        width: '48%',
-        aspectRatio: 1,
+    buttonContainer: {
+        position: 'relative',
         backgroundColor: colors.white,
-        borderRadius: 15,
-        justifyContent: 'center',
+        paddingHorizontal: 20,
+        paddingBottom: 40,
+        paddingTop: 20,
+        gap: 7,
+        borderTopLeftRadius: 30,
+        borderTopRightRadius: 30,
+    },
+    customerRegisterButton: {
+        backgroundColor: '#235AFF',
+        paddingVertical: 10,
+        borderRadius: 10,
         alignItems: 'center',
-        borderWidth: 1,
-        borderColor: '#E0E0E0',
-        padding: 10,
-        // Shadow for iOS
         shadowColor: "#000",
         shadowOffset: {
             width: 0,
             height: 2,
         },
-        shadowOpacity: 0.1,
+        shadowOpacity: 0.15,
         shadowRadius: 3.84,
-        // Elevation for Android
         elevation: 5,
     },
-    selectedCard: {
+    customerLoginButton: {
         backgroundColor: '#235AFF',
-        borderColor: '#235AFF',
-    },
-    roleImage: {
-        width: 60,
-        height: 60,
-        marginBottom: 10,
-    },
-    cardText: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: colors.black,
-        textAlign: 'center',
-        fontFamily: 'SF-Pro-Display-Bold',
-    },
-    selectedCardText: {
-        color: colors.white,
-    },
-    buttonContainer: {
-        padding: 20,
-        width: '100%',
-    },
-    registerButton: {
-        backgroundColor: '#235AFF',
-        paddingVertical: 15,
+        paddingVertical: 10,
         borderRadius: 10,
         alignItems: 'center',
-        marginBottom: 15,
-        width: '100%',
+        shadowColor: "#000",
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.15,
+        shadowRadius: 3.84,
+        elevation: 5,
     },
-    registerButtonText: {
-        color: colors.white,
-        fontSize: 14,
-        fontWeight: 'bold',
-        fontFamily: 'Montserrat_700Bold',
-    },
-    loginButton: {
-        backgroundColor: '#235AFF',
-        paddingVertical: 15,
+    employeeLoginButton: {
+        backgroundColor: '#8F8F8F',
+        paddingVertical: 10,
         borderRadius: 10,
         alignItems: 'center',
-        width: '100%',
+        shadowColor: "#000",
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.15,
+        shadowRadius: 3.84,
+        elevation: 5,
     },
-    loginButtonText: {
+    buttonText: {
         color: colors.white,
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: 'bold',
         fontFamily: 'Montserrat_700Bold',
     },

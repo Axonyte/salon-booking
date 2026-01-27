@@ -17,6 +17,7 @@ export default function BarberLayout() {
             <Stack.Screen name="profile" />
             <Stack.Screen name="calendar-day-view" />
             <Stack.Screen name="booking-summary" />
+            <Stack.Screen name="booking-detail" />
         </Stack>
     );
 }

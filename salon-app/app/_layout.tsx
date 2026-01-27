@@ -17,6 +17,8 @@ import { useEffect } from "react";
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
+import { BookingProvider } from '../src/context/BookingContext';
+
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     'SF-Pro-Display-Bold': require('../assets/images/SF-Pro-Display-Bold.otf'),
@@ -43,5 +45,11 @@ export default function RootLayout() {
     return null;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <BookingProvider>
+      <Stack screenOptions={{
+        headerShown: false,
+      }} />
+    </BookingProvider>
+  );
 }

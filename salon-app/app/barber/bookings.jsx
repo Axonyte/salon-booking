@@ -149,8 +149,16 @@ const BarberBookings = () => {
                     <BookingCard
                         key={booking.id}
                         booking={booking}
-                        onCancel={() => handleCancelBooking(booking)}
-                        showCancelButton={activeTab === 'Upcoming'}
+                        onPress={() => router.push({
+                            pathname: '/barber/booking-detail',
+                            params: {
+                                id: booking.id,
+                                customerName: booking.customerName,
+                                customerImage: booking.customerImage,
+                                status: activeTab
+                            }
+                        })}
+                        showButton={activeTab === 'Upcoming'}
                     />
                 ))}
             </ScrollView>

@@ -1,7 +1,5 @@
-import { Redirect } from 'expo-router';
+import SplashScreen from './splash-screen';
 
 export default function Index() {
-  return (
-    <Redirect href="/auth/role-selection" />
-  )
+  return <SplashScreen />;
 }

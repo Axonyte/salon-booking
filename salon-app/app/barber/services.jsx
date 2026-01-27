@@ -58,6 +58,7 @@ const BarberServices = () => {
                 ))}
             </ScrollView>
 
+
             <BarberBottomNav activeRoute="/barber/services" />
         </SafeAreaView>
     );
@@ -94,6 +95,7 @@ const styles = StyleSheet.create({
         fontFamily: 'Inter_600SemiBold',
     },
     scrollContent: {
+        paddingTop: 40,
         paddingHorizontal: 20,
         paddingBottom: 100,
     },
