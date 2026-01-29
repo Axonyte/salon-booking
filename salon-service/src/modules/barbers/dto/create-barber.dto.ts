@@ -33,9 +33,9 @@ export class CreateBarberDto {
     @IsOptional()
     bio?: string;
 
-    @IsNumber()
+    @IsString()
     @IsOptional()
-    experience?: number;
+    experience?: string;
 
     @IsArray()
     @IsOptional()
@@ -88,9 +88,9 @@ export class UpdateBarberDto {
     @IsOptional()
     bio?: string;
 
-    @IsNumber()
+    @IsString()
     @IsOptional()
-    experience?: number;
+    experience?: string;
 
     @IsArray()
     @IsOptional()

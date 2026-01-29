@@ -36,6 +36,14 @@ export class CreateBranchDto {
     @IsOptional()
     mapsUrl?: string;
 
+    @IsBoolean()
+    @IsOptional()
+    isOpen?: boolean;
+
+    @IsBoolean()
+    @IsOptional()
+    isActive?: boolean;
+
     @IsArray()
     @ValidateNested({ each: true })
     @Type(() => WorkingHoursDto)

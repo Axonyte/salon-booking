@@ -61,9 +61,6 @@ export class Branch extends Document {
     @Prop({ default: true })
     isActive: boolean;
 
-    @Prop({ type: [String], default: [] })
-    images: string[];
-
     @Prop({ type: Object, default: {} })
     metadata: any;
 }

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
     Alert,
     Dimensions,
@@ -30,7 +30,7 @@ const { width } = Dimensions.get('window');
 const SalonDetails = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
-    const { bookingData, setBarber } = useAppBooking();
+    const { bookingData, setBarber, setBranch } = useAppBooking();
     const insets = useSafeAreaInsets();
     const sliderRef = useRef(null);
     const [sliderIndex, setSliderIndex] = useState(0);
@@ -42,6 +42,15 @@ const SalonDetails = () => {
     const { data: barbers, isLoading: isBarbersLoading } = useCustomerBarbers(params.branchId || params.id);
     const { data: services, isLoading: isServicesLoading } = useCustomerServices(params.branchId || params.id);
     const { data: galleryItems, isLoading: isGalleryLoading } = useCustomerGallery(params.branchId || params.id);
+
+    const branchId = params.branchId || params.id;
+
+    // Set branchId in booking context when page loads
+    useEffect(() => {
+        if (branchId) {
+            setBranch(branchId);
+        }
+    }, [branchId, setBranch]);
 
     const isLoading = isBranchLoading || isBarbersLoading || isServicesLoading || isGalleryLoading;
 
@@ -152,18 +161,20 @@ const SalonDetails = () => {
                             </TouchableOpacity>
                         </View>
                         {barbers && barbers.length > 0 ? (
-                            barbers.map((barber, index) => (
-                                <BarberCard
+                            barbers.map((barber, index) => {
+                                console.log(barber)
+                                return <BarberCard
                                     key={barber.id || index}
                                     barber={{
+                                        id: barber.id,
                                         name: barber.name,
                                         role: barber.specialization || 'Barber',
                                         image: barber.avatar || 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=2669&auto=format&fit=crop'
                                     }}
-                                    isSelected={selectedBarber === (barber.id || index)}
-                                    onPress={() => setSelectedBarber(selectedBarber === (barber.id || index) ? null : (barber.id || index))}
+                                    isSelected={selectedBarber === barber.id}
+                                    onPress={() => setSelectedBarber(selectedBarber === (barber.id) ? null : (barber.id))}
                                 />
-                            ))
+                            })
                         ) : (
                             <Text style={styles.noDataText}>No barbers assigned to this branch yet.</Text>
                         )}
@@ -302,7 +313,7 @@ const SalonDetails = () => {
                             return;
                         }
 
-                        const barber = barbers[selectedBarber];
+                        const barber = barbers.find(b => b.id === selectedBarber);
                         setBarber(barber.id, barber.name);
 
                         router.push({

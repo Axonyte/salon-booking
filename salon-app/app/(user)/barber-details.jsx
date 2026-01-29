@@ -1,52 +1,44 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 import { useAppBooking } from '../../src/context/BookingContext';
+import { useCustomerServices } from '../../src/hooks/customer/useCustomerServices';
+import { useCustomerBarberGallery } from '../../src/hooks/customer/useCustomerBarberGallery';
 
 const BarberDetails = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
-    const { setServices } = useAppBooking();
+    const { bookingData, setServices } = useAppBooking();
     const insets = useSafeAreaInsets();
 
-    // Parse barber data if passed, otherwise use dummy
-    const barber = params.barber ? JSON.parse(params.barber) : {
-        name: 'John Smith',
-        role: 'Hair Specialist',
-        image: 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=2669&auto=format&fit=crop',
-        rating: 4.5,
-        experience: '+8 Years'
-    };
+    // Parse barber data if passed
+    const barber = params.barber ? JSON.parse(params.barber) : null;
+
+    // Fetch real services from the branch and gallery for the barber
+    const { data: branchServices, isLoading: isServicesLoading } = useCustomerServices(bookingData.branchId);
+    const { data: barberGallery, isLoading: isGalleryLoading } = useCustomerBarberGallery(barber?.id);
 
     const [activeTab, setActiveTab] = useState('Services');
-    const [activeCategory, setActiveCategory] = useState('Hair Cut');
+    const [activeCategory, setActiveCategory] = useState('All');
     const [selectedServices, setSelectedServices] = useState([]);
     const [showFeedbackModal, setShowFeedbackModal] = useState(false);
     const [showThankYouModal, setShowThankYouModal] = useState(false);
     const [rating, setRating] = useState(0);
     const [feedbackText, setFeedbackText] = useState('');
 
-    const categories = ['Hair Cut', 'Hair Styling', 'Hair Treatments', 'Combo'];
+    // Get unique categories from services
+    const categories = ['All', ...new Set((branchServices || []).map(s => s.category).filter(Boolean))];
 
-    const services = [
-        { id: 1, name: 'Hair Cut', price: 10.00, duration: 30, category: 'Hair Cut' },
-        { id: 2, name: 'Hair Wash', price: 5.00, duration: 30, category: 'Hair Cut' },
-        { id: 3, name: 'Hair Cut', price: 10.00, duration: 30, category: 'Hair Styling' },
-        { id: 4, name: 'Hair Wash', price: 5.00, duration: 30, category: 'Hair Styling' },
-        { id: 5, name: 'Hair Trimming', price: 8.00, duration: 20, category: 'Hair Cut' },
-    ];
+    // Only show barber's specific services (no fallback to branch services)
+    const services = barber?.services?.length > 0
+        ? branchServices?.filter(s => barber.services.includes(s.id)) || []
+        : [];
 
-    const galleryImages = [
-        'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=2670&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=2674&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1621605815841-aa88014fe964?q=80&w=2670&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1622286332618-f280dcb4567c?q=80&w=2670&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1605497788044-5a32c7078486?q=80&w=2574&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1599351431247-f579338421f0?q=80&w=2544&auto=format&fit=crop',
-    ];
+    // Use barber gallery from API
+    const galleryImages = (barberGallery || []).map(item => item.src || item.url || item);
 
     const toggleService = (id) => {
         if (selectedServices.includes(id)) {
@@ -68,8 +60,32 @@ const BarberDetails = () => {
 
     const getTotalDuration = () => {
         const selected = services.filter(s => selectedServices.includes(s.id));
-        return selected.reduce((total, curr) => total + curr.duration, 0);
+        return selected.reduce((total, curr) => total + (curr.duration || 0), 0);
     };
+
+    // Show loading state
+    if (isServicesLoading || isGalleryLoading) {
+        return (
+            <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+                <ActivityIndicator size="large" color="#235AFF" />
+            </View>
+        );
+    }
+
+    // Handle missing barber data
+    if (!barber) {
+        return (
+            <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+                <Text style={{ color: colors.secondary }}>No barber data available</Text>
+                <TouchableOpacity onPress={() => router.back()} style={{ marginTop: 20 }}>
+                    <Text style={{ color: '#235AFF' }}>Go Back</Text>
+                </TouchableOpacity>
+            </View>
+        );
+    }
+
+    // Get barber image with fallback
+    const barberImage = barber.avatar || barber.image || 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=2669&auto=format&fit=crop';
 
     return (
         <View style={styles.container}>
@@ -87,32 +103,43 @@ const BarberDetails = () => {
                 {/* Profile Card Section (Overlapping) */}
                 <View style={styles.profileCard}>
                     <View style={styles.avatarContainer}>
-                        <Image source={{ uri: barber.image }} style={styles.avatar} />
+                        <Image source={{ uri: barberImage }} style={styles.avatar} />
                     </View>
 
                     <Text style={styles.nameText}>{barber.name}</Text>
+                    {(barber.specialization || barber.role) && (
+                        <Text style={styles.roleText}>{barber.specialization || barber.role}</Text>
+                    )}
 
                     <View style={styles.statsRow}>
                         <View style={styles.statBox}>
                             <View style={styles.statValueRow}>
                                 <Ionicons name="briefcase-outline" size={20} color={colors.black} />
-                                <Text style={styles.statValue}>{barber.experience || '+8 Years'}</Text>
+                                <Text style={styles.statValue}>
+                                    {barber.experience || barber.yearsOfExperience
+                                        ? `${barber.experience || barber.yearsOfExperience}${typeof barber.yearsOfExperience === 'number' ? ' Years' : ''}`
+                                        : 'N/A'}
+                                </Text>
                             </View>
                             <Text style={styles.statLabel}>Experience</Text>
                         </View>
                         <View style={styles.statBox}>
                             <View style={styles.statValueRow}>
-                                <Ionicons name="thumbs-up-outline" size={20} color={colors.black} />
-                                <Text style={styles.statValue}>({barber.rating || '4.5'})</Text>
+                                <Ionicons name="star" size={20} color="#FFD700" />
+                                <Text style={styles.statValue}>{barber.rating || barber.averageRating || 'N/A'}</Text>
                             </View>
                             <Text style={styles.statLabel}>Rating</Text>
                         </View>
                     </View>
 
-                    <Text style={styles.bioTitle}>Bio</Text>
-                    <Text style={styles.bioText}>
-                        Lorem ipsum dolor sit amet consectetur. Et ut ege stas volutpat
-                    </Text>
+                    {(barber.bio || barber.description) && (
+                        <>
+                            <Text style={styles.bioTitle}>Bio</Text>
+                            <Text style={styles.bioText}>
+                                {barber.bio || barber.description}
+                            </Text>
+                        </>
+                    )}
                 </View>
 
                 {/* Tabs */}
@@ -128,57 +155,66 @@ const BarberDetails = () => {
                     ))}
                 </View>
 
-                {/* Categories */}
                 {activeTab === 'Services' && (
                     <>
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesScroll}>
-                            {categories.map((cat, index) => (
-                                <TouchableOpacity
-                                    key={index}
-                                    onPress={() => setActiveCategory(cat)}
-                                    style={styles.categoryItem}
-                                >
-                                    <Text style={[
-                                        styles.categoryText,
-                                        activeCategory === cat && styles.activeCategoryText
-                                    ]}>
-                                        {cat}
-                                    </Text>
-                                    {activeCategory === cat && <View style={styles.activeCategoryIndicator} />}
-                                </TouchableOpacity>
-                            ))}
-                        </ScrollView>
+                        {categories.length > 1 && (
+                            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesScroll}>
+                                {categories.map((cat, index) => (
+                                    <TouchableOpacity
+                                        key={index}
+                                        onPress={() => setActiveCategory(cat)}
+                                        style={styles.categoryItem}
+                                    >
+                                        <Text style={[
+                                            styles.categoryText,
+                                            activeCategory === cat && styles.activeCategoryText
+                                        ]}>
+                                            {cat}
+                                        </Text>
+                                        {activeCategory === cat && <View style={styles.activeCategoryIndicator} />}
+                                    </TouchableOpacity>
+                                ))}
+                            </ScrollView>
+                        )}
 
                         {/* Service List */}
                         <View style={styles.serviceList}>
-                            {services.map((service, index) => {
-                                const isSelected = selectedServices.includes(service.id);
-                                return (
-                                    <TouchableOpacity
-                                        key={index}
-                                        style={styles.serviceCard}
-                                        onPress={() => toggleService(service.id)}
-                                    >
-                                        <View style={styles.serviceInfo}>
-                                            <Text style={styles.serviceName}>{service.name}</Text>
-                                            <View style={styles.serviceMeta}>
-                                                <Text style={styles.servicePrice}>${service.price.toFixed(2)}</Text>
-                                                <View style={styles.durationWrapper}>
-                                                    <Ionicons name="time-outline" size={14} color={colors.secondary} />
-                                                    <Text style={styles.serviceDuration}>{service.duration} Mins</Text>
+                            {services.length > 0 ? (
+                                services
+                                    .filter(s => activeCategory === 'All' || s.category === activeCategory || !s.category)
+                                    .map((service, index) => {
+                                        const isSelected = selectedServices.includes(service.id);
+                                        const price = typeof service.price === 'number' ? service.price : parseFloat(service.price) || 0;
+                                        const duration = service.duration || 0;
+                                        return (
+                                            <TouchableOpacity
+                                                key={service.id || index}
+                                                style={[styles.serviceCard, isSelected && styles.selectedServiceCard]}
+                                                onPress={() => toggleService(service.id)}
+                                            >
+                                                <View style={styles.serviceInfo}>
+                                                    <Text style={styles.serviceName}>{service.name}</Text>
+                                                    <View style={styles.serviceMeta}>
+                                                        <Text style={styles.servicePrice}>${price.toFixed(2)}</Text>
+                                                        <View style={styles.durationWrapper}>
+                                                            <Ionicons name="time-outline" size={14} color={colors.secondary} />
+                                                            <Text style={styles.serviceDuration}>{duration} Mins</Text>
+                                                        </View>
+                                                    </View>
                                                 </View>
-                                            </View>
-                                        </View>
-                                        <View style={styles.selectionIcon}>
-                                            {isSelected ? (
-                                                <Ionicons name="checkmark-circle" size={24} color="#235AFF" />
-                                            ) : (
-                                                <Ionicons name="add-circle-outline" size={24} color={colors.secondary} />
-                                            )}
-                                        </View>
-                                    </TouchableOpacity>
-                                );
-                            })}
+                                                <View style={styles.selectionIcon}>
+                                                    {isSelected ? (
+                                                        <Ionicons name="checkmark-circle" size={24} color="#235AFF" />
+                                                    ) : (
+                                                        <Ionicons name="add-circle-outline" size={24} color={colors.secondary} />
+                                                    )}
+                                                </View>
+                                            </TouchableOpacity>
+                                        );
+                                    })
+                            ) : (
+                                <Text style={styles.emptyText}>No services available</Text>
+                            )}
                         </View>
                     </>
                 )}
@@ -186,15 +222,19 @@ const BarberDetails = () => {
                 {activeTab === 'Gallery' && (
                     <View style={styles.galleryContainer}>
                         <Text style={styles.galleryTitle}>Gallery</Text>
-                        <View style={styles.galleryGrid}>
-                            {galleryImages.map((img, index) => (
-                                <Image
-                                    key={index}
-                                    source={{ uri: img }}
-                                    style={styles.galleryImage}
-                                />
-                            ))}
-                        </View>
+                        {galleryImages.length > 0 ? (
+                            <View style={styles.galleryGrid}>
+                                {galleryImages.map((img, index) => (
+                                    <Image
+                                        key={index}
+                                        source={{ uri: typeof img === 'string' ? img : img.src || img.url }}
+                                        style={styles.galleryImage}
+                                    />
+                                ))}
+                            </View>
+                        ) : (
+                            <Text style={styles.emptyText}>No gallery images available</Text>
+                        )}
                     </View>
                 )}
             </ScrollView>
@@ -400,9 +440,15 @@ const styles = StyleSheet.create({
         fontSize: 24,
         fontWeight: 'bold',
         color: colors.black,
-        marginBottom: 20,
+        marginBottom: 5,
         marginTop: 30,
         fontFamily: 'Inter_700Bold',
+    },
+    roleText: {
+        fontSize: 16,
+        color: colors.secondary,
+        marginBottom: 20,
+        fontFamily: 'Inter_500Medium',
     },
     statsRow: {
         flexDirection: 'row',
@@ -520,6 +566,18 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.05,
         shadowRadius: 5,
         elevation: 2,
+    },
+    selectedServiceCard: {
+        borderColor: '#235AFF',
+        backgroundColor: '#F7F9FF',
+    },
+    emptyText: {
+        textAlign: 'center',
+        color: colors.secondary,
+        fontSize: 14,
+        marginTop: 20,
+        marginBottom: 20,
+        fontFamily: 'Inter_400Regular',
     },
     serviceInfo: {
         flex: 1,

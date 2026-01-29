@@ -60,5 +60,8 @@ export class GalleryService {
         }
     }
 
+    async deleteAll(): Promise<void> {
+        await this.galleryRepository.deleteMany({});
+    }
 
 }

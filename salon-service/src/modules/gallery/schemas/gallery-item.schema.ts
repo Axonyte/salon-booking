@@ -13,8 +13,11 @@ import { Document } from 'mongoose';
     }
 })
 export class GalleryItem extends Document {
-    @Prop({ required: true })
-    branchId: string;
+    @Prop({ required: false })
+    branchId?: string;
+
+    @Prop({ required: false })
+    barberId?: string;
 
     @Prop({ required: true })
     imageKey: string;

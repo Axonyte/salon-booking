@@ -15,4 +15,8 @@ export class GalleryService extends BaseProxyService {
     async findByBranch(branchId: string) {
         return this.findAll({ branchId });
     }
+
+    async findByBarber(barberId: string) {
+        return this.findAll({ barberId });
+    }
 }
