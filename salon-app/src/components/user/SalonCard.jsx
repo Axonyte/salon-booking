@@ -4,24 +4,38 @@ import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
 import { useAppBooking } from '../../context/BookingContext';
+import { useGalleryFirstImage } from '../../hooks/customer/useGalleryFirstImage';
 
 const SalonCard = (props) => {
-    const { id, name, address, rating, reviews, distance, image, branchId } = props;
+    const { id, name, address, rating, reviews, distance, image: propsImage, branchId } = props;
     const router = useRouter();
     const { setSalon } = useAppBooking();
-    const imageSource = typeof image === 'string' ? { uri: image } : image;
+
+    const { displayImage } = useGalleryFirstImage(branchId, propsImage);
+
+    const imageSource = typeof displayImage === 'string' ? { uri: displayImage } : displayImage;
 
     const handlePress = () => {
         setSalon(id, name, branchId || id);
         router.push({
             pathname: '/salon-details',
-            params: { ...props, image: typeof image === 'string' ? image : "" }
+            params: { ...props, image: typeof displayImage === 'string' ? displayImage : "" }
         });
     };
 
     return (
         <TouchableOpacity style={styles.container} onPress={handlePress} activeOpacity={0.9}>
-            <Image source={imageSource} style={styles.image} />
+            {imageSource?.uri ? (
+                <Image
+                    source={imageSource}
+                    style={styles.image}
+                />
+            ) : (
+                <View style={[styles.image, styles.placeholderContainer]}>
+                    <Ionicons name="images-outline" size={24} color={colors.secondary} />
+                    <Text style={styles.placeholderText}>No Image</Text>
+                </View>
+            )}
             <View style={styles.infoContainer}>
                 <Text style={styles.name}>{name}</Text>
                 <View style={styles.locationRow}>
@@ -100,6 +114,16 @@ const styles = StyleSheet.create({
         right: 15,
         fontSize: 12,
         color: colors.secondary,
+    },
+    placeholderContainer: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.lightGray,
+    },
+    placeholderText: {
+        fontSize: 10,
+        color: colors.secondary,
+        marginTop: 4,
     },
 });
 

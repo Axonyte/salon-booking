@@ -19,6 +19,11 @@ SplashScreen.preventAutoHideAsync();
 
 import { BookingProvider } from '../src/context/BookingContext';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AuthProvider } from '../src/context/AuthContext';
+
+const queryClient = new QueryClient();
+
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     'SF-Pro-Display-Bold': require('../assets/images/SF-Pro-Display-Bold.otf'),
@@ -46,10 +51,14 @@ export default function RootLayout() {
   }
 
   return (
-    <BookingProvider>
-      <Stack screenOptions={{
-        headerShown: false,
-      }} />
-    </BookingProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BookingProvider>
+          <Stack screenOptions={{
+            headerShown: false,
+          }} />
+        </BookingProvider>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }

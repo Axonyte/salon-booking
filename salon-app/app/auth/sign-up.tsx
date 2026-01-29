@@ -5,14 +5,14 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 
-const SignUp = () => {
+const SignUp: React.FC = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
-    const role = params.role || 'customer';
+    const role = (params.role as string) || 'customer';
 
-    const [secureTextEntry, setSecureTextEntry] = useState(true);
-    const [confirmSecureTextEntry, setConfirmSecureTextEntry] = useState(true);
-    const [agree, setAgree] = useState(false);
+    const [secureTextEntry, setSecureTextEntry] = useState<boolean>(true);
+    const [confirmSecureTextEntry, setConfirmSecureTextEntry] = useState<boolean>(true);
+    const [agree, setAgree] = useState<boolean>(false);
 
     return (
         <SafeAreaView style={styles.container}>
@@ -82,15 +82,18 @@ const SignUp = () => {
                     </View>
 
                     <View style={styles.bottomContainer}>
-                        <TouchableOpacity style={styles.registerButton} onPress={() => {
-                            router.push({ pathname: '/auth/otp-verification', params: { role, type: 'signup' } });
-                        }}>
+                        <TouchableOpacity
+                            style={styles.registerButton}
+                            onPress={() => {
+                                router.push({ pathname: '/auth/otp-verification' as any, params: { role, type: 'signup' } });
+                            }}
+                        >
                             <Text style={styles.buttonText}>Register</Text>
                         </TouchableOpacity>
 
                         <View style={styles.footer}>
                             <Text style={styles.footerText}>Already Have an Account? </Text>
-                            <TouchableOpacity onPress={() => router.push('/auth/login')}>
+                            <TouchableOpacity onPress={() => router.push('/auth/login' as any)}>
                                 <Text style={styles.loginText}>Login</Text>
                             </TouchableOpacity>
                         </View>
@@ -205,5 +208,3 @@ const styles = StyleSheet.create({
 });
 
 export default SignUp;
-
-

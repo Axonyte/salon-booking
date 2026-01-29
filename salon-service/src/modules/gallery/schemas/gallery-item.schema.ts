@@ -14,7 +14,7 @@ import { Document } from 'mongoose';
 })
 export class GalleryItem extends Document {
     @Prop({ required: true })
-    branchId: string; // 'global' or ID
+    branchId: string;
 
     @Prop({ required: true })
     imageKey: string;

@@ -1,4 +1,4 @@
-import { Controller, Post, UseInterceptors, UploadedFile, Body, BadRequestException } from '@nestjs/common';
+import { Controller, Post, UseInterceptors, UploadedFile, Body, BadRequestException, Get, Query } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { StorageService } from './storage.service';
 
@@ -33,7 +33,16 @@ export class StorageController {
     }
 
     @Post('signed-url')
-    async getSignedUrl(@Body('key') key: string) {
+    async getSignedUrlPost(@Body('key') key: string) {
+        if (!key) {
+            throw new BadRequestException('Key is required');
+        }
+        const url = await this.storageService.generateSignedUrl(key);
+        return { url };
+    }
+
+    @Get('signed-url')
+    async getSignedUrl(@Query('key') key: string) {
         if (!key) {
             throw new BadRequestException('Key is required');
         }

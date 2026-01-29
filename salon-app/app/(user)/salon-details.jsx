@@ -18,7 +18,12 @@ import ReviewCard from '../../src/components/user/ReviewCard';
 import ServiceCard from '../../src/components/user/ServiceCard';
 import { colors } from '../../src/constants/colors';
 import { useAppBooking } from '../../src/context/BookingContext';
-import { salons } from '../../src/data/salons';
+
+import { useCustomerBranch } from '../../src/hooks/customer/useCustomerBranch';
+import { useCustomerBarbers } from '../../src/hooks/customer/useCustomerBarbers';
+import { useCustomerServices } from '../../src/hooks/customer/useCustomerServices';
+import { useCustomerGallery } from '../../src/hooks/customer/useCustomerGallery';
+import { ActivityIndicator } from 'react-native';
 
 const { width } = Dimensions.get('window');
 
@@ -29,70 +34,45 @@ const SalonDetails = () => {
     const insets = useSafeAreaInsets();
     const sliderRef = useRef(null);
     const [sliderIndex, setSliderIndex] = useState(0);
-
-    // Find salon by ID from shared data to ensure correct image imports
-    const salonData = salons.find(s => s.id == params.id) || {};
-
-    // Merge potential extra params but prioritize found data
-    const salon = {
-        ...salonData,
-        ...params,
-        name: salonData.name || params.name || 'Salon Name',
-        image: salonData.image || params.image,
-        img: salonData.img || params.img,
-        description: salonData.description || params.description || "No description available.",
-    };
-
-    // Build a clean, deduplicated images array
-    const rawImagesList = [
-        salon.image,
-        salon.img,
-        'https://images.unsplash.com/photo-1560066984-138dadb4c035',
-        'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f',
-        'https://images.unsplash.com/photo-1599351431247-f10b21ce5037',
-        'https://images.unsplash.com/photo-1503951914875-4d21de80967a',
-        'https://images.unsplash.com/photo-1585747860715-2ba37e788b70',
-        'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9',
-        'https://images.unsplash.com/photo-1634449507606-57c9765b1bc5',
-        'https://images.unsplash.com/photo-1621605815971-fbc98d665033',
-    ];
-
-    const images = [];
-    const seenIds = new Set();
-
-    rawImagesList.forEach(item => {
-        if (!item) return;
-
-        let source;
-        let id;
-
-        if (typeof item === 'number') {
-            source = item;
-            id = `local-${item}`;
-        } else {
-            const uriInput = typeof item === 'string' ? item : item?.uri;
-
-            // Strictly validate that it's a valid web link and prioritize Unsplash
-            if (typeof uriInput === 'string' && uriInput.startsWith('http') && !uriInput.includes('[object')) {
-                // Better ID extraction from Unsplash format
-                const match = uriInput.match(/photo-([^?&/]+)/);
-                id = match ? match[1] : uriInput;
-
-                // Construct clean URI with standard optimization
-                const baseUrl = uriInput.split('?')[0];
-                source = { uri: `${baseUrl}?q=80&w=800&auto=format&fit=crop` };
-            }
-        }
-
-        if (source && id && !seenIds.has(id)) {
-            images.push(source);
-            seenIds.add(id);
-        }
-    });
-
     const [activeTab, setActiveTab] = useState('Photos');
     const [activeServiceCategory, setActiveServiceCategory] = useState('Hair Cut');
     const [selectedBarber, setSelectedBarber] = useState(null);
+
+    const { data: branch, isLoading: isBranchLoading } = useCustomerBranch(params.branchId || params.id);
+    const { data: barbers, isLoading: isBarbersLoading } = useCustomerBarbers(params.branchId || params.id);
+    const { data: services, isLoading: isServicesLoading } = useCustomerServices(params.branchId || params.id);
+    const { data: galleryItems, isLoading: isGalleryLoading } = useCustomerGallery(params.branchId || params.id);
+
+    const isLoading = isBranchLoading || isBarbersLoading || isServicesLoading || isGalleryLoading;
+
+    // If loading or error, we might still want to show something or a spinner
+    if (isLoading) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <View style={styles.centerContainer}>
+                    <ActivityIndicator size="large" color={colors.primary} />
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    // Merge potential extra params but prioritize fetched branch data
+    const salon = {
+        ...params,
+        ...branch,
+        name: branch?.name || params.name || 'Salon Name',
+        address: branch?.address || params.address || 'Location',
+        rating: branch?.rating || params.rating || 4.5,
+        reviews: branch?.reviewsCount || params.reviews || 0,
+        description: branch?.description || params.description || "No description available.",
+        image: branch?.images?.[0] || params.image,
+    };
+
+
+    // Build images array from gallery items
+    const images = galleryItems && galleryItems.length > 0
+        ? galleryItems.map(item => ({ uri: item.src }))
+        : (salon.image ? [{ uri: salon.image }] : [{ uri: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2000&auto=format&fit=crop' }]);
 
     const handleScrollSlider = (direction) => {
         let newIndex = sliderIndex;
@@ -143,26 +123,26 @@ const SalonDetails = () => {
                             ))}
                         </ScrollView>
 
-                        {/* Dummy Service List */}
-                        {[1, 2, 3, 4, 5].map((item, index) => (
-                            <ServiceCard
-                                key={index}
-                                service={{
-                                    name: index % 2 === 0 ? 'Hair Cut' : 'Hair Wash',
-                                    price: index % 2 === 0 ? '$10.00' : '$5.00',
-                                    duration: '30 Mins'
-                                }}
-                            />
-                        ))}
+                        {/* Real Service List */}
+                        {services && services.length > 0 ? (
+                            services
+                                .filter(s => activeServiceCategory === 'All' || s.category === activeServiceCategory || !s.category)
+                                .map((service, index) => (
+                                    <ServiceCard
+                                        key={service.id || index}
+                                        service={{
+                                            name: service.name,
+                                            price: `$${service.price}`,
+                                            duration: `${service.duration} Mins`
+                                        }}
+                                    />
+                                ))
+                        ) : (
+                            <Text style={styles.noDataText}>No services available for this branch.</Text>
+                        )}
                     </View>
                 );
             case 'Barbers':
-                const barbers = [
-                    { name: 'John Doe', role: 'Hair Specialist', image: 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=2669&auto=format&fit=crop' },
-                    { name: 'Anna Lee', role: 'Hair Dresser', image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=2592&auto=format&fit=crop' },
-                    { name: 'Ella Ford', role: 'Hair Specialist', image: 'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?q=80&w=2574&auto=format&fit=crop' },
-                    { name: 'Marsh Donnell', role: 'Hair Specialist', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=2574&auto=format&fit=crop' },
-                ];
                 return (
                     <View style={styles.barbersContainer}>
                         <View style={styles.sectionHeader}>
@@ -171,14 +151,22 @@ const SalonDetails = () => {
                                 <Text style={styles.viewAllText}>View All</Text>
                             </TouchableOpacity>
                         </View>
-                        {barbers.map((barber, index) => (
-                            <BarberCard
-                                key={index}
-                                barber={barber}
-                                isSelected={selectedBarber === index}
-                                onPress={() => setSelectedBarber(selectedBarber === index ? null : index)}
-                            />
-                        ))}
+                        {barbers && barbers.length > 0 ? (
+                            barbers.map((barber, index) => (
+                                <BarberCard
+                                    key={barber.id || index}
+                                    barber={{
+                                        name: barber.name,
+                                        role: barber.specialization || 'Barber',
+                                        image: barber.avatar || 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=2669&auto=format&fit=crop'
+                                    }}
+                                    isSelected={selectedBarber === (barber.id || index)}
+                                    onPress={() => setSelectedBarber(selectedBarber === (barber.id || index) ? null : (barber.id || index))}
+                                />
+                            ))
+                        ) : (
+                            <Text style={styles.noDataText}>No barbers assigned to this branch yet.</Text>
+                        )}
                     </View>
                 );
             case 'Reviews':
@@ -314,12 +302,6 @@ const SalonDetails = () => {
                             return;
                         }
 
-                        const barbers = [
-                            { id: 1, name: 'John Doe', role: 'Hair Specialist', image: 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=2669&auto=format&fit=crop' },
-                            { id: 2, name: 'Anna Lee', role: 'Hair Dresser', image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=2592&auto=format&fit=crop' },
-                            { id: 3, name: 'Ella Ford', role: 'Hair Specialist', image: 'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?q=80&w=2574&auto=format&fit=crop' },
-                            { id: 4, name: 'Marsh Donnell', role: 'Hair Specialist', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=2574&auto=format&fit=crop' },
-                        ];
                         const barber = barbers[selectedBarber];
                         setBarber(barber.id, barber.name);
 
@@ -344,6 +326,18 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: colors.white,
     },
+    centerContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    noDataText: {
+        textAlign: 'center',
+        color: colors.secondary,
+        fontSize: 14,
+        marginTop: 20,
+    },
+
     tabContentContainer: {
         paddingHorizontal: 20,
     },

@@ -17,10 +17,10 @@ export class GalleryService {
 
     async findAll(filter: any = {}): Promise<any[]> {
         const items = await this.galleryRepository.find(filter);
-        return items.map(item => ({
+        return Promise.all(items.map(async item => ({
             ...item.toJSON(),
-            src: this.storageService.getPublicUrl(item.imageKey)
-        }));
+            src: await this.storageService.generateSignedUrl(item.imageKey)
+        })));
     }
 
     async findById(id: string): Promise<any> {
@@ -30,7 +30,7 @@ export class GalleryService {
         }
         return {
             ...item.toJSON(),
-            src: this.storageService.getPublicUrl(item.imageKey)
+            src: await this.storageService.generateSignedUrl(item.imageKey)
         };
     }
 

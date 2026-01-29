@@ -9,7 +9,7 @@ export class StorageService {
     private readonly s3Client: S3Client;
     private readonly bucketName: string;
     private readonly logger = new Logger(StorageService.name);
-    private readonly basePath = 'aexonyte/salon/';
+    private readonly basePath = 'salon/';
 
     constructor(private configService: ConfigService) {
         const accessKeyId = this.configService.get<string>('R2_ACCESS_KEY_ID') as string;
@@ -93,13 +93,12 @@ export class StorageService {
 
     getPublicUrl(key: string): string {
         const accountId = this.configService.get<string>('R2_ACCOUNT_ID') as string;
-        // Constructing R2.dev URL or similar.
-        // Assuming public access or standard R2 URL structure
-        // If private, this URL might not work without signing.
-        // But user asked to save full path.
-        // Let's use the endpoint format: https://{accountId}.r2.cloudflarestorage.com/{bucketName}/{key}
-        // OR better: https://{public_domain}/{key} if configured.
-        // Since I don't have public domain, I'll return the full internal R2 URL which effectively represents the "Full Path".
+
+        // If key already starts with bucketName, we don't want to double it
+        if (key.startsWith(`${this.bucketName}/`)) {
+            return `https://${accountId}.r2.cloudflarestorage.com/${key}`;
+        }
+
         return `https://${accountId}.r2.cloudflarestorage.com/${this.bucketName}/${key}`;
     }
 

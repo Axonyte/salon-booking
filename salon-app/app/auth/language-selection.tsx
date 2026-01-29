@@ -1,10 +1,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import { saveLanguage, getLanguage } from '../../src/utils/storage';
 
-const languages = [
+interface Language {
+    id: string;
+    name: string;
+    code: string;
+    flag: string;
+}
+
+const languages: Language[] = [
     {
         id: '1',
         name: 'Arabic',
@@ -19,15 +27,24 @@ const languages = [
     },
 ];
 
-const LanguageSelection = () => {
+const LanguageSelection: React.FC = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
-    const role = params.role || 'customer';
-    const action = params.action;
+    const role = (params.role as string) || 'customer';
+    const action = params.action as string;
 
-    const [selectedLanguage, setSelectedLanguage] = useState('en');
+    const [selectedLanguage, setSelectedLanguage] = useState<string>('en');
 
-    const handleContinue = () => {
+    useEffect(() => {
+        const loadLanguage = async () => {
+            const lang = await getLanguage();
+            setSelectedLanguage(lang);
+        };
+        loadLanguage();
+    }, []);
+
+    const handleContinue = async () => {
+        await saveLanguage(selectedLanguage);
         if (action === 'register') {
             router.push({ pathname: '/auth/sign-up', params: { role, language: selectedLanguage } });
         } else {

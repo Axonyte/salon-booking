@@ -4,14 +4,39 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import { useAuth } from '../../src/hooks/useAuth';
+import { ActivityIndicator, Alert } from 'react-native';
 
 const Login = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
     const role = params.role || 'customer';
 
+    const { login } = useAuth();
     const [secureTextEntry, setSecureTextEntry] = useState(true);
     const [rememberMe, setRememberMe] = useState(false);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    const handleLogin = async () => {
+        if (!email || !password) {
+            Alert.alert('Error', 'Please enter both email and password');
+            return;
+        }
+
+        setLoading(true);
+        try {
+            await login(email, password);
+            // Redirection is handled by AuthProvider automatically
+        } catch (error) {
+            console.error('Login failed:', error);
+            const errorMessage = error.response?.data?.message || 'Invalid email or password';
+            Alert.alert('Login Failed', errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <SafeAreaView style={styles.container}>
@@ -34,6 +59,9 @@ const Login = () => {
                                 style={styles.input}
                                 keyboardType="email-address"
                                 placeholderTextColor="#00000080"
+                                value={email}
+                                onChangeText={setEmail}
+                                autoCapitalize="none"
                             />
                         </View>
 
@@ -43,6 +71,8 @@ const Login = () => {
                                 secureTextEntry={secureTextEntry}
                                 style={styles.input}
                                 placeholderTextColor="#00000080"
+                                value={password}
+                                onChangeText={setPassword}
                             />
                             <TouchableOpacity
                                 onPress={() => setSecureTextEntry(!secureTextEntry)}
@@ -67,14 +97,16 @@ const Login = () => {
                     </View>
 
                     <View style={styles.bottomContainer}>
-                        <TouchableOpacity style={styles.loginButton} onPress={() => {
-                            if (role === 'barber') {
-                                router.replace('/barber/complete-profile-step1');
-                            } else {
-                                router.replace('/home');
-                            }
-                        }}>
-                            <Text style={styles.buttonText}>Login</Text>
+                        <TouchableOpacity
+                            style={[styles.loginButton, loading && { opacity: 0.7 }]}
+                            onPress={handleLogin}
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <ActivityIndicator color={colors.white} />
+                            ) : (
+                                <Text style={styles.buttonText}>Login</Text>
+                            )}
                         </TouchableOpacity>
 
                         <View style={styles.footer}>
