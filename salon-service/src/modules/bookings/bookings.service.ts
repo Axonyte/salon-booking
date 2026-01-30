@@ -37,6 +37,11 @@ export class BookingsService {
         if (filter.status) {
             mongoFilter.status = filter.status;
         }
+        if (filter.bookingDate) {
+            const date = new Date(filter.bookingDate);
+            date.setHours(0, 0, 0, 0);
+            mongoFilter.bookingDate = date;
+        }
 
         console.log('[BOOKING-SERVICE] MongoDB filter:', JSON.stringify(mongoFilter));
 

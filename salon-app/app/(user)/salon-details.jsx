@@ -162,7 +162,6 @@ const SalonDetails = () => {
                         </View>
                         {barbers && barbers.length > 0 ? (
                             barbers.map((barber, index) => {
-                                console.log(barber)
                                 return <BarberCard
                                     key={barber.id || index}
                                     barber={{

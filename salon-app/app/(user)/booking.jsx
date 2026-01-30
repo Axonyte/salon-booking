@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+    Animated,
     Dimensions,
     Modal,
+    PanResponder,
     ScrollView,
     StyleSheet,
     Text,
@@ -13,6 +15,8 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 import { useAppBooking } from '../../src/context/BookingContext';
+import { useCustomerBookings } from '../../src/hooks/customer/useCustomerBookings';
+import { ActivityIndicator } from 'react-native';
 
 const { width } = Dimensions.get('window');
 const GAP = 12;
@@ -25,21 +29,180 @@ const Booking = () => {
     const insets = useSafeAreaInsets();
     const serviceCount = parseInt(params.serviceCount || '1');
 
-    const [selectedDate, setSelectedDate] = useState('Sep 10');
-    const [selectedTimes, setSelectedTimes] = useState(['10:00 AM']);
+    const getToday = () => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return today;
+    };
+
+    const formatDate = (date) => {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${months[date.getMonth()]} ${date.getDate()}`;
+    };
+
+    // Helper to get parseable date from display string (MMM D)
+    const getParseableDate = (displayDate) => {
+        const today = getToday();
+        const [monthName, day] = displayDate.split(' ');
+        const monthIndex = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(monthName);
+
+        let year = today.getFullYear();
+        // If selected month is earlier than current month, it might be next year (since we only look 90 days ahead)
+        if (monthIndex < today.getMonth() && monthIndex >= 0) {
+            year += 1;
+        }
+
+        const d = new Date(year, monthIndex, parseInt(day));
+        d.setHours(0, 0, 0, 0);
+        return d.toISOString();
+    };
+
+    const timeToMinutes = (time) => {
+        if (!time) return 0;
+        const amPmMatch = time.match(/^(\d{1,2}):(\d{1,2})\s(AM|PM)$/i);
+        if (amPmMatch) {
+            let [_, hoursStr, minutesStr, period] = amPmMatch;
+            let hours = parseInt(hoursStr, 10);
+            let minutes = parseInt(minutesStr, 10);
+            if (period.toUpperCase() === "PM" && hours < 12) hours += 12;
+            if (period.toUpperCase() === "AM" && hours === 12) hours = 0;
+            return hours * 60 + minutes;
+        }
+        return 0;
+    };
+
+    const generateDates = () => {
+        const today = getToday();
+        const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        const list = [];
+        for (let i = 0; i < 3; i++) {
+            const d = new Date(today);
+            d.setDate(today.getDate() + i);
+            list.push({
+                day: days[d.getDay()],
+                date: formatDate(d),
+                duration: '40 mins',
+                fullDate: d
+            });
+        }
+        return list;
+    };
+
+    const dates = generateDates();
+    const [selectedDate, setSelectedDate] = useState(dates[0].date);
+    const [selectedTimes, setSelectedTimes] = useState([]);
     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
 
-    const dates = [
-        { day: 'TUE', date: 'Sep 9', duration: '40 mins' },
-        { day: 'TUE', date: 'Sep 10', duration: '40 mins' },
-        { day: 'THU', date: 'Sep 11', duration: '40 mins' },
-    ];
+    const { bookingData } = useAppBooking();
+
+    // Fetch real bookings
+    const { data: serverBookings, isLoading: isBookingsLoading } = useCustomerBookings({
+        barberId: bookingData.barberId,
+        bookingDate: getParseableDate(selectedDate),
+        status: 'confirmed'
+    });
+
+    // Clear selected times when date changes
+    useEffect(() => {
+        setSelectedTimes([]);
+    }, [selectedDate]);
+    const panY = useRef(new Animated.Value(600)).current;
+    const backgroundOpacity = useRef(new Animated.Value(0)).current;
+
+    const resetPan = () => {
+        panY.setValue(600);
+        backgroundOpacity.setValue(0);
+    };
+
+    const closeCalendar = () => {
+        Animated.parallel([
+            Animated.timing(panY, {
+                toValue: 600,
+                duration: 300,
+                useNativeDriver: true
+            }),
+            Animated.timing(backgroundOpacity, {
+                toValue: 0,
+                duration: 300,
+                useNativeDriver: true
+            })
+        ]).start(() => {
+            setIsCalendarVisible(false);
+        });
+    };
+
+    const openCalendar = () => {
+        setIsCalendarVisible(true);
+        resetPan();
+        Animated.parallel([
+            Animated.spring(panY, {
+                toValue: 0,
+                useNativeDriver: true,
+                tension: 50,
+                friction: 10
+            }),
+            Animated.timing(backgroundOpacity, {
+                toValue: 1,
+                duration: 300,
+                useNativeDriver: true
+            })
+        ]).start();
+    };
+
+    const panResponder = useRef(
+        PanResponder.create({
+            onStartShouldSetPanResponder: () => true,
+            onPanResponderMove: (_, gestureState) => {
+                if (gestureState.dy > 0) {
+                    panY.setValue(gestureState.dy);
+                    // Dynamically reduce opacity based on drag
+                    const newOpacity = 1 - (gestureState.dy / 300);
+                    backgroundOpacity.setValue(Math.max(0, newOpacity));
+                }
+            },
+            onPanResponderRelease: (_, gestureState) => {
+                if (gestureState.dy > 120 || gestureState.vy > 0.5) {
+                    closeCalendar();
+                } else {
+                    Animated.parallel([
+                        Animated.spring(panY, {
+                            toValue: 0,
+                            useNativeDriver: true,
+                        }),
+                        Animated.spring(backgroundOpacity, {
+                            toValue: 1,
+                            useNativeDriver: true,
+                        })
+                    ]).start();
+                }
+            },
+        })
+    ).current;
 
     const timeSlots = [
-        '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '12:30 PM'
+        '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
+        '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM',
+        '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM',
+        '6:00 PM', '6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM'
     ];
 
-    const unavailableSlots = ['9:00 AM', '9:30 AM', '11:30 AM'];
+    const getUnavailableSlots = () => {
+        if (!serverBookings) return [];
+        const blocked = [];
+        serverBookings.forEach(booking => {
+            const start = timeToMinutes(booking.startTime);
+            const end = timeToMinutes(booking.endTime);
+            timeSlots.forEach(slot => {
+                const slotMinutes = timeToMinutes(slot);
+                if (slotMinutes >= start && slotMinutes < end) {
+                    blocked.push(slot);
+                }
+            });
+        });
+        return blocked;
+    };
+
+    const unavailableSlots = getUnavailableSlots();
 
     const toggleTimeSlot = (time) => {
         if (selectedTimes.includes(time)) {
@@ -52,25 +215,63 @@ const Booking = () => {
     };
 
     const renderCalendar = () => {
-        const months = [
-            { name: 'September 2024', days: 30, offset: 0 },
-            { name: 'October 2024', days: 31, offset: 2 }
-        ];
+        const today = getToday();
+        const ninetyDaysLater = new Date(today);
+        ninetyDaysLater.setDate(today.getDate() + 90);
+
+        const generateMonths = () => {
+            const monthsList = [];
+            let current = new Date(today.getFullYear(), today.getMonth(), 1);
+
+            while (current <= ninetyDaysLater) {
+                const monthName = current.toLocaleString('default', { month: 'long' });
+                const year = current.getFullYear();
+                const daysInMonth = new Date(year, current.getMonth() + 1, 0).getDate();
+                const offset = current.getDay();
+
+                monthsList.push({
+                    name: `${monthName} ${year}`,
+                    month: current.getMonth(),
+                    year: year,
+                    days: daysInMonth,
+                    offset: offset
+                });
+                current.setMonth(current.getMonth() + 1);
+            }
+            return monthsList;
+        };
+
+        const months = generateMonths();
 
         return (
             <Modal
                 visible={isCalendarVisible}
                 transparent
-                animationType="fade"
-                onRequestClose={() => setIsCalendarVisible(false)}
+                animationType="none"
+                onRequestClose={closeCalendar}
             >
                 <View style={styles.modalOverlay}>
-                    <TouchableOpacity
-                        style={styles.modalBlur}
-                        activeOpacity={1}
-                        onPress={() => setIsCalendarVisible(false)}
-                    />
-                    <View style={styles.calendarSheet}>
+                    <Animated.View
+                        style={[
+                            styles.modalBlur,
+                            { opacity: backgroundOpacity }
+                        ]}
+                    >
+                        <TouchableOpacity
+                            style={{ flex: 1 }}
+                            activeOpacity={1}
+                            onPress={closeCalendar}
+                        />
+                    </Animated.View>
+                    <Animated.View
+                        style={[
+                            styles.calendarSheet,
+                            {
+                                transform: [{ translateY: panY }]
+                            }
+                        ]}
+                        {...panResponder.panHandlers}
+                    >
                         <View style={styles.sheetHeader}>
                             <View style={styles.dragHandle} />
                         </View>
@@ -79,7 +280,7 @@ const Booking = () => {
                                 <Text key={d} style={styles.dayLabel}>{d}</Text>
                             ))}
                         </View>
-                        <ScrollView showsVerticalScrollIndicator={false}>
+                        <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
                             {months.map((month, mIdx) => (
                                 <View key={mIdx} style={styles.monthContainer}>
                                     <View style={styles.monthHeaderRow}>
@@ -88,32 +289,43 @@ const Booking = () => {
                                     </View>
                                     <View style={styles.calendarGrid}>
                                         {[...Array(month.offset)].map((_, i) => <View key={`empty-${i}`} style={styles.calendarDay} />)}
-                                        {[...Array(month.days)].map((_, i) => (
-                                            <TouchableOpacity
-                                                key={i + 1}
-                                                style={[
-                                                    styles.calendarDay,
-                                                    selectedDate === `Sep ${i + 1}` && styles.selectedCalendarDay
-                                                ]}
-                                                onPress={() => {
-                                                    setSelectedDate(`Sep ${i + 1}`);
-                                                    setIsCalendarVisible(false);
-                                                }}
-                                            >
-                                                <Text style={[
-                                                    styles.calendarDayText,
-                                                    selectedDate === `Sep ${i + 1}` && styles.selectedCalendarDayText,
-                                                    (i + 1 < 8 && mIdx === 0) && styles.pastDayText
-                                                ]}>
-                                                    {i + 1}
-                                                </Text>
-                                            </TouchableOpacity>
-                                        ))}
+                                        {[...Array(month.days)].map((_, i) => {
+                                            const day = i + 1;
+                                            const dateObj = new Date(month.year, month.month, day);
+                                            const dateStr = formatDate(dateObj);
+                                            const isSelected = selectedDate === dateStr;
+                                            const isPast = dateObj < today;
+                                            const isTooFar = dateObj > ninetyDaysLater;
+                                            const isDisabled = isPast || isTooFar;
+
+                                            return (
+                                                <TouchableOpacity
+                                                    key={day}
+                                                    disabled={isDisabled}
+                                                    style={[
+                                                        styles.calendarDay,
+                                                        isSelected && styles.selectedCalendarDay
+                                                    ]}
+                                                    onPress={() => {
+                                                        setSelectedDate(dateStr);
+                                                        closeCalendar();
+                                                    }}
+                                                >
+                                                    <Text style={[
+                                                        styles.calendarDayText,
+                                                        isSelected && styles.selectedCalendarDayText,
+                                                        isDisabled && styles.pastDayText
+                                                    ]}>
+                                                        {day}
+                                                    </Text>
+                                                </TouchableOpacity>
+                                            );
+                                        })}
                                     </View>
                                 </View>
                             ))}
                         </ScrollView>
-                    </View>
+                    </Animated.View>
                 </View>
             </Modal>
         );
@@ -146,41 +358,62 @@ const Booking = () => {
                             <Text style={[styles.durationText, selectedDate === item.date && styles.selectedDurationText]}>{item.duration}</Text>
                         </TouchableOpacity>
                     ))}
-                    <TouchableOpacity
-                        style={styles.pickDateCard}
-                        onPress={() => setIsCalendarVisible(true)}
-                    >
-                        <Ionicons name="calendar-outline" size={BOX_WIDTH * 0.4} color={colors.black} />
-                        <Text style={styles.pickDateText}>Pick a Date</Text>
-                    </TouchableOpacity>
-                </View>
-
-                <Text style={styles.sectionTitle}>Select Time</Text>
-                <View style={styles.timeSlotsContainer}>
-                    {timeSlots.map((time, index) => {
-                        const isUnavailable = unavailableSlots.includes(time);
-                        const isSelected = selectedTimes.includes(time);
+                    {(() => {
+                        const isExternalDate = !dates.some(d => d.date === selectedDate);
                         return (
                             <TouchableOpacity
-                                key={index}
-                                disabled={isUnavailable}
                                 style={[
-                                    styles.timeSlot,
-                                    isUnavailable && styles.unavailableTimeSlot,
-                                    isSelected && styles.selectedTimeSlot
+                                    styles.pickDateCard,
+                                    isExternalDate && styles.selectedDateCard
                                 ]}
-                                onPress={() => toggleTimeSlot(time)}
+                                onPress={openCalendar}
                             >
+                                <Ionicons
+                                    name={isExternalDate ? "calendar" : "calendar-outline"}
+                                    size={BOX_WIDTH * (isExternalDate ? 0.35 : 0.4)}
+                                    color={isExternalDate ? "#235AFF" : colors.black}
+                                />
                                 <Text style={[
-                                    styles.timeText,
-                                    isUnavailable && styles.unavailableTimeText,
-                                    isSelected && styles.selectedTimeText
+                                    styles.pickDateText,
+                                    isExternalDate && styles.selectedDateText
                                 ]}>
-                                    {time}
+                                    {isExternalDate ? selectedDate : 'Pick a Date'}
                                 </Text>
                             </TouchableOpacity>
                         );
-                    })}
+                    })()}
+                </View>
+
+                <Text style={styles.sectionTitle}>Select Time</Text>
+                <View style={[styles.timeSlotsContainer, isBookingsLoading && { justifyContent: 'center', minHeight: 100 }]}>
+                    {isBookingsLoading ? (
+                        <ActivityIndicator size="large" color="#235AFF" />
+                    ) : (
+                        timeSlots.map((time, index) => {
+                            const isUnavailable = unavailableSlots.includes(time);
+                            const isSelected = selectedTimes.includes(time);
+                            return (
+                                <TouchableOpacity
+                                    key={index}
+                                    disabled={isUnavailable}
+                                    style={[
+                                        styles.timeSlot,
+                                        isUnavailable && styles.unavailableTimeSlot,
+                                        isSelected && styles.selectedTimeSlot
+                                    ]}
+                                    onPress={() => toggleTimeSlot(time)}
+                                >
+                                    <Text style={[
+                                        styles.timeText,
+                                        isUnavailable && styles.unavailableTimeText,
+                                        isSelected && styles.selectedTimeText
+                                    ]}>
+                                        {time}
+                                    </Text>
+                                </TouchableOpacity>
+                            );
+                        })
+                    )}
                 </View>
             </ScrollView>
 
@@ -372,24 +605,31 @@ const styles = StyleSheet.create({
     },
     modalOverlay: {
         flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.5)',
         justifyContent: 'center',
         alignItems: 'center',
     },
     modalBlur: {
-        flex: 1,
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: 'rgba(0,0,0,0.5)',
     },
     calendarSheet: {
         backgroundColor: colors.white,
-        borderRadius: 25,
+        borderTopLeftRadius: 30,
+        borderTopRightRadius: 30,
         paddingBottom: 20,
-        maxHeight: '85%',
-        width: '90%',
+        height: '75%',
+        width: '100%',
+        position: 'absolute',
+        bottom: 0,
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.3,
-        shadowRadius: 20,
-        elevation: 10,
+        shadowOffset: { width: 0, height: -10 },
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+        elevation: 20,
     },
     sheetHeader: {
         alignItems: 'center',
