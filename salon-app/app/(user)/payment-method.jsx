@@ -14,8 +14,15 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 
+import { useAppBooking } from '../../src/context/BookingContext';
+import { useAuthContext } from '../../src/context/AuthContext';
+import useCreateBooking from '../../src/hooks/customer/useCreateBooking';
+
 const PaymentMethod = () => {
     const router = useRouter();
+    const { bookingData, resetBooking } = useAppBooking();
+    const { user } = useAuthContext();
+    const { mutate: createBooking, isPending } = useCreateBooking();
     const [selectedCard, setSelectedCard] = useState('card1');
     const [showAddCardModal, setShowAddCardModal] = useState(false);
     const [showProcessingModal, setShowProcessingModal] = useState(false);
@@ -34,17 +41,46 @@ const PaymentMethod = () => {
     ];
 
     const handlePayNow = () => {
+        const bookingPayload = {
+            customerId: user?.id,
+            branchId: bookingData.branchId,
+            barberId: bookingData.barberId,
+            services: bookingData.selectedServices.map(s => ({
+                serviceId: s.id || s._id,
+                name: s.name,
+                price: s.price,
+                durationMinutes: s.duration || s.durationMinutes
+            })),
+            bookingDate: bookingData.selectedDate,
+            startTime: bookingData.selectedTime?.start,
+            endTime: bookingData.selectedTime?.end,
+            totalDuration: bookingData.selectedTime?.totalDuration,
+            status: 'confirmed'
+        };
+
         setShowProcessingModal(true);
-        // Simulate payment processing
+
+        // Simulate payment delay then create booking
         setTimeout(() => {
-            setShowProcessingModal(false);
-            setShowConfirmationModal(true);
-        }, 2500);
+            createBooking(bookingPayload, {
+                onSuccess: () => {
+                    setShowProcessingModal(false);
+                    setShowConfirmationModal(true);
+                    // Clear context after successful booking
+                    resetBooking();
+                },
+                onError: (error) => {
+                    setShowProcessingModal(false);
+                    console.error('Payment/Booking failed:', error);
+                    alert('Transaction failed. Please try again.');
+                }
+            });
+        }, 2000);
     };
 
     const handleViewReceipt = () => {
         setShowConfirmationModal(false);
-        router.push('/(user)/payment-receipt');
+        router.replace('/(user)/home'); // For now back to home as receipt screen might not be ready
     };
 
     const handleBackToHome = () => {

@@ -16,16 +16,16 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { colors } from '../../src/constants/colors';
 import { useAppBooking } from '../../src/context/BookingContext';
 import { useCustomerBookings } from '../../src/hooks/customer/useCustomerBookings';
+import { useCustomerBranch } from '../../src/hooks/customer/useCustomerBranch';
 import { ActivityIndicator } from 'react-native';
 
 const { width } = Dimensions.get('window');
-const GAP = 12;
-const BOX_WIDTH = (width - 40 - (3 * GAP)) / 4;
+const GAP = 10;
+const BOX_WIDTH = Math.floor((width - 40 - (3 * GAP)) / 4);
 
 const Booking = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
-    const { setDateTime } = useAppBooking();
     const insets = useSafeAreaInsets();
     const serviceCount = parseInt(params.serviceCount || '1');
 
@@ -90,10 +90,22 @@ const Booking = () => {
 
     const dates = generateDates();
     const [selectedDate, setSelectedDate] = useState(dates[0].date);
-    const [selectedTimes, setSelectedTimes] = useState([]);
+    const [selectedTime, setSelectedTime] = useState(null);
     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
 
-    const { bookingData } = useAppBooking();
+    const { bookingData, setDateTime } = useAppBooking();
+
+    // Calculate total duration in minutes
+    const totalDuration = (bookingData.selectedServices || []).reduce((sum, s) => {
+        // Handle various duration formats (number or string like "30 Mins")
+        const dur = typeof s.duration === 'string' ? parseInt(s.duration) : s.duration;
+        return sum + (dur || 0);
+    }, 0);
+
+    const requiredSlots = Math.ceil(totalDuration / 30);
+
+    // Fetch branch details for working hours
+    const { data: branch } = useCustomerBranch(bookingData.branchId);
 
     // Fetch real bookings
     const { data: serverBookings, isLoading: isBookingsLoading } = useCustomerBookings({
@@ -102,9 +114,32 @@ const Booking = () => {
         status: 'confirmed'
     });
 
-    // Clear selected times when date changes
+    const getDayName = (displayDate) => {
+        const d = new Date(getParseableDate(displayDate));
+        return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()];
+    };
+
+    const generateTimeSlots = () => {
+        const startMin = 12 * 60; // 12:00 PM
+        const endMin = 20 * 60;   // 8:00 PM
+        const slots = [];
+
+        for (let min = startMin; min < endMin; min += 30) {
+            const h = Math.floor(min / 60);
+            const m = min % 60;
+            const period = h >= 12 ? 'PM' : 'AM';
+            const displayH = h % 12 || 12;
+            const displayM = m === 0 ? '00' : m;
+            slots.push(`${displayH}:${displayM} ${period}`);
+        }
+        return slots;
+    };
+
+    const timeSlots = generateTimeSlots();
+
+    // Clear selected time when date changes
     useEffect(() => {
-        setSelectedTimes([]);
+        setSelectedTime(null);
     }, [selectedDate]);
     const panY = useRef(new Animated.Value(600)).current;
     const backgroundOpacity = useRef(new Animated.Value(0)).current;
@@ -179,12 +214,6 @@ const Booking = () => {
         })
     ).current;
 
-    const timeSlots = [
-        '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
-        '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM',
-        '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM', '5:00 PM', '5:30 PM',
-        '6:00 PM', '6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM'
-    ];
 
     const getUnavailableSlots = () => {
         if (!serverBookings) return [];
@@ -194,6 +223,7 @@ const Booking = () => {
             const end = timeToMinutes(booking.endTime);
             timeSlots.forEach(slot => {
                 const slotMinutes = timeToMinutes(slot);
+                // Mark as unavailable if any part of the slot overlaps with a booking
                 if (slotMinutes >= start && slotMinutes < end) {
                     blocked.push(slot);
                 }
@@ -204,13 +234,37 @@ const Booking = () => {
 
     const unavailableSlots = getUnavailableSlots();
 
-    const toggleTimeSlot = (time) => {
-        if (selectedTimes.includes(time)) {
-            setSelectedTimes(selectedTimes.filter(t => t !== time));
-        } else {
-            if (selectedTimes.length < serviceCount) {
-                setSelectedTimes([...selectedTimes, time]);
+    const isSlotSelectable = (timeIndex) => {
+        // A slot is selectable if starting from here, all required slots are free
+        for (let i = 0; i < requiredSlots; i++) {
+            const nextSlot = timeSlots[timeIndex + i];
+            // If we fall off the end of the day or find a booked slot
+            if (!nextSlot || unavailableSlots.includes(nextSlot)) {
+                return false;
             }
+        }
+        return true;
+    };
+
+    const isSlotInSelectedRange = (time) => {
+        if (!selectedTime) return false;
+        const startIndex = timeSlots.indexOf(selectedTime);
+        const currentIndex = timeSlots.indexOf(time);
+        return currentIndex >= startIndex && currentIndex < startIndex + requiredSlots;
+    };
+
+    const isSlotFirstInRange = (time) => selectedTime === time;
+    const isSlotLastInRange = (time) => {
+        if (!selectedTime) return false;
+        const startIndex = timeSlots.indexOf(selectedTime);
+        const currentIndex = timeSlots.indexOf(time);
+        return currentIndex === startIndex + requiredSlots - 1;
+    };
+
+    const toggleTimeSlot = (time) => {
+        const index = timeSlots.indexOf(time);
+        if (isSlotSelectable(index)) {
+            setSelectedTime(selectedTime === time ? null : time);
         }
     };
 
@@ -384,56 +438,103 @@ const Booking = () => {
                     })()}
                 </View>
 
-                <Text style={styles.sectionTitle}>Select Time</Text>
-                <View style={[styles.timeSlotsContainer, isBookingsLoading && { justifyContent: 'center', minHeight: 100 }]}>
-                    {isBookingsLoading ? (
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>Select Time ({totalDuration} Mins)</Text>
+                    <Text style={styles.timeRangeText}>12:00 PM - 8:00 PM</Text>
+                </View>
+
+                {isBookingsLoading ? (
+                    <View style={{ height: 200, justifyContent: 'center' }}>
                         <ActivityIndicator size="large" color="#235AFF" />
-                    ) : (
-                        timeSlots.map((time, index) => {
-                            const isUnavailable = unavailableSlots.includes(time);
-                            const isSelected = selectedTimes.includes(time);
+                    </View>
+                ) : (
+                    <View style={styles.timeSlotsContainer}>
+                        {timeSlots.map((time) => {
+                            const globalIndex = timeSlots.indexOf(time);
+                            const isBusy = unavailableSlots.includes(time);
+                            const isSelectable = isSlotSelectable(globalIndex);
+                            const isSelected = isSlotInSelectedRange(time);
+                            const isFirst = isSlotFirstInRange(time);
+                            const isLast = isSlotLastInRange(time);
+
+                            const isStartOfRow = globalIndex % 4 === 0;
+                            const isEndOfRow = globalIndex % 4 === 3;
+
+                            // Connect if: this is selected AND the next one is selected AND this isn't the end of row AND this isn't the last in range
+                            const shouldConnectRight = isSelected && !isLast && !isEndOfRow;
+                            // Connect if: this is selected AND the previous one is selected AND this isn't the start of row AND this isn't the first in range
+                            const shouldConnectLeft = isSelected && !isFirst && !isStartOfRow;
+
+                            // A slot is "disabled" for UI if it's busy OR it's not selectable for the required duration
+                            const isUIDisabled = isBusy || (!isSelected && !isSelectable);
+
                             return (
                                 <TouchableOpacity
-                                    key={index}
-                                    disabled={isUnavailable}
+                                    key={time}
+                                    disabled={isUIDisabled}
                                     style={[
                                         styles.timeSlot,
-                                        isUnavailable && styles.unavailableTimeSlot,
-                                        isSelected && styles.selectedTimeSlot
+                                        isEndOfRow && { marginRight: 0 },
+                                        isBusy && styles.busyTimeSlot,
+                                        isUIDisabled && !isBusy && styles.unavailableTimeSlot,
+                                        isSelected && styles.selectedTimeSlot,
+                                        shouldConnectRight && {
+                                            width: BOX_WIDTH + GAP + 2, // Slightly overlap to hide border
+                                            marginRight: -2,
+                                            borderRightWidth: 0,
+                                            borderTopRightRadius: 0,
+                                            borderBottomRightRadius: 0,
+                                            zIndex: 2,
+                                        },
+                                        shouldConnectLeft && {
+                                            borderLeftWidth: 0,
+                                            borderTopLeftRadius: 0,
+                                            borderBottomLeftRadius: 0,
+                                        }
                                     ]}
                                     onPress={() => toggleTimeSlot(time)}
                                 >
                                     <Text style={[
                                         styles.timeText,
-                                        isUnavailable && styles.unavailableTimeText,
+                                        isBusy && styles.busyTimeText,
+                                        (isUIDisabled && !isBusy) && styles.unavailableTimeText,
                                         isSelected && styles.selectedTimeText
                                     ]}>
                                         {time}
                                     </Text>
                                 </TouchableOpacity>
                             );
-                        })
-                    )}
-                </View>
+                        })}
+                    </View>
+                )}
             </ScrollView>
 
             <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 20) }]}>
                 <TouchableOpacity
                     style={[
                         styles.appointmentButton,
-                        selectedTimes.length < serviceCount && { opacity: 0.6 }
+                        !selectedTime && { opacity: 0.6 }
                     ]}
                     onPress={() => {
-                        setDateTime(selectedDate, selectedTimes);
+                        // Calculate end time
+                        const startIndex = timeSlots.indexOf(selectedTime);
+                        const endIndex = startIndex + requiredSlots;
+                        const endSlot = timeSlots[endIndex] || "8:00 PM"; // Fallback to closing time
+
+                        // Use parseable date for consistency across the flow
+                        const parseableDate = getParseableDate(selectedDate);
+
+                        setDateTime(parseableDate, {
+                            start: selectedTime,
+                            end: endSlot,
+                            totalDuration
+                        });
                         router.push('/booking-summary');
                     }}
-                    disabled={selectedTimes.length < serviceCount}
+                    disabled={!selectedTime}
                 >
                     <Text style={styles.appointmentButtonText}>
-                        {selectedTimes.length < serviceCount
-                            ? `Select ${serviceCount - selectedTimes.length} more slot${serviceCount - selectedTimes.length > 1 ? 's' : ''}`
-                            : 'Appointment'
-                        }
+                        {!selectedTime ? 'Select Start Time' : 'Confirm Appointment'}
                     </Text>
                 </TouchableOpacity>
             </View>
@@ -476,13 +577,23 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingBottom: 120,
     },
+    sectionHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: 25,
+        marginBottom: 20,
+    },
     sectionTitle: {
         fontSize: 18,
         fontWeight: 'bold',
         fontFamily: 'Inter_700Bold',
         color: colors.black,
-        marginTop: 25,
-        marginBottom: 20,
+    },
+    timeRangeText: {
+        fontSize: 14,
+        color: '#BCBCBC',
+        fontFamily: 'Inter_400Regular',
     },
     datesContainer: {
         flexDirection: 'row',
@@ -545,23 +656,40 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
     timeSlotsContainer: {
-        marginTop: 10,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
     },
     timeSlot: {
-        paddingVertical: 18,
-        borderRadius: 15,
+        width: BOX_WIDTH,
+        height: 55,
+        justifyContent: 'center',
+        borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#EBEBEB',
-        marginBottom: 15,
+        borderColor: '#F0F0F0',
         alignItems: 'center',
+        backgroundColor: '#F9F9F9',
+        marginRight: GAP,
+        marginBottom: 12,
     },
     selectedTimeSlot: {
-        borderColor: '#00BFA5',
-        backgroundColor: '#F0FFF4',
+        borderColor: '#235AFF',
+        backgroundColor: '#F0F4FF',
+        borderWidth: 2,
+        borderRadius: 12,
+        zIndex: 1,
+    },
+    busyTimeSlot: {
+        backgroundColor: '#FFF5F5',
+        borderColor: '#FF5252',
+        opacity: 0.8,
+    },
+    busyTimeText: {
+        color: '#FF5252',
     },
     unavailableTimeSlot: {
-        borderWidth: 0,
-        backgroundColor: 'transparent',
+        opacity: 0.5,
+        backgroundColor: '#F9F9F9',
+        borderColor: '#F0F0F0',
     },
     timeText: {
         fontSize: 16,

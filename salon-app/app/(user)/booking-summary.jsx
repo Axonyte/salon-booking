@@ -13,14 +13,67 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 import { useAppBooking } from '../../src/context/BookingContext';
 
+import { useAuthContext } from '../../src/context/AuthContext';
+import useCreateBooking from '../../src/hooks/customer/useCreateBooking';
+
 const BookingSummary = () => {
     const router = useRouter();
     const { bookingData } = useAppBooking();
+    const { user } = useAuthContext();
+    const { mutate: createBooking, isPending } = useCreateBooking();
     const [paymentMethod, setPaymentMethod] = useState('online');
 
-    const subtotal = bookingData.selectedServices.reduce((acc, s) => acc + (s.price || 0), 0);
+    const subtotal = (bookingData.selectedServices || []).reduce((acc, s) => acc + (s.price || 0), 0);
     const discount = 3.00;
     const total = Math.max(0, subtotal - discount);
+
+    const formatDateDisplay = (dateStr) => {
+        if (!dateStr) return 'Select Date';
+        try {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        } catch (e) {
+            return dateStr;
+        }
+    };
+
+    const handleProceed = () => {
+        const bookingPayload = {
+            customerId: user?.id,
+            branchId: bookingData.branchId,
+            barberId: bookingData.barberId,
+            services: bookingData.selectedServices.map(s => ({
+                serviceId: s.id || s._id,
+                name: s.name,
+                price: s.price,
+                durationMinutes: s.duration || s.durationMinutes
+            })),
+            bookingDate: bookingData.selectedDate,
+            startTime: bookingData.selectedTime?.start,
+            endTime: bookingData.selectedTime?.end,
+            totalDuration: bookingData.selectedTime?.totalDuration,
+            status: 'confirmed'
+        };
+
+        if (paymentMethod === 'online') {
+            // For online, we might want to pass the data to the next screen
+            // or create a 'pending' booking first. 
+            // For now, let's just proceed to payment method screen.
+            router.push('/(user)/payment-method');
+        } else {
+            // Pay at salon - direct DB storage
+            createBooking(bookingPayload, {
+                onSuccess: (data) => {
+                    // Navigate to success screen or home
+                    router.replace('/(user)/home');
+                },
+                onError: (error) => {
+                    console.error('Booking failed:', error);
+                    alert('Failed to create booking. Please try again.');
+                }
+            });
+        }
+    };
 
     return (
         <SafeAreaView style={styles.container}>
@@ -41,7 +94,6 @@ const BookingSummary = () => {
                     <View style={styles.salonInfo}>
                         <View style={styles.salonHeaderRow}>
                             <Text style={styles.salonName}>{bookingData.salonName || 'Salon Name'}</Text>
-                            <Text style={styles.distanceText}>2 km</Text>
                         </View>
                         <View style={styles.locationRow}>
                             <Ionicons name="location-outline" size={16} color="#BCBCBC" />
@@ -60,12 +112,14 @@ const BookingSummary = () => {
                     <View style={styles.detailItem}>
                         <Text style={styles.detailLabel}>Date</Text>
                         <Text style={styles.detailValue}>
-                            {bookingData.selectedDate || 'Sep 10'} at {Array.isArray(bookingData.selectedTime) ? bookingData.selectedTime.join(', ') : (bookingData.selectedTime || '9:30 AM')}
+                            {formatDateDisplay(bookingData.selectedDate)} at {bookingData.selectedTime?.start || 'N/A'}
                         </Text>
                     </View>
                     <View style={styles.detailItem}>
                         <Text style={styles.detailLabel}>Stylist</Text>
-                        <Text style={styles.detailValue}>{bookingData.barberName || 'Any stylist'} - {bookingData.selectedServices.reduce((acc, s) => acc + (s.duration || 0), 0)} Mins</Text>
+                        <Text style={styles.detailValue}>
+                            {bookingData.barberName || 'Any stylist'} - {bookingData.selectedTime?.totalDuration || 0} Mins
+                        </Text>
                     </View>
                 </View>
 
@@ -100,7 +154,7 @@ const BookingSummary = () => {
                 {/* Pricing Details */}
                 <Text style={styles.sectionTitle}>Pricing Details</Text>
                 <View style={styles.pricingContainer}>
-                    {bookingData.selectedServices.map((service, index) => (
+                    {(bookingData.selectedServices || []).map((service, index) => (
                         <View key={index} style={styles.priceRow}>
                             <Text style={styles.priceLabel}>{service.name}</Text>
                             <Text style={styles.priceValue}>${(service.price || 0).toFixed(2)}</Text>
@@ -120,17 +174,20 @@ const BookingSummary = () => {
 
             <View style={styles.footer}>
                 <TouchableOpacity
-                    style={styles.proceedButton}
-                    onPress={() => {
-                        if (paymentMethod === 'online') {
-                            router.push('/(user)/payment-method');
-                        } else {
-                            // Handle pay at salon flow
-                            console.log('Pay at salon selected');
-                        }
-                    }}
+                    style={[
+                        styles.proceedButton,
+                        isPending && { opacity: 0.7 }
+                    ]}
+                    onPress={handleProceed}
+                    disabled={isPending}
                 >
-                    <Text style={styles.proceedButtonText}>Proceed</Text>
+                    {isPending ? (
+                        <ActivityIndicator color={colors.white} />
+                    ) : (
+                        <Text style={styles.proceedButtonText}>
+                            {paymentMethod === 'online' ? 'Proceed to Payment' : 'Confirm Booking'}
+                        </Text>
+                    )}
                 </TouchableOpacity>
             </View>
         </SafeAreaView>
