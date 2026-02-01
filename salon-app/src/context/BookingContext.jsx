@@ -66,6 +66,13 @@ export const BookingProvider = ({ children }) => {
         });
     };
 
+    const updateBookingData = (data) => {
+        setBookingData(prev => ({
+            ...prev,
+            ...data
+        }));
+    };
+
     const value = {
         bookingData,
         setSalon,
@@ -73,6 +80,7 @@ export const BookingProvider = ({ children }) => {
         setBarber,
         setServices,
         setDateTime,
+        updateBookingData,
         resetBooking,
     };
 

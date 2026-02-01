@@ -30,7 +30,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     const isAuthenticated = !!data?.valid;
-    const user = data?.user;
+    const user = data?.user ? {
+        ...data.user,
+        id: data.user.sub
+    } : null;
 
     useEffect(() => {
         if (isLoading) return;

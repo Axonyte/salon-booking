@@ -86,8 +86,12 @@ export abstract class BaseProxyService {
 
     protected handleError(error: any) {
         if (error.response) {
-            // Forward the error from salon-service
-            throw new InternalServerErrorException(error.response.data || 'Error from salon-service');
+            const status = error.response.status;
+            const data = error.response.data;
+            const message = data?.message || data || 'Error from salon-service';
+
+            // Forward the error from salon-service with its actual status code
+            throw new (require('@nestjs/common').HttpException)(message, status);
         }
         throw new InternalServerErrorException('Salon service unavailable');
     }

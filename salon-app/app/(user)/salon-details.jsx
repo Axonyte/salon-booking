@@ -17,7 +17,8 @@ import BarberCard from '../../src/components/user/BarberCard';
 import ReviewCard from '../../src/components/user/ReviewCard';
 import ServiceCard from '../../src/components/user/ServiceCard';
 import { colors } from '../../src/constants/colors';
-import { useAppBooking } from '../../src/context/BookingContext';
+import useBookingStore from '../../src/store/useBookingStore';
+import { useCustomerBarberGallery } from '../../src/hooks/customer/useCustomerBarberGallery';
 
 import { useCustomerBranch } from '../../src/hooks/customer/useCustomerBranch';
 import { useCustomerBarbers } from '../../src/hooks/customer/useCustomerBarbers';
@@ -29,8 +30,7 @@ const { width } = Dimensions.get('window');
 
 const SalonDetails = () => {
     const router = useRouter();
-    const params = useLocalSearchParams();
-    const { bookingData, setBarber, setBranch } = useAppBooking();
+    const { salon, branchId, setBarber } = useBookingStore();
     const insets = useSafeAreaInsets();
     const sliderRef = useRef(null);
     const [sliderIndex, setSliderIndex] = useState(0);
@@ -38,24 +38,15 @@ const SalonDetails = () => {
     const [activeServiceCategory, setActiveServiceCategory] = useState('Hair Cut');
     const [selectedBarber, setSelectedBarber] = useState(null);
 
-    const { data: branch, isLoading: isBranchLoading } = useCustomerBranch(params.branchId || params.id);
-    const { data: barbers, isLoading: isBarbersLoading } = useCustomerBarbers(params.branchId || params.id);
-    const { data: services, isLoading: isServicesLoading } = useCustomerServices(params.branchId || params.id);
-    const { data: galleryItems, isLoading: isGalleryLoading } = useCustomerGallery(params.branchId || params.id);
-
-    const branchId = params.branchId || params.id;
-
-    // Set branchId in booking context when page loads
-    useEffect(() => {
-        if (branchId) {
-            setBranch(branchId);
-        }
-    }, [branchId, setBranch]);
+    // Fetch real data for the branch
+    const { data: branch, isLoading: isBranchLoading } = useCustomerBranch(branchId);
+    const { data: barbers, isLoading: isBarbersLoading } = useCustomerBarbers(branchId);
+    const { data: services, isLoading: isServicesLoading } = useCustomerServices(branchId);
+    const { data: galleryItems, isLoading: isGalleryLoading } = useCustomerGallery(branchId);
 
     const isLoading = isBranchLoading || isBarbersLoading || isServicesLoading || isGalleryLoading;
 
-    // If loading or error, we might still want to show something or a spinner
-    if (isLoading) {
+    if (!salon || isLoading) {
         return (
             <SafeAreaView style={styles.container}>
                 <View style={styles.centerContainer}>
@@ -65,23 +56,22 @@ const SalonDetails = () => {
         );
     }
 
-    // Merge potential extra params but prioritize fetched branch data
-    const salon = {
-        ...params,
+    // Use branch data if available, fall back to salon from store
+    const displaySalon = {
+        ...salon,
         ...branch,
-        name: branch?.name || params.name || 'Salon Name',
-        address: branch?.address || params.address || 'Location',
-        rating: branch?.rating || params.rating || 4.5,
-        reviews: branch?.reviewsCount || params.reviews || 0,
-        description: branch?.description || params.description || "No description available.",
-        image: branch?.images?.[0] || params.image,
+        name: branch?.name || salon.name || 'Salon Name',
+        address: branch?.address || salon.address || 'Location',
+        rating: branch?.rating || salon.rating || 4.5,
+        reviews: branch?.reviewsCount || salon.reviews || 0,
+        description: branch?.description || salon.description || "No description available.",
+        image: branch?.images?.[0] || salon.image,
     };
-
 
     // Build images array from gallery items
     const images = galleryItems && galleryItems.length > 0
-        ? galleryItems.map(item => ({ uri: item.src }))
-        : (salon.image ? [{ uri: salon.image }] : [{ uri: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2000&auto=format&fit=crop' }]);
+        ? galleryItems.map(item => ({ uri: item.src || item.url || item }))
+        : (displaySalon.image ? [{ uri: displaySalon.image }] : [{ uri: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2000&auto=format&fit=crop' }]);
 
     const handleScrollSlider = (direction) => {
         let newIndex = sliderIndex;
@@ -162,17 +152,18 @@ const SalonDetails = () => {
                         </View>
                         {barbers && barbers.length > 0 ? (
                             barbers.map((barber, index) => {
+                                const bId = barber.id || barber._id;
                                 return <BarberCard
-                                    key={barber.id || index}
+                                    key={bId || index}
                                     barber={{
-                                        id: barber.id,
+                                        id: bId,
                                         name: barber.name,
                                         role: barber.specialization || 'Barber',
                                         image: barber.avatar || 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=2669&auto=format&fit=crop'
                                     }}
-                                    isSelected={selectedBarber === barber.id}
-                                    onPress={() => setSelectedBarber(selectedBarber === (barber.id) ? null : (barber.id))}
-                                />
+                                    isSelected={selectedBarber === bId}
+                                    onPress={() => setSelectedBarber(selectedBarber === bId ? null : bId)}
+                                />;
                             })
                         ) : (
                             <Text style={styles.noDataText}>No barbers assigned to this branch yet.</Text>
@@ -184,10 +175,10 @@ const SalonDetails = () => {
                     <View style={styles.tabContentContainer}>
                         <Text style={styles.sectionTitle}>Reviews</Text>
                         <View style={styles.bioHeader}>
-                            <Text style={styles.salonName}>{salon.name}</Text>
+                            <Text style={styles.salonName}>{displaySalon.name}</Text>
                             <View style={styles.infoRow}>
                                 <Ionicons name="location-outline" size={18} color={colors.secondary} />
-                                <Text style={styles.salonAddress}>{salon.address}</Text>
+                                <Text style={styles.salonAddress}>{displaySalon.address}</Text>
                             </View>
                             <View style={styles.infoRow}>
                                 <Ionicons name="time-outline" size={18} color={colors.secondary} />
@@ -195,11 +186,11 @@ const SalonDetails = () => {
                             </View>
                             <View style={styles.ratingRow}>
                                 <Ionicons name="star" size={18} color="#FFD700" />
-                                <Text style={styles.ratingText}>{salon.rating} ({salon.reviews})</Text>
+                                <Text style={styles.ratingText}>{displaySalon.rating} ({displaySalon.reviews})</Text>
                             </View>
                         </View>
 
-                        <Text style={styles.description}>{salon.description}</Text>
+                        <Text style={styles.description}>{displaySalon.description}</Text>
 
                         <View style={styles.sectionHeader}>
                             <Text style={[styles.sectionTitle, { marginTop: 20 }]}>Review</Text>
@@ -307,17 +298,22 @@ const SalonDetails = () => {
                             return;
                         }
 
-                        if (!bookingData.branchId) {
+                        if (!branchId) {
                             Alert.alert("Branch Required", "Please select a branch before proceeding.");
                             return;
                         }
 
-                        const barber = barbers.find(b => b.id === selectedBarber);
-                        setBarber(barber.id, barber.name);
+                        const barberData = barbers.find(b => (b.id || b._id) === selectedBarber);
+                        if (barberData) {
+                            setBarber({
+                                ...barberData,
+                                id: barberData.id || barberData._id,
+                                avatar: barberData.avatar || barberData.image
+                            });
+                        }
 
                         router.push({
-                            pathname: '/barber-details',
-                            params: { barber: JSON.stringify(barber) }
+                            pathname: '/barber-details'
                         });
                     }}
                 >

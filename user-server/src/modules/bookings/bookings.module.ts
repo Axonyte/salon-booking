@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
-import { BookingsController } from './bookings.controller';
 import { BookingsService } from './bookings.service';
 import { ConfigModule } from '@nestjs/config';
 
@@ -9,7 +8,8 @@ import { ConfigModule } from '@nestjs/config';
         HttpModule,
         ConfigModule,
     ],
-    controllers: [BookingsController],
+    controllers: [],
     providers: [BookingsService],
+    exports: [BookingsService],
 })
 export class BookingsModule { }

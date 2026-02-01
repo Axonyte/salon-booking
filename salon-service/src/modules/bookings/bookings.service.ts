@@ -45,7 +45,12 @@ export class BookingsService {
 
         console.log('[BOOKING-SERVICE] MongoDB filter:', JSON.stringify(mongoFilter));
 
-        const results = await this.bookingsRepository.find(mongoFilter);
+        const results = await this.bookingsRepository.find(
+            mongoFilter,
+            undefined,
+            undefined,
+            [{ path: 'branchId' }, { path: 'barberId' }]
+        );
 
         console.log('[BOOKING-SERVICE] Results count:', results?.length || 0);
 

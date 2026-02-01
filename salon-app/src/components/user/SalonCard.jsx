@@ -3,23 +3,30 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
-import { useAppBooking } from '../../context/BookingContext';
+import useBookingStore from '../../store/useBookingStore';
 import { useGalleryFirstImage } from '../../hooks/customer/useGalleryFirstImage';
 
 const SalonCard = (props) => {
     const { id, name, address, rating, reviews, distance, image: propsImage, branchId } = props;
     const router = useRouter();
-    const { setSalon } = useAppBooking();
+    const setSalon = useBookingStore((state) => state.setSalon);
 
     const { displayImage } = useGalleryFirstImage(branchId, propsImage);
 
     const imageSource = typeof displayImage === 'string' ? { uri: displayImage } : displayImage;
 
     const handlePress = () => {
-        setSalon(id, name, branchId || id);
+        setSalon({
+            id,
+            name,
+            address,
+            rating,
+            reviews,
+            branchId: branchId || id,
+            image: typeof displayImage === 'string' ? displayImage : ""
+        });
         router.push({
-            pathname: '/salon-details',
-            params: { ...props, image: typeof displayImage === 'string' ? displayImage : "" }
+            pathname: '/salon-details'
         });
     };
 

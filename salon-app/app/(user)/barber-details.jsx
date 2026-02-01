@@ -4,26 +4,22 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
-import { useAppBooking } from '../../src/context/BookingContext';
+import useBookingStore from '../../src/store/useBookingStore';
 import { useCustomerServices } from '../../src/hooks/customer/useCustomerServices';
 import { useCustomerBarberGallery } from '../../src/hooks/customer/useCustomerBarberGallery';
 
 const BarberDetails = () => {
     const router = useRouter();
-    const params = useLocalSearchParams();
-    const { bookingData, setServices } = useAppBooking();
+    const { barber, branchId, setSelectedServices: setGlobalSelectedServices } = useBookingStore();
     const insets = useSafeAreaInsets();
 
-    // Parse barber data if passed
-    const barber = params.barber ? JSON.parse(params.barber) : null;
-
     // Fetch real services from the branch and gallery for the barber
-    const { data: branchServices, isLoading: isServicesLoading } = useCustomerServices(bookingData.branchId);
+    const { data: branchServices, isLoading: isServicesLoading } = useCustomerServices(branchId);
     const { data: barberGallery, isLoading: isGalleryLoading } = useCustomerBarberGallery(barber?.id);
 
     const [activeTab, setActiveTab] = useState('Services');
     const [activeCategory, setActiveCategory] = useState('All');
-    const [selectedServices, setSelectedServices] = useState([]);
+    const [localSelectedServices, setLocalSelectedServices] = useState([]);
     const [showFeedbackModal, setShowFeedbackModal] = useState(false);
     const [showThankYouModal, setShowThankYouModal] = useState(false);
     const [rating, setRating] = useState(0);
@@ -41,10 +37,10 @@ const BarberDetails = () => {
     const galleryImages = (barberGallery || []).map(item => item.src || item.url || item);
 
     const toggleService = (id) => {
-        if (selectedServices.includes(id)) {
-            setSelectedServices(selectedServices.filter(s => s !== id));
+        if (localSelectedServices.includes(id)) {
+            setLocalSelectedServices(localSelectedServices.filter(s => s !== id));
         } else {
-            setSelectedServices([...selectedServices, id]);
+            setLocalSelectedServices([...localSelectedServices, id]);
         }
     };
 
@@ -59,7 +55,7 @@ const BarberDetails = () => {
     };
 
     const getTotalDuration = () => {
-        const selected = services.filter(s => selectedServices.includes(s.id));
+        const selected = services.filter(s => localSelectedServices.includes(s.id));
         return selected.reduce((total, curr) => total + (curr.duration || 0), 0);
     };
 
@@ -183,14 +179,15 @@ const BarberDetails = () => {
                                 services
                                     .filter(s => activeCategory === 'All' || s.category === activeCategory || !s.category)
                                     .map((service, index) => {
-                                        const isSelected = selectedServices.includes(service.id);
+                                        const sId = service.id;
+                                        const isSelected = localSelectedServices.includes(sId);
                                         const price = typeof service.price === 'number' ? service.price : parseFloat(service.price) || 0;
                                         const duration = service.duration || 0;
                                         return (
                                             <TouchableOpacity
-                                                key={service.id || index}
+                                                key={sId || index}
                                                 style={[styles.serviceCard, isSelected && styles.selectedServiceCard]}
-                                                onPress={() => toggleService(service.id)}
+                                                onPress={() => toggleService(sId)}
                                             >
                                                 <View style={styles.serviceInfo}>
                                                     <Text style={styles.serviceName}>{service.name}</Text>
@@ -240,21 +237,20 @@ const BarberDetails = () => {
             </ScrollView>
 
             {/* Footer Buttons */}
-            {activeTab === 'Services' && selectedServices.length > 0 && (
+            {activeTab === 'Services' && localSelectedServices.length > 0 && (
                 <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 20) }]}>
                     <TouchableOpacity
                         style={styles.continueButton}
                         onPress={() => {
-                            const selected = services.filter(s => selectedServices.includes(s.id));
-                            setServices(selected);
+                            const selected = services.filter(s => localSelectedServices.includes(s.id));
+                            setGlobalSelectedServices(selected);
                             router.push({
-                                pathname: '/booking',
-                                params: { serviceCount: selectedServices.length }
+                                pathname: '/booking'
                             });
                         }}
                     >
                         <Text style={styles.continueButtonText}>
-                            Continue ({selectedServices.length}) {getTotalDuration()} Min
+                            Continue ({localSelectedServices.length}) {getTotalDuration()} Min
                         </Text>
                     </TouchableOpacity>
                 </View>

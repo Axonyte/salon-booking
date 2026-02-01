@@ -2,28 +2,32 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+    ActivityIndicator,
     Image,
+    Modal,
     ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
+    TouchableWithoutFeedback,
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
-import { useAppBooking } from '../../src/context/BookingContext';
+import useBookingStore from '../../src/store/useBookingStore';
 
 import { useAuthContext } from '../../src/context/AuthContext';
 import useCreateBooking from '../../src/hooks/customer/useCreateBooking';
 
 const BookingSummary = () => {
     const router = useRouter();
-    const { bookingData } = useAppBooking();
+    const { salon, barber, selectedServices, selectedDate, selectedTime, resetBooking } = useBookingStore();
     const { user } = useAuthContext();
     const { mutate: createBooking, isPending } = useCreateBooking();
     const [paymentMethod, setPaymentMethod] = useState('online');
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
 
-    const subtotal = (bookingData.selectedServices || []).reduce((acc, s) => acc + (s.price || 0), 0);
+    const subtotal = (selectedServices || []).reduce((acc, s) => acc + (s.price || 0), 0);
     const discount = 3.00;
     const total = Math.max(0, subtotal - discount);
 
@@ -38,22 +42,39 @@ const BookingSummary = () => {
     };
 
     const handleProceed = () => {
+        const customerId = user?.id;
+
+        const branchId = salon?.id || salon?.branchId;
+        const barberId = barber?.id;
+
+        if (!customerId || !branchId || !barberId) {
+            console.error('Missing required booking data:', {
+                customerId: customerId,
+                branchId: branchId,
+                barberId: barberId
+            });
+            alert('Selection incomplete. Please ensure salon, barber, and services are selected.');
+            return;
+        }
+
         const bookingPayload = {
-            customerId: user?.id,
-            branchId: bookingData.branchId,
-            barberId: bookingData.barberId,
-            services: bookingData.selectedServices.map(s => ({
-                serviceId: s.id || s._id,
+            customerId: user.id,
+            branchId: salon.id,
+            barberId: barber.id,
+            services: (selectedServices || []).map(s => ({
+                serviceId: s.id,
                 name: s.name,
                 price: s.price,
-                durationMinutes: s.duration || s.durationMinutes
+                durationMinutes: s.duration
             })),
-            bookingDate: bookingData.selectedDate,
-            startTime: bookingData.selectedTime?.start,
-            endTime: bookingData.selectedTime?.end,
-            totalDuration: bookingData.selectedTime?.totalDuration,
+            bookingDate: new Date(selectedDate).toISOString(),
+            startTime: selectedTime?.start,
+            endTime: selectedTime?.end,
+            totalDuration: selectedTime?.totalDuration,
             status: 'confirmed'
         };
+
+        console.log('[DEBUG] Sending booking payload:', JSON.stringify(bookingPayload, null, 2));
 
         if (paymentMethod === 'online') {
             // For online, we might want to pass the data to the next screen
@@ -64,8 +85,7 @@ const BookingSummary = () => {
             // Pay at salon - direct DB storage
             createBooking(bookingPayload, {
                 onSuccess: (data) => {
-                    // Navigate to success screen or home
-                    router.replace('/(user)/home');
+                    setShowSuccessModal(true);
                 },
                 onError: (error) => {
                     console.error('Booking failed:', error);
@@ -73,6 +93,12 @@ const BookingSummary = () => {
                 }
             });
         }
+    };
+
+    const handleBackToHome = () => {
+        setShowSuccessModal(false);
+        resetBooking();
+        router.replace('/(user)/home');
     };
 
     return (
@@ -93,7 +119,7 @@ const BookingSummary = () => {
                     />
                     <View style={styles.salonInfo}>
                         <View style={styles.salonHeaderRow}>
-                            <Text style={styles.salonName}>{bookingData.salonName || 'Salon Name'}</Text>
+                            <Text style={styles.salonName}>{salon?.name || 'Salon Name'}</Text>
                         </View>
                         <View style={styles.locationRow}>
                             <Ionicons name="location-outline" size={16} color="#BCBCBC" />
@@ -112,13 +138,13 @@ const BookingSummary = () => {
                     <View style={styles.detailItem}>
                         <Text style={styles.detailLabel}>Date</Text>
                         <Text style={styles.detailValue}>
-                            {formatDateDisplay(bookingData.selectedDate)} at {bookingData.selectedTime?.start || 'N/A'}
+                            {formatDateDisplay(selectedDate)} at {selectedTime?.start || 'N/A'}
                         </Text>
                     </View>
                     <View style={styles.detailItem}>
                         <Text style={styles.detailLabel}>Stylist</Text>
                         <Text style={styles.detailValue}>
-                            {bookingData.barberName || 'Any stylist'} - {bookingData.selectedTime?.totalDuration || 0} Mins
+                            {barber?.name || 'Any stylist'} - {selectedTime?.totalDuration || 0} Mins
                         </Text>
                     </View>
                 </View>
@@ -154,7 +180,7 @@ const BookingSummary = () => {
                 {/* Pricing Details */}
                 <Text style={styles.sectionTitle}>Pricing Details</Text>
                 <View style={styles.pricingContainer}>
-                    {(bookingData.selectedServices || []).map((service, index) => (
+                    {(selectedServices || []).map((service, index) => (
                         <View key={index} style={styles.priceRow}>
                             <Text style={styles.priceLabel}>{service.name}</Text>
                             <Text style={styles.priceValue}>${(service.price || 0).toFixed(2)}</Text>
@@ -190,6 +216,34 @@ const BookingSummary = () => {
                     )}
                 </TouchableOpacity>
             </View>
+
+            {/* Success Modal */}
+            <Modal
+                visible={showSuccessModal}
+                transparent={true}
+                animationType="fade"
+                onRequestClose={handleBackToHome}
+            >
+                <TouchableWithoutFeedback onPress={handleBackToHome}>
+                    <View style={styles.modalOverlay}>
+                        <TouchableWithoutFeedback>
+                            <View style={styles.thankYouModal}>
+                                <View style={styles.checkmarkCircle}>
+                                    <Ionicons name="checkmark" size={50} color={colors.white} />
+                                </View>
+                                <Text style={styles.thankYouTitle}>Thank you</Text>
+                                <Text style={styles.thankYouText}>Your appointment has been successfully booked!</Text>
+                                <TouchableOpacity
+                                    style={styles.backToHomeButton}
+                                    onPress={handleBackToHome}
+                                >
+                                    <Text style={styles.backToHomeButtonText}>Back to Home</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </TouchableWithoutFeedback>
+                    </View>
+                </TouchableWithoutFeedback>
+            </Modal>
         </SafeAreaView>
     );
 };
@@ -420,6 +474,58 @@ const styles = StyleSheet.create({
         elevation: 10,
     },
     proceedButtonText: {
+        color: colors.white,
+        fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    thankYouModal: {
+        backgroundColor: colors.white,
+        borderRadius: 25,
+        padding: 40,
+        marginHorizontal: 30,
+        alignItems: 'center',
+        alignSelf: 'center',
+        width: '85%',
+    },
+    checkmarkCircle: {
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        backgroundColor: '#235AFF',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 25,
+    },
+    thankYouTitle: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+        marginBottom: 12,
+    },
+    thankYouText: {
+        fontSize: 14,
+        color: '#8F8F8F',
+        fontFamily: 'Inter_400Regular',
+        textAlign: 'center',
+        marginBottom: 30,
+    },
+    backToHomeButton: {
+        backgroundColor: '#235AFF',
+        paddingVertical: 18,
+        paddingHorizontal: 50,
+        borderRadius: 15,
+        width: '100%',
+        alignItems: 'center',
+    },
+    backToHomeButtonText: {
         color: colors.white,
         fontSize: 18,
         fontWeight: 'bold',

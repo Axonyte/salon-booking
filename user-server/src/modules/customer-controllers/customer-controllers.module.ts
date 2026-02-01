@@ -9,16 +9,20 @@ import { ServicesService } from './services/services.service';
 import { GalleryService } from './gallery/gallery.service';
 import { StorageController } from './storage/storage.controller';
 import { StorageService } from './storage/storage.service';
+import { BookingsModule } from '../bookings/bookings.module';
+import { BookingsController } from './bookings/bookings.controller';
 
 @Module({
     imports: [
         HttpModule,
         AuthModule,
+        BookingsModule,
     ],
     controllers: [
         BranchesController,
         BarbersController,
         StorageController,
+        BookingsController,
     ],
     providers: [
         BranchesService,

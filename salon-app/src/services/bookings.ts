@@ -6,11 +6,13 @@ export const getBookings = async (filters: {
     status?: string;
     branchId?: string;
 }) => {
-    const response = await api.get('/bookings', { params: filters });
+    const response = await api.get('/customer/bookings', { params: filters });
+    console.log('[BOOKINGS-SERVICE] Filters:', filters);
+    console.log('[BOOKINGS-SERVICE] Response:', response.data);
     return response.data;
 };
 
 export const createBooking = async (bookingData: any) => {
-    const response = await api.post('/bookings', bookingData);
+    const response = await api.post('/customer/bookings', bookingData);
     return response.data;
 };

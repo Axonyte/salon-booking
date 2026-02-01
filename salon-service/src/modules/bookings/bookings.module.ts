@@ -6,12 +6,14 @@ import { BranchesModule } from '../branches/branches.module';
 import { BookingsRepository } from './repositories/bookings.repository';
 import { Booking, BookingSchema } from './schemas/booking.schema';
 import { Branch, BranchSchema } from '../branches/schemas/branch.schema';
+import { Barber, BarberSchema } from '../barbers/schemas/barber.schema';
 
 @Module({
     imports: [
         MongooseModule.forFeature([
             { name: Booking.name, schema: BookingSchema },
-            { name: Branch.name, schema: BranchSchema }
+            { name: Branch.name, schema: BranchSchema },
+            { name: Barber.name, schema: BarberSchema }
         ]),
         BranchesModule,
     ],

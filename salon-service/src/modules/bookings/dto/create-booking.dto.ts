@@ -136,6 +136,10 @@ export class CreateBookingDto {
 
     @IsString()
     @IsOptional()
+    status?: string;
+
+    @IsString()
+    @IsOptional()
     notes?: string;
 
     @IsArray()

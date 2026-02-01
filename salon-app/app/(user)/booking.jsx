@@ -11,10 +11,11 @@ import {
     Text,
     TouchableOpacity,
     View,
+    Image,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
-import { useAppBooking } from '../../src/context/BookingContext';
+import useBookingStore from '../../src/store/useBookingStore';
 import { useCustomerBookings } from '../../src/hooks/customer/useCustomerBookings';
 import { useCustomerBranch } from '../../src/hooks/customer/useCustomerBranch';
 import { ActivityIndicator } from 'react-native';
@@ -88,15 +89,15 @@ const Booking = () => {
         return list;
     };
 
+    const { barber, selectedServices, setDateTime, branchId } = useBookingStore();
+
     const dates = generateDates();
     const [selectedDate, setSelectedDate] = useState(dates[0].date);
     const [selectedTime, setSelectedTime] = useState(null);
     const [isCalendarVisible, setIsCalendarVisible] = useState(false);
 
-    const { bookingData, setDateTime } = useAppBooking();
-
     // Calculate total duration in minutes
-    const totalDuration = (bookingData.selectedServices || []).reduce((sum, s) => {
+    const totalDuration = (selectedServices || []).reduce((sum, s) => {
         // Handle various duration formats (number or string like "30 Mins")
         const dur = typeof s.duration === 'string' ? parseInt(s.duration) : s.duration;
         return sum + (dur || 0);
@@ -105,11 +106,11 @@ const Booking = () => {
     const requiredSlots = Math.ceil(totalDuration / 30);
 
     // Fetch branch details for working hours
-    const { data: branch } = useCustomerBranch(bookingData.branchId);
+    const { data: branch } = useCustomerBranch(branchId);
 
     // Fetch real bookings
     const { data: serverBookings, isLoading: isBookingsLoading } = useCustomerBookings({
-        barberId: bookingData.barberId,
+        barberId: barber?.id,
         bookingDate: getParseableDate(selectedDate),
         status: 'confirmed'
     });
@@ -328,6 +329,27 @@ const Booking = () => {
                     >
                         <View style={styles.sheetHeader}>
                             <View style={styles.dragHandle} />
+                        </View>
+                        <Text style={styles.bookingTitle}>Booking Detail</Text>
+                        <View style={styles.barberInfo}>
+                            <Image
+                                source={{ uri: barber?.avatar || barber?.image || 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=2669&auto=format&fit=crop' }}
+                                style={styles.barberAvatar}
+                            />
+                            <View>
+                                <Text style={styles.barberName}>{barber?.name || 'Any Barber'}</Text>
+                                <Text style={styles.barberRole}>{barber?.specialization || 'Professional Barber'}</Text>
+                            </View>
+                        </View>
+
+                        {/* Services */}
+                        <View style={styles.servicesList}>
+                            {selectedServices.map((service, index) => (
+                                <View key={index} style={styles.serviceItem}>
+                                    <Text style={styles.serviceItemName}>{service.name}</Text>
+                                    <Text style={styles.serviceItemPrice}>${service.price.toFixed(2)}</Text>
+                                </View>
+                            ))}
                         </View>
                         <View style={styles.daysHeader}>
                             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (

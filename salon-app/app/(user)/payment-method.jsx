@@ -46,7 +46,7 @@ const PaymentMethod = () => {
             branchId: bookingData.branchId,
             barberId: bookingData.barberId,
             services: bookingData.selectedServices.map(s => ({
-                serviceId: s.id || s._id,
+                serviceId: s.id,
                 name: s.name,
                 price: s.price,
                 durationMinutes: s.duration || s.durationMinutes

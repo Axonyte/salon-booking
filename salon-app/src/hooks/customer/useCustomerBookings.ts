@@ -6,11 +6,12 @@ export const useCustomerBookings = (filters: {
     bookingDate?: string;
     status?: string;
     branchId?: string;
+    customerId?: string;
 }) => {
     return useQuery({
         queryKey: ['bookings', filters],
         queryFn: () => getBookings(filters),
-        enabled: !!(filters.barberId && filters.bookingDate),
+        enabled: true, // Backend handles customerId via token
     });
 };
 

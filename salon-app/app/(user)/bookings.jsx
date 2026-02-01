@@ -14,62 +14,47 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomTabs from '../../src/components/common/BottomTabs';
 import BookingCard from '../../src/components/user/BookingCard';
 import { colors } from '../../src/constants/colors';
+import { useAuthContext } from '../../src/context/AuthContext';
+import { useCustomerBookings } from '../../src/hooks/customer/useCustomerBookings';
+import { ActivityIndicator } from 'react-native';
 
 const Bookings = () => {
     const router = useRouter();
+    const { user } = useAuthContext();
     const [activeTab, setActiveTab] = useState('Upcoming');
     const [showOptionsModal, setShowOptionsModal] = useState(false);
     const [showCancelConfirmModal, setShowCancelConfirmModal] = useState(false);
     const [showCancelSuccessModal, setShowCancelSuccessModal] = useState(false);
     const [bookingIdToCancel, setBookingIdToCancel] = useState(null);
     const [selectedBooking, setSelectedBooking] = useState(null);
-    const [bookings, setBookings] = useState([
-        {
-            id: '1',
-            date: 'Sep 10, 2024 - 9:30 AM',
-            salonName: 'Hair Avenue',
-            location: 'Lakewood, California',
-            services: 'Hair Cut, Hair Wash',
-            status: 'Upcoming',
-            image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop'
-        },
-        {
-            id: '2',
-            date: 'Sep 28, 2024 - 9:30 AM',
-            salonName: 'Hair Avenue',
-            location: 'Lakewood, California',
-            services: 'Hair Cut, Hair Wash',
-            status: 'Upcoming',
-            image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop'
-        },
-        {
-            id: '3',
-            date: 'Aug 14, 2024 - 9:00 AM',
-            salonName: 'Mcolors Beauty Salon',
-            location: 'Lakewood, California',
-            services: 'Hair Cut, Hair Wash',
-            status: 'Cancelled',
-            image: 'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?q=80&w=2670&auto=format&fit=crop'
-        },
-        {
-            id: '4',
-            date: 'Sep 5, 2024 - 11:30 AM',
-            salonName: 'CL Salon',
-            location: 'Lakewood, California',
-            services: 'Hair Cut, Hair Wash',
-            status: 'Completed',
-            image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop'
-        },
-        {
-            id: '5',
-            date: 'Aug 15, 2024 - 9:00 AM',
-            salonName: 'Mcolors Beauty Salon',
-            location: 'Lakewood, California',
-            services: 'Hair Cut, Hair Wash',
-            status: 'Completed',
-            image: 'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?q=80&w=2670&auto=format&fit=crop'
-        }
-    ]);
+
+    const { data: rawBookings, isLoading } = useCustomerBookings({});
+
+    const bookings = React.useMemo(() => {
+        if (!rawBookings) return [];
+
+        return rawBookings.map(b => {
+            // Map backend status to frontend tab categories
+            let displayStatus = 'Upcoming';
+            if (b.status === 'completed' || b.status === 'paid') displayStatus = 'Completed';
+            if (b.status === 'cancelled') displayStatus = 'Cancelled';
+
+            // Format date
+            const date = new Date(b.bookingDate);
+            const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+            return {
+                id: b.id || b._id,
+                date: `${dateStr} - ${b.startTime}`,
+                salonName: b.branchId?.name || 'Salon Name',
+                location: b.branchId?.address || 'Location',
+                services: (b.services || []).map(s => s.name).join(', '),
+                status: displayStatus,
+                rawStatus: b.status,
+                image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop'
+            };
+        });
+    }, [rawBookings]);
 
     const handleCancelBooking = (bookingId) => {
         setBookingIdToCancel(bookingId);
@@ -77,9 +62,8 @@ const Bookings = () => {
     };
 
     const confirmCancellation = () => {
-        setBookings(prev => prev.map(b =>
-            b.id === bookingIdToCancel ? { ...b, status: 'Cancelled' } : b
-        ));
+        // Here we would call an update mutation
+        // For now, we'll wait for the real implementation of cancellation mutation
         setShowCancelConfirmModal(false);
         setTimeout(() => {
             setShowCancelSuccessModal(true);
@@ -147,18 +131,25 @@ const Bookings = () => {
                 ))}
             </View>
 
-            <FlatList
-                data={bookings.filter(b => b.status === activeTab)}
-                renderItem={renderBookingCard}
-                keyExtractor={item => item.id}
-                contentContainerStyle={styles.listContent}
-                showsVerticalScrollIndicator={false}
-                ListEmptyComponent={
-                    <View style={styles.emptyContainer}>
-                        <Text style={styles.emptyText}>No {activeTab.toLowerCase()} bookings</Text>
-                    </View>
-                }
-            />
+            {isLoading ? (
+                <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" color="#2C5FFF" />
+                    <Text style={styles.loadingText}>Fetching your bookings...</Text>
+                </View>
+            ) : (
+                <FlatList
+                    data={bookings.filter(b => b.status === activeTab)}
+                    renderItem={renderBookingCard}
+                    keyExtractor={item => item.id}
+                    contentContainerStyle={styles.listContent}
+                    showsVerticalScrollIndicator={false}
+                    ListEmptyComponent={
+                        <View style={styles.emptyContainer}>
+                            <Text style={styles.emptyText}>No {activeTab.toLowerCase()} bookings</Text>
+                        </View>
+                    }
+                />
+            )}
 
             {/* Options Modal */}
             <Modal
@@ -442,6 +433,17 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: 16,
         color: '#A0A0A0',
+        fontFamily: 'Inter_400Regular',
+    },
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    loadingText: {
+        marginTop: 15,
+        fontSize: 14,
+        color: '#8F8F8F',
         fontFamily: 'Inter_400Regular',
     },
     modalOverlay: {
