@@ -16,7 +16,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 import useBookingStore from '../../src/store/useBookingStore';
-import { useCustomerBookings } from '../../src/hooks/customer/useCustomerBookings';
+import { useBarberAvailability } from '../../src/hooks/customer/useBarberAvailability';
 import { useCustomerBranch } from '../../src/hooks/customer/useCustomerBranch';
 import { ActivityIndicator } from 'react-native';
 
@@ -53,9 +53,9 @@ const Booking = () => {
             year += 1;
         }
 
-        const d = new Date(year, monthIndex, parseInt(day));
-        d.setHours(0, 0, 0, 0);
-        return d.toISOString();
+        // Create UTC midnight to ensure consistent date handling with backend
+        const utcDate = new Date(Date.UTC(year, monthIndex, parseInt(day), 0, 0, 0, 0));
+        return utcDate.toISOString();
     };
 
     const timeToMinutes = (time) => {
@@ -108,12 +108,13 @@ const Booking = () => {
     // Fetch branch details for working hours
     const { data: branch } = useCustomerBranch(branchId);
 
-    // Fetch real bookings
-    const { data: serverBookings, isLoading: isBookingsLoading } = useCustomerBookings({
-        barberId: barber?.id,
-        bookingDate: getParseableDate(selectedDate),
-        status: 'confirmed'
-    });
+    // Fetch barber's bookings for the selected date (all customers)
+    const { data: serverBookings, isLoading: isBookingsLoading } = useBarberAvailability(
+        barber?.id || '',
+        getParseableDate(selectedDate)
+    );
+
+    console.log(serverBookings, getParseableDate(selectedDate), selectedDate)
 
     const getDayName = (displayDate) => {
         const d = new Date(getParseableDate(displayDate));

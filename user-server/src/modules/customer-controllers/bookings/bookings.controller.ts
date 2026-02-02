@@ -22,6 +22,7 @@ export class BookingsController {
         // Automatically filter by customerId from token
         query.customerId = req.user.sub;
         const bookings = await this.bookingsService.findAll(query);
+        console.log(bookings)
         return bookings;
     }
 

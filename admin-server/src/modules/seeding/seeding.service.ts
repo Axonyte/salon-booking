@@ -255,37 +255,6 @@ export class SeedingService {
                 }
             }
 
-            // Create Bookings
-            if (customers.length > 0 && branchBarbers.length > 0) {
-                for (let k = 0; k < customers.length; k++) {
-                    const customer = customers[k];
-                    const barber = branchBarbers[k % branchBarbers.length];
-                    const service = globalServices[k % globalServices.length];
-
-                    const bookingDate = new Date();
-                    bookingDate.setDate(bookingDate.getDate() - (k % 5));
-                    bookingDate.setHours(10 + (k % 8), 0, 0, 0);
-
-                    const booking = await this.bookingsService.create({
-                        customerId: customer.id.toString(),
-                        branchId: branchId.toString(),
-                        barberId: barber.id.toString(),
-                        services: [{
-                            serviceId: service.id.toString(),
-                            name: service.name,
-                            price: service.price,
-                            durationMinutes: service.duration
-                        }],
-                        bookingDate: bookingDate.toISOString(),
-                        startTime: this.formatTime(bookingDate),
-                        endTime: this.formatTime(new Date(bookingDate.getTime() + service.duration * 60000)),
-                        totalDuration: service.duration,
-                        notes: `Professional service for ${customer.name}`
-                    });
-
-                    this.logger.log(`✅ Booking created for ${customer.name} at ${branch.name}.`);
-                }
-            }
         }
 
         this.logger.log('🏁 Custom Seeding Process Completed Successfully.');

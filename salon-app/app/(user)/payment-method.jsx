@@ -58,6 +58,8 @@ const PaymentMethod = () => {
             status: 'confirmed'
         };
 
+        console.log(bookingPayload)
+
         setShowProcessingModal(true);
 
         createBooking(bookingPayload, {

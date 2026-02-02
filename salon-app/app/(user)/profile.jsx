@@ -1,112 +1,240 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
     Image,
-    Modal,
+    ScrollView,
     StyleSheet,
     Text,
+    TextInput,
     TouchableOpacity,
-    TouchableWithoutFeedback,
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomTabs from '../../src/components/common/BottomTabs';
 import { colors } from '../../src/constants/colors';
+import { useAuthContext } from '../../src/context/AuthContext';
 
 const Profile = () => {
     const router = useRouter();
-    const [showPhotoModal, setShowPhotoModal] = useState(false);
-    const [profileImage, setProfileImage] = useState('https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=2787&auto=format&fit=crop');
+    const { logout, user } = useAuthContext();
+    const [activeTab, setActiveTab] = useState('profile'); // 'profile', 'password'
 
-    const userInfo = {
-        name: 'Jhon',
-        surname: 'Smith',
-        phone: '+ 123 456 789',
-        password: '************'
+    // Profile tab state
+    const [profileImage, setProfileImage] = useState(null);
+    const [fullName, setFullName] = useState(user?.name || '');
+    const [email, setEmail] = useState(user?.email || '');
+    const [phone, setPhone] = useState(user?.phone || '');
+
+    // Password tab state
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    const pickProfileImage = async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            allowsEditing: true,
+            aspect: [1, 1],
+            quality: 1,
+        });
+
+        if (!result.canceled) {
+            setProfileImage(result.assets[0].uri);
+        }
+    };
+
+    const handleUpdate = () => {
+        console.log('Update clicked for tab:', activeTab);
+        // Handle update logic based on active tab
+    };
+
+    const getHeaderTitle = () => {
+        switch (activeTab) {
+            case 'profile':
+                return 'Profile Settings';
+            case 'password':
+                return 'Password Setting';
+            default:
+                return 'Profile Settings';
+        }
     };
 
     return (
         <SafeAreaView style={styles.container}>
-            <View style={styles.content}>
-                {/* Profile Image */}
-                <View style={styles.profileImageContainer}>
-                    <TouchableOpacity onPress={() => setShowPhotoModal(true)}>
-                        <Image
-                            source={{ uri: profileImage }}
-                            style={styles.profileImage}
-                        />
-                        <View style={styles.editIconCircle}>
-                            <Ionicons name="camera-outline" size={16} color={colors.black} />
-                        </View>
-                    </TouchableOpacity>
-                </View>
+            {/* Header */}
+            <View style={styles.header}>
+                <Text style={styles.headerTitle}>{getHeaderTitle()}</Text>
+            </View>
 
-                {/* Info Fields */}
-                <View style={styles.fieldsContainer}>
-                    {[
-                        { value: userInfo.name },
-                        { value: userInfo.surname },
-                        { value: userInfo.phone },
-                        { value: userInfo.password, isPassword: true }
-                    ].map((field, index) => (
-                        <View key={index} style={styles.fieldItem}>
-                            <Text style={styles.fieldText}>{field.value}</Text>
-                            {field.isPassword && (
-                                <Ionicons name="eye-outline" size={20} color="#8F8F8F" />
-                            )}
-                        </View>
-                    ))}
-                </View>
-
-                {/* Edit Button */}
+            {/* Tab Navigation */}
+            <View style={styles.tabContainer}>
                 <TouchableOpacity
-                    style={styles.editButton}
-                    onPress={() => router.push('/(user)/profile-setting')}
+                    style={styles.tab}
+                    onPress={() => setActiveTab('profile')}
                 >
-                    <Text style={styles.editButtonText}>Edit</Text>
+                    <Text style={[styles.tabText, activeTab === 'profile' && styles.tabTextActive]}>
+                        Profile
+                    </Text>
+                    {activeTab === 'profile' && <View style={styles.tabIndicator} />}
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={styles.tab}
+                    onPress={() => setActiveTab('password')}
+                >
+                    <Text style={[styles.tabText, activeTab === 'password' && styles.tabTextActive]}>
+                        Password
+                    </Text>
+                    {activeTab === 'password' && <View style={styles.tabIndicator} />}
                 </TouchableOpacity>
             </View>
 
-            {/* Photo Picker Modal */}
-            <Modal
-                visible={showPhotoModal}
-                transparent={true}
-                animationType="slide"
-                onRequestClose={() => setShowPhotoModal(false)}
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.scrollContent}
             >
-                <TouchableWithoutFeedback onPress={() => setShowPhotoModal(false)}>
-                    <View style={styles.modalOverlay}>
-                        <TouchableWithoutFeedback>
-                            <View style={styles.photoModal}>
-                                <View style={styles.modalHandle} />
-                                <Text style={styles.modalTitle}>Photo</Text>
+                {/* Profile Tab */}
+                {activeTab === 'profile' && (
+                    <View style={styles.tabContent}>
+                        {/* Profile Picture Upload */}
+                        <TouchableOpacity
+                            style={styles.profilePictureContainer}
+                            onPress={pickProfileImage}
+                        >
+                            {profileImage ? (
+                                <Image source={{ uri: profileImage }} style={styles.profileImage} />
+                            ) : (
+                                <View style={styles.profilePicturePlaceholder}>
+                                    <Ionicons name="camera-outline" size={40} color="#999" />
+                                </View>
+                            )}
+                        </TouchableOpacity>
+                        <Text style={styles.uploadText}>Upload Profile Picture</Text>
 
-                                <TouchableOpacity
-                                    style={styles.takeSelfieButton}
-                                    onPress={() => {
-                                        setShowPhotoModal(false);
-                                        router.push('/(user)/take-selfie');
-                                    }}
-                                >
-                                    <Text style={styles.takeSelfieButtonText}>Take a Selfie</Text>
-                                </TouchableOpacity>
+                        {/* Full Name */}
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Your Full Name"
+                            value={fullName}
+                            onChangeText={setFullName}
+                            placeholderTextColor="#999"
+                        />
 
-                                <TouchableOpacity
-                                    style={styles.uploadButton}
-                                    onPress={() => {
-                                        setShowPhotoModal(false);
-                                        router.push('/(user)/upload-picture');
-                                    }}
-                                >
-                                    <Text style={styles.uploadButtonText}>Upload Picture</Text>
-                                </TouchableOpacity>
-                            </View>
-                        </TouchableWithoutFeedback>
+                        {/* Email */}
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Your Email"
+                            value={email}
+                            onChangeText={setEmail}
+                            keyboardType="email-address"
+                            placeholderTextColor="#999"
+                        />
+
+                        {/* Phone */}
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Your Phone Number"
+                            value={phone}
+                            onChangeText={setPhone}
+                            keyboardType="phone-pad"
+                            placeholderTextColor="#999"
+                        />
                     </View>
-                </TouchableWithoutFeedback>
-            </Modal>
+                )}
 
+                {/* Password Tab */}
+                {activeTab === 'password' && (
+                    <View style={styles.tabContent}>
+                        {/* Current Password */}
+                        <View style={styles.passwordInputContainer}>
+                            <TextInput
+                                style={styles.passwordInput}
+                                placeholder="Current Password"
+                                value={currentPassword}
+                                onChangeText={setCurrentPassword}
+                                secureTextEntry={!showCurrentPassword}
+                                placeholderTextColor="#999"
+                            />
+                            <TouchableOpacity
+                                onPress={() => setShowCurrentPassword(!showCurrentPassword)}
+                            >
+                                <Ionicons
+                                    name={showCurrentPassword ? 'eye-outline' : 'eye-off-outline'}
+                                    size={22}
+                                    color="#999"
+                                />
+                            </TouchableOpacity>
+                        </View>
+
+                        {/* New Password */}
+                        <View style={styles.passwordInputContainer}>
+                            <TextInput
+                                style={styles.passwordInput}
+                                placeholder="New Password"
+                                value={newPassword}
+                                onChangeText={setNewPassword}
+                                secureTextEntry={!showNewPassword}
+                                placeholderTextColor="#999"
+                            />
+                            <TouchableOpacity
+                                onPress={() => setShowNewPassword(!showNewPassword)}
+                            >
+                                <Ionicons
+                                    name={showNewPassword ? 'eye-outline' : 'eye-off-outline'}
+                                    size={22}
+                                    color="#999"
+                                />
+                            </TouchableOpacity>
+                        </View>
+
+                        {/* Confirm Password */}
+                        <View style={styles.passwordInputContainer}>
+                            <TextInput
+                                style={styles.passwordInput}
+                                placeholder="Confirm Password"
+                                value={confirmPassword}
+                                onChangeText={setConfirmPassword}
+                                secureTextEntry={!showConfirmPassword}
+                                placeholderTextColor="#999"
+                            />
+                            <TouchableOpacity
+                                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                            >
+                                <Ionicons
+                                    name={showConfirmPassword ? 'eye-outline' : 'eye-off-outline'}
+                                    size={22}
+                                    color="#999"
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                )}
+            </ScrollView>
+
+            {/* Footer with Update and Logout Buttons */}
+            <View style={styles.footer}>
+                <TouchableOpacity
+                    style={styles.updateButton}
+                    onPress={handleUpdate}
+                >
+                    <Text style={styles.updateButtonText}>Update</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={styles.logoutButton}
+                    onPress={logout}
+                >
+                    <Ionicons name="log-out-outline" size={20} color="#FF4444" style={{ marginRight: 8 }} />
+                    <Text style={styles.logoutButtonText}>Logout</Text>
+                </TouchableOpacity>
+            </View>
+
+            {/* Bottom Navigation */}
             <BottomTabs />
         </SafeAreaView>
     );
@@ -117,123 +245,147 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: colors.white,
     },
-    content: {
-        flex: 1,
-        paddingTop: 60,
+    header: {
         paddingHorizontal: 20,
+        paddingVertical: 15,
     },
-    profileImageContainer: {
-        alignSelf: 'center',
-        marginBottom: 50,
+    headerTitle: {
+        fontSize: 22,
+        fontWeight: 'bold',
+        color: colors.black,
+        fontFamily: 'Inter_700Bold',
+    },
+    tabContainer: {
+        flexDirection: 'row',
+        paddingHorizontal: 20,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0F0F0',
+    },
+    tab: {
+        flex: 1,
+        alignItems: 'center',
+        paddingVertical: 12,
         position: 'relative',
+    },
+    tabText: {
+        fontSize: 16,
+        color: '#999',
+        fontFamily: 'Inter_400Regular',
+    },
+    tabTextActive: {
+        color: '#235AFF',
+        fontWeight: '600',
+        fontFamily: 'Inter_600SemiBold',
+    },
+    tabIndicator: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 2,
+        backgroundColor: '#235AFF',
+    },
+    scrollContent: {
+        paddingBottom: 220,
+    },
+    tabContent: {
+        paddingHorizontal: 20,
+        paddingTop: 30,
+    },
+    profilePictureContainer: {
+        alignSelf: 'center',
+        marginBottom: 10,
+    },
+    profilePicturePlaceholder: {
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        borderWidth: 2,
+        borderColor: '#E0E0E0',
+        borderStyle: 'dashed',
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#FAFAFA',
     },
     profileImage: {
         width: 100,
         height: 100,
         borderRadius: 50,
     },
-    editIconCircle: {
-        position: 'absolute',
-        bottom: 0,
-        right: 0,
-        backgroundColor: '#EAEAEA',
-        width: 32,
-        height: 32,
-        borderRadius: 16,
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderWidth: 2,
-        borderColor: colors.white,
-    },
-    fieldsContainer: {
-        marginBottom: 40,
-    },
-    fieldItem: {
-        backgroundColor: colors.white,
-        borderWidth: 1,
-        borderColor: '#0000004D',
-        borderRadius: 15,
-        paddingVertical: 18,
-        paddingHorizontal: 15,
-        marginBottom: 15,
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-    fieldText: {
+    uploadText: {
+        textAlign: 'center',
         fontSize: 14,
-        color: '#000000',
+        color: '#666',
+        marginBottom: 30,
         fontFamily: 'Inter_400Regular',
     },
-    editButton: {
-        backgroundColor: '#235AFF',
-        borderRadius: 15,
-        paddingVertical: 18,
-        alignItems: 'center',
-    },
-    editButtonText: {
-        color: colors.white,
-        fontSize: 18,
-        fontWeight: 'bold',
-        fontFamily: 'Inter_700Bold',
-    },
-    modalOverlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.6)',
-        justifyContent: 'flex-end',
-    },
-    photoModal: {
+    input: {
         backgroundColor: colors.white,
-        borderTopLeftRadius: 30,
-        borderTopRightRadius: 30,
-        padding: 25,
-        paddingBottom: 40,
+        borderWidth: 1,
+        borderColor: '#E0E0E0',
+        borderRadius: 12,
+        paddingHorizontal: 15,
+        paddingVertical: 15,
+        fontSize: 15,
+        color: colors.black,
+        marginBottom: 15,
+        fontFamily: 'Inter_400Regular',
     },
-    modalHandle: {
-        width: 50,
-        height: 5,
-        backgroundColor: '#E0E0E0',
-        borderRadius: 3,
-        alignSelf: 'center',
+    passwordInputContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: '#E0E0E0',
+        borderRadius: 12,
+        paddingHorizontal: 15,
+        paddingVertical: 15,
         marginBottom: 15,
     },
-    modalTitle: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        fontFamily: 'Inter_700Bold',
+    passwordInput: {
+        flex: 1,
+        fontSize: 15,
         color: colors.black,
-        textAlign: 'center',
-        marginBottom: 30,
+        fontFamily: 'Inter_400Regular',
     },
-    takeSelfieButton: {
+    footer: {
+        position: 'absolute',
+        bottom: 80,
+        left: 0,
+        right: 0,
+        backgroundColor: colors.white,
+        paddingHorizontal: 20,
+        paddingVertical: 15,
+        gap: 12,
+    },
+    updateButton: {
         backgroundColor: '#235AFF',
-        borderRadius: 15,
+        borderRadius: 12,
         paddingVertical: 16,
         alignItems: 'center',
-        marginBottom: 12,
     },
-    takeSelfieButtonText: {
-        color: colors.white,
+    updateButtonText: {
         fontSize: 16,
-        fontWeight: '600',
-        fontFamily: 'Inter_600SemiBold',
+        fontWeight: 'bold',
+        color: colors.white,
+        fontFamily: 'Inter_700Bold',
     },
-    uploadButton: {
+    logoutButton: {
+        flexDirection: 'row',
         borderWidth: 1,
-        borderColor: '#235AFF',
-        borderRadius: 15,
+        borderColor: '#FF4444',
+        borderRadius: 12,
         paddingVertical: 16,
         alignItems: 'center',
+        justifyContent: 'center',
         backgroundColor: colors.white,
     },
-    uploadButtonText: {
-        color: '#235AFF',
+    logoutButtonText: {
+        color: '#FF4444',
         fontSize: 16,
-        fontWeight: '600',
-        fontFamily: 'Inter_600SemiBold',
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
     },
 });
 
 export default Profile;
-
-

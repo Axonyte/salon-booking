@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
+    ActivityIndicator,
     Image,
     Modal,
     ScrollView,
@@ -14,15 +15,27 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import { useBookingDetail } from '../../src/hooks/customer/useBookingDetail';
+import { useCustomerBranch } from '../../src/hooks/customer/useCustomerBranch';
+import { useBarber } from '../../src/hooks/customer/useBarber';
 
 const BookingDetail = () => {
     const router = useRouter();
-    const { status, openFeedback } = useLocalSearchParams();
+    const { bookingId, status, openFeedback } = useLocalSearchParams();
     const [showFeedbackModal, setShowFeedbackModal] = useState(false);
     const [showThankYouModal, setShowThankYouModal] = useState(false);
     const [rating, setRating] = useState(0);
     const [feedback, setFeedback] = useState('');
     const [isFeedbackSubmitted, setIsFeedbackSubmitted] = useState(false);
+
+    const { data: booking, isLoading: bookingLoading } = useBookingDetail(bookingId);
+
+    // Get branch and barber IDs from booking
+    const branchId = booking?.branchId?.id || booking?.branchId;
+    const barberId = booking?.barberId?.id || booking?.barberId;
+
+    const { data: branch } = useCustomerBranch(branchId);
+    const { data: barber } = useBarber(barberId);
 
     const ratingLabels = {
         0: '',
@@ -51,6 +64,53 @@ const BookingDetail = () => {
         router.replace('/home');
     };
 
+    // Format booking date
+    const formatBookingDate = () => {
+        if (!booking?.bookingDate) return 'N/A';
+        const date = new Date(booking.bookingDate);
+        const options = { weekday: 'short', month: 'short', day: 'numeric' };
+        return `${date.toLocaleDateString('en-US', options)} at ${booking.startTime || 'N/A'}`;
+    };
+
+    // Calculate total price
+    const calculateTotal = () => {
+        if (!booking?.services?.length) return 0;
+        return booking.services.reduce((sum, s) => sum + (s.price || 0), 0);
+    };
+
+    // Calculate total duration
+    const getTotalDuration = () => {
+        if (!booking?.services?.length) return 0;
+        return booking.services.reduce((sum, s) => sum + (s.durationMinutes || 0), 0);
+    };
+
+    if (bookingLoading) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" color="#235AFF" />
+                    <Text style={styles.loadingText}>Loading booking details...</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (!booking) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <View style={styles.header}>
+                    <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                        <Ionicons name="chevron-back" size={24} color={colors.black} />
+                    </TouchableOpacity>
+                    <Text style={styles.headerTitle}>Bookings Detail</Text>
+                </View>
+                <View style={styles.loadingContainer}>
+                    <Text style={styles.emptyText}>Booking not found</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
@@ -61,20 +121,19 @@ const BookingDetail = () => {
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-                {/* Salon Card */}
+                {/* Salon/Branch Card */}
                 <View style={styles.salonCard}>
                     <Image
-                        source={{ uri: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop' }}
+                        source={{ uri: branch?.gallery?.[0]?.imageUrl || 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop' }}
                         style={styles.salonImage}
                     />
                     <View style={styles.salonInfo}>
                         <View style={styles.salonHeaderRow}>
-                            <Text style={styles.salonName}>Hair Avenue</Text>
-                            <Text style={styles.distanceText}>2 km</Text>
+                            <Text style={styles.salonName}>{branch?.name || 'Salon'}</Text>
                         </View>
                         <View style={styles.locationRow}>
                             <Ionicons name="location-outline" size={16} color="#BCBCBC" />
-                            <Text style={styles.locationText}>Moratuwa, Colombo</Text>
+                            <Text style={styles.locationText}>{branch?.address || 'Address not available'}</Text>
                         </View>
                         <View style={styles.ratingRow}>
                             <Ionicons name="star" size={16} color="#FFD700" />
@@ -88,12 +147,20 @@ const BookingDetail = () => {
                 <View style={styles.detailsContainer}>
                     <View style={styles.detailItem}>
                         <Text style={styles.detailLabel}>Date</Text>
-                        <Text style={styles.detailValue}>Wed, Sep 10 at 9:30 AM</Text>
+                        <Text style={styles.detailValue}>{formatBookingDate()}</Text>
                     </View>
                     <View style={styles.detailItem}>
                         <Text style={styles.detailLabel}>Stylist</Text>
-                        <Text style={styles.detailValue}>John Smith - Any stylist - 40 Mins</Text>
+                        <Text style={styles.detailValue}>
+                            {barber?.name || 'Any stylist'} - {getTotalDuration()} Mins
+                        </Text>
                     </View>
+                    {booking.notes && (
+                        <View style={styles.detailItem}>
+                            <Text style={styles.detailLabel}>Notes</Text>
+                            <Text style={styles.detailValue}>{booking.notes}</Text>
+                        </View>
+                    )}
                 </View>
 
                 {/* Payment */}
@@ -106,22 +173,16 @@ const BookingDetail = () => {
                 {/* Pricing Details */}
                 <Text style={styles.sectionTitle}>Pricing Details</Text>
                 <View style={styles.pricingContainer}>
-                    <View style={styles.priceRow}>
-                        <Text style={styles.priceLabel}>Hair Cut</Text>
-                        <Text style={styles.priceValue}>$10.00</Text>
-                    </View>
-                    <View style={styles.priceRow}>
-                        <Text style={styles.priceLabel}>Hair Wash</Text>
-                        <Text style={styles.priceValue}>$5.00</Text>
-                    </View>
-                    <View style={styles.priceRow}>
-                        <Text style={styles.priceLabel}>Discount</Text>
-                        <Text style={styles.priceValue}>$3.00</Text>
-                    </View>
+                    {booking.services?.map((service, index) => (
+                        <View key={index} style={styles.priceRow}>
+                            <Text style={styles.priceLabel}>{service.name}</Text>
+                            <Text style={styles.priceValue}>${service.price?.toFixed(2)}</Text>
+                        </View>
+                    ))}
                     <View style={styles.divider} />
                     <View style={styles.totalRow}>
                         <Text style={styles.totalLabel}>Total</Text>
-                        <Text style={styles.totalValue}>$12.00</Text>
+                        <Text style={styles.totalValue}>${calculateTotal().toFixed(2)}</Text>
                     </View>
                 </View>
             </ScrollView>
@@ -141,7 +202,6 @@ const BookingDetail = () => {
                         <TouchableOpacity
                             style={styles.editButton}
                             onPress={() => {
-                                // In a real app, we'd pre-fill context here
                                 router.push('/(user)/salon-details');
                             }}
                         >
@@ -184,7 +244,7 @@ const BookingDetail = () => {
 
                                 <Text style={styles.ratingLabel}>{ratingLabels[rating] || 'Rate Us'}</Text>
                                 <Text style={styles.ratingSubtext}>
-                                    {rating > 0 ? `You rated John Smith ${rating} stars` : 'Select stars to rate'}
+                                    {rating > 0 ? `You rated ${barber?.name || 'the stylist'} ${rating} stars` : 'Select stars to rate'}
                                 </Text>
 
                                 <TextInput
@@ -244,6 +304,22 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: colors.white,
+    },
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    loadingText: {
+        marginTop: 15,
+        fontSize: 14,
+        color: '#8F8F8F',
+        fontFamily: 'Inter_400Regular',
+    },
+    emptyText: {
+        fontSize: 16,
+        color: '#A0A0A0',
+        fontFamily: 'Inter_400Regular',
     },
     header: {
         flexDirection: 'row',
@@ -306,11 +382,6 @@ const styles = StyleSheet.create({
         fontFamily: 'Inter_700Bold',
         color: colors.black,
     },
-    distanceText: {
-        fontSize: 12,
-        color: '#BCBCBC',
-        fontFamily: 'Inter_400Regular',
-    },
     locationRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -321,6 +392,7 @@ const styles = StyleSheet.create({
         color: '#8F8F8F',
         marginLeft: 5,
         fontFamily: 'Inter_400Regular',
+        flex: 1,
     },
     ratingRow: {
         flexDirection: 'row',
@@ -460,32 +532,6 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         fontFamily: 'Inter_700Bold',
     },
-    outlinedButton: {
-        backgroundColor: colors.white,
-        paddingVertical: 18,
-        borderWidth: 1,
-        borderColor: '#235AFF',
-        borderRadius: 15,
-        alignItems: 'center',
-    },
-    outlinedButtonText: {
-        color: '#235AFF',
-        fontSize: 18,
-        fontWeight: 'bold',
-        fontFamily: 'Inter_700Bold',
-    },
-    solidButton: {
-        backgroundColor: '#235AFF',
-        paddingVertical: 18,
-        borderRadius: 15,
-        alignItems: 'center',
-    },
-    solidButtonText: {
-        color: colors.white,
-        fontSize: 18,
-        fontWeight: 'bold',
-        fontFamily: 'Inter_700Bold',
-    },
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.6)',
@@ -609,5 +655,3 @@ const styles = StyleSheet.create({
 });
 
 export default BookingDetail;
-
-

@@ -12,6 +12,11 @@ export const getBookings = async (filters: {
     return response.data;
 };
 
+export const getBookingById = async (id: string) => {
+    const response = await api.get(`/customer/bookings/${id}`);
+    return response.data;
+};
+
 export const createBooking = async (bookingData: any) => {
     const response = await api.post('/customer/bookings', bookingData);
     return response.data;

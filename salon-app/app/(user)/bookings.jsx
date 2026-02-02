@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomTabs from '../../src/components/common/BottomTabs';
-import BookingCard from '../../src/components/user/BookingCard';
+import BookingCardWithBranch from '../../src/components/user/BookingCardWithBranch';
 import { colors } from '../../src/constants/colors';
 import { useAuthContext } from '../../src/context/AuthContext';
 import { useCustomerBookings } from '../../src/hooks/customer/useCustomerBookings';
@@ -46,12 +46,11 @@ const Bookings = () => {
             return {
                 id: b.id || b._id,
                 date: `${dateStr} - ${b.startTime}`,
-                salonName: b.branchId?.name || 'Salon Name',
-                location: b.branchId?.address || 'Location',
+                branchId: typeof b.branchId === 'object' ? b.branchId?.id : b.branchId,
+                barberId: typeof b.barberId === 'object' ? b.barberId?.id : b.barberId,
                 services: (b.services || []).map(s => s.name).join(', '),
                 status: displayStatus,
                 rawStatus: b.status,
-                image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop'
             };
         });
     }, [rawBookings]);
@@ -84,7 +83,10 @@ const Bookings = () => {
         setShowOptionsModal(false);
         router.push({
             pathname: '/(user)/booking-detail',
-            params: { status: selectedBooking?.status || 'Upcoming' }
+            params: {
+                bookingId: selectedBooking?.id,
+                status: selectedBooking?.status || 'Upcoming'
+            }
         });
     };
 
@@ -97,12 +99,16 @@ const Bookings = () => {
         setShowOptionsModal(false);
         router.push({
             pathname: '/(user)/booking-detail',
-            params: { status: 'Completed', openFeedback: 'true' }
+            params: {
+                bookingId: selectedBooking?.id,
+                status: 'Completed',
+                openFeedback: 'true'
+            }
         });
     };
 
     const renderBookingCard = ({ item }) => (
-        <BookingCard
+        <BookingCardWithBranch
             item={item}
             onCancel={handleCancelBooking}
             onViewDetails={() => handleViewDetails(item)}
