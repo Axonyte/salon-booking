@@ -17,7 +17,6 @@ import { useEffect } from "react";
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
-import { BookingProvider } from '../src/context/BookingContext';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '../src/context/AuthContext';
@@ -53,11 +52,9 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <BookingProvider>
-          <Stack screenOptions={{
-            headerShown: false,
-          }} />
-        </BookingProvider>
+        <Stack screenOptions={{
+          headerShown: false,
+        }} />
       </AuthProvider>
     </QueryClientProvider>
   );
