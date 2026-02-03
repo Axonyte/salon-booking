@@ -3,6 +3,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+    ActivityIndicator,
+    Alert,
     Image,
     ScrollView,
     StyleSheet,
@@ -15,10 +17,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import BottomTabs from '../../src/components/common/BottomTabs';
 import { colors } from '../../src/constants/colors';
 import { useAuthContext } from '../../src/context/AuthContext';
+import { useUpdateCustomerProfile } from '../../src/hooks/customer/useCustomerProfile';
 
 const Profile = () => {
     const router = useRouter();
     const { logout, user } = useAuthContext();
+    const { mutate: updateProfile, isPending: isUpdating } = useUpdateCustomerProfile();
     const [activeTab, setActiveTab] = useState('profile'); // 'profile', 'password'
 
     // Profile tab state
@@ -49,8 +53,23 @@ const Profile = () => {
     };
 
     const handleUpdate = () => {
-        console.log('Update clicked for tab:', activeTab);
-        // Handle update logic based on active tab
+        if (activeTab === 'profile') {
+            updateProfile(
+                { name: fullName, email, phone },
+                {
+                    onSuccess: (updatedProfile) => {
+                        Alert.alert('Success', 'Profile updated successfully!');
+                    },
+                    onError: (error) => {
+                        console.error('Profile update failed:', error);
+                        Alert.alert('Error', 'Failed to update profile. Please try again.');
+                    },
+                }
+            );
+        } else {
+            // Password update logic (coming soon)
+            console.log('Password update clicked');
+        }
     };
 
     const getHeaderTitle = () => {
@@ -219,10 +238,15 @@ const Profile = () => {
             {/* Footer with Update and Logout Buttons */}
             <View style={styles.footer}>
                 <TouchableOpacity
-                    style={styles.updateButton}
+                    style={[styles.updateButton, isUpdating && styles.updateButtonDisabled]}
                     onPress={handleUpdate}
+                    disabled={isUpdating}
                 >
-                    <Text style={styles.updateButtonText}>Update</Text>
+                    {isUpdating ? (
+                        <ActivityIndicator size="small" color={colors.white} />
+                    ) : (
+                        <Text style={styles.updateButtonText}>Update</Text>
+                    )}
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -286,7 +310,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#235AFF',
     },
     scrollContent: {
-        paddingBottom: 220,
+        paddingBottom: 30,
     },
     tabContent: {
         paddingHorizontal: 20,
@@ -349,20 +373,21 @@ const styles = StyleSheet.create({
         fontFamily: 'Inter_400Regular',
     },
     footer: {
-        position: 'absolute',
-        bottom: 80,
-        left: 0,
-        right: 0,
         backgroundColor: colors.white,
         paddingHorizontal: 20,
-        paddingVertical: 15,
+        paddingVertical: 20,
         gap: 12,
+        borderTopWidth: 1,
+        borderTopColor: '#F0F0F0',
     },
     updateButton: {
         backgroundColor: '#235AFF',
         borderRadius: 12,
         paddingVertical: 16,
         alignItems: 'center',
+    },
+    updateButtonDisabled: {
+        opacity: 0.7,
     },
     updateButtonText: {
         fontSize: 16,

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
     FlatList,
     Modal,
@@ -8,19 +8,19 @@ import {
     Text,
     TouchableOpacity,
     TouchableWithoutFeedback,
-    View
+    View,
+    Animated,
+    ActivityIndicator
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
 import BottomTabs from '../../src/components/common/BottomTabs';
 import BookingCardWithBranch from '../../src/components/user/BookingCardWithBranch';
 import { colors } from '../../src/constants/colors';
-import { useAuthContext } from '../../src/context/AuthContext';
-import { useCustomerBookings } from '../../src/hooks/customer/useCustomerBookings';
-import { ActivityIndicator } from 'react-native';
+import { useCustomerBookings, useUpdateBookingStatus } from '../../src/hooks/customer/useCustomerBookings';
 
 const Bookings = () => {
     const router = useRouter();
-    const { user } = useAuthContext();
     const [activeTab, setActiveTab] = useState('Upcoming');
     const [showOptionsModal, setShowOptionsModal] = useState(false);
     const [showCancelConfirmModal, setShowCancelConfirmModal] = useState(false);
@@ -28,7 +28,26 @@ const Bookings = () => {
     const [bookingIdToCancel, setBookingIdToCancel] = useState(null);
     const [selectedBooking, setSelectedBooking] = useState(null);
 
+    // Animation Values
+    const backdropOpacity = useRef(new Animated.Value(0)).current;
+    const contentTranslateY = useRef(new Animated.Value(600)).current;
+
+    const animateOpen = () => {
+        Animated.parallel([
+            Animated.timing(backdropOpacity, { toValue: 1, duration: 300, useNativeDriver: true }),
+            Animated.spring(contentTranslateY, { toValue: 0, tension: 50, friction: 10, useNativeDriver: true })
+        ]).start();
+    };
+
+    const animateClose = (callback) => {
+        Animated.parallel([
+            Animated.timing(backdropOpacity, { toValue: 0, duration: 250, useNativeDriver: true }),
+            Animated.timing(contentTranslateY, { toValue: 600, duration: 250, useNativeDriver: true })
+        ]).start(callback);
+    };
+
     const { data: rawBookings, isLoading } = useCustomerBookings({});
+    const { mutate: updateStatus, isPending: isUpdating } = useUpdateBookingStatus();
 
     const bookings = React.useMemo(() => {
         if (!rawBookings) return [];
@@ -58,20 +77,46 @@ const Bookings = () => {
     const handleCancelBooking = (bookingId) => {
         setBookingIdToCancel(bookingId);
         setShowCancelConfirmModal(true);
+        animateOpen();
     };
 
     const confirmCancellation = () => {
-        // Here we would call an update mutation
-        // For now, we'll wait for the real implementation of cancellation mutation
-        setShowCancelConfirmModal(false);
-        setTimeout(() => {
-            setShowCancelSuccessModal(true);
-        }, 500);
+        if (!bookingIdToCancel) return;
+
+        updateStatus(
+            { id: bookingIdToCancel, status: 'cancelled' },
+            {
+                onSuccess: () => {
+                    animateClose(() => {
+                        setShowCancelConfirmModal(false);
+                        setTimeout(() => {
+                            setShowCancelSuccessModal(true);
+                        }, 300);
+                    });
+                },
+                onError: (error) => {
+                    console.error('Cancellation failed:', error);
+                    // Optionally show an error message to the user
+                    animateClose(() => {
+                        setShowCancelConfirmModal(false);
+                    });
+                }
+            }
+        );
     };
 
     const handleViewDetails = (item) => {
         setSelectedBooking(item);
         setShowOptionsModal(true);
+        animateOpen();
+    };
+
+    const closeOptionsModal = () => {
+        animateClose(() => setShowOptionsModal(false));
+    };
+
+    const closeCancelModal = () => {
+        animateClose(() => setShowCancelConfirmModal(false));
     };
 
     const handleViewReceipt = () => {
@@ -161,85 +206,109 @@ const Bookings = () => {
             <Modal
                 visible={showOptionsModal}
                 transparent={true}
-                animationType="slide"
-                onRequestClose={() => setShowOptionsModal(false)}
+                animationType="none"
+                onRequestClose={closeOptionsModal}
             >
-                <TouchableWithoutFeedback onPress={() => setShowOptionsModal(false)}>
-                    <View style={styles.modalOverlay}>
-                        <TouchableWithoutFeedback>
-                            <View style={styles.optionsModal}>
-                                <Text style={styles.modalTitle}>Options</Text>
-
-                                <TouchableOpacity
-                                    style={styles.optionButton}
-                                    onPress={handleViewReceipt}
-                                >
-                                    <Text style={styles.optionButtonText}>View Receipt</Text>
-                                </TouchableOpacity>
-
-                                <TouchableOpacity
-                                    style={styles.optionButton}
-                                    onPress={handleViewBookingDetails}
-                                >
-                                    <Text style={styles.optionButtonText}>View Details</Text>
-                                </TouchableOpacity>
-
-                                <TouchableOpacity
-                                    style={styles.optionButton}
-                                    onPress={handleBookRepeat}
-                                >
-                                    <Text style={styles.optionButtonText}>Book a Repeat</Text>
-                                </TouchableOpacity>
-
-                                {selectedBooking?.status === 'Completed' && (
-                                    <TouchableOpacity
-                                        style={styles.feedbackButton}
-                                        onPress={handleLeaveFeedback}
-                                    >
-                                        <Text style={styles.feedbackButtonText}>Leave your Feedback</Text>
-                                    </TouchableOpacity>
-                                )}
-                            </View>
+                <View style={styles.modalOverlay}>
+                    <Animated.View
+                        style={[styles.modalBlur, { opacity: backdropOpacity }]}
+                    >
+                        <TouchableWithoutFeedback onPress={closeOptionsModal}>
+                            <View style={{ flex: 1 }} />
                         </TouchableWithoutFeedback>
-                    </View>
-                </TouchableWithoutFeedback>
+                    </Animated.View>
+
+                    <Animated.View
+                        style={[
+                            styles.optionsModal,
+                            { transform: [{ translateY: contentTranslateY }] }
+                        ]}
+                    >
+                        <View style={styles.modalHandle} />
+                        <Text style={styles.modalTitle}>Options</Text>
+
+                        <TouchableOpacity
+                            style={styles.optionButton}
+                            onPress={handleViewReceipt}
+                        >
+                            <Text style={styles.optionButtonText}>View Receipt</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={styles.optionButton}
+                            onPress={handleViewBookingDetails}
+                        >
+                            <Text style={styles.optionButtonText}>View Details</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={styles.optionButton}
+                            onPress={handleBookRepeat}
+                        >
+                            <Text style={styles.optionButtonText}>Book a Repeat</Text>
+                        </TouchableOpacity>
+
+                        {selectedBooking?.status === 'Completed' && (
+                            <TouchableOpacity
+                                style={styles.feedbackButton}
+                                onPress={handleLeaveFeedback}
+                            >
+                                <Text style={styles.feedbackButtonText}>Leave your Feedback</Text>
+                            </TouchableOpacity>
+                        )}
+                    </Animated.View>
+                </View>
             </Modal>
 
             {/* Cancel Confirmation Modal */}
             <Modal
                 visible={showCancelConfirmModal}
                 transparent={true}
-                animationType="slide"
-                onRequestClose={() => setShowCancelConfirmModal(false)}
+                animationType="none"
+                onRequestClose={closeCancelModal}
             >
-                <TouchableWithoutFeedback onPress={() => setShowCancelConfirmModal(false)}>
-                    <View style={styles.modalOverlay}>
-                        <TouchableWithoutFeedback>
-                            <View style={styles.cancelModal}>
-                                <View style={styles.modalHandle} />
-                                <Text style={styles.cancelTitle}>Cancel Booking</Text>
-                                <Text style={styles.cancelSubTitle}>Are you sure you want to cancel?</Text>
-                                <Text style={styles.cancelDescription}>
-                                    Canceling your appointment will remove it from your upcoming bookings.
-                                </Text>
-
-                                <TouchableOpacity
-                                    style={styles.outlinedCancelButton}
-                                    onPress={confirmCancellation}
-                                >
-                                    <Text style={styles.outlinedCancelButtonText}>Yes, Cancel Booking</Text>
-                                </TouchableOpacity>
-
-                                <TouchableOpacity
-                                    style={styles.solidKeepButton}
-                                    onPress={() => setShowCancelConfirmModal(false)}
-                                >
-                                    <Text style={styles.solidKeepButtonText}>Keep Appointment</Text>
-                                </TouchableOpacity>
-                            </View>
+                <View style={styles.modalOverlay}>
+                    <Animated.View
+                        style={[styles.modalBlur, { opacity: backdropOpacity }]}
+                    >
+                        <TouchableWithoutFeedback onPress={closeCancelModal}>
+                            <View style={{ flex: 1 }} />
                         </TouchableWithoutFeedback>
-                    </View>
-                </TouchableWithoutFeedback>
+                    </Animated.View>
+
+                    <Animated.View
+                        style={[
+                            styles.cancelModal,
+                            { transform: [{ translateY: contentTranslateY }] }
+                        ]}
+                    >
+                        <View style={styles.modalHandle} />
+                        <Text style={styles.cancelTitle}>Cancel Booking</Text>
+                        <Text style={styles.cancelSubTitle}>Are you sure you want to cancel?</Text>
+                        <Text style={styles.cancelDescription}>
+                            Canceling your appointment will remove it from your upcoming bookings.
+                        </Text>
+
+                        <TouchableOpacity
+                            style={styles.outlinedCancelButton}
+                            onPress={confirmCancellation}
+                            disabled={isUpdating}
+                        >
+                            {isUpdating ? (
+                                <ActivityIndicator size="small" color="#235AFF" />
+                            ) : (
+                                <Text style={styles.outlinedCancelButtonText}>Yes, Cancel Booking</Text>
+                            )}
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={styles.solidKeepButton}
+                            onPress={closeCancelModal}
+                        >
+                            <Text style={styles.solidKeepButtonText}>Keep Appointment</Text>
+                        </TouchableOpacity>
+                    </Animated.View>
+                </View>
             </Modal>
 
             {/* Cancel Success Modal */}
@@ -454,8 +523,15 @@ const styles = StyleSheet.create({
     },
     modalOverlay: {
         flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.6)',
         justifyContent: 'flex-end',
+    },
+    modalBlur: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
     },
     optionsModal: {
         backgroundColor: colors.white,

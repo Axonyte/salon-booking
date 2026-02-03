@@ -22,7 +22,6 @@ export class BookingsController {
         // Automatically filter by customerId from token
         query.customerId = req.user.sub;
         const bookings = await this.bookingsService.findAll(query);
-        console.log(bookings)
         return bookings;
     }
 
@@ -38,6 +37,15 @@ export class BookingsController {
             throw new UnauthorizedException('You do not own this booking');
         }
         return this.bookingsService.update(id, updateDto);
+    }
+
+    @Patch(':id/status')
+    async updateStatus(@Param('id') id: string, @Body() updateStatusDto: any, @Req() req: any) {
+        const booking = await this.bookingsService.findById(id);
+        if (booking.customerId !== req.user.sub) {
+            throw new UnauthorizedException('You do not own this booking');
+        }
+        return this.bookingsService.update(`${id}/status`, updateStatusDto);
     }
 
     @Delete(':id')

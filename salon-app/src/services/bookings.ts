@@ -7,8 +7,6 @@ export const getBookings = async (filters: {
     branchId?: string;
 }) => {
     const response = await api.get('/customer/bookings', { params: filters });
-    console.log('[BOOKINGS-SERVICE] Filters:', filters);
-    console.log('[BOOKINGS-SERVICE] Response:', response.data);
     return response.data;
 };
 
@@ -19,5 +17,10 @@ export const getBookingById = async (id: string) => {
 
 export const createBooking = async (bookingData: any) => {
     const response = await api.post('/customer/bookings', bookingData);
+    return response.data;
+};
+
+export const updateBookingStatus = async (id: string, status: string) => {
+    const response = await api.patch(`/customer/bookings/${id}/status`, { status });
     return response.data;
 };

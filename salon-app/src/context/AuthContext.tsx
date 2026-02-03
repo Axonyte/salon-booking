@@ -2,7 +2,8 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSegments } from 'expo-router';
 import { validateToken, logout as authLogout } from '../services/auth';
-import { getAuthToken } from '../utils/storage';
+import { getAuthToken, clearAuth } from '../utils/storage';
+import { getCustomerProfile } from '../services/customers';
 
 interface AuthContextType {
     user: any;
@@ -24,7 +25,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         queryFn: async () => {
             const token = await getAuthToken();
             if (!token) return { valid: false };
-            return await validateToken();
+
+            const tokenResult = await validateToken();
+            if (!tokenResult.valid) return { valid: false };
+
+            // Verify customer exists in database
+            try {
+                await getCustomerProfile();
+                return tokenResult;
+            } catch (error: any) {
+                // If customer doesn't exist (404), auto-logout
+                if (error.response?.status === 404) {
+                    console.log('Customer not found in database, auto-logging out...');
+                    await clearAuth();
+                    return { valid: false };
+                }
+                // For other errors, still consider token valid
+                return tokenResult;
+            }
         },
         retry: false,
     });

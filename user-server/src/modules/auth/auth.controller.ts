@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UseGuards, HttpCode, HttpStatus, Headers } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Body, UseGuards, HttpCode, HttpStatus, Headers } from '@nestjs/common';
 import { AuthService, UserType } from './auth.service';
 import { JwtAuthGuard, UserTypeGuard } from './guards';
 import { Public, UserTypes, CurrentUser } from './decorators';
@@ -42,6 +42,14 @@ export class AuthController {
     @Get('customer/profile')
     async customerProfile(@CurrentUser('sub') customerId: string) {
         return this.authService.getCustomerProfile(customerId);
+    }
+
+    @UseGuards(JwtAuthGuard, UserTypeGuard)
+    @UserTypes(UserType.CUSTOMER)
+    @Patch('customer/profile')
+    @HttpCode(HttpStatus.OK)
+    async updateCustomerProfile(@CurrentUser('sub') customerId: string, @Body() updateDto: any) {
+        return this.authService.updateCustomerProfile(customerId, updateDto);
     }
 
     // ============= BARBER AUTH =============

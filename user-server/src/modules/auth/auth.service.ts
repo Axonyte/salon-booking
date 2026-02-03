@@ -188,6 +188,17 @@ export class AuthService extends BaseProxyService {
         return rest
     }
 
+    async updateCustomerProfile(customerId: string, updateData: any) {
+        // Exclude password and authProviders from update
+        const { password, authProviders, ...safeUpdateData } = updateData;
+
+        await lastValueFrom(
+            this.httpService.patch(`${this.baseUrl}/customers/${customerId}`, safeUpdateData)
+        );
+
+        return this.getCustomerProfile(customerId);
+    }
+
     async getBarberProfile(barberId: string) {
         const response = await lastValueFrom(
             this.httpService.get(`${this.baseUrl}/barbers/${barberId}`)
