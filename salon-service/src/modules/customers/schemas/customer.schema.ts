@@ -40,4 +40,3 @@ export class Customer extends Document {
 
 export const CustomerSchema = SchemaFactory.createForClass(Customer);
 
-

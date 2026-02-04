@@ -192,20 +192,37 @@ export class AuthService extends BaseProxyService {
         // Exclude password and authProviders from update
         const { password, authProviders, ...safeUpdateData } = updateData;
 
-        await lastValueFrom(
-            this.httpService.patch(`${this.baseUrl}/customers/${customerId}`, safeUpdateData)
-        );
-
-        return this.getCustomerProfile(customerId);
+        try {
+            await lastValueFrom(
+                this.httpService.patch(`${this.baseUrl}/customers/${customerId}`, safeUpdateData)
+            );
+            return this.getCustomerProfile(customerId);
+        } catch (error: any) {
+            if (error.response) {
+                const status = error.response.status;
+                const message = error.response.data?.message || 'Failed to update profile';
+                throw new (require('@nestjs/common').HttpException)(message, status);
+            }
+            throw error;
+        }
     }
 
     async getBarberProfile(barberId: string) {
-        const response = await lastValueFrom(
-            this.httpService.get(`${this.baseUrl}/barbers/${barberId}`)
-        );
-        const barber = response.data;
-        const { password, ...rest } = barber
-        return rest
+        try {
+            const response = await lastValueFrom(
+                this.httpService.get(`${this.baseUrl}/barbers/${barberId}`)
+            );
+            const barber = response.data;
+            const { password, ...rest } = barber
+            return rest
+        } catch (error: any) {
+            if (error.response) {
+                const status = error.response.status;
+                const message = error.response.data?.message || 'Barber not found';
+                throw new (require('@nestjs/common').HttpException)(message, status);
+            }
+            throw error;
+        }
     }
 
     private async findCustomerByEmail(email: string): Promise<any> {
@@ -221,10 +238,19 @@ export class AuthService extends BaseProxyService {
     }
 
     private async findCustomerById(id: string): Promise<any> {
-        const response = await lastValueFrom(
-            this.httpService.get(`${this.baseUrl}/customers/${id}`)
-        );
-        return response.data;
+        try {
+            const response = await lastValueFrom(
+                this.httpService.get(`${this.baseUrl}/customers/${id}`)
+            );
+            return response.data;
+        } catch (error: any) {
+            if (error.response) {
+                const status = error.response.status;
+                const message = error.response.data?.message || 'Customer not found';
+                throw new (require('@nestjs/common').HttpException)(message, status);
+            }
+            throw error;
+        }
     }
 
     private generateBarberToken(barber: any) {
