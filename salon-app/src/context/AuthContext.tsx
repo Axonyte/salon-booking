@@ -4,6 +4,7 @@ import { useRouter, useSegments } from 'expo-router';
 import { validateToken, logout as authLogout } from '../services/auth';
 import { getAuthToken, clearAuth } from '../utils/storage';
 import { getCustomerProfile } from '../services/customers';
+import SessionErrorModal from '../components/common/SessionErrorModal';
 
 interface AuthContextType {
     user: any;
@@ -19,6 +20,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const router = useRouter();
     const segments = useSegments();
     const queryClient = useQueryClient();
+    const [showSessionError, setShowSessionError] = useState(false);
+    const [errorDetails, setErrorDetails] = useState({ title: '', message: '' });
 
     const { data, isLoading, refetch } = useQuery({
         queryKey: ['auth-status'],
@@ -26,22 +29,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const token = await getAuthToken();
             if (!token) return { valid: false };
 
-            const tokenResult = await validateToken();
-            if (!tokenResult.valid) return { valid: false };
-
-            // Verify customer exists in database
             try {
-                await getCustomerProfile();
-                return tokenResult;
-            } catch (error: any) {
-                // If customer doesn't exist (404), auto-logout
-                if (error.response?.status === 404) {
-                    console.log('Customer not found in database, auto-logging out...');
-                    await clearAuth();
+                const tokenResult = await validateToken();
+                if (!tokenResult.valid) {
+                    setErrorDetails({
+                        title: 'Session Expired',
+                        message: 'Your session has expired. Please login again to continue.'
+                    });
+                    setShowSessionError(true);
                     return { valid: false };
                 }
-                // For other errors, still consider token valid
-                return tokenResult;
+
+                // Verify customer exists in database
+                try {
+                    await getCustomerProfile();
+                    return tokenResult;
+                } catch (error: any) {
+                    // If customer doesn't exist (404), auto-logout
+                    if (error.response?.status === 404) {
+                        console.log('Customer not found in database, auto-logging out...');
+                        await clearAuth();
+                        return { valid: false };
+                    }
+                    // For other errors, still consider token valid
+                    return tokenResult;
+                }
+            } catch (error: any) {
+                console.error('Auth check error:', error);
+                setErrorDetails({
+                    title: 'Connection Error',
+                    message: 'We are having trouble connecting to the server. Please check your internet and try again.'
+                });
+                setShowSessionError(true);
+                return { valid: false };
             }
         },
         retry: false,
@@ -58,18 +78,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const inAuthGroup = segments[0] === 'auth';
 
-        if (!isAuthenticated && !inAuthGroup) {
+        if (!isAuthenticated && !inAuthGroup && !showSessionError) {
             // Redirect to role selection if not authenticated and not in auth screens
+            // Only redirect if NOT showing the session error modal yet (let the modal handle the action)
             router.replace('/auth/role-selection' as any);
         } else if (isAuthenticated && inAuthGroup) {
             // Redirect to home if authenticated and in auth screens
             router.replace('/home');
         }
-    }, [isAuthenticated, segments, isLoading]);
+    }, [isAuthenticated, segments, isLoading, showSessionError]);
 
     const logout = async () => {
         await authLogout();
         queryClient.setQueryData(['auth-status'], { valid: false });
+        setShowSessionError(false);
+        router.replace('/auth/role-selection' as any);
+    };
+
+    const handleLoginAgain = async () => {
+        await clearAuth();
+        queryClient.setQueryData(['auth-status'], { valid: false });
+        setShowSessionError(false);
         router.replace('/auth/role-selection' as any);
     };
 
@@ -82,6 +111,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             checkAuth: refetch,
         }}>
             {children}
+            <SessionErrorModal
+                visible={showSessionError}
+                title={errorDetails.title}
+                message={errorDetails.message}
+                onAction={handleLoginAgain}
+            />
         </AuthContext.Provider>
     );
 };

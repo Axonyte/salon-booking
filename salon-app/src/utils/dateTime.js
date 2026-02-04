@@ -74,3 +74,21 @@ export const minutesToTimeString = (totalMin) => {
     const displayM = m.toString().padStart(2, "0");
     return `${displayH}:${displayM} ${period}`;
 };
+
+/**
+ * Returns a normalized ISO string for the given local date (YYYY-MM-DDT00:00:00.000Z)
+ * This avoids the day shift caused by converting local 00:00 to UTC in different timezones.
+ */
+export const toNormalizedISO = (date) => {
+    return new Date(
+        Date.UTC(
+            date.getFullYear(),
+            date.getMonth(),
+            date.getDate(),
+            0,
+            0,
+            0,
+            0,
+        ),
+    ).toISOString();
+};

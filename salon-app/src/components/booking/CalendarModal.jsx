@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Modal, Animated, TouchableOpacity, ScrollView, Image } from 'react-native';
 import { styles } from './styles';
 import { colors } from '../../constants/colors';
-import { formatDate } from '../../utils/dateTime';
+import { formatDate, toNormalizedISO } from '../../utils/dateTime';
 
 const CalendarModal = ({
     visible,
@@ -13,7 +13,9 @@ const CalendarModal = ({
     barber,
     selectedServices,
     selectedDate,
-    onSelectDate
+    onSelectDate,
+    allBookings,
+    isDateAvailable
 }) => {
     const today = React.useMemo(() => {
         const d = new Date();
@@ -116,10 +118,19 @@ const CalendarModal = ({
                                         const day = i + 1;
                                         const dateObj = new Date(month.year, month.month, day);
                                         const dateStr = formatDate(dateObj);
+                                        const isoStr = toNormalizedISO(dateObj);
                                         const isSelected = selectedDate === dateStr;
-                                        const isPast = dateObj < today;
-                                        const isTooFar = dateObj > ninetyDaysLater;
-                                        const isDisabled = isPast || isTooFar;
+
+                                        const dateMs = dateObj.getTime();
+                                        const todayMs = today.getTime();
+                                        const futureLimitMs = ninetyDaysLater.getTime();
+
+                                        const isPast = dateMs < todayMs;
+                                        const isTooFar = dateMs > futureLimitMs;
+
+                                        // Check if date is available for the given duration
+                                        const isAvailable = isDateAvailable ? isDateAvailable(isoStr, allBookings) : true;
+                                        const isDisabled = isPast || isTooFar || !isAvailable;
 
                                         return (
                                             <TouchableOpacity
@@ -137,7 +148,8 @@ const CalendarModal = ({
                                                 <Text style={[
                                                     styles.calendarDayText,
                                                     isSelected && styles.selectedCalendarDayText,
-                                                    isDisabled && styles.pastDayText
+                                                    (isPast || isTooFar) && styles.pastDayText,
+                                                    (!isPast && !isTooFar && !isAvailable) && { color: '#FF4D4D' }
                                                 ]}>
                                                     {day}
                                                 </Text>

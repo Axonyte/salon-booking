@@ -37,13 +37,8 @@ export const logout = async (): Promise<void> => {
 };
 
 export const validateToken = async (): Promise<{ valid: boolean; user?: any }> => {
-    try {
-        const response = await api.get('/auth/validate');
-        return response.data;
-    } catch (error) {
-        console.error('Token validation error:', error);
-        return { valid: false };
-    }
+    const response = await api.get('/auth/validate');
+    return response.data;
 };
 
 const authService = {

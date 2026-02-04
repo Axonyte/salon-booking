@@ -74,8 +74,6 @@ const BookingSummary = () => {
             status: 'confirmed'
         };
 
-        console.log('[DEBUG] Sending booking payload:', JSON.stringify(bookingPayload, null, 2));
-
         if (paymentMethod === 'online') {
             // For online, we might want to pass the data to the next screen
             // or create a 'pending' booking first. 

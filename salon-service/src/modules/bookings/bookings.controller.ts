@@ -19,6 +19,8 @@ export class BookingsController {
         @Query('barberId') barberId?: string,
         @Query('status') status?: string,
         @Query('bookingDate') bookingDate?: string,
+        @Query('startDate') startDate?: string,
+        @Query('endDate') endDate?: string,
     ): Promise<Booking[]> {
         const filter: any = {};
         if (branchId) filter.branchId = branchId;
@@ -26,6 +28,8 @@ export class BookingsController {
         if (barberId) filter.barberId = barberId;
         if (status) filter.status = status;
         if (bookingDate) filter.bookingDate = bookingDate;
+        if (startDate) filter.startDate = startDate;
+        if (endDate) filter.endDate = endDate;
         return this.bookingsService.findAll(filter);
     }
 

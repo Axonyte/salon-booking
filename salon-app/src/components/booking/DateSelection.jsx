@@ -14,15 +14,29 @@ const DateSelection = ({ dates, selectedDate, onSelectDate, onOpenCalendar }) =>
                 {dates.map((item, index) => (
                     <TouchableOpacity
                         key={index}
+                        disabled={item.isBlocked}
                         style={[
                             styles.dateCard,
-                            selectedDate === item.date && styles.selectedDateCard
+                            selectedDate === item.date && styles.selectedDateCard,
+                            item.isBlocked && { borderColor: '#FF4D4D', backgroundColor: '#FFF5F5' }
                         ]}
                         onPress={() => onSelectDate(item.date)}
                     >
-                        <Text style={[styles.dayText, selectedDate === item.date && styles.selectedDayText]}>{item.day}</Text>
-                        <Text style={[styles.dateText, selectedDate === item.date && styles.selectedDateText]}>{item.date}</Text>
-                        <Text style={[styles.durationText, selectedDate === item.date && styles.selectedDurationText]}>{item.duration}</Text>
+                        <Text style={[
+                            styles.dayText,
+                            selectedDate === item.date && styles.selectedDayText,
+                            item.isBlocked && { color: '#FF4D4D' }
+                        ]}>{item.day}</Text>
+                        <Text style={[
+                            styles.dateText,
+                            selectedDate === item.date && styles.selectedDateText,
+                            item.isBlocked && { color: '#FF4D4D' }
+                        ]}>{item.date}</Text>
+                        <Text style={[
+                            styles.durationText,
+                            selectedDate === item.date && styles.selectedDurationText,
+                            item.isBlocked && { color: '#FF4D4D' }
+                        ]}>{item.isBlocked ? 'Busy' : item.duration}</Text>
                     </TouchableOpacity>
                 ))}
 

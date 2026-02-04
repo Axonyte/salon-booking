@@ -25,9 +25,14 @@ export const getBarberById = async (id: string): Promise<Barber> => {
     return response.data;
 };
 
-export const getBarberAvailability = async (barberId: string, date: string): Promise<BarberBooking[]> => {
+export const getBarberAvailability = async (
+    barberId: string,
+    date?: string,
+    startDate?: string,
+    endDate?: string
+): Promise<BarberBooking[]> => {
     const response = await api.get(`/customer/barbers/${barberId}/availability`, {
-        params: { date }
+        params: { date, startDate, endDate }
     });
     return response.data;
 };

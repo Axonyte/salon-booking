@@ -39,17 +39,23 @@ export class BookingsService {
         }
         if (filter.bookingDate) {
             const date = new Date(filter.bookingDate);
-            // Use UTC to avoid timezone issues
             const startOfDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 0, 0, 0, 0));
             const endOfDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 23, 59, 59, 999));
 
-            console.log('[BOOKING-SERVICE] Date filter - input:', filter.bookingDate, 'startOfDay:', startOfDay.toISOString(), 'endOfDay:', endOfDay.toISOString());
-
-            // Use date range to match any time within the day (UTC)
             mongoFilter.bookingDate = {
                 $gte: startOfDay,
                 $lte: endOfDay
             };
+        } else if (filter.startDate || filter.endDate) {
+            mongoFilter.bookingDate = {};
+            if (filter.startDate) {
+                const date = new Date(filter.startDate);
+                mongoFilter.bookingDate.$gte = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 0, 0, 0, 0));
+            }
+            if (filter.endDate) {
+                const date = new Date(filter.endDate);
+                mongoFilter.bookingDate.$lte = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 23, 59, 59, 999));
+            }
         }
 
         console.log('[BOOKING-SERVICE] MongoDB filter:', JSON.stringify(mongoFilter));

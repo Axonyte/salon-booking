@@ -29,17 +29,22 @@ export class BarbersController {
     @Get(':id/availability')
     async getAvailability(
         @Param('id') barberId: string,
-        @Query('date') date: string,
+        @Query('date') date?: string,
+        @Query('startDate') startDate?: string,
+        @Query('endDate') endDate?: string,
     ) {
-        console.log('[BARBERS-AVAILABILITY] Request - barberId:', barberId, 'date:', date);
+        console.log('[BARBERS-AVAILABILITY] Request - barberId:', barberId, 'date:', date, 'startDate:', startDate, 'endDate:', endDate);
 
-        // Returns ALL bookings for this barber on this date (not filtered by customer)
-        // This is used to show occupied time slots during booking creation
-        const bookings = await this.bookingsService.findAll({
+        const filter: any = {
             barberId,
-            bookingDate: date,
             status: 'confirmed',
-        });
+        };
+
+        if (date) filter.bookingDate = date;
+        if (startDate) filter.startDate = startDate;
+        if (endDate) filter.endDate = endDate;
+
+        const bookings = await this.bookingsService.findAll(filter);
 
         console.log('[BARBERS-AVAILABILITY] Found bookings:', bookings.length);
         return bookings;
