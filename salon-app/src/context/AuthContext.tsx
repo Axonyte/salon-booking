@@ -4,6 +4,7 @@ import { useRouter, useSegments } from 'expo-router';
 import { validateToken, logout as authLogout } from '../services/auth';
 import { getAuthToken, clearAuth } from '../utils/storage';
 import { getCustomerProfile } from '../services/customers';
+import api from '../services/api';
 import SessionErrorModal from '../components/common/SessionErrorModal';
 
 interface AuthContextType {
@@ -22,6 +23,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const queryClient = useQueryClient();
     const [showSessionError, setShowSessionError] = useState(false);
     const [errorDetails, setErrorDetails] = useState({ title: '', message: '' });
+
+    // Setup 401 interceptor to handle invalid tokens
+    useEffect(() => {
+        const interceptorId = api.interceptors.response.use(
+            (response) => response,
+            async (error) => {
+                if (error.response?.status === 401) {
+                    // Token is invalid, clear auth and invalidate query
+                    await clearAuth();
+                    queryClient.setQueryData(['auth-status'], { valid: false });
+                }
+                return Promise.reject(error);
+            }
+        );
+
+        return () => {
+            api.interceptors.response.eject(interceptorId);
+        };
+    }, [queryClient]);
 
     const { data, isLoading, refetch } = useQuery({
         queryKey: ['auth-status'],

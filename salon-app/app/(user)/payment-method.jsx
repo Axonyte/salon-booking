@@ -57,9 +57,7 @@ const PaymentMethod = () => {
             totalDuration: selectedTime?.totalDuration,
             status: 'confirmed'
         };
-
-        console.log(bookingPayload)
-
+        
         setShowProcessingModal(true);
 
         createBooking(bookingPayload, {

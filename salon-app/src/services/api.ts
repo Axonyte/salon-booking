@@ -11,6 +11,7 @@ const api: AxiosInstance = axios.create({
     },
 });
 
+// Request interceptor - add auth token
 api.interceptors.request.use(
     async (config: InternalAxiosRequestConfig) => {
         const token = await getAuthToken();
