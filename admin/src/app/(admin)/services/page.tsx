@@ -5,19 +5,23 @@ import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
-import { Scissors, Plus, Trash2, Edit3, Clock, DollarSign, AlertTriangle, Globe, Package, Power, CheckCircle, XCircle } from "lucide-react";
+import { Scissors, Plus, Trash2, Edit3, Clock, DollarSign, AlertTriangle, Globe, Package, Power, CheckCircle, XCircle, MapPin } from "lucide-react";
 import toast from "react-hot-toast";
 import { serviceService, Service } from "@/services/service.service";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm, SubmitHandler, Controller } from "react-hook-form";
+import { useBranches } from "@/hooks/useBranches";
+import Select from "@/components/form/Select";
 
 export interface ServiceFormData {
     name: string;
     description: string;
     price: number;
     duration: number;
+    branchId: string;
 }
 
 export default function ServicesPage() {
+    const { data: branches = [] } = useBranches();
     const [services, setServices] = useState<Service[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const { isOpen, openModal: openCreateModalRaw, closeModal: closeCreateModalRaw } = useModal();
@@ -26,11 +30,16 @@ export default function ServicesPage() {
     const [hoveredService, setHoveredService] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    // Filtering state
+    const [searchQuery, setSearchQuery] = useState("");
+    const [branchFilter, setBranchFilter] = useState("all");
+
     const {
         register,
         handleSubmit,
         reset,
         setValue,
+        control,
         formState: { errors },
     } = useForm<ServiceFormData>({
         defaultValues: {
@@ -38,6 +47,7 @@ export default function ServicesPage() {
             description: "",
             price: 0,
             duration: 30,
+            branchId: "",
         }
     });
 
@@ -48,8 +58,7 @@ export default function ServicesPage() {
     const loadData = async () => {
         try {
             const data = await serviceService.getAll();
-            const globalServices = data.filter(s => s.isGlobal);
-            setServices(globalServices);
+            setServices(data);
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to load services");
         } finally {
@@ -63,6 +72,7 @@ export default function ServicesPage() {
             description: "",
             price: 0,
             duration: 30,
+            branchId: "",
         });
     };
 
@@ -82,7 +92,6 @@ export default function ServicesPage() {
             await serviceService.create({
                 ...data,
                 description: data.description || "",
-                isGlobal: true,
             });
             toast.success("Service created successfully");
             closeCreateModal();
@@ -136,6 +145,7 @@ export default function ServicesPage() {
         setValue("description", service.description || "");
         setValue("price", service.price);
         setValue("duration", service.duration);
+        setValue("branchId", service.branchId);
         setEditModalOpen(true);
     };
 
@@ -143,6 +153,13 @@ export default function ServicesPage() {
     const formatPrice = (price: number) => {
         return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price);
     };
+
+    const filteredServices = services.filter(service => {
+        const matchesSearch = service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            service.description?.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesBranch = branchFilter === "all" || service.branchId === branchFilter;
+        return matchesSearch && matchesBranch;
+    });
 
     if (isLoading) {
         return (
@@ -161,10 +178,10 @@ export default function ServicesPage() {
                             <Scissors size={28} className="text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Global Services</h1>
+                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Services Management</h1>
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium flex items-center gap-2">
-                                <Globe size={14} />
-                                {services.length} service{services.length !== 1 ? 's' : ''} available across all branches
+                                <Scissors size={14} />
+                                {filteredServices.length} of {services.length} service{services.length !== 1 ? 's' : ''}
                             </p>
                         </div>
                     </div>
@@ -176,6 +193,30 @@ export default function ServicesPage() {
                         Add Service
                     </Button>
                 </div>
+
+                {/* Filters Section */}
+                <div className="mt-6 flex flex-col md:flex-row gap-4 items-center bg-white dark:bg-white/[0.03] p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm">
+                    <div className="relative flex-1 w-full">
+                        <Scissors className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                        <input
+                            type="text"
+                            placeholder="Search by name or description..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-transparent text-sm focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all dark:text-white"
+                        />
+                    </div>
+                    <div className="w-full md:w-64">
+                        <Select
+                            value={branchFilter}
+                            options={[
+                                { value: "all", label: "All Branches" },
+                                ...branches.map(b => ({ value: b.id, label: b.name }))
+                            ]}
+                            onChange={(val) => setBranchFilter(val)}
+                        />
+                    </div>
+                </div>
             </div>
 
             {services.length === 0 ? (
@@ -183,92 +224,94 @@ export default function ServicesPage() {
                     <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl inline-block mb-6 shadow-2xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700">
                         <Package size={48} className="text-purple-500" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Global Services Yet</h3>
+                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Services Yet</h3>
                     <p className="text-gray-500 dark:text-gray-400 mb-6 font-medium max-w-sm mx-auto">
-                        Create global services that will be available across all branches.
+                        Create services and assign them to specific branches.
                     </p>
                     <Button onClick={openCreateModal} startIcon={<Plus size={18} />}>
                         Add First Service
                     </Button>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {services.map((service) => {
-                        const serviceId = service.id;
-                        return (
-                            <div
-                                key={serviceId}
-                                className={`group relative bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-200 dark:hover:border-purple-500/30`}
-                                onMouseEnter={() => setHoveredService(serviceId!)}
-                                onMouseLeave={() => setHoveredService(null)}
-                            >
-                                <div className="h-2 bg-gradient-to-r from-purple-500 to-purple-600"></div>
+                <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03]">
+                    <div className="max-w-full overflow-x-auto text-start">
+                        <table className="min-w-full divide-y divide-gray-100 dark:divide-gray-800">
+                            <thead className="border-gray-100 dark:border-gray-800 border-y">
+                                <tr>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[200px]">Service Details</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">Branch</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[120px]">Duration</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[100px]">Price</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-end text-xs uppercase tracking-wider min-w-[100px]">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                                {filteredServices.map((service) => {
+                                    const serviceId = service.id;
+                                    const branch = branches.find(b => b.id === service.branchId);
 
-                                <div className="p-5">
-                                    <div className="flex items-start justify-between mb-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="h-12 w-12 rounded-xl bg-purple-50 dark:bg-purple-500/10 flex items-center justify-center text-purple-500">
-                                                <Scissors size={20} />
-                                            </div>
-                                            <div>
-                                                <h3 className="font-bold text-gray-900 dark:text-white">{service.name}</h3>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold text-purple-500">
-                                                        <Globe size={10} /> Global
-                                                    </span>
-                                                    <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${service.isActive ? 'text-green-500' : 'text-red-500'}`}>
-                                                        {service.isActive ? (
-                                                            <><CheckCircle size={10} /> Active</>
-                                                        ) : (
-                                                            <><XCircle size={10} /> Inactive</>
+                                    return (
+                                        <tr key={serviceId} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
+                                            <td className="py-4 px-4">
+                                                <div className="flex flex-col">
+                                                    <span className="font-bold text-gray-900 dark:text-white">{service.name}</span>
+                                                    <div className="flex items-center gap-2 mt-0.5">
+                                                        <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${service.isActive ? 'text-green-500' : 'text-red-500'}`}>
+                                                            {service.isActive ? (
+                                                                <><CheckCircle size={10} /> Active</>
+                                                            ) : (
+                                                                <><XCircle size={10} /> Inactive</>
+                                                            )}
+                                                        </span>
+                                                        {service.description && (
+                                                            <span className="text-[10px] text-gray-400 font-medium truncate max-w-[200px]">
+                                                                • {service.description}
+                                                            </span>
                                                         )}
-                                                    </span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </div>
-
-                                        <div className={`flex items-center gap-1 transition-opacity ${hoveredService === serviceId ? 'opacity-100' : 'opacity-0'}`}>
-                                            <button
-                                                onClick={() => openEditModal(service)}
-                                                className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-purple-50 hover:text-purple-500 transition-all"
-                                            >
-                                                <Edit3 size={14} />
-                                            </button>
-                                            <button
-                                                onClick={() => handleToggleStatus(service)}
-                                                className={`p-2 rounded-lg transition-all ${service.isActive
-                                                    ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-red-50 hover:text-red-500'
-                                                    : 'bg-green-100 dark:bg-green-900/30 text-green-600 hover:bg-green-200'
-                                                    }`}
-                                                title={service.isActive ? "Deactivate" : "Activate"}
-                                            >
-                                                <Power size={14} />
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    {service.description && (
-                                        <p className="text-sm text-gray-500 mb-4 line-clamp-2">{service.description}</p>
-                                    )}
-
-                                    <div className="flex items-center gap-4 pt-4 border-t border-gray-100 dark:border-gray-800">
-                                        <div className="flex items-center gap-2">
-                                            <div className="p-1.5 rounded-lg bg-green-50 dark:bg-green-500/10 text-green-500">
-                                                <DollarSign size={14} />
-                                            </div>
-                                            <span className="text-sm font-bold text-gray-900 dark:text-white">{formatPrice(service.price)}</span>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <div className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-500">
-                                                <Clock size={14} />
-                                            </div>
-                                            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">{service.duration} mins</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
+                                            </td>
+                                            <td className="py-4 px-4">
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold ring-1 ring-purple-500/10">
+                                                    <MapPin size={12} /> {branch?.name || "Unknown"}
+                                                </span>
+                                            </td>
+                                            <td className="py-4 px-4">
+                                                <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                                                    <Clock size={14} className="text-gray-400" />
+                                                    {service.duration} mins
+                                                </div>
+                                            </td>
+                                            <td className="py-4 px-4 font-bold text-gray-900 dark:text-white text-sm">
+                                                {formatPrice(service.price)}
+                                            </td>
+                                            <td className="py-4 px-4 text-end">
+                                                <div className="flex justify-end gap-1">
+                                                    <button
+                                                        onClick={() => openEditModal(service)}
+                                                        className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-purple-50 hover:text-purple-500 transition-all"
+                                                        title="Edit Service"
+                                                    >
+                                                        <Edit3 size={16} />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleToggleStatus(service)}
+                                                        className={`p-2 rounded-lg transition-all ${service.isActive
+                                                            ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-red-50 hover:text-red-500'
+                                                            : 'bg-green-100 dark:bg-green-900/30 text-green-600 hover:bg-green-200'
+                                                            }`}
+                                                        title={service.isActive ? "Deactivate" : "Activate"}
+                                                    >
+                                                        <Power size={16} />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             )}
 
@@ -279,12 +322,32 @@ export default function ServicesPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Plus size={20} />
                         </div>
-                        Add Global Service
+                        Add Service
                     </h4>
-                    <p className="text-purple-100 text-sm mt-1">This service will be available across all branches</p>
+                    <p className="text-purple-100 text-sm mt-1">Create a new service for a specific branch</p>
                 </div>
 
                 <form onSubmit={handleSubmit(handleCreate)} className="p-6 space-y-5">
+                    <div>
+                        <Label>Select Branch</Label>
+                        <Controller
+                            name="branchId"
+                            control={control}
+                            rules={{ required: "Branch is required" }}
+                            render={({ field }) => (
+                                <Select
+                                    {...field}
+                                    options={branches.map(b => ({ value: b.id, label: b.name }))}
+                                    placeholder="Select a branch"
+                                    onChange={(value) => field.onChange(value)}
+                                />
+                            )}
+                        />
+                        {errors.branchId && (
+                            <p className="mt-1 text-xs text-error-500 font-medium">{errors.branchId.message}</p>
+                        )}
+                    </div>
+
                     <div>
                         <Label>Service Name</Label>
                         <Input
@@ -372,6 +435,26 @@ export default function ServicesPage() {
                 </div>
 
                 <form onSubmit={handleSubmit(handleUpdate)} className="p-6 space-y-5">
+                    <div>
+                        <Label>Select Branch</Label>
+                        <Controller
+                            name="branchId"
+                            control={control}
+                            rules={{ required: "Branch is required" }}
+                            render={({ field }) => (
+                                <Select
+                                    {...field}
+                                    options={branches.map(b => ({ value: b.id, label: b.name }))}
+                                    placeholder="Select a branch"
+                                    onChange={(value) => field.onChange(value)}
+                                />
+                            )}
+                        />
+                        {errors.branchId && (
+                            <p className="mt-1 text-xs text-error-500 font-medium">{errors.branchId.message}</p>
+                        )}
+                    </div>
+
                     <div>
                         <Label>Service Name</Label>
                         <Input

@@ -115,14 +115,14 @@ const BranchContextSidebar: React.FC = () => {
             },
             {
                 icon: <UserCircleIcon />, // Using standard icon
-                name: "Back to Super Admin",
+                name: "Back to Employees",
                 path: `/branches`,
             },
         ];
 
-        // If super admin, remove Settings and Notifications
+        // If employee, remove Settings and Notifications
         if (profile?.role === "SUPER_ADMIN") {
-            return items.filter(item => item.name === "Back to Super Admin");
+            return items.filter(item => item.name === "Back to Employees");
         }
 
         return items;

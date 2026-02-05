@@ -47,4 +47,15 @@ export class SuperAdminBarbersController {
     async resetPassword(@Param('id') id: string, @Body('password') password: string) {
         return this.barbersService.resetPassword(id, password);
     }
+
+    @Get(':id/availability')
+    @SuperAdminAccess({ permission: ['barbers', 'bookings', 'branch_management'] })
+    async getAvailability(
+        @Param('id') id: string,
+        @Query('date') date?: string,
+        @Query('startDate') startDate?: string,
+        @Query('endDate') endDate?: string
+    ) {
+        return this.barbersService.getAvailability(id, { date, startDate, endDate });
+    }
 }

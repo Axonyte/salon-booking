@@ -62,6 +62,16 @@ export class BarbersController {
         return this.barbersService.update(id, { password });
     }
 
+    @Get(':id/availability')
+    async getAvailability(
+        @Param('id') id: string,
+        @Query('date') date?: string,
+        @Query('startDate') startDate?: string,
+        @Query('endDate') endDate?: string
+    ) {
+        return this.barbersService.getAvailability(id, { date, startDate, endDate });
+    }
+
     @Delete()
     async deleteAll(): Promise<void> {
         return this.barbersService.deleteAll();

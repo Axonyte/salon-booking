@@ -29,7 +29,7 @@ const SidebarHeader: React.FC = () => {
                                 {selectedBranch ? selectedBranch.name : "Salon"}
                             </h1>
                             <p className="text-[10px] font-bold uppercase tracking-widest text-brand-500 leading-none">
-                                {selectedBranch ? "Branch Admin" : "Super Admin"}
+                                {selectedBranch ? "Branch Admin" : "Employee"}
                             </p>
                         </div>
                     </div>

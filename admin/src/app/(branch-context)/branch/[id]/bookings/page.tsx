@@ -29,11 +29,14 @@ export default function BookingsHistory() {
     const filteredBookings = React.useMemo(() => {
         if (!bookings) return [];
         return bookings.filter((booking: any) => {
-            const matchesStatus = statusFilter === "All Status" || booking.status === statusFilter;
-            const matchesBarber = barberFilter === "All Barbers" || booking.barber === barberFilter;
-            const matchesService = serviceFilter === "All Services" || booking.service === serviceFilter;
+            const bBarber = booking.barber?.name || booking.barber || 'Unknown';
+            const bService = booking.services?.[0]?.name || booking.service || 'Unknown';
 
-            const bookingDate = new Date(booking.date);
+            const matchesStatus = statusFilter === "All Status" || booking.status === statusFilter;
+            const matchesBarber = barberFilter === "All Barbers" || bBarber === barberFilter;
+            const matchesService = serviceFilter === "All Services" || bService === serviceFilter;
+
+            const bookingDate = new Date(booking.bookingDate || booking.booking_date || booking.date);
             const matchesStartDate = !startDate || bookingDate >= new Date(startDate);
             const matchesEndDate = !endDate || bookingDate <= new Date(endDate);
 
@@ -63,7 +66,7 @@ export default function BookingsHistory() {
     }
 
     return (
-        <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+        <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">
             <div className="flex items-center justify-between">
                 <div>
                     <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Booking History</h2>
@@ -189,20 +192,22 @@ export default function BookingsHistory() {
                                     </TableCell>
                                     <TableCell className="py-4 px-6">
                                         {(() => {
-                                            const cid = booking.customerId?._id || booking.customerId?.id || (typeof booking.customerId === 'string' ? booking.customerId : null) || booking.customer_id?._id || booking.customer_id?.id || (typeof booking.customer_id === 'string' ? booking.customer_id : null);
+                                            const customer = booking.customer;
+                                            const cid = customer?.id || customer?._id || booking.customerId?._id || booking.customerId?.id || (typeof booking.customerId === 'string' ? booking.customerId : null) || booking.customer_id?._id || booking.customer_id?.id || (typeof booking.customer_id === 'string' ? booking.customer_id : null);
+                                            const cName = customer?.name || customer?.full_name || booking.customerName || 'Guest';
                                             return cid ? (
                                                 <Link href={`/customers/${cid}`} className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-brand-500 transition-colors">
-                                                    {booking.customer}
+                                                    {cName}
                                                 </Link>
                                             ) : (
-                                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{booking.customer}</span>
+                                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{cName}</span>
                                             );
                                         })()}
                                     </TableCell>
                                     <TableCell className="py-4 px-6">
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.service}</span>
-                                            <span className="text-xs text-brand-500 font-medium">with {booking.barber}</span>
+                                            <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.services?.[0]?.name || booking.service || 'Service'}</span>
+                                            <span className="text-xs text-brand-500 font-medium">with {booking.barber?.name || booking.barber || 'Barber'}</span>
                                         </div>
                                     </TableCell>
                                     <TableCell className="py-4 px-6">

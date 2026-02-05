@@ -46,52 +46,37 @@ export class SeedingService {
         });
         this.logger.log('✅ Super Admin created.');
 
-        // 2. Create Global Services (duration is in minutes as number)
-        const globalServicesData = [
-            { name: 'Classic Haircut', description: 'Basic professional haircut', price: 25, duration: 30, isGlobal: true, isActive: true },
-            { name: 'Beard Trim', description: 'Sculpting and trimming', price: 15, duration: 15, isGlobal: true, isActive: true },
-            { name: 'Hair Coloring', description: 'Professional hair coloring service', price: 80, duration: 60, isGlobal: true, isActive: true },
-            { name: 'Shave', description: 'Traditional hot towel shave', price: 20, duration: 20, isGlobal: true, isActive: true },
-        ];
-
-        const globalServices: any[] = [];
-        for (const data of globalServicesData) {
-            const service = await this.servicesService.create(data);
-            globalServices.push(service);
-            this.logger.log(`✅ Global Service "${data.name}" created.`);
-        }
-
-        // 3. Create Global Packages
-        const globalPackagesData = [
-            {
-                name: 'Gentleman\'s Package',
-                description: 'Complete grooming: haircut + beard trim + shave',
-                price: 50,
-                services: globalServices.filter(s => ['Classic Haircut', 'Beard Trim', 'Shave'].includes(s.name)).map(s => s.id),
-                isGlobal: true,
-                isActive: true
-            },
-            {
-                name: 'Premium Package',
-                description: 'Full makeover: haircut + coloring + beard trim',
-                price: 100,
-                services: globalServices.filter(s => ['Classic Haircut', 'Hair Coloring', 'Beard Trim'].includes(s.name)).map(s => s.id),
-                isGlobal: true,
-                isActive: true
-            },
-        ];
-
-        const globalPackages: any[] = [];
-        for (const data of globalPackagesData) {
-            const pkg = await this.packagesService.create(data);
-            globalPackages.push(pkg);
-            this.logger.log(`✅ Global Package "${data.name}" created.`);
-        }
-
-        // 4. Upload demo images to R2 storage
+        // 2. Upload demo images to R2 storage
         const galleryImages = ['image-1.png', 'image-2.jpg', 'image-3.jpg'];
         const uploadedImageKeys = await this.uploadDemoImages(galleryImages);
         this.logger.log(`✅ Uploaded ${uploadedImageKeys.length} demo images to R2.`);
+
+        // 3. Create Customers via salon-service
+        const customersData = [
+            { name: 'John Doe', email: 'john@example.com', password: 'password123', phone: '+971 50 123 4567', avatar: null },
+            { name: 'Sarah Smith', email: 'sarah@example.com', password: 'password123', phone: '+971 50 234 5678', avatar: null },
+            { name: 'Michael Brown', email: 'michael@example.com', password: 'password123', phone: '+971 50 345 6789', avatar: null },
+            { name: 'Emily Davis', email: 'emily@example.com', password: 'password123', phone: '+971 50 456 7890', avatar: null },
+            { name: 'David Wilson', email: 'david@example.com', password: 'password123', phone: '+971 50 567 8901', avatar: null },
+        ];
+
+        const customers: any[] = [];
+        for (const cData of customersData) {
+            try {
+                const response = await axios.post(`${this.salonServiceUrl}/customers`, {
+                    ...cData,
+                    isActive: true,
+                    authProviders: [{
+                        provider: 'local',
+                        email: cData.email
+                    }]
+                });
+                customers.push(response.data);
+                this.logger.log(`✅ Customer "${cData.name}" created.`);
+            } catch (error) {
+                this.logger.warn(`⚠️ Could not create customer "${cData.name}" - salon-service may not be running.`);
+            }
+        }
 
         const branchesData = [
             {
@@ -130,34 +115,14 @@ export class SeedingService {
             },
         ];
 
-        // 5. Create Customers via salon-service
-        const customersData = [
-            { name: 'John Doe', email: 'john@example.com', password: 'password123', phone: '+971 50 123 4567', avatar: null },
-            { name: 'Sarah Smith', email: 'sarah@example.com', password: 'password123', phone: '+971 50 234 5678', avatar: null },
-            { name: 'Michael Brown', email: 'michael@example.com', password: 'password123', phone: '+971 50 345 6789', avatar: null },
-            { name: 'Emily Davis', email: 'emily@example.com', password: 'password123', phone: '+971 50 456 7890', avatar: null },
-            { name: 'David Wilson', email: 'david@example.com', password: 'password123', phone: '+971 50 567 8901', avatar: null },
+        // Service template
+        const commonServices = [
+            { name: 'Classic Haircut', description: 'Basic professional haircut', price: 25, duration: 30, isActive: true },
+            { name: 'Beard Trim', description: 'Sculpting and trimming', price: 15, duration: 15, isActive: true },
+            { name: 'Hair Coloring', description: 'Professional hair coloring service', price: 80, duration: 60, isActive: true },
+            { name: 'Shave', description: 'Traditional hot towel shave', price: 20, duration: 20, isActive: true },
         ];
 
-        const customers: any[] = [];
-        for (const cData of customersData) {
-            try {
-                const response = await axios.post(`${this.salonServiceUrl}/customers`, {
-                    ...cData,
-                    isActive: true,
-                    authProviders: [{
-                        provider: 'local',
-                        email: cData.email
-                    }]
-                });
-                customers.push(response.data);
-                this.logger.log(`✅ Customer "${cData.name}" created.`);
-            } catch (error) {
-                this.logger.warn(`⚠️ Could not create customer "${cData.name}" - salon-service may not be running.`);
-            }
-        }
-
-        // 6. Barber data with all schema fields
         const barbersByBranch = [
             [
                 { name: 'Ahmed', email: 'ahmed@salon.com', specialization: 'Master Barber', bio: 'Expert barber with 10+ years experience in classic and modern cuts.', experience: '10 years' },
@@ -171,7 +136,6 @@ export class SeedingService {
             ],
         ];
 
-        // Default working hours for barbers
         const barberWorkingHours = {
             Monday: { open: '09:00 AM', close: '06:00 PM', closed: false },
             Tuesday: { open: '09:00 AM', close: '06:00 PM', closed: false },
@@ -198,10 +162,41 @@ export class SeedingService {
             });
             this.logger.log(`✅ Admin ${i + 1} for ${branch.name} created.`);
 
-            // Create 3 Barbers per branch via salon-service
-            const branchBarbers: any[] = [];
-            const barbersForBranch = barbersByBranch[i];
+            // Create branch-specific services
+            const branchServices: any[] = [];
+            for (const sData of commonServices) {
+                const service = await this.servicesService.create({ ...sData, branchId });
+                branchServices.push(service);
+                this.logger.log(`✅ Service "${sData.name}" created for ${branch.name}.`);
+            }
 
+            // Create branch-specific packages
+            const branchPackagesData = [
+                {
+                    name: 'Gentleman\'s Package',
+                    description: 'Complete grooming: haircut + beard trim + shave',
+                    price: 50,
+                    services: branchServices.filter(s => ['Classic Haircut', 'Beard Trim', 'Shave'].includes(s.name)).map(s => s.id),
+                    branchId,
+                    isActive: true
+                },
+                {
+                    name: 'Premium Package',
+                    description: 'Full makeover: haircut + coloring + beard trim',
+                    price: 100,
+                    services: branchServices.filter(s => ['Classic Haircut', 'Hair Coloring', 'Beard Trim'].includes(s.name)).map(s => s.id),
+                    branchId,
+                    isActive: true
+                },
+            ];
+
+            for (const pData of branchPackagesData) {
+                await this.packagesService.create(pData);
+                this.logger.log(`✅ Package "${pData.name}" created for ${branch.name}.`);
+            }
+
+            // Create Barbers
+            const barbersForBranch = barbersByBranch[i];
             for (let j = 0; j < barbersForBranch.length; j++) {
                 const barberData = barbersForBranch[j];
                 try {
@@ -214,15 +209,14 @@ export class SeedingService {
                         specialization: barberData.specialization,
                         bio: barberData.bio,
                         experience: barberData.experience,
-                        services: globalServices.map(s => s.id.toString()),
+                        services: branchServices.map(s => s.id.toString()),
                         gallery: [],
                         workingHours: barberWorkingHours,
                         status: 'active'
                     });
-                    branchBarbers.push(response.data);
                     this.logger.log(`✅ Barber "${barberData.name}" created at ${branch.name}.`);
 
-                    // Create 3 gallery items for this barber using uploaded images
+                    // Upload gallery for barber
                     for (let g = 0; g < uploadedImageKeys.length; g++) {
                         try {
                             await axios.post(`${this.salonServiceUrl}/gallery`, {
@@ -230,18 +224,15 @@ export class SeedingService {
                                 imageKey: uploadedImageKeys[g],
                                 order: g
                             });
-                            this.logger.log(`✅ Gallery item ${g + 1} created for barber "${barberData.name}".`);
-                        } catch (galleryError) {
-                            this.logger.warn(`⚠️ Could not create gallery item for barber "${barberData.name}".`);
-                        }
+                        } catch (e) { }
                     }
                 } catch (error) {
-                    this.logger.warn(`⚠️ Could not create barber "${barberData.name}" - salon-service may not be running.`);
+                    this.logger.warn(`⚠️ Could not create barber "${barberData.name}"`);
                 }
                 barberIdx++;
             }
 
-            // Create 3 gallery items for this branch using uploaded images
+            // Upload gallery for branch
             for (let g = 0; g < uploadedImageKeys.length; g++) {
                 try {
                     await axios.post(`${this.salonServiceUrl}/gallery`, {
@@ -249,12 +240,8 @@ export class SeedingService {
                         imageKey: uploadedImageKeys[g],
                         order: g
                     });
-                    this.logger.log(`✅ Gallery item ${g + 1} created for branch "${branch.name}".`);
-                } catch (galleryError) {
-                    this.logger.warn(`⚠️ Could not create gallery item for branch "${branch.name}".`);
-                }
+                } catch (e) { }
             }
-
         }
 
         this.logger.log('🏁 Custom Seeding Process Completed Successfully.');

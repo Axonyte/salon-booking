@@ -89,7 +89,7 @@ export default function BranchInfo() {
                                     disabled
                                     className="w-full h-12 px-4 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-xl text-sm text-gray-400 cursor-not-allowed transition-all"
                                 />
-                                <p className="mt-1.5 ml-1 text-[10px] text-gray-400 italic">Branch name can only be changed by a Super Admin.</p>
+                                <p className="mt-1.5 ml-1 text-[10px] text-gray-400 italic">Branch name can only be changed by an Employee.</p>
                             </div>
 
                             <div>

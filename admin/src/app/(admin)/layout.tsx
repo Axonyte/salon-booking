@@ -20,7 +20,7 @@ export default function AdminLayout({
       : "lg:ms-[90px]";
 
   return (
-    <div className="min-h-screen xl:flex">
+    <div className="min-h-screen">
       {/* Sidebar and Backdrop */}
       <AppSidebar />
       <Backdrop />
@@ -31,9 +31,8 @@ export default function AdminLayout({
         {/* Header */}
         <AppHeader />
         {/* Page Content */}
-        <div className="p-4 mx-auto max-w-[1600px] md:p-6">{children}</div>
+        <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">{children}</div>
       </div>
     </div>
   );
 }
-

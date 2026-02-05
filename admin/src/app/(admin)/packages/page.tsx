@@ -5,20 +5,24 @@ import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
-import { Package as PackageIcon, Plus, Trash2, Edit3, Clock, DollarSign, AlertTriangle, Globe, ChevronRight, Check, Power, CheckCircle, XCircle } from "lucide-react";
+import { Scissors, Plus, Trash2, Edit3, Clock, DollarSign, AlertTriangle, Globe, Package as PackageIcon, ChevronRight, Check, Power, CheckCircle, XCircle, MapPin } from "lucide-react";
 import toast from "react-hot-toast";
 import { packageService, Package } from "@/services/package.service";
 import { serviceService, Service } from "@/services/service.service";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm, SubmitHandler, Controller } from "react-hook-form";
+import { useBranches } from "@/hooks/useBranches";
+import Select from "@/components/form/Select";
 
 export interface PackageFormData {
     name: string;
     description: string;
     price: number;
     services: string[];
+    branchId: string;
 }
 
 export default function PackagesPage() {
+    const { data: branches = [] } = useBranches();
     const [packages, setPackages] = useState<Package[]>([]);
     const [services, setServices] = useState<Service[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -28,12 +32,17 @@ export default function PackagesPage() {
     const [hoveredPackage, setHoveredPackage] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    // Filtering state
+    const [searchQuery, setSearchQuery] = useState("");
+    const [branchFilter, setBranchFilter] = useState("all");
+
     const {
         register,
         handleSubmit,
         reset,
         setValue,
         watch,
+        control,
         formState: { errors },
     } = useForm<PackageFormData>({
         defaultValues: {
@@ -41,10 +50,12 @@ export default function PackagesPage() {
             description: "",
             price: 0,
             services: [],
+            branchId: "",
         }
     });
 
     const selectedServices = watch("services") || [];
+    const selectedBranchId = watch("branchId");
 
     useEffect(() => {
         loadData();
@@ -57,9 +68,8 @@ export default function PackagesPage() {
                 serviceService.getAll()
             ]);
 
-            // Only globals for super admin dashboard
-            setPackages(pkgsData.filter(p => p.isGlobal));
-            setServices(svcsData.filter(s => s.isGlobal));
+            setPackages(pkgsData);
+            setServices(svcsData);
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to load data");
         } finally {
@@ -73,6 +83,7 @@ export default function PackagesPage() {
             description: "",
             price: 0,
             services: [],
+            branchId: "",
         });
     };
 
@@ -147,6 +158,7 @@ export default function PackagesPage() {
         setValue("description", pkg.description || "");
         setValue("price", pkg.price);
         setValue("services", pkg.services.map(s => s.id));
+        setValue("branchId", pkg.branchId || "");
         setEditModalOpen(true);
     };
 
@@ -172,6 +184,19 @@ export default function PackagesPage() {
         );
     }
 
+    // List filtering
+    const filteredPackages = packages.filter(pkg => {
+        const matchesSearch = pkg.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            pkg.description?.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesBranch = branchFilter === "all" || pkg.branchId === branchFilter;
+        return matchesSearch && matchesBranch;
+    });
+
+    // Filter services by selected branch in modal
+    const filteredServices = selectedBranchId
+        ? services.filter(s => s.branchId === selectedBranchId)
+        : services;
+
     return (
         <div className="p-4 md:p-6 2xl:p-10">
             <div className="mb-8">
@@ -181,10 +206,10 @@ export default function PackagesPage() {
                             <PackageIcon size={28} className="text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Global Packages</h1>
+                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Packages Management</h1>
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium flex items-center gap-2">
-                                <Globe size={14} />
-                                {packages.length} package{packages.length !== 1 ? 's' : ''} available across all branches
+                                <PackageIcon size={14} />
+                                {filteredPackages.length} of {packages.length} package{packages.length !== 1 ? 's' : ''}
                             </p>
                         </div>
                     </div>
@@ -196,6 +221,30 @@ export default function PackagesPage() {
                         Add Package
                     </Button>
                 </div>
+
+                {/* Filters Section */}
+                <div className="mt-6 flex flex-col md:flex-row gap-4 items-center bg-white dark:bg-white/[0.03] p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm">
+                    <div className="relative flex-1 w-full">
+                        <PackageIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                        <input
+                            type="text"
+                            placeholder="Search by name or description..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-transparent text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all dark:text-white"
+                        />
+                    </div>
+                    <div className="w-full md:w-64">
+                        <Select
+                            value={branchFilter}
+                            options={[
+                                { value: "all", label: "All Branches" },
+                                ...branches.map(b => ({ value: b.id, label: b.name }))
+                            ]}
+                            onChange={(val) => setBranchFilter(val)}
+                        />
+                    </div>
+                </div>
             </div>
 
             {packages.length === 0 ? (
@@ -203,119 +252,140 @@ export default function PackagesPage() {
                     <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl inline-block mb-6 shadow-2xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700">
                         <PackageIcon size={48} className="text-blue-500" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Global Packages Yet</h3>
+                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Packages Yet</h3>
                     <p className="text-gray-500 dark:text-gray-400 mb-6 font-medium max-w-sm mx-auto">
-                        Create global packages by combining multiple services at a discounted price.
+                        Create packages by combining multiple services for a specific branch.
                     </p>
                     <Button onClick={openCreateModal} startIcon={<Plus size={18} />}>
                         Add First Package
                     </Button>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {packages.map((pkg) => {
-                        const pkgId = pkg.id;
-                        return (
-                            <div
-                                key={pkgId}
-                                className="group relative bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/10 hover:border-blue-200 dark:hover:border-blue-500/30"
-                                onMouseEnter={() => setHoveredPackage(pkgId!)}
-                                onMouseLeave={() => setHoveredPackage(null)}
-                            >
-                                <div className="h-2 bg-gradient-to-r from-blue-500 to-blue-600"></div>
+                <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03]">
+                    <div className="max-w-full overflow-x-auto text-start">
+                        <table className="min-w-full divide-y divide-gray-100 dark:divide-gray-800">
+                            <thead className="border-gray-100 dark:border-gray-800 border-y">
+                                <tr>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[200px]">Package Details</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">Branch</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[250px]">Included Services</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[100px]">Price</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-end text-xs uppercase tracking-wider min-w-[100px]">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                                {filteredPackages.map((pkg) => {
+                                    const pkgId = pkg.id;
+                                    const branch = branches.find(b => b.id === pkg.branchId);
 
-                                <div className="p-6">
-                                    <div className="flex items-start justify-between mb-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="h-12 w-12 rounded-xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-500">
-                                                <PackageIcon size={20} />
-                                            </div>
-                                            <div>
-                                                <h3 className="font-bold text-gray-900 dark:text-white leading-tight">{pkg.name}</h3>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold text-blue-500">
-                                                        <Globe size={10} /> Global
-                                                    </span>
-                                                    <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${pkg.isActive ? 'text-green-500' : 'text-red-500'}`}>
-                                                        {pkg.isActive ? (
-                                                            <><CheckCircle size={10} /> Active</>
-                                                        ) : (
-                                                            <><XCircle size={10} /> Inactive</>
+                                    return (
+                                        <tr key={pkgId} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
+                                            <td className="py-4 px-4">
+                                                <div className="flex flex-col">
+                                                    <span className="font-bold text-gray-900 dark:text-white">{pkg.name}</span>
+                                                    <div className="flex items-center gap-2 mt-0.5">
+                                                        <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${pkg.isActive ? 'text-green-500' : 'text-red-500'}`}>
+                                                            {pkg.isActive ? (
+                                                                <><CheckCircle size={10} /> Active</>
+                                                            ) : (
+                                                                <><XCircle size={10} /> Inactive</>
+                                                            )}
+                                                        </span>
+                                                        {pkg.description && (
+                                                            <span className="text-[10px] text-gray-400 font-medium truncate max-w-[200px]">
+                                                                • {pkg.description}
+                                                            </span>
                                                         )}
-                                                    </span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </div>
-
-                                        <div className={`flex items-center gap-1 transition-opacity ${hoveredPackage === pkgId ? 'opacity-100' : 'opacity-0'}`}>
-                                            <button
-                                                onClick={() => openEditModal(pkg)}
-                                                className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-blue-50 hover:text-blue-500 transition-all"
-                                            >
-                                                <Edit3 size={14} />
-                                            </button>
-                                            <button
-                                                onClick={() => handleToggleStatus(pkg)}
-                                                className={`p-2 rounded-lg transition-all ${pkg.isActive
-                                                    ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-red-50 hover:text-red-500'
-                                                    : 'bg-green-100 dark:bg-green-900/30 text-green-600 hover:bg-green-200'
-                                                    }`}
-                                                title={pkg.isActive ? "Deactivate" : "Activate"}
-                                            >
-                                                <Power size={14} />
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    {pkg.description && (
-                                        <p className="text-sm text-gray-500 mb-5 line-clamp-2">{pkg.description}</p>
-                                    )}
-
-                                    <div className="space-y-3 mb-6">
-                                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Included Services</p>
-                                        <div className="space-y-2">
-                                            {pkg.services.map((svc) => (
-                                                <div key={svc.id} className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/50 p-2 rounded-lg border border-gray-100 dark:border-gray-700/50">
-                                                    <div className="h-1.5 w-1.5 rounded-full bg-blue-500"></div>
-                                                    <span className="flex-1 truncate font-medium">{svc.name}</span>
-                                                    <span className="text-xs text-gray-400">{svc.duration}m</span>
+                                            </td>
+                                            <td className="py-4 px-4">
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold ring-1 ring-blue-500/10">
+                                                    <MapPin size={12} /> {branch?.name || "Unknown"}
+                                                </span>
+                                            </td>
+                                            <td className="py-4 px-4">
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {pkg.services.map((svc) => (
+                                                        <span
+                                                            key={svc.id}
+                                                            className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 uppercase border border-gray-200 dark:border-gray-700"
+                                                        >
+                                                            {svc.name}
+                                                        </span>
+                                                    ))}
                                                 </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-800">
-                                        <div className="flex items-center gap-2">
-                                            <div className="p-1.5 rounded-lg bg-green-50 dark:bg-green-500/10 text-green-500">
-                                                <DollarSign size={14} />
-                                            </div>
-                                            <span className="text-lg font-black text-gray-900 dark:text-white">{formatPrice(pkg.price)}</span>
-                                        </div>
-                                        <div className="text-xs font-bold text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-md">
-                                            {pkg.services.length} SERVICES
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
+                                            </td>
+                                            <td className="py-4 px-4 font-bold text-gray-900 dark:text-white text-sm">
+                                                {formatPrice(pkg.price)}
+                                            </td>
+                                            <td className="py-4 px-4 text-end">
+                                                <div className="flex justify-end gap-1">
+                                                    <button
+                                                        onClick={() => openEditModal(pkg)}
+                                                        className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-blue-50 hover:text-blue-500 transition-all"
+                                                        title="Edit Package"
+                                                    >
+                                                        <Edit3 size={16} />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleToggleStatus(pkg)}
+                                                        className={`p-2 rounded-lg transition-all ${pkg.isActive
+                                                            ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-red-50 hover:text-red-500'
+                                                            : 'bg-green-100 dark:bg-green-900/30 text-green-600 hover:bg-green-200'
+                                                            }`}
+                                                        title={pkg.isActive ? "Deactivate" : "Activate"}
+                                                    >
+                                                        <Power size={16} />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             )}
 
             {/* Create Modal */}
             <Modal isOpen={isOpen} onClose={closeCreateModal} className="max-w-[550px] m-4 !p-0 overflow-hidden">
-                <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-5">
+                <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-5">
                     <h4 className="text-xl font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Plus size={20} />
                         </div>
-                        Add Global Package
+                        Add Package
                     </h4>
-                    <p className="text-blue-100 text-sm mt-1">Combine services into a special offer</p>
+                    <p className="text-purple-100 text-sm mt-1">Combine services for a specific branch</p>
                 </div>
 
                 <form onSubmit={handleSubmit(handleCreate)} className="p-6 space-y-5 max-h-[70vh] overflow-y-auto custom-scrollbar">
                     <div className="grid grid-cols-1 gap-5">
+                        <div>
+                            <Label>Select Branch</Label>
+                            <Controller
+                                name="branchId"
+                                control={control}
+                                rules={{ required: "Branch is required" }}
+                                render={({ field }) => (
+                                    <Select
+                                        {...field}
+                                        options={branches.map(b => ({ value: b.id, label: b.name }))}
+                                        placeholder="Select a branch"
+                                        onChange={(value) => {
+                                            field.onChange(value);
+                                            setValue("services", []); // Reset selected services when branch changes
+                                        }}
+                                    />
+                                )}
+                            />
+                            {errors.branchId && (
+                                <p className="mt-1 text-xs text-error-500 font-medium">{errors.branchId.message}</p>
+                            )}
+                        </div>
+
                         <div>
                             <Label>Package Name</Label>
                             <Input
@@ -362,35 +432,41 @@ export default function PackagesPage() {
 
                         <div>
                             <Label className="mb-3 block">Select Services</Label>
-                            <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30">
-                                {services.length === 0 ? (
-                                    <p className="text-sm text-gray-500 text-center py-4 italic">No global services available. Create services first.</p>
-                                ) : (
-                                    services.map((svc) => {
-                                        const svcId = svc.id;
-                                        const isSelected = selectedServices.includes(svcId);
-                                        return (
-                                            <div
-                                                key={svcId}
-                                                onClick={() => toggleService(svcId)}
-                                                className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isSelected
-                                                    ? 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30 ring-1 ring-blue-500/10'
-                                                    : 'bg-white border-gray-100 hover:border-blue-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600'
-                                                    }`}
-                                            >
-                                                <div className={`h-5 w-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-blue-500 border-blue-500 text-white' : 'bg-transparent border-gray-300 dark:border-gray-600'
-                                                    }`}>
-                                                    {isSelected && <Check size={14} strokeWidth={4} />}
+                            {!selectedBranchId ? (
+                                <div className="p-4 bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-900/30 rounded-xl text-center">
+                                    <p className="text-sm text-yellow-700 dark:text-yellow-500">Please select a branch first to see available services.</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30">
+                                    {filteredServices.length === 0 ? (
+                                        <p className="text-sm text-gray-500 text-center py-4 italic">No services available for this branch. Create services first.</p>
+                                    ) : (
+                                        filteredServices.map((svc) => {
+                                            const svcId = svc.id;
+                                            const isSelected = selectedServices.includes(svcId);
+                                            return (
+                                                <div
+                                                    key={svcId}
+                                                    onClick={() => toggleService(svcId)}
+                                                    className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isSelected
+                                                        ? 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30 ring-1 ring-blue-500/10'
+                                                        : 'bg-white border-gray-100 hover:border-blue-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600'
+                                                        }`}
+                                                >
+                                                    <div className={`h-5 w-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-blue-500 border-blue-500 text-white' : 'bg-transparent border-gray-300 dark:border-gray-600'
+                                                        }`}>
+                                                        {isSelected && <Check size={14} strokeWidth={4} />}
+                                                    </div>
+                                                    <div className="flex-1">
+                                                        <p className={`text-sm font-bold ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-gray-700 dark:text-gray-200'}`}>{svc.name}</p>
+                                                        <p className="text-xs text-gray-500">{formatPrice(svc.price)} • {svc.duration} mins</p>
+                                                    </div>
                                                 </div>
-                                                <div className="flex-1">
-                                                    <p className={`text-sm font-bold ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-gray-700 dark:text-gray-200'}`}>{svc.name}</p>
-                                                    <p className="text-xs text-gray-500">{formatPrice(svc.price)} • {svc.duration} mins</p>
-                                                </div>
-                                            </div>
-                                        );
-                                    })
-                                )}
-                            </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            )}
                             {errors.services && (
                                 <p className="mt-1 text-xs text-error-500 font-medium">Please select at least one service</p>
                             )}
@@ -401,7 +477,7 @@ export default function PackagesPage() {
                         <Button type="button" variant="outline" className="w-full" onClick={closeCreateModal} disabled={isSubmitting}>
                             Cancel
                         </Button>
-                        <Button type="submit" className="w-full shadow-lg shadow-blue-500/30 !bg-blue-500 hover:!bg-blue-600" loading={isSubmitting} disabled={services.length === 0}>
+                        <Button type="submit" className="w-full shadow-lg shadow-purple-500/20 !bg-purple-500 hover:!bg-purple-600" loading={isSubmitting} disabled={filteredServices.length === 0}>
                             Create Package
                         </Button>
                     </div>
@@ -410,18 +486,41 @@ export default function PackagesPage() {
 
             {/* Edit Modal */}
             <Modal isOpen={editModalOpen} onClose={() => setEditModalOpen(false)} className="max-w-[550px] m-4 !p-0 overflow-hidden">
-                <div className="bg-gradient-to-r from-gray-700 to-gray-800 px-6 py-5">
+                <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-5">
                     <h4 className="text-xl font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Edit3 size={20} />
                         </div>
                         Edit Package
                     </h4>
-                    <p className="text-gray-300 text-sm mt-1">Update <strong className="text-white">{selectedPackage?.name}</strong></p>
+                    <p className="text-purple-100 text-sm mt-1">Update <strong className="text-white">{selectedPackage?.name}</strong></p>
                 </div>
 
                 <form onSubmit={handleSubmit(handleUpdate)} className="p-6 space-y-5 max-h-[70vh] overflow-y-auto custom-scrollbar">
                     <div className="grid grid-cols-1 gap-5">
+                        <div>
+                            <Label>Select Branch</Label>
+                            <Controller
+                                name="branchId"
+                                control={control}
+                                rules={{ required: "Branch is required" }}
+                                render={({ field }) => (
+                                    <Select
+                                        {...field}
+                                        options={branches.map(b => ({ value: b.id, label: b.name }))}
+                                        placeholder="Select a branch"
+                                        onChange={(value) => {
+                                            field.onChange(value);
+                                            setValue("services", []); // Reset selected services when branch changes
+                                        }}
+                                    />
+                                )}
+                            />
+                            {errors.branchId && (
+                                <p className="mt-1 text-xs text-error-500 font-medium">{errors.branchId.message}</p>
+                            )}
+                        </div>
+
                         <div>
                             <Label>Package Name</Label>
                             <Input
@@ -467,31 +566,41 @@ export default function PackagesPage() {
 
                         <div>
                             <Label className="mb-3 block">Included Services</Label>
-                            <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30">
-                                {services.map((svc) => {
-                                    const svcId = svc.id;
-                                    const isSelected = selectedServices.includes(svcId);
-                                    return (
-                                        <div
-                                            key={svcId}
-                                            onClick={() => toggleService(svcId)}
-                                            className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isSelected
-                                                ? 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30 ring-1 ring-blue-500/10'
-                                                : 'bg-white border-gray-100 hover:border-blue-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600'
-                                                }`}
-                                        >
-                                            <div className={`h-5 w-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-blue-500 border-blue-500 text-white' : 'bg-transparent border-gray-300 dark:border-gray-600'
-                                                }`}>
-                                                {isSelected && <Check size={14} strokeWidth={4} />}
-                                            </div>
-                                            <div className="flex-1">
-                                                <p className={`text-sm font-bold ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-gray-700 dark:text-gray-200'}`}>{svc.name}</p>
-                                                <p className="text-xs text-gray-500">{formatPrice(svc.price)} • {svc.duration} mins</p>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                            {!selectedBranchId ? (
+                                <div className="p-4 bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-900/30 rounded-xl text-center">
+                                    <p className="text-sm text-yellow-700 dark:text-yellow-500">Please select a branch first to see available services.</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30">
+                                    {filteredServices.length === 0 ? (
+                                        <p className="text-sm text-gray-500 text-center py-4 italic">No services available for this branch.</p>
+                                    ) : (
+                                        filteredServices.map((svc) => {
+                                            const svcId = svc.id;
+                                            const isSelected = selectedServices.includes(svcId);
+                                            return (
+                                                <div
+                                                    key={svcId}
+                                                    onClick={() => toggleService(svcId)}
+                                                    className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isSelected
+                                                        ? 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30 ring-1 ring-blue-500/10'
+                                                        : 'bg-white border-gray-100 hover:border-blue-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600'
+                                                        }`}
+                                                >
+                                                    <div className={`h-5 w-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-blue-500 border-blue-500 text-white' : 'bg-transparent border-gray-300 dark:border-gray-600'
+                                                        }`}>
+                                                        {isSelected && <Check size={14} strokeWidth={4} />}
+                                                    </div>
+                                                    <div className="flex-1">
+                                                        <p className={`text-sm font-bold ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-gray-700 dark:text-gray-200'}`}>{svc.name}</p>
+                                                        <p className="text-xs text-gray-500">{formatPrice(svc.price)} • {svc.duration} mins</p>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            )}
                         </div>
                     </div>
 
@@ -499,7 +608,7 @@ export default function PackagesPage() {
                         <Button type="button" variant="outline" className="w-full" onClick={() => setEditModalOpen(false)} disabled={isSubmitting}>
                             Cancel
                         </Button>
-                        <Button type="submit" className="w-full" loading={isSubmitting}>
+                        <Button type="submit" className="w-full shadow-lg shadow-purple-500/20 !bg-purple-500 hover:!bg-purple-600" loading={isSubmitting}>
                             Save Changes
                         </Button>
                     </div>

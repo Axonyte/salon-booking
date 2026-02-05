@@ -190,9 +190,6 @@ export default function BarberProfile() {
                                                 <div className="flex-1">
                                                     <div className="flex items-center gap-2 mb-1">
                                                         <h4 className="text-sm font-bold text-gray-800 dark:text-white">{service.name}</h4>
-                                                        <Badge color={service.isGlobal ? "primary" : "warning"} size="sm">
-                                                            {service.isGlobal ? "Global" : "Branch"}
-                                                        </Badge>
                                                     </div>
                                                     {service.description && (
                                                         <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-1 mb-2">{service.description}</p>

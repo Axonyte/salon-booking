@@ -28,5 +28,10 @@ export const bookingService = {
     reschedule: async (id: string, data: any) => {
         const response = await axiosInstance.patch(`/super-admin/bookings/${id}/reschedule`, data);
         return response.data;
+    },
+
+    create: async (data: any) => {
+        const response = await axiosInstance.post(`/super-admin/bookings`, data);
+        return response.data;
     }
 };

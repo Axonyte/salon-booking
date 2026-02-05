@@ -3,9 +3,14 @@ import { BarbersRepository } from './repositories/barbers.repository';
 import { Barber } from './schemas/barber.schema';
 import * as bcrypt from 'bcrypt';
 
+import { BookingsService } from '../bookings/bookings.service';
+
 @Injectable()
 export class BarbersService {
-    constructor(private readonly barbersRepository: BarbersRepository) { }
+    constructor(
+        private readonly barbersRepository: BarbersRepository,
+        private readonly bookingsService: BookingsService
+    ) { }
 
     async create(barberData: any): Promise<Barber> {
         if (barberData.password) {
@@ -67,5 +72,15 @@ export class BarbersService {
 
     async count(filter: any = {}): Promise<number> {
         return this.barbersRepository.count(filter);
+    }
+
+    async getAvailability(id: string, params: { date?: string; startDate?: string; endDate?: string }): Promise<any[]> {
+        return this.bookingsService.findAll({
+            barberId: id,
+            bookingDate: params.date,
+            startDate: params.startDate,
+            endDate: params.endDate,
+            status: { $nin: ['cancelled'] }
+        });
     }
 }

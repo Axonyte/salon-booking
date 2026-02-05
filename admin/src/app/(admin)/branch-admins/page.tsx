@@ -1,7 +1,5 @@
 "use client";
 import React, { useState } from "react";
-import ComponentCard from "@/components/common/ComponentCard";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { Branch } from "@/services/branch.service";
 import { useBranches } from "@/hooks/useBranches";
 import { useAdmins, useCreateAdmin, useUpdateAdmin, useDeleteAdmin } from "@/hooks/useAdmins";
@@ -11,7 +9,7 @@ import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import toast from "react-hot-toast";
-import { Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2, User as UserIcon, Mail, MapPin, ShieldCheck, Plus, CheckCircle, XCircle } from "lucide-react";
 import { User } from "@/services/user.service";
 
 export default function BranchAdminsPage() {
@@ -75,6 +73,7 @@ export default function BranchAdminsPage() {
             await createAdminMutation.mutateAsync({ name, email, password, branchId: branchId || undefined });
             closeCreateModal();
             resetForm();
+            toast.success("Admin created successfully");
         } catch (error: any) {
             // Error handled in hook
         }
@@ -91,6 +90,7 @@ export default function BranchAdminsPage() {
             await updateAdminMutation.mutateAsync({ id: selectedAdmin.id, data: updateData });
             closeEditModal();
             resetForm();
+            toast.success("Admin updated successfully");
         } catch (error: any) {
             // Error handled in hook
         }
@@ -102,6 +102,7 @@ export default function BranchAdminsPage() {
             await deleteAdminMutation.mutateAsync(selectedAdmin.id);
             closeDeleteModal();
             setSelectedAdmin(null);
+            toast.success("Admin deleted successfully");
         } catch (error: any) {
             // Error handled in hook
         }
@@ -122,109 +123,145 @@ export default function BranchAdminsPage() {
 
     return (
         <div className="p-4 md:p-6 2xl:p-10">
-            <div className="flex items-center justify-between mb-6">
-                <PageBreadcrumb pageTitle="Branch Admins" />
-                <Button size="sm" onClick={handleOpenCreate}>
-                    Create Admin
-                </Button>
+            <div className="mb-8">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                        <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                            <ShieldCheck size={28} className="text-white" />
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Branch Admins</h1>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 font-medium flex items-center gap-2">
+                                <UserIcon size={14} />
+                                {admins.length} administrator{admins.length !== 1 ? 's' : ''} managing branches
+                            </p>
+                        </div>
+                    </div>
+                    <Button
+                        onClick={handleOpenCreate}
+                        startIcon={<Plus size={18} />}
+                        className="shadow-lg shadow-purple-500/20 !py-3 !px-5 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    >
+                        Create Admin
+                    </Button>
+                </div>
             </div>
 
-            <div className="flex flex-col gap-10">
-                <ComponentCard title="All Branch Admins">
-                    <div className="max-w-full overflow-x-auto">
-                        <table className="w-full table-auto">
-                            <thead>
-                                <tr className="bg-gray-2 text-left dark:bg-meta-4">
-                                    <th className="min-w-[220px] py-4 px-4 font-medium text-black dark:text-white xl:pl-11">
-                                        Admin Name
-                                    </th>
-                                    <th className="min-w-[150px] py-4 px-4 font-medium text-black dark:text-white">
-                                        Assigned Branch
-                                    </th>
-                                    <th className="min-w-[120px] py-4 px-4 font-medium text-black dark:text-white">
-                                        Email
-                                    </th>
-                                    <th className="py-4 px-4 font-medium text-black dark:text-white">
-                                        Actions
-                                    </th>
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03]">
+                <div className="max-w-full overflow-x-auto text-start">
+                    <table className="min-w-full divide-y divide-gray-100 dark:divide-gray-800">
+                        <thead className="border-gray-100 dark:border-gray-800 border-y">
+                            <tr>
+                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[220px]">Admin Details</th>
+                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">Assigned Branch</th>
+                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">Email Address</th>
+                                <th className="py-4 px-4 font-bold text-gray-400 text-end text-xs uppercase tracking-wider min-w-[100px]">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                            {isLoading ? (
+                                <tr>
+                                    <td colSpan={4} className="py-20 text-center">
+                                        <div className="flex flex-col items-center justify-center gap-3">
+                                            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500"></div>
+                                            <p className="text-sm text-gray-500 font-medium">Loading administrators...</p>
+                                        </div>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {isLoading ? (
-                                    <tr>
-                                        <td colSpan={4} className="text-center py-10">
-                                            <div className="flex justify-center">
-                                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-500"></div>
+                            ) : !admins || admins.length === 0 ? (
+                                <tr>
+                                    <td colSpan={4} className="py-20 text-center">
+                                        <div className="flex flex-col items-center justify-center gap-2">
+                                            <div className="h-16 w-16 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center mb-2">
+                                                <UserIcon size={32} className="text-gray-300" />
+                                            </div>
+                                            <h3 className="text-lg font-bold text-gray-700 dark:text-gray-300">No Branch Admins Found</h3>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs">You haven&apos;t created any branch administrators yet.</p>
+                                            <Button variant="outline" size="sm" className="mt-4" onClick={handleOpenCreate}>
+                                                Create First Admin
+                                            </Button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) : (
+                                admins.map((admin) => (
+                                    <tr key={admin.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
+                                        <td className="py-4 px-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="h-10 w-10 rounded-xl bg-purple-50 dark:bg-purple-500/10 flex items-center justify-center text-purple-500 border border-purple-100 dark:border-purple-500/20">
+                                                    <UserIcon size={20} />
+                                                </div>
+                                                <div className="flex flex-col">
+                                                    <span className="font-bold text-gray-900 dark:text-white leading-tight">{admin.name}</span>
+                                                    <span className="text-[10px] uppercase font-bold text-gray-400 mt-0.5 tracking-wider font-mono">ID: {admin.id.slice(-6).toUpperCase()}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="py-4 px-4">
+                                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold ring-1 ring-indigo-500/10">
+                                                <MapPin size={12} /> {getBranchName(admin.branchId)}
+                                            </span>
+                                        </td>
+                                        <td className="py-4 px-4 text-sm text-gray-600 dark:text-gray-400 font-medium">
+                                            <div className="flex items-center gap-2">
+                                                <Mail size={14} className="text-gray-400" />
+                                                {admin.email}
+                                            </div>
+                                        </td>
+                                        <td className="py-4 px-4 text-end">
+                                            <div className="flex justify-end gap-1">
+                                                <button
+                                                    onClick={() => handleOpenEdit(admin)}
+                                                    className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 text-gray-500 hover:bg-purple-50 hover:text-purple-600 dark:hover:bg-purple-500/10 dark:hover:text-purple-400 transition-all border border-gray-100 dark:border-gray-700/50"
+                                                    title="Edit Admin"
+                                                >
+                                                    <Edit size={16} />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleOpenDelete(admin)}
+                                                    className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 text-gray-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400 transition-all border border-gray-100 dark:border-gray-700/50"
+                                                    title="Delete Admin"
+                                                >
+                                                    <Trash2 size={16} />
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
-                                ) : !admins || admins.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={4} className="text-center py-5">
-                                            No branch admins found.
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    admins.map((admin) => (
-                                        <tr key={admin.id}>
-                                            <td className="border-b border-[#eee] py-5 px-4 pl-9 dark:border-strokedark xl:pl-11">
-                                                <h5 className="font-medium text-black dark:text-white">
-                                                    {admin.name}
-                                                </h5>
-                                            </td>
-                                            <td className="border-b border-[#eee] py-5 px-4 dark:border-strokedark">
-                                                <p className="text-black dark:text-white">
-                                                    {getBranchName(admin.branchId)}
-                                                </p>
-                                            </td>
-                                            <td className="border-b border-[#eee] py-5 px-4 dark:border-strokedark">
-                                                <p className="text-black dark:text-white">
-                                                    {admin.email}
-                                                </p>
-                                            </td>
-                                            <td className="border-b border-[#eee] py-5 px-4 dark:border-strokedark">
-                                                <div className="flex items-center space-x-3.5">
-                                                    <button onClick={() => handleOpenEdit(admin)} className="hover:text-primary">
-                                                        <Edit size={18} />
-                                                    </button>
-                                                    <button onClick={() => handleOpenDelete(admin)} className="hover:text-red-500">
-                                                        <Trash2 size={18} />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </ComponentCard>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             {/* Create Modal */}
-            <Modal isOpen={isCreateOpen} onClose={closeCreateModal} className="max-w-[500px] p-6">
-                <div className="mb-6 text-center">
-                    <h3 className="text-xl font-bold text-black dark:text-white">
-                        Create New Branch Admin
-                    </h3>
-                    <p className="text-sm">Create an account for a salon branch administrator.</p>
+            <Modal isOpen={isCreateOpen} onClose={closeCreateModal} className="max-w-[500px] !p-0 overflow-hidden">
+                <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-5">
+                    <h4 className="text-xl font-bold text-white flex items-center gap-3">
+                        <div className="p-2 bg-white/20 rounded-lg">
+                            <Plus size={20} />
+                        </div>
+                        Create Branch Admin
+                    </h4>
+                    <p className="text-purple-100 text-sm mt-1">Setup access for a new branch administrator.</p>
                 </div>
-                <form onSubmit={handleCreateAdmin}>
+
+                <form onSubmit={handleCreateAdmin} className="p-6 space-y-5">
                     <div className="space-y-4">
                         <div>
                             <Label>Admin Name</Label>
                             <Input
-                                placeholder="John Doe"
+                                placeholder="e.g. John Doe"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 required
                             />
                         </div>
                         <div>
-                            <Label>Email</Label>
+                            <Label>Email Address</Label>
                             <Input
                                 type="email"
-                                placeholder="admin@salon.com"
+                                placeholder="name@example.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
@@ -234,7 +271,7 @@ export default function BranchAdminsPage() {
                             <Label>Password</Label>
                             <Input
                                 type="password"
-                                placeholder="••••••••"
+                                placeholder="Create a strong password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
@@ -245,7 +282,7 @@ export default function BranchAdminsPage() {
                             <select
                                 value={branchId}
                                 onChange={(e) => setBranchId(e.target.value)}
-                                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2 text-sm focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                                className="h-11 w-full rounded-lg border border-gray-200 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all dark:border-gray-700"
                             >
                                 <option value="">Select a branch</option>
                                 {availableBranches.map((branch: Branch) => (
@@ -255,7 +292,7 @@ export default function BranchAdminsPage() {
                                 ))}
                             </select>
                         </div>
-                        <div className="flex items-center gap-4 pt-4">
+                        <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
                             <Button
                                 variant="outline"
                                 className="w-full"
@@ -265,7 +302,7 @@ export default function BranchAdminsPage() {
                             >
                                 Cancel
                             </Button>
-                            <Button className="w-full" type="submit" loading={createAdminMutation.isPending}>
+                            <Button className="w-full !bg-purple-600 hover:!bg-purple-700" type="submit" loading={createAdminMutation.isPending}>
                                 Create Admin
                             </Button>
                         </div>
@@ -274,28 +311,33 @@ export default function BranchAdminsPage() {
             </Modal>
 
             {/* Edit Modal */}
-            <Modal isOpen={isEditOpen} onClose={closeEditModal} className="max-w-[500px] p-6">
-                <div className="mb-6 text-center">
-                    <h3 className="text-xl font-bold text-black dark:text-white">
+            <Modal isOpen={isEditOpen} onClose={closeEditModal} className="max-w-[500px] !p-0 overflow-hidden">
+                <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-5">
+                    <h4 className="text-xl font-bold text-white flex items-center gap-3">
+                        <div className="p-2 bg-white/20 rounded-lg">
+                            <Edit size={20} />
+                        </div>
                         Edit Branch Admin
-                    </h3>
+                    </h4>
+                    <p className="text-purple-100 text-sm mt-1">Updating <strong className="text-white font-bold">{selectedAdmin?.name}</strong></p>
                 </div>
-                <form onSubmit={handleUpdateAdmin}>
+
+                <form onSubmit={handleUpdateAdmin} className="p-6 space-y-5">
                     <div className="space-y-4">
                         <div>
                             <Label>Admin Name</Label>
                             <Input
-                                placeholder="John Doe"
+                                placeholder="Admin Name"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 required
                             />
                         </div>
                         <div>
-                            <Label>Email</Label>
+                            <Label>Email Address</Label>
                             <Input
                                 type="email"
-                                placeholder="admin@salon.com"
+                                placeholder="Email Address"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
@@ -315,7 +357,7 @@ export default function BranchAdminsPage() {
                             <select
                                 value={branchId}
                                 onChange={(e) => setBranchId(e.target.value)}
-                                className="h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2 text-sm focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                                className="h-11 w-full rounded-lg border border-gray-200 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all dark:border-gray-700"
                             >
                                 <option value="">Select a branch</option>
                                 {availableBranchesForEdit.map((branch: Branch) => (
@@ -325,7 +367,7 @@ export default function BranchAdminsPage() {
                                 ))}
                             </select>
                         </div>
-                        <div className="flex items-center gap-4 pt-4">
+                        <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
                             <Button
                                 variant="outline"
                                 className="w-full"
@@ -335,7 +377,7 @@ export default function BranchAdminsPage() {
                             >
                                 Cancel
                             </Button>
-                            <Button className="w-full" type="submit" loading={updateAdminMutation.isPending}>
+                            <Button className="w-full !bg-purple-600 hover:!bg-purple-700" type="submit" loading={updateAdminMutation.isPending}>
                                 Save Changes
                             </Button>
                         </div>
@@ -344,18 +386,18 @@ export default function BranchAdminsPage() {
             </Modal>
 
             {/* Delete Modal */}
-            <Modal isOpen={isDeleteOpen} onClose={closeDeleteModal} className="max-w-[400px] p-6">
-                <div className="text-center">
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100 mb-4">
-                        <Trash2 className="h-8 w-8 text-red-600" />
+            <Modal isOpen={isDeleteOpen} onClose={closeDeleteModal} className="max-w-[400px] !p-0 overflow-hidden">
+                <div className="text-center p-8">
+                    <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-red-50 dark:bg-red-500/10 mb-6 border-4 border-white dark:border-gray-900 shadow-xl overflow-hidden animate-pulse">
+                        <Trash2 className="h-10 w-10 text-red-600" />
                     </div>
-                    <h3 className="text-xl font-bold text-black dark:text-white mb-2">
-                        Delete Branch Admin
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                        Delete Admin Account?
                     </h3>
-                    <p className="text-gray-500 dark:text-gray-400 mb-6">
-                        Are you sure you want to delete <strong>{selectedAdmin?.name}</strong>? This action cannot be undone.
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-8 leading-relaxed">
+                        Are you sure you want to delete <strong className="text-gray-900 dark:text-white">{selectedAdmin?.name}</strong>? This will revoke all access for this user immediately.
                     </p>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3">
                         <Button
                             variant="outline"
                             className="w-full"
@@ -365,11 +407,11 @@ export default function BranchAdminsPage() {
                             Cancel
                         </Button>
                         <Button
-                            className="w-full bg-red-600 hover:bg-red-700 text-white"
+                            className="w-full !bg-red-600 hover:!bg-red-700 !text-white"
                             onClick={handleDeleteAdmin}
                             loading={deleteAdminMutation.isPending}
                         >
-                            Delete
+                            Delete Now
                         </Button>
                     </div>
                 </div>

@@ -17,10 +17,7 @@ export class SuperAdminPackagesController {
     @Post()
     @SuperAdminAccess({ permission: 'branch_management' })
     async create(@Body() createPackageDto: CreatePackageDto) {
-        return this.packagesService.create({
-            ...createPackageDto,
-            isGlobal: createPackageDto.isGlobal ?? true,
-        });
+        return this.packagesService.create(createPackageDto);
     }
 
     @Get()

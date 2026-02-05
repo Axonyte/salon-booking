@@ -46,6 +46,10 @@ export class BarbersService extends BaseProxyService {
         return barber;
     }
 
+    async getAvailability(id: string, params: any): Promise<any> {
+        return this.getCustom(`barbers/${id}/availability`, params);
+    }
+
     async resetPassword(id: string, password: string): Promise<any> {
         try {
             const response = await this.httpService.post(`${this.fullUrl}/${id}/reset-password`, { password }).toPromise();

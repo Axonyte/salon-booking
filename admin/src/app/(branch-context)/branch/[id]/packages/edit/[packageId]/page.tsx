@@ -3,25 +3,30 @@ import React, { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useServices } from "@/hooks/api/useServiceQueries";
 import { usePackage, useUpdatePackage } from "@/hooks/api/usePackageQueries";
+import { useBranches } from "@/hooks/useBranches";
+import Select from "@/components/form/Select";
 import { ChevronLeftIcon, CheckLineIcon } from "@/icons";
 import Link from "next/link";
 
 export default function EditPackagePage() {
     const router = useRouter();
     const params = useParams();
-    const branchId = params?.id as string;
+    const branchIdFromParams = params?.id as string;
     const packageId = params?.packageId as string;
+    const { data: branches = [] } = useBranches();
 
     const { data: pkg, isLoading: isPkgLoading } = usePackage(packageId);
-    const { data: services } = useServices(branchId);
-    const { mutate: updatePackage, isPending } = useUpdatePackage();
 
     const [form, setForm] = React.useState({
         name: "",
         description: "",
         price: "",
+        branchId: "",
         selectedServices: [] as string[]
     });
+
+    const { data: services = [] } = useServices(form.branchId);
+    const { mutate: updatePackage, isPending } = useUpdatePackage();
 
     useEffect(() => {
         if (pkg) {
@@ -29,10 +34,11 @@ export default function EditPackagePage() {
                 name: pkg.name || "",
                 description: pkg.description || "",
                 price: pkg.price?.toString() || "",
+                branchId: pkg.branchId || branchIdFromParams,
                 selectedServices: pkg.services?.map((s: any) => s.id || s._id || s) || []
             });
         }
-    }, [pkg]);
+    }, [pkg, branchIdFromParams]);
 
     const handleServiceToggle = (serviceId: string) => {
         setForm(prev => ({
@@ -56,7 +62,7 @@ export default function EditPackagePage() {
                 services: form.selectedServices,
             }
         }, {
-            onSuccess: () => router.push(`/branch/${branchId}/packages`)
+            onSuccess: () => router.push(`/branch/${form.branchId || branchIdFromParams}/packages`)
         });
     };
 
@@ -69,8 +75,8 @@ export default function EditPackagePage() {
             {/* Header */}
             <div className="flex items-center gap-4">
                 <Link
-                    href={`/branch/${branchId}/packages`}
-                    className="p-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 rounded-lg text-gray-500 hover:text-brand-500 transition-colors"
+                    href={`/branch/${form.branchId || branchIdFromParams}/packages`}
+                    className="p-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 rounded-lg text-gray-500 hover:text-purple-500 transition-colors"
                 >
                     <ChevronLeftIcon className="w-5 h-5" />
                 </Link>
@@ -87,6 +93,16 @@ export default function EditPackagePage() {
                         <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">General Information</h3>
 
                         <div className="space-y-2">
+                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Select Branch</label>
+                            <Select
+                                options={branches.map(b => ({ value: b.id, label: b.name }))}
+                                defaultValue={form.branchId}
+                                onChange={(val) => setForm({ ...form, branchId: val, selectedServices: [] })}
+                                placeholder="Choose a branch"
+                            />
+                        </div>
+
+                        <div className="space-y-2">
                             <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Package Name</label>
                             <input
                                 required
@@ -94,7 +110,7 @@ export default function EditPackagePage() {
                                 placeholder="e.g. Wedding Grooming Package"
                                 value={form.name}
                                 onChange={e => setForm({ ...form, name: e.target.value })}
-                                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl outline-none focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all"
+                                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl outline-none focus:ring-2 focus:ring-purple-500/10 focus:border-purple-500 transition-all font-medium"
                             />
                         </div>
 
@@ -106,7 +122,7 @@ export default function EditPackagePage() {
                                 placeholder="Describe what's included and its benefits..."
                                 value={form.description}
                                 onChange={e => setForm({ ...form, description: e.target.value })}
-                                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl outline-none focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all resize-none"
+                                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl outline-none focus:ring-2 focus:ring-purple-500/10 focus:border-purple-500 transition-all resize-none font-medium"
                             />
                         </div>
                     </div>
@@ -119,16 +135,13 @@ export default function EditPackagePage() {
                                     key={service.id}
                                     onClick={() => handleServiceToggle(service.id)}
                                     className={`p-4 border rounded-xl cursor-pointer transition-all flex items-center justify-between group ${form.selectedServices.includes(service.id)
-                                        ? "bg-brand-50 border-brand-200 dark:bg-brand-500/10 dark:border-brand-500/50"
-                                        : "bg-gray-50 dark:bg-white/5 border-gray-100 dark:border-gray-800 hover:border-brand-100"
+                                        ? "bg-purple-50 border-purple-200 dark:bg-purple-500/10 dark:border-purple-500/50"
+                                        : "bg-gray-50 dark:bg-white/5 border-gray-100 dark:border-gray-800 hover:border-purple-100"
                                         }`}
                                 >
                                     <div className="flex flex-col">
                                         <div className="flex items-center gap-2">
                                             <span className={`text-sm font-bold ${form.selectedServices.includes(service.id) ? "text-brand-600 dark:text-brand-400" : "text-gray-800 dark:text-white"}`}>{service.name}</span>
-                                            <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold uppercase ${service.isGlobal ? 'bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400' : 'bg-orange-100 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400'}`}>
-                                                {service.isGlobal ? 'Global' : 'Branch'}
-                                            </span>
                                         </div>
                                         <span className="text-[10px] text-gray-400 font-medium uppercase mt-1">{service.duration} mins</span>
                                     </div>
@@ -157,7 +170,7 @@ export default function EditPackagePage() {
                                 placeholder="0.00"
                                 value={form.price}
                                 onChange={e => setForm({ ...form, price: e.target.value })}
-                                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl outline-none focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-bold text-lg"
+                                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl outline-none focus:ring-2 focus:ring-purple-500/10 focus:border-purple-500 transition-all font-bold text-lg"
                             />
                             <p className="text-[10px] text-gray-400 italic mt-2">* This price will override individual service costs.</p>
                         </div>
@@ -170,7 +183,7 @@ export default function EditPackagePage() {
                                 </li>
                                 <li className="flex justify-between text-base font-bold text-gray-800 dark:text-white">
                                     <span>Package Total:</span>
-                                    <span className="text-brand-500">${form.price || "0"}</span>
+                                    <span className="text-purple-500">${form.price || "0"}</span>
                                 </li>
                             </ul>
                         </div>
@@ -178,7 +191,7 @@ export default function EditPackagePage() {
                         <button
                             type="submit"
                             disabled={isPending}
-                            className="w-full py-4 bg-brand-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-brand-600 transition-all shadow-lg shadow-brand-500/20 disabled:opacity-70"
+                            className="w-full py-4 bg-purple-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-purple-700 transition-all shadow-lg shadow-purple-500/20 disabled:opacity-70"
                         >
                             {isPending ? "Updating..." : "Update Package"}
                         </button>

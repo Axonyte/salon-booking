@@ -8,11 +8,14 @@ import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { useAddService } from "@/hooks/api/useServiceQueries";
 import { useRouter, useParams } from "next/navigation";
+import { useBranches } from "@/hooks/useBranches";
+import Select from "@/components/form/Select";
 
 export default function AddService() {
     const router = useRouter();
     const params = useParams();
-    const branchId = params?.id as string;
+    const branchIdFromParams = params?.id as string;
+    const { data: branches = [] } = useBranches();
     const { mutate: createService, isPending } = useAddService();
 
     const [formData, setFormData] = useState({
@@ -20,18 +23,20 @@ export default function AddService() {
         description: "",
         price: "",
         duration: "30 min",
+        branchId: branchIdFromParams || "",
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        if (!formData.branchId) return alert("Please select a branch");
+
         const payload = {
             ...formData,
             price: parseFloat(formData.price),
-            branchId,
-            isGlobal: false,
+            branchId: formData.branchId,
         };
         createService(payload, {
-            onSuccess: () => router.push(`/branch/${branchId}/services`)
+            onSuccess: () => router.push(`/branch/${formData.branchId}/services`)
         });
     };
 
@@ -43,6 +48,15 @@ export default function AddService() {
                 <div className="grid grid-cols-1 gap-6">
                     <ComponentCard title="Service Information">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="md:col-span-2">
+                                <Label>Select Branch</Label>
+                                <Select
+                                    options={branches.map(b => ({ value: b.id, label: b.name }))}
+                                    defaultValue={formData.branchId}
+                                    onChange={(val) => setFormData({ ...formData, branchId: val })}
+                                    placeholder="Choose a branch"
+                                />
+                            </div>
                             <div className="md:col-span-2">
                                 <Label>Service Name</Label>
                                 <Input
@@ -98,7 +112,7 @@ export default function AddService() {
 
                 <div className="flex justify-end gap-3">
                     <Link
-                        href={`/branch/${branchId}/services`}
+                        href={`/branch/${formData.branchId || branchIdFromParams}/services`}
                         className="px-6 py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 font-medium"
                     >
                         Cancel
@@ -106,7 +120,7 @@ export default function AddService() {
                     <button
                         type="submit"
                         disabled={isPending}
-                        className={`px-8 py-2.5 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-all font-medium flex items-center gap-2 ${isPending ? "opacity-70 cursor-not-allowed" : ""}`}
+                        className={`px-8 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all font-medium flex items-center gap-2 shadow-lg shadow-purple-500/20 ${isPending ? "opacity-70 cursor-not-allowed" : ""}`}
                     >
                         {isPending ? (
                             <>

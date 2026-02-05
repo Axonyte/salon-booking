@@ -23,7 +23,7 @@ const permissionConfig: Record<string, { icon: any; color: string }> = {
     reports: { icon: BarChart3, color: "text-indigo-500 bg-indigo-500/10" },
 };
 
-export default function SuperAdminsPage() {
+export default function EmployeesPage() {
     const [admins, setAdmins] = useState<SuperAdmin[]>([]);
     const [permissions, setPermissions] = useState<Permission[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -64,7 +64,7 @@ export default function SuperAdminsPage() {
         setIsSubmitting(true);
         try {
             await superAdminService.create({ name, email, password, permissions: selectedPermissions });
-            toast.success("Super admin created successfully");
+            toast.success("Employee created successfully");
             closeModal();
             resetForm();
             loadData();
@@ -162,9 +162,9 @@ export default function SuperAdminsPage() {
                             <ShieldCheck size={28} className="text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Super Admins</h1>
+                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Employees</h1>
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">
-                                {admins.length} administrator{admins.length !== 1 ? 's' : ''} with elevated access
+                                {admins.length} employee{admins.length !== 1 ? 's' : ''} with elevated access
                             </p>
                         </div>
                     </div>
@@ -173,7 +173,7 @@ export default function SuperAdminsPage() {
                         startIcon={<Plus size={18} />}
                         className="shadow-lg shadow-brand-500/20 !py-3 !px-5"
                     >
-                        Add Admin
+                        Add Employee
                     </Button>
                 </div>
             </div>
@@ -183,12 +183,12 @@ export default function SuperAdminsPage() {
                     <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl inline-block mb-6 shadow-2xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700">
                         <Crown size={48} className="text-brand-500" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Super Admins Yet</h3>
+                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Employees Yet</h3>
                     <p className="text-gray-500 dark:text-gray-400 mb-6 font-medium max-w-sm mx-auto">
-                        Create your first super admin to start managing your salon empire.
+                        Create your first employee to start managing your salon empire.
                     </p>
                     <Button onClick={() => { resetForm(); openModal(); }} startIcon={<Plus size={18} />}>
-                        Add First Admin
+                        Add First Employee
                     </Button>
                 </div>
             ) : (
@@ -301,7 +301,7 @@ export default function SuperAdminsPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Plus size={20} />
                         </div>
-                        Add Super Admin
+                        Add Employee
                     </h4>
                     <p className="text-brand-100 text-sm mt-1">Create a new administrator with system-wide access</p>
                 </div>
@@ -391,7 +391,7 @@ export default function SuperAdminsPage() {
                             Cancel
                         </Button>
                         <Button type="submit" className="w-full" loading={isSubmitting}>
-                            Create Admin
+                            Create Employee
                         </Button>
                     </div>
                 </form>
@@ -483,7 +483,7 @@ export default function SuperAdminsPage() {
                         <div className="pin -2 bg-white/20 rounded-lg">
                             <AlertTriangle size={20} />
                         </div>
-                        Delete Admin
+                        Delete Employee
                     </h4>
                 </div>
                 <div className="p-6">

@@ -65,6 +65,11 @@ class BarberService {
     async resetPassword(id: string, password: string): Promise<void> {
         await axiosInstance.post(`/super-admin/barbers/${id}/reset-password`, { password });
     }
+
+    async getAvailability(id: string, params: { date?: string; startDate?: string; endDate?: string }): Promise<any[]> {
+        const response = await axiosInstance.get<any[]>(`/super-admin/barbers/${id}/availability`, { params });
+        return response.data;
+    }
 }
 
 export const barberService = new BarberService();

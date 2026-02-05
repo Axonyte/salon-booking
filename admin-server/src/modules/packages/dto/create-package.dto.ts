@@ -29,13 +29,9 @@ export class CreatePackageDto {
 
     @IsBoolean()
     @IsOptional()
-    isGlobal?: boolean;
-
-    @IsBoolean()
-    @IsOptional()
     isActive?: boolean;
 
     @IsString()
-    @IsOptional()
-    branchId?: string;
+    @IsNotEmpty()
+    branchId: string;
 }

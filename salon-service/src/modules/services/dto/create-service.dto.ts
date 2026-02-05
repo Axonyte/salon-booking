@@ -30,15 +30,11 @@ export class CreateServiceDto {
 
     @IsBoolean()
     @IsOptional()
-    isGlobal?: boolean;
-
-    @IsBoolean()
-    @IsOptional()
     isActive?: boolean;
 
     @IsString()
-    @IsOptional()
-    branchId?: string;
+    @IsNotEmpty()
+    branchId: string;
 }
 
 export class UpdateServiceDto extends PartialType(CreateServiceDto) { }

@@ -29,14 +29,11 @@ export class Package extends Document {
     @Prop({ type: [{ type: MongooseSchema.Types.ObjectId, ref: 'Service' }], default: [] })
     services: MongooseSchema.Types.ObjectId[];
 
-    @Prop({ default: false })
-    isGlobal: boolean;
-
     @Prop({ default: true })
     isActive: boolean;
 
-    @Prop({ type: String, default: null })
-    branchId?: string;
+    @Prop({ type: String, required: true })
+    branchId: string;
 }
 
 export const PackageSchema = SchemaFactory.createForClass(Package);

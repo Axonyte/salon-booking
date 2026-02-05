@@ -7,9 +7,8 @@ export interface Package {
     description?: string;
     price: number;
     services: Service[];
-    isGlobal: boolean;
     isActive: boolean;
-    branchId?: string;
+    branchId: string;
     createdAt?: string;
 }
 
@@ -18,8 +17,7 @@ export interface CreatePackageDto {
     description?: string;
     price: number;
     services: string[]; // Service IDs
-    branchId?: string;
-    isGlobal?: boolean;
+    branchId: string;
     isActive?: boolean;
 }
 

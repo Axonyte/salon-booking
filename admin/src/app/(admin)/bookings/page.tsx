@@ -69,18 +69,26 @@ export default function GlobalBookingsPage() {
     }
 
     return (
-        <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                     <h2 className="text-2xl font-bold text-gray-800 dark:text-white">All Bookings</h2>
                     <p className="text-sm text-gray-500 mt-1">View all appointments across all branches</p>
                 </div>
-                <button
-                    onClick={resetFilters}
-                    className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
-                >
-                    Clear All Filters
-                </button>
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <button
+                        onClick={resetFilters}
+                        className="flex-1 sm:flex-none text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
+                    >
+                        Clear All Filters
+                    </button>
+                    <Link
+                        href="/bookings/create"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-brand-500/20"
+                    >
+                        Create New Booking
+                    </Link>
+                </div>
             </div>
 
             {/* Filters Section */}

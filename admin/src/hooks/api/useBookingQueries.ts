@@ -60,3 +60,16 @@ export const useRescheduleBooking = () => {
         }
     });
 };
+export const useCreateBooking = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (data: any) => bookingService.create(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["bookings"] });
+            toast.success("Booking created successfully!");
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to create booking");
+        }
+    });
+};

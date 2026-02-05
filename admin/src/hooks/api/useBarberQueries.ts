@@ -86,3 +86,11 @@ export const useResetBarberPassword = () => {
         },
     });
 };
+
+export const useBarberAvailability = (id: string, params: { date?: string; startDate?: string; endDate?: string }) => {
+    return useQuery({
+        queryKey: ["barberAvailability", id, params],
+        queryFn: () => barberService.getAvailability(id, params),
+        enabled: !!id && (!!params.date || !!params.startDate),
+    });
+};

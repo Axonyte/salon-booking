@@ -42,7 +42,7 @@ export default function AuthLayout({
                   />
                 </Link>
                 <p className="text-center text-gray-400 dark:text-white/60">
-                  Professional Salon Management System for Super Admins
+                  Professional Salon Management System for Employees
                 </p>
               </div>
             </div>

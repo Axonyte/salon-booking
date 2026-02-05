@@ -65,7 +65,7 @@ export default function ServiceList() {
                 <div className="flex gap-3">
                     <Link
                         href={`/branch/${branchId}/services/add`}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-colors w-full sm:w-auto"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-purple-700 transition-all w-full sm:w-auto shadow-lg shadow-purple-500/20"
                     >
                         <PlusIcon />
                         Add New Service
@@ -99,9 +99,6 @@ export default function ServiceList() {
                                         <div className="flex flex-col">
                                             <span className="font-bold text-gray-800 dark:text-white">{service.name}</span>
                                             <div className="flex items-center gap-2 mt-0.5">
-                                                {service.isGlobal && (
-                                                    <span className="text-[10px] uppercase tracking-wider font-bold text-brand-500">Global Service</span>
-                                                )}
                                                 <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${service.isActive ? 'text-green-500' : 'text-red-500'}`}>
                                                     {service.isActive ? (
                                                         <><CheckCircle size={10} /> Active</>
@@ -122,7 +119,7 @@ export default function ServiceList() {
                                         <div className="flex justify-end gap-2">
                                             <Link
                                                 href={`/branch/${branchId}/services/edit/${service.id}`}
-                                                className={`p-2 text-gray-400 hover:text-brand-500 transition-colors ${service.isGlobal ? "pointer-events-none opacity-30" : ""}`}
+                                                className="p-2 text-gray-400 hover:text-purple-600 transition-colors"
                                             >
                                                 <PencilIcon className="w-5 h-5" />
                                             </Link>
@@ -131,7 +128,7 @@ export default function ServiceList() {
                                                     ? 'text-gray-400 hover:text-red-500 hover:bg-red-50'
                                                     : 'text-green-500 hover:text-green-600 hover:bg-green-50'
                                                     }`}
-                                                disabled={isSubmitting || service.isGlobal}
+                                                disabled={isSubmitting}
                                                 onClick={() => handleToggleStatus(service)}
                                                 title={service.isActive ? "Deactivate" : "Activate"}
                                             >

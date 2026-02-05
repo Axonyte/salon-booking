@@ -62,8 +62,8 @@ export const mainNavItems: NavItem[] = [
     },
     {
         icon: <ShieldCheck size={24} />,
-        name: "Super Admins",
-        path: "/super-admins",
+        name: "Employees",
+        path: "/employees",
         permission: "super_admins",
     },
     {

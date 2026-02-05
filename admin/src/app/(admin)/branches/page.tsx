@@ -72,14 +72,19 @@ export default function BranchesPage() {
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {branches.map((branch) => (
-                        <Link
+                        <div
                             key={branch.id}
-                            href={`/branches/${branch.id}`}
                             className="group relative overflow-hidden rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm hover:shadow-xl hover:shadow-brand-500/10 transition-all duration-300 hover:-translate-y-1"
                         >
+                            <Link
+                                href={`/branches/${branch.id}`}
+                                className="absolute inset-0 z-0"
+                                aria-label={`View details for ${branch.name}`}
+                            />
+
                             <div className="absolute top-0 right-0 w-32 h-32 bg-brand-500/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
 
-                            <div className="relative">
+                            <div className="relative z-10 pointer-events-none">
                                 <div className="flex items-start justify-between mb-4">
                                     <div className="h-14 w-14 rounded-xl bg-brand-50 dark:bg-brand-500/10 flex items-center justify-center text-brand-500 shadow-inner">
                                         <MapPin size={24} />
@@ -108,7 +113,15 @@ export default function BranchesPage() {
                                     {branch.mapsUrl && (
                                         <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                                             <MapPin size={16} className="flex-shrink-0" />
-                                            <a href={branch.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-brand-500 hover:underline truncate" onClick={(e) => e.stopPropagation()}>View on Maps</a>
+                                            <a
+                                                href={branch.mapsUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-brand-500 hover:underline truncate pointer-events-auto"
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                View on Maps
+                                            </a>
                                         </div>
                                     )}
                                 </div>
@@ -121,7 +134,7 @@ export default function BranchesPage() {
                                 </div>
 
                             </div>
-                        </Link>
+                        </div>
                     ))}
                 </div>
             )}

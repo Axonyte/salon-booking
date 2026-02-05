@@ -7,6 +7,8 @@ import { BarbersRepository } from './repositories/barbers.repository';
 import { Barber, BarberSchema } from './schemas/barber.schema';
 import { Branch, BranchSchema } from '../branches/schemas/branch.schema';
 
+import { BookingsModule } from '../bookings/bookings.module';
+
 @Module({
     imports: [
         MongooseModule.forFeature([
@@ -14,6 +16,7 @@ import { Branch, BranchSchema } from '../branches/schemas/branch.schema';
             { name: Branch.name, schema: BranchSchema }
         ]),
         BranchesModule,
+        BookingsModule,
     ],
     controllers: [BarbersController],
     providers: [BarbersService, BarbersRepository],

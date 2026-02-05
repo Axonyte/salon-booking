@@ -8,12 +8,15 @@ import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { useService, useUpdateService } from "@/hooks/api/useServiceQueries";
 import { useRouter, useParams } from "next/navigation";
+import { useBranches } from "@/hooks/useBranches";
+import Select from "@/components/form/Select";
 
 export default function EditService() {
     const router = useRouter();
     const params = useParams();
-    const branchId = params?.id as string;
+    const branchIdFromParams = params?.id as string;
     const serviceId = params?.serviceId as string;
+    const { data: branches = [] } = useBranches();
     const { data: service, isLoading, isError } = useService(serviceId);
     const { mutate: updateService, isPending } = useUpdateService();
 
@@ -22,6 +25,7 @@ export default function EditService() {
         description: "",
         price: "",
         duration: "30 min",
+        branchId: "",
     });
 
     useEffect(() => {
@@ -31,6 +35,7 @@ export default function EditService() {
                 description: service.description,
                 price: service.price.toString(),
                 duration: service.duration,
+                branchId: service.branchId,
             });
         }
     }, [service]);
@@ -48,25 +53,28 @@ export default function EditService() {
         );
     }
 
-    if (isError || (service && service.isGlobal)) {
+    if (isError) {
         return (
             <div className="p-10 text-center">
-                <p className="text-red-500 mb-4">{isError ? "Error loading service." : "You cannot edit global services."}</p>
-                <Link href={`/branch/${branchId}/services`} className="text-brand-500 hover:underline">Back to Services</Link>
+                <p className="text-red-500 mb-4">Error loading service.</p>
+                <Link href={`/branch/${branchIdFromParams}/services`} className="text-purple-600 hover:underline">Back to Services</Link>
             </div>
         );
     }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        if (!formData.branchId) return alert("Please select a branch");
+
         const payload = {
             name: formData.name,
             description: formData.description,
             price: parseFloat(formData.price),
             duration: formData.duration,
+            branchId: formData.branchId,
         };
         updateService({ id: serviceId, data: payload }, {
-            onSuccess: () => router.push(`/branch/${branchId}/services`)
+            onSuccess: () => router.push(`/branch/${formData.branchId}/services`)
         });
     };
 
@@ -77,6 +85,15 @@ export default function EditService() {
             <div className="grid grid-cols-1 gap-6">
                 <ComponentCard title="Service Information">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="md:col-span-2">
+                            <Label>Select Branch</Label>
+                            <Select
+                                options={branches.map(b => ({ value: b.id, label: b.name }))}
+                                defaultValue={formData.branchId}
+                                onChange={(val) => setFormData({ ...formData, branchId: val })}
+                                placeholder="Choose a branch"
+                            />
+                        </div>
                         <div className="md:col-span-2">
                             <Label>Service Name</Label>
                             <Input
@@ -132,7 +149,7 @@ export default function EditService() {
 
             <div className="flex justify-end gap-3">
                 <Link
-                    href={`/branch/${branchId}/services`}
+                    href={`/branch/${formData.branchId || branchIdFromParams}/services`}
                     className="px-6 py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 font-medium"
                 >
                     Cancel
@@ -140,7 +157,7 @@ export default function EditService() {
                 <button
                     type="submit"
                     disabled={isPending}
-                    className={`px-8 py-2.5 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-all font-medium flex items-center gap-2 ${isPending ? "opacity-70 cursor-not-allowed" : ""}`}
+                    className={`px-8 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all font-medium flex items-center gap-2 shadow-lg shadow-purple-500/20 ${isPending ? "opacity-70 cursor-not-allowed" : ""}`}
                 >
                     {isPending ? (
                         <>

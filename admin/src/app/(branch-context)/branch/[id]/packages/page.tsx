@@ -71,7 +71,7 @@ export default function PackagesPage() {
                 </div>
                 <Link
                     href={`/branch/${branchId}/packages/add`}
-                    className="flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-500 text-white rounded-xl font-semibold hover:bg-brand-600 transition-all shadow-sm w-full sm:w-auto"
+                    className="flex items-center justify-center gap-2 px-5 py-2.5 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition-all shadow-lg shadow-purple-500/20 w-full sm:w-auto"
                 >
                     <PlusIcon className="w-5 h-5" />
                     New Package
@@ -106,11 +106,6 @@ export default function PackagesPage() {
                                             <div className="flex items-center gap-2">
                                                 <span className="text-sm font-bold text-gray-800 dark:text-white">{pkg.name}</span>
                                                 <div className="flex items-center gap-2 mt-1">
-                                                    {pkg.isGlobal && (
-                                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-500 uppercase">
-                                                            <Globe size={10} /> Global
-                                                        </span>
-                                                    )}
                                                     <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${pkg.isActive ? 'text-green-500' : 'text-red-500'}`}>
                                                         {pkg.isActive ? (
                                                             <><CheckCircle size={10} /> Active</>
@@ -136,13 +131,13 @@ export default function PackagesPage() {
                                         </div>
                                     </TableCell>
                                     <TableCell className="py-5 px-6">
-                                        <span className="text-sm font-bold text-brand-500">{formatPrice(pkg.price)}</span>
+                                        <span className="text-sm font-bold text-purple-500">{formatPrice(pkg.price)}</span>
                                     </TableCell>
                                     <TableCell className="py-5 px-6 text-end">
                                         <div className="flex justify-end gap-2">
                                             <Link
                                                 href={`/branch/${branchId}/packages/edit/${pkg.id}`}
-                                                className={`p-2 text-gray-400 hover:text-brand-500 transition-colors ${pkg.isGlobal ? "pointer-events-none opacity-30" : ""}`}
+                                                className="p-2 text-gray-400 hover:text-purple-600 transition-colors"
                                             >
                                                 <PencilIcon className="w-5 h-5" />
                                             </Link>
@@ -151,7 +146,7 @@ export default function PackagesPage() {
                                                     ? 'text-gray-400 hover:text-red-500 hover:bg-red-50'
                                                     : 'text-green-500 hover:text-green-600 hover:bg-green-50'
                                                     }`}
-                                                disabled={isSubmitting || pkg.isGlobal}
+                                                disabled={isSubmitting}
                                                 onClick={() => handleToggleStatus(pkg)}
                                                 title={pkg.isActive ? "Deactivate" : "Activate"}
                                             >

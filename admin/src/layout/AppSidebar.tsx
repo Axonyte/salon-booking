@@ -25,7 +25,7 @@ const AppSidebar: React.FC = () => {
     ? getBranchNavItems(selectedBranch.id, selectedBranch.name)
     : [];
 
-  // If super admin, remove Settings and Notifications from branch items
+  // If employee, remove Settings and Notifications from branch items
   if (profile?.role === "SUPER_ADMIN") {
     branchNavItems = branchNavItems.filter(
       (item) => item.name !== "Settings" && item.name !== "Notifications"

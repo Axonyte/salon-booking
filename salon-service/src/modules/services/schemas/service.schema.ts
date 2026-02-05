@@ -29,14 +29,11 @@ export class Service extends Document {
     @Prop({ required: true })
     duration: number; // Duration in minutes
 
-    @Prop({ default: false })
-    isGlobal: boolean;
-
     @Prop({ default: true })
     isActive: boolean;
 
-    @Prop({ type: String, default: null })
-    branchId?: string;
+    @Prop({ type: String, required: true })
+    branchId: string;
 }
 
 export const ServiceSchema = SchemaFactory.createForClass(Service);

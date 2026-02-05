@@ -3,8 +3,8 @@ import React from "react";
 import UserProfileCard from "@/components/user-profile/UserProfileCard";
 
 export const metadata: Metadata = {
-  title: "My Profile | Super Admin Dashboard",
-  description: "Super Admin profile and settings",
+  title: "My Profile | Employee Dashboard",
+  description: "Employee profile and settings",
 };
 
 export default function Profile() {
