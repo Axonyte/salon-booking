@@ -1,9 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState, useEffect } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { I18nManager, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 import { saveLanguage, getLanguage } from '../../src/utils/storage';
+import * as Updates from 'expo-updates';
 
 interface Language {
     id: string;
@@ -15,7 +16,7 @@ interface Language {
 const languages: Language[] = [
     {
         id: '1',
-        name: 'Arabic',
+        name: 'العربية',
         code: 'ar',
         flag: 'https://flagcdn.com/w160/sa.png'
     },
@@ -45,6 +46,19 @@ const LanguageSelection: React.FC = () => {
 
     const handleContinue = async () => {
         await saveLanguage(selectedLanguage);
+
+        const isRTL = selectedLanguage === 'ar';
+        if (I18nManager.isRTL !== isRTL) {
+            I18nManager.allowRTL(isRTL);
+            I18nManager.forceRTL(isRTL);
+            try {
+                await Updates.reloadAsync();
+            } catch (error) {
+                // Fallback if Updates not available (e.g. dev client without updates)
+                console.log("Could not reload bundle to apply RTL changes immediately");
+            }
+        }
+
         if (action === 'register') {
             router.push({ pathname: '/auth/sign-up', params: { role, language: selectedLanguage } });
         } else {
@@ -63,7 +77,9 @@ const LanguageSelection: React.FC = () => {
             </View>
 
             <View style={styles.content}>
-                <Text style={styles.title}>Select Your Language</Text>
+                <Text style={[styles.title, selectedLanguage === 'ar' && { textAlign: 'right' }]}>
+                    {selectedLanguage === 'ar' ? 'اختر لغتك' : 'Select Your Language'}
+                </Text>
 
                 <View style={styles.languageList}>
                     {languages.map((item) => {
@@ -71,7 +87,11 @@ const LanguageSelection: React.FC = () => {
                         return (
                             <TouchableOpacity
                                 key={item.id}
-                                style={[styles.languageItem, isSelected && styles.selectedLanguageItem]}
+                                style={[
+                                    styles.languageItem,
+                                    isSelected && styles.selectedLanguageItem,
+                                    item.code === 'ar' && { flexDirection: 'row-reverse' }
+                                ]}
                                 onPress={() => setSelectedLanguage(item.code)}
                             >
                                 <Text style={styles.languageName}>{item.name}</Text>
@@ -90,7 +110,9 @@ const LanguageSelection: React.FC = () => {
 
             <View style={styles.bottomContainer}>
                 <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
-                    <Text style={styles.buttonText}>Continue</Text>
+                    <Text style={styles.buttonText}>
+                        {selectedLanguage === 'ar' ? 'استمرار' : 'Continue'}
+                    </Text>
                 </TouchableOpacity>
             </View>
         </SafeAreaView>

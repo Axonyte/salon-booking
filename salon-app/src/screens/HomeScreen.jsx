@@ -5,7 +5,7 @@ import Header from '../components/common/Header';
 import SearchBar from '../components/common/SearchBar';
 import Banner from '../components/user/Banner';
 import SalonList from '../components/user/SalonList';
-import ServiceTabs from '../components/user/ServiceTabs';
+
 import { colors } from '../constants/colors';
 
 const HomeScreen = () => {
@@ -16,7 +16,7 @@ const HomeScreen = () => {
                     <Header />
                     <SearchBar />
                     <Banner />
-                    <ServiceTabs />
+
                     <SalonList />
                     <View style={{ height: 20 }} />
                 </ScrollView>
