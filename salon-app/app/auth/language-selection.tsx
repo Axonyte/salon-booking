@@ -15,15 +15,15 @@ interface Language {
 const languages: Language[] = [
     {
         id: '1',
-        name: 'Arabic',
-        code: 'ar',
-        flag: 'https://flagcdn.com/w160/sa.png'
-    },
-    {
-        id: '2',
         name: 'English',
         code: 'en',
         flag: 'https://flagcdn.com/w160/us.png'
+    },
+    {
+        id: '2',
+        name: 'العربية',
+        code: 'ar',
+        flag: 'https://flagcdn.com/w160/sa.png'
     },
 ];
 
@@ -38,7 +38,9 @@ const LanguageSelection: React.FC = () => {
     useEffect(() => {
         const loadLanguage = async () => {
             const lang = await getLanguage();
-            setSelectedLanguage(lang);
+            if (lang) {
+                setSelectedLanguage(lang);
+            }
         };
         loadLanguage();
     }, []);
@@ -56,6 +58,13 @@ const LanguageSelection: React.FC = () => {
         }
     };
 
+    const isRTL = selectedLanguage === 'ar';
+
+    const translations = {
+        title: isRTL ? 'اختر لغتك' : 'Select Your Language',
+        continue: isRTL ? 'استمرار' : 'Continue'
+    };
+
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
@@ -63,7 +72,9 @@ const LanguageSelection: React.FC = () => {
             </View>
 
             <View style={styles.content}>
-                <Text style={styles.title}>Select Your Language</Text>
+                <Text style={[styles.title, isRTL && { textAlign: 'right' }]}>
+                    {translations.title}
+                </Text>
 
                 <View style={styles.languageList}>
                     {languages.map((item) => {
@@ -71,7 +82,11 @@ const LanguageSelection: React.FC = () => {
                         return (
                             <TouchableOpacity
                                 key={item.id}
-                                style={[styles.languageItem, isSelected && styles.selectedLanguageItem]}
+                                style={[
+                                    styles.languageItem,
+                                    isSelected && styles.selectedLanguageItem,
+                                    isRTL && { flexDirection: 'row-reverse' }
+                                ]}
                                 onPress={() => setSelectedLanguage(item.code)}
                             >
                                 <Text style={styles.languageName}>{item.name}</Text>
@@ -90,12 +105,14 @@ const LanguageSelection: React.FC = () => {
 
             <View style={styles.bottomContainer}>
                 <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
-                    <Text style={styles.buttonText}>Continue</Text>
+                    <Text style={styles.buttonText}>{translations.continue}</Text>
                 </TouchableOpacity>
             </View>
         </SafeAreaView>
     );
 };
+
+
 
 const styles = StyleSheet.create({
     container: {

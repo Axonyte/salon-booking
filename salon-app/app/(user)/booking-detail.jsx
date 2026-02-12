@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
     ActivityIndicator,
+    Animated,
     Image,
     Modal,
     ScrollView,
@@ -27,8 +28,16 @@ const BookingDetail = () => {
     const [rating, setRating] = useState(0);
     const [feedback, setFeedback] = useState('');
     const [isFeedbackSubmitted, setIsFeedbackSubmitted] = useState(false);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
+    const [confirmConfig, setConfirmConfig] = useState({ title: '', message: '', onConfirm: () => { } });
+
+    const handleConfirmAction = (title, message, onConfirm) => {
+        setConfirmConfig({ title, message, onConfirm });
+        setShowConfirmModal(true);
+    };
 
     const { data: booking, isLoading: bookingLoading } = useBookingDetail(bookingId);
+
 
     // Get branch and barber IDs from booking
     const branchId = booking?.branchId?.id || booking?.branchId;
@@ -53,10 +62,48 @@ const BookingDetail = () => {
         }
     }, [openFeedback, status]);
 
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+    const slideAnim = useRef(new Animated.Value(300)).current;
+
+    const openActionDeck = () => {
+        setShowFeedbackModal(true);
+        Animated.parallel([
+            Animated.timing(fadeAnim, {
+                toValue: 1,
+                duration: 300,
+                useNativeDriver: true,
+            }),
+            Animated.timing(slideAnim, {
+                toValue: 0,
+                duration: 300,
+                useNativeDriver: true,
+            }),
+        ]).start();
+    };
+
+    const closeActionDeck = (callback) => {
+        Animated.parallel([
+            Animated.timing(fadeAnim, {
+                toValue: 0,
+                duration: 250,
+                useNativeDriver: true,
+            }),
+            Animated.timing(slideAnim, {
+                toValue: 300,
+                duration: 250,
+                useNativeDriver: true,
+            }),
+        ]).start(() => {
+            setShowFeedbackModal(false);
+            if (callback) callback();
+        });
+    };
+
     const handleSubmitFeedback = () => {
-        setIsFeedbackSubmitted(true);
-        setShowFeedbackModal(false);
-        setShowThankYouModal(true);
+        closeActionDeck(() => {
+            setIsFeedbackSubmitted(true);
+            setShowThankYouModal(true);
+        });
     };
 
     const handleBackToHome = () => {
@@ -189,85 +236,127 @@ const BookingDetail = () => {
 
             <View style={styles.footer}>
                 <View style={styles.footerButtonRow}>
-                    {status === 'Completed' ? (
-                        !isFeedbackSubmitted && (
-                            <TouchableOpacity
-                                style={styles.feedbackButton}
-                                onPress={() => setShowFeedbackModal(true)}
-                            >
-                                <Text style={styles.feedbackButtonText}>Leave Feedback</Text>
-                            </TouchableOpacity>
-                        )
-                    ) : status !== 'Cancelled' ? (
-                        <TouchableOpacity
-                            style={styles.editButton}
-                            onPress={() => {
-                                router.push('/(user)/salon-details');
-                            }}
-                        >
-                            <Text style={styles.editButtonText}>Add more services</Text>
-                        </TouchableOpacity>
-                    ) : null}
+                    <TouchableOpacity
+                        style={styles.actionButton}
+                        onPress={openActionDeck}
+                    >
+                        <Text style={styles.actionButtonText}>Take Action</Text>
+                    </TouchableOpacity>
                 </View>
             </View>
 
-            {/* Feedback Modal */}
+            {/* Action Deck Modal */}
             <Modal
                 visible={showFeedbackModal}
                 transparent={true}
-                animationType="slide"
-                onRequestClose={() => setShowFeedbackModal(false)}
+                animationType="none"
+                onRequestClose={() => closeActionDeck()}
             >
-                <TouchableWithoutFeedback onPress={() => setShowFeedbackModal(false)}>
-                    <View style={styles.modalOverlay}>
+                <TouchableWithoutFeedback onPress={() => closeActionDeck()}>
+                    <Animated.View style={[styles.modalOverlay, { opacity: fadeAnim }]}>
                         <TouchableWithoutFeedback>
-                            <View style={styles.feedbackModal}>
+                            <Animated.View
+                                style={[
+                                    styles.feedbackModal,
+                                    { transform: [{ translateY: slideAnim }] }
+                                ]}
+                            >
                                 <View style={styles.modalHandle} />
                                 <TouchableOpacity
                                     style={styles.closeButton}
-                                    onPress={() => setShowFeedbackModal(false)}
+                                    onPress={() => closeActionDeck()}
                                 >
                                     <Ionicons name="close" size={24} color="#8F8F8F" />
                                 </TouchableOpacity>
+
+                                <Text style={styles.deckTitle}>Booking Action</Text>
 
                                 <View style={styles.starsContainer}>
                                     {[1, 2, 3, 4, 5].map((star) => (
                                         <TouchableOpacity key={star} onPress={() => setRating(star)}>
                                             <Ionicons
                                                 name={star <= rating ? "star" : "star-outline"}
-                                                size={50}
+                                                size={40}
                                                 color="#FFD700"
                                             />
                                         </TouchableOpacity>
                                     ))}
                                 </View>
 
-                                <Text style={styles.ratingLabel}>{ratingLabels[rating] || 'Rate Us'}</Text>
-                                <Text style={styles.ratingSubtext}>
-                                    {rating > 0 ? `You rated ${barber?.name || 'the stylist'} ${rating} stars` : 'Select stars to rate'}
-                                </Text>
-
                                 <TextInput
                                     style={styles.feedbackInput}
-                                    placeholder="Tell us what you loved or what we can improve..."
+                                    placeholder="Tell us about your experience..."
                                     multiline
-                                    numberOfLines={6}
+                                    numberOfLines={4}
                                     value={feedback}
                                     onChangeText={setFeedback}
                                     textAlignVertical="top"
                                 />
 
-                                <TouchableOpacity
-                                    style={styles.updateButton}
-                                    onPress={handleSubmitFeedback}
-                                >
-                                    <Text style={styles.updateButtonText}>Update</Text>
-                                </TouchableOpacity>
+                                <View style={styles.deckButtonRow}>
+                                    <TouchableOpacity
+                                        style={[styles.deckButton, styles.cancelButton]}
+                                        onPress={() => handleConfirmAction(
+                                            'Cancel Booking',
+                                            'Are you sure you want to cancel this booking?',
+                                            () => closeActionDeck()
+                                        )}
+                                    >
+                                        <Text style={styles.cancelButtonText}>Cancel</Text>
+                                    </TouchableOpacity>
+                                    <TouchableOpacity
+                                        style={[styles.deckButton, styles.completeButton]}
+                                        onPress={() => handleConfirmAction(
+                                            'Complete Booking',
+                                            'Are you sure you want to mark this booking as complete?',
+                                            () => closeActionDeck(handleSubmitFeedback)
+                                        )}
+                                    >
+                                        <Text style={styles.completeButtonText}>Complete</Text>
+                                    </TouchableOpacity>
+                                </View>
+                            </Animated.View>
+                        </TouchableWithoutFeedback>
+                    </Animated.View>
+                </TouchableWithoutFeedback>
+            </Modal>
+
+            {/* Confirmation Modal */}
+            <Modal
+                visible={showConfirmModal}
+                transparent={true}
+                animationType="fade"
+                onRequestClose={() => setShowConfirmModal(false)}
+            >
+                <TouchableWithoutFeedback onPress={() => setShowConfirmModal(false)}>
+                    <View style={styles.modalOverlayCenter}>
+                        <TouchableWithoutFeedback>
+                            <View style={styles.confirmModal}>
+                                <Text style={styles.confirmTitle}>{confirmConfig.title}</Text>
+                                <Text style={styles.confirmMessage}>{confirmConfig.message}</Text>
+                                <View style={styles.confirmButtonRow}>
+                                    <TouchableOpacity
+                                        style={[styles.confirmButton, styles.confirmNoButton]}
+                                        onPress={() => setShowConfirmModal(false)}
+                                    >
+                                        <Text style={styles.confirmNoButtonText}>No</Text>
+                                    </TouchableOpacity>
+                                    <TouchableOpacity
+                                        style={[styles.confirmButton, styles.confirmYesButton]}
+                                        onPress={() => {
+                                            setShowConfirmModal(false);
+                                            confirmConfig.onConfirm();
+                                        }}
+                                    >
+                                        <Text style={styles.confirmYesButtonText}>Yes, Proceed</Text>
+                                    </TouchableOpacity>
+                                </View>
                             </View>
                         </TouchableWithoutFeedback>
                     </View>
                 </TouchableWithoutFeedback>
             </Modal>
+
 
             {/* Thank You Modal */}
             <Modal
@@ -504,31 +593,56 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         gap: 12,
     },
-    editButton: {
-        flex: 1,
-        backgroundColor: colors.white,
-        paddingVertical: 18,
-        borderWidth: 1,
-        borderColor: '#235AFF',
-        borderRadius: 15,
-        alignItems: 'center',
-    },
-    editButtonText: {
-        color: '#235AFF',
-        fontSize: 18,
-        fontWeight: 'bold',
-        fontFamily: 'Inter_700Bold',
-    },
-    feedbackButton: {
+    actionButton: {
         flex: 1,
         backgroundColor: '#235AFF',
         paddingVertical: 18,
         borderRadius: 15,
         alignItems: 'center',
     },
-    feedbackButtonText: {
+    actionButtonText: {
         color: colors.white,
         fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
+    deckTitle: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+        textAlign: 'center',
+        marginBottom: 10,
+    },
+    deckButtonRow: {
+        flexDirection: 'row',
+        gap: 12,
+        marginTop: 10,
+    },
+    deckButton: {
+        flex: 1,
+        paddingVertical: 15,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    cancelButton: {
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderColor: '#FF4141',
+    },
+    completeButton: {
+        backgroundColor: '#235AFF',
+    },
+    cancelButtonText: {
+        color: '#FF4141',
+        fontSize: 16,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
+    completeButtonText: {
+        color: colors.white,
+        fontSize: 16,
         fontWeight: 'bold',
         fontFamily: 'Inter_700Bold',
     },
@@ -568,22 +682,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'center',
         gap: 8,
-        marginVertical: 25,
-    },
-    ratingLabel: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        fontFamily: 'Inter_700Bold',
-        color: colors.black,
-        textAlign: 'center',
-        marginBottom: 8,
-    },
-    ratingSubtext: {
-        fontSize: 14,
-        color: '#8F8F8F',
-        fontFamily: 'Inter_400Regular',
-        textAlign: 'center',
-        marginBottom: 20,
+        marginVertical: 15,
     },
     feedbackInput: {
         borderWidth: 1,
@@ -592,23 +691,63 @@ const styles = StyleSheet.create({
         padding: 15,
         fontSize: 14,
         fontFamily: 'Inter_400Regular',
-        color: '#8F8F8F',
-        minHeight: 120,
+        color: colors.black,
+        minHeight: 100,
         marginBottom: 20,
     },
-    updateButton: {
-        backgroundColor: '#235AFF',
-        paddingVertical: 18,
-        borderRadius: 15,
+    confirmModal: {
+        backgroundColor: colors.white,
+        borderRadius: 20,
+        padding: 25,
+        width: '80%',
         alignItems: 'center',
     },
-    updateButtonText: {
-        color: colors.white,
+    confirmTitle: {
         fontSize: 18,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+        color: colors.black,
+        marginBottom: 10,
+    },
+    confirmMessage: {
+        fontSize: 14,
+        color: '#8F8F8F',
+        fontFamily: 'Inter_400Regular',
+        textAlign: 'center',
+        marginBottom: 20,
+        lineHeight: 20,
+    },
+    confirmButtonRow: {
+        flexDirection: 'row',
+        gap: 12,
+        width: '100%',
+    },
+    confirmButton: {
+        flex: 1,
+        paddingVertical: 12,
+        borderRadius: 10,
+        alignItems: 'center',
+    },
+    confirmNoButton: {
+        backgroundColor: '#F5F5F5',
+    },
+    confirmYesButton: {
+        backgroundColor: '#235AFF',
+    },
+    confirmNoButtonText: {
+        color: colors.black,
+        fontSize: 14,
+        fontWeight: 'bold',
+        fontFamily: 'Inter_700Bold',
+    },
+    confirmYesButtonText: {
+        color: colors.white,
+        fontSize: 14,
         fontWeight: 'bold',
         fontFamily: 'Inter_700Bold',
     },
     thankYouModal: {
+
         backgroundColor: colors.white,
         borderRadius: 25,
         padding: 30,

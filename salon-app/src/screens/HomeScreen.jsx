@@ -5,7 +5,6 @@ import Header from '../components/common/Header';
 import SearchBar from '../components/common/SearchBar';
 import Banner from '../components/user/Banner';
 import SalonList from '../components/user/SalonList';
-import ServiceTabs from '../components/user/ServiceTabs';
 import { colors } from '../constants/colors';
 
 const HomeScreen = () => {
@@ -16,7 +15,7 @@ const HomeScreen = () => {
                     <Header />
                     <SearchBar />
                     <Banner />
-                    <ServiceTabs />
+                    <View style={{ height: 15 }} />
                     <SalonList />
                     <View style={{ height: 20 }} />
                 </ScrollView>
@@ -25,6 +24,7 @@ const HomeScreen = () => {
         </SafeAreaView >
     );
 };
+
 
 const styles = StyleSheet.create({
     container: {
