@@ -4,6 +4,8 @@ import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { lastValueFrom } from 'rxjs';
 import * as bcrypt from 'bcrypt';
+import * as fs from 'fs';
+import * as path from 'path';
 import { BaseProxyService } from '../../common/services/base-proxy.service';
 
 export enum UserType {
@@ -37,27 +39,95 @@ export class AuthService extends BaseProxyService {
                 throw new BadRequestException('Email already registered');
             }
 
-            // Hash password
-            const hashedPassword = await bcrypt.hash(registerDto.password, 10);
-
             // Create customer with local auth provider
             const customerData = {
                 name: registerDto.name,
                 email: registerDto.email,
-                password: hashedPassword,
+                password: registerDto.password,
                 phone: registerDto.phone,
+                isActive: true,
+                isVerified: false,
                 authProviders: [{ provider: 'local' }],
             };
 
             const response = await lastValueFrom(
                 this.httpService.post(`${this.baseUrl}/customers`, customerData)
-            );
+            ).catch(err => {
+                console.error('Registration failed in salon-service:', err.response?.data || err.message);
+                throw err;
+            });
             const customer = response.data;
 
-            return this.generateCustomerToken(customer);
+            // Send OTP
+            await this.sendOtp(registerDto.email);
+
+            return { message: 'OTP sent to your email', email: registerDto.email };
         } catch (error) {
             if (error instanceof BadRequestException) throw error;
             this.handleError(error);
+        }
+    }
+
+    async sendOtp(email: string) {
+        try {
+            // 1. Generate OTP in salon-service
+            const otpResponse = await lastValueFrom(
+                this.httpService.post(`${this.baseUrl}/otp/generate`, { email })
+            );
+            const { code } = otpResponse.data;
+
+            // 2. Send Email via salon-service mail endpoint
+            const mailData = {
+                to: email,
+                subject: 'Your Verification Code',
+                html: `
+                    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+                        <h2 style="color: #235AFF;">Verification Code</h2>
+                        <p>Hello,</p>
+                        <p>Your verification code for Salon App is:</p>
+                        <div style="font-size: 32px; font-weight: bold; letter-spacing: 5px; margin: 20px 0; color: #235AFF;">
+                            ${code}
+                        </div>
+                        <p>This code will expire in 10 minutes.</p>
+                        <p>If you didn't request this code, please ignore this email.</p>
+                    </div>
+                `
+            };
+
+            await lastValueFrom(
+                this.httpService.post(`${this.baseUrl}/mail/send`, mailData)
+            );
+
+            return { message: 'OTP sent successfully' };
+        } catch (error) {
+            console.error('Failed to send OTP:', error.response?.data || error.message);
+            throw new BadRequestException('Failed to send verification code');
+        }
+    }
+
+    async verifyOtp(email: string, code: string) {
+        try {
+            // 1. Verify OTP in salon-service
+            await lastValueFrom(
+                this.httpService.post(`${this.baseUrl}/otp/verify`, { email, code })
+            );
+
+            // 2. Activate customer
+            const customer = await this.findCustomerByEmail(email);
+            if (customer) {
+                await lastValueFrom(
+                    this.httpService.patch(`${this.baseUrl}/customers/${customer.id}`, { isVerified: true })
+                );
+
+                // Fetch updated customer to ensure generateCustomerToken uses isVerified: true
+                const updatedCustomer = await this.findCustomerById(customer.id);
+                return this.generateCustomerToken(updatedCustomer);
+            }
+
+            return { message: 'OTP verified successfully' };
+        } catch (error) {
+            console.error('OTP verification failed:', error.response?.data || error.message);
+            throw new BadRequestException(error.response?.data?.message || 'Invalid or expired OTP');
         }
     }
 
@@ -76,6 +146,17 @@ export class AuthService extends BaseProxyService {
             const isPasswordValid = await bcrypt.compare(loginDto.password, customer.password);
             if (!isPasswordValid) {
                 throw new UnauthorizedException('Invalid credentials');
+            }
+
+            // Removed isVerified check to allow redirection on frontend
+            /*
+            if (!customer.isVerified) {
+                throw new UnauthorizedException('Please verify your email first');
+            }
+            */
+
+            if (!customer.isActive) {
+                throw new UnauthorizedException('Your account is inactive');
             }
 
             return this.generateCustomerToken(customer);
@@ -128,6 +209,10 @@ export class AuthService extends BaseProxyService {
                 throw new UnauthorizedException('Invalid credentials');
             }
 
+            if (barber.status !== 'active') {
+                throw new UnauthorizedException('Your account is not active');
+            }
+
             const barberId = barber.id;
             const payload = {
                 sub: barberId,
@@ -176,6 +261,25 @@ export class AuthService extends BaseProxyService {
     async validateToken(token: string) {
         try {
             const payload = this.jwtService.verify(token);
+
+            // Fetch latest customer status if it's a customer token
+            if (payload.userType === UserType.CUSTOMER) {
+                const customer = await this.findCustomerById(payload.sub);
+                if (customer) {
+                    return {
+                        valid: true,
+                        user: {
+                            ...payload,
+                            isVerified: customer.isVerified,
+                            name: customer.name,
+                            email: customer.email,
+                            phone: customer.phone,
+                            avatar: customer.avatar,
+                        }
+                    };
+                }
+            }
+
             return { valid: true, user: payload };
         } catch {
             return { valid: false };
@@ -230,7 +334,10 @@ export class AuthService extends BaseProxyService {
             const response = await lastValueFrom(
                 this.httpService.get(`${this.baseUrl}/customers/email/${email}`)
             );
-            return response.data;
+            const customer = response.data;
+            const logMsg = `[DEBUG] findCustomerByEmail(${email}) result: ${JSON.stringify(customer)}\n`;
+            fs.appendFileSync(path.join(process.cwd(), 'debug.log'), logMsg);
+            return customer;
         } catch (error) {
             if (error.response?.status === 404) return null;
             throw error;
@@ -242,7 +349,10 @@ export class AuthService extends BaseProxyService {
             const response = await lastValueFrom(
                 this.httpService.get(`${this.baseUrl}/customers/${id}`)
             );
-            return response.data;
+            const customer = response.data;
+            const logMsg = `[DEBUG] findCustomerById(${id}) result: ${JSON.stringify(customer)}\n`;
+            fs.appendFileSync(path.join(process.cwd(), 'debug.log'), logMsg);
+            return customer;
         } catch (error: any) {
             if (error.response) {
                 const status = error.response.status;
@@ -288,6 +398,7 @@ export class AuthService extends BaseProxyService {
             name: customer.name,
             userType: UserType.CUSTOMER,
             passwordHash: customer.password || '',
+            isVerified: customer.isVerified,
         };
 
         return {
@@ -299,6 +410,7 @@ export class AuthService extends BaseProxyService {
                 phone: customer.phone,
                 avatar: customer.avatar,
                 userType: UserType.CUSTOMER,
+                isVerified: customer.isVerified,
                 authProviders: customer.authProviders?.map((p: AuthProvider) => p.provider) || [],
             },
         };

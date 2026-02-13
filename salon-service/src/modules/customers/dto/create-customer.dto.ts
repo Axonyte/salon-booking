@@ -45,6 +45,10 @@ export class CreateCustomerDto {
     @IsBoolean()
     @IsOptional()
     isActive?: boolean;
+
+    @IsBoolean()
+    @IsOptional()
+    isVerified?: boolean;
 }
 
 export class UpdateCustomerDto extends PartialType(CreateCustomerDto) { }

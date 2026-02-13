@@ -13,6 +13,20 @@ import {
 export class AuthController {
     constructor(private readonly authService: AuthService) { }
 
+    @Public()
+    @Post('send-otp')
+    @HttpCode(HttpStatus.OK)
+    async sendOtp(@Body('email') email: string) {
+        return this.authService.sendOtp(email);
+    }
+
+    @Public()
+    @Post('verify-otp')
+    @HttpCode(HttpStatus.OK)
+    async verifyOtp(@Body('email') email: string, @Body('code') code: string) {
+        return this.authService.verifyOtp(email, code);
+    }
+
     // ============= CUSTOMER AUTH =============
 
     @Public()

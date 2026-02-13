@@ -1,33 +1,35 @@
 import { useRouter } from 'expo-router';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, StyleSheet, Text, View } from 'react-native';
+import { useAuth } from '../src/hooks/useAuth';
 
 const { width, height } = Dimensions.get('window');
-const SPLASH_DURATION = 2500; // Total duration before navigation
+const SPLASH_DURATION = 3500; // Total duration before navigation
 
 const SplashScreen = () => {
     const router = useRouter();
+    const { user, isAuthenticated, isLoading } = useAuth();
 
     // Animation values
     const backgroundScale = useRef(new Animated.Value(0)).current;
     const logoOpacity = useRef(new Animated.Value(0)).current;
     const logoScale = useRef(new Animated.Value(0.3)).current;
 
+    const [animationFinished, setAnimationFinished] = useState(false);
+
     useEffect(() => {
-        // Reset animation values to absolute zero for cold starts
+        // ... (keep reset logic)
         backgroundScale.setValue(0);
         logoOpacity.setValue(0);
         logoScale.setValue(0.3);
 
         const startAnimations = () => {
             Animated.parallel([
-                // Background grows from center
                 Animated.timing(backgroundScale, {
                     toValue: 1,
                     duration: 1200,
                     useNativeDriver: true,
                 }),
-                // Logo fades in and scales up (delayed start)
                 Animated.sequence([
                     Animated.delay(800),
                     Animated.parallel([
@@ -46,19 +48,35 @@ const SplashScreen = () => {
             ]).start();
         };
 
-        // Small delay to ensure layout is ready after cold start
         const animationTimer = setTimeout(startAnimations, 100);
 
-        // Navigate after animation completes
+        // Use SPLASH_DURATION to ensure consistent display time
         const navigationTimer = setTimeout(() => {
-            router.replace('/auth/role-selection');
-        }, SPLASH_DURATION + 100);
+            setAnimationFinished(true);
+        }, SPLASH_DURATION);
 
         return () => {
             clearTimeout(animationTimer);
             clearTimeout(navigationTimer);
         };
     }, []);
+
+    useEffect(() => {
+        if (animationFinished && !isLoading) {
+            if (isAuthenticated) {
+                if (user?.userType === 'CUSTOMER' && !user?.isVerified) {
+                    router.replace({
+                        pathname: '/auth/otp-verification',
+                        params: { email: user.email, type: 'signup' }
+                    });
+                } else {
+                    router.replace('/home');
+                }
+            } else {
+                router.replace('/auth/role-selection');
+            }
+        }
+    }, [animationFinished, isLoading, isAuthenticated, user]);
 
     // Calculate the scale needed to cover the entire screen
     // Using diagonal to ensure full coverage

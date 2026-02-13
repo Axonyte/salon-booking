@@ -36,6 +36,9 @@ export class Customer extends Document {
 
     @Prop({ default: true })
     isActive: boolean;
+
+    @Prop({ default: false })
+    isVerified: boolean;
 }
 
 export const CustomerSchema = SchemaFactory.createForClass(Customer);

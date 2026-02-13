@@ -1,18 +1,97 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import authService from '../../src/services/auth';
 
 const SignUp: React.FC = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
     const role = (params.role as string) || 'customer';
 
+    const [firstName, setFirstName] = useState<string>('');
+    const [lastName, setLastName] = useState<string>('');
+    const [email, setEmail] = useState<string>('');
+    const [phone, setPhone] = useState<string>('');
+    const [password, setPassword] = useState<string>('');
+    const [confirmPassword, setConfirmPassword] = useState<string>('');
+
     const [secureTextEntry, setSecureTextEntry] = useState<boolean>(true);
     const [confirmSecureTextEntry, setConfirmSecureTextEntry] = useState<boolean>(true);
     const [agree, setAgree] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const validateForm = () => {
+        const newErrors: Record<string, string> = {};
+
+        if (!firstName.trim()) newErrors.firstName = 'First name is required';
+        if (!lastName.trim()) newErrors.lastName = 'Last name is required';
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email.trim()) {
+            newErrors.email = 'Email is required';
+        } else if (!emailRegex.test(email)) {
+            newErrors.email = 'Please enter a valid email address';
+        }
+
+        const phoneRegex = /^\d{10,15}$/;
+        if (!phone.trim()) {
+            newErrors.phone = 'Phone number is required';
+        } else if (!phoneRegex.test(phone.replace(/\D/g, ''))) {
+            newErrors.phone = 'Please enter a valid phone number (10-15 digits)';
+        }
+
+        const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+        if (!password) {
+            newErrors.password = 'Password is required';
+        } else if (!passwordRegex.test(password)) {
+            newErrors.password = 'Must be at least 8 characters with 1 letter and 1 number';
+        }
+
+        if (!confirmPassword) {
+            newErrors.confirmPassword = 'Please confirm your password';
+        } else if (password !== confirmPassword) {
+            newErrors.confirmPassword = 'Passwords do not match';
+        }
+
+        if (!agree) {
+            newErrors.agree = 'You must agree to the terms';
+        }
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const handleRegister = async () => {
+        if (!validateForm()) return;
+
+        setLoading(true);
+        try {
+            const registrationData = {
+                name: `${firstName} ${lastName}`,
+                email: email.toLowerCase().trim(),
+                phone: phone.trim(),
+                password: password,
+            };
+
+            await authService.registerCustomer(registrationData);
+            Alert.alert('Success', 'Registration successful! Please verify your OTP.', [
+                {
+                    text: 'OK',
+                    onPress: () => router.push({ pathname: '/auth/otp-verification' as any, params: { role, type: 'signup', email: email.toLowerCase().trim() } })
+                }
+            ]);
+        } catch (error: any) {
+            console.error('Registration error:', error);
+            const errorMessage = error?.response?.data?.message || 'Something went wrong. Please try again.';
+            Alert.alert('Registration Failed', Array.isArray(errorMessage) ? errorMessage[0] : errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <SafeAreaView style={styles.container}>
@@ -29,22 +108,76 @@ const SignUp: React.FC = () => {
                     <View style={styles.formContainer}>
                         <Text style={styles.title}>Sign Up</Text>
 
-                        <View style={styles.inputContainer}>
-                            <TextInput placeholder="First Name" style={styles.input} placeholderTextColor="#00000080" />
+                        <View style={[styles.inputContainer, errors.firstName && styles.inputError]}>
+                            <TextInput
+                                placeholder="First Name"
+                                style={styles.input}
+                                placeholderTextColor="#00000080"
+                                value={firstName}
+                                onChangeText={(text) => {
+                                    setFirstName(text);
+                                    if (errors.firstName) setErrors(prev => ({ ...prev, firstName: '' }));
+                                }}
+                            />
                         </View>
-                        <View style={styles.inputContainer}>
-                            <TextInput placeholder="Last Name" style={styles.input} placeholderTextColor="#00000080" />
-                        </View>
-                        <View style={styles.inputContainer}>
-                            <TextInput placeholder="Phone Number" keyboardType="phone-pad" style={styles.input} placeholderTextColor="#00000080" />
-                        </View>
+                        {errors.firstName && <Text style={styles.errorText}>{errors.firstName}</Text>}
 
-                        <View style={styles.inputContainer}>
+                        <View style={[styles.inputContainer, errors.lastName && styles.inputError]}>
+                            <TextInput
+                                placeholder="Last Name"
+                                style={styles.input}
+                                placeholderTextColor="#00000080"
+                                value={lastName}
+                                onChangeText={(text) => {
+                                    setLastName(text);
+                                    if (errors.lastName) setErrors(prev => ({ ...prev, lastName: '' }));
+                                }}
+                            />
+                        </View>
+                        {errors.lastName && <Text style={styles.errorText}>{errors.lastName}</Text>}
+
+                        <View style={[styles.inputContainer, errors.email && styles.inputError]}>
+                            <TextInput
+                                placeholder="Email"
+                                style={styles.input}
+                                placeholderTextColor="#00000080"
+                                keyboardType="email-address"
+                                autoCapitalize="none"
+                                value={email}
+                                onChangeText={(text) => {
+                                    setEmail(text);
+                                    if (errors.email) setErrors(prev => ({ ...prev, email: '' }));
+                                }}
+                            />
+                        </View>
+                        {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
+
+                        <View style={[styles.inputContainer, errors.phone && styles.inputError]}>
+                            <TextInput
+                                placeholder="Phone Number"
+                                keyboardType="phone-pad"
+                                style={styles.input}
+                                placeholderTextColor="#00000080"
+                                value={phone}
+                                onChangeText={(text) => {
+                                    setPhone(text);
+                                    if (errors.phone) setErrors(prev => ({ ...prev, phone: '' }));
+                                }}
+                            />
+                        </View>
+                        {errors.phone && <Text style={styles.errorText}>{errors.phone}</Text>}
+
+                        <View style={[styles.inputContainer, errors.password && styles.inputError]}>
                             <TextInput
                                 placeholder="Enter Your Password"
                                 secureTextEntry={secureTextEntry}
                                 style={styles.input}
                                 placeholderTextColor="#00000080"
+                                value={password}
+                                onChangeText={(text) => {
+                                    setPassword(text);
+                                    if (errors.password) setErrors(prev => ({ ...prev, password: '' }));
+                                }}
                             />
                             <TouchableOpacity
                                 onPress={() => setSecureTextEntry(!secureTextEntry)}
@@ -54,13 +187,19 @@ const SignUp: React.FC = () => {
                                 <Ionicons name={secureTextEntry ? "eye-off-outline" : "eye-outline"} size={22} color={colors.black} />
                             </TouchableOpacity>
                         </View>
+                        {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
 
-                        <View style={styles.inputContainer}>
+                        <View style={[styles.inputContainer, errors.confirmPassword && styles.inputError]}>
                             <TextInput
                                 placeholder="Confirm Password"
                                 secureTextEntry={confirmSecureTextEntry}
                                 style={styles.input}
                                 placeholderTextColor="#00000080"
+                                value={confirmPassword}
+                                onChangeText={(text) => {
+                                    setConfirmPassword(text);
+                                    if (errors.confirmPassword) setErrors(prev => ({ ...prev, confirmPassword: '' }));
+                                }}
                             />
                             <TouchableOpacity
                                 onPress={() => setConfirmSecureTextEntry(!confirmSecureTextEntry)}
@@ -70,25 +209,36 @@ const SignUp: React.FC = () => {
                                 <Ionicons name={confirmSecureTextEntry ? "eye-off-outline" : "eye-outline"} size={22} color={colors.black} />
                             </TouchableOpacity>
                         </View>
+                        {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword}</Text>}
 
                         <View style={styles.checkboxContainer}>
-                            <TouchableOpacity onPress={() => setAgree(!agree)} style={[styles.checkbox, agree && styles.checkedCheckbox]}>
+                            <TouchableOpacity
+                                onPress={() => {
+                                    setAgree(!agree);
+                                    if (errors.agree) setErrors(prev => ({ ...prev, agree: '' }));
+                                }}
+                                style={[styles.checkbox, agree && styles.checkedCheckbox, errors.agree && { borderColor: 'red' }]}
+                            >
                                 {agree && <Ionicons name="checkmark" size={16} color={colors.white} />}
                             </TouchableOpacity>
                             <Text style={styles.checkboxText}>
                                 By signing up, you agree to our Privacy Policy and Terms of use
                             </Text>
                         </View>
+                        {errors.agree && <Text style={[styles.errorText, { marginTop: -15, marginBottom: 15 }]}>{errors.agree}</Text>}
                     </View>
 
                     <View style={styles.bottomContainer}>
                         <TouchableOpacity
-                            style={styles.registerButton}
-                            onPress={() => {
-                                router.push({ pathname: '/auth/otp-verification' as any, params: { role, type: 'signup' } });
-                            }}
+                            style={[styles.registerButton, loading && { opacity: 0.7 }]}
+                            onPress={handleRegister}
+                            disabled={loading}
                         >
-                            <Text style={styles.buttonText}>Register</Text>
+                            {loading ? (
+                                <ActivityIndicator color={colors.white} />
+                            ) : (
+                                <Text style={styles.buttonText}>Register</Text>
+                            )}
                         </TouchableOpacity>
 
                         <View style={styles.footer}>
@@ -128,13 +278,23 @@ const styles = StyleSheet.create({
         fontFamily: 'SF-Pro-Display-Bold',
     },
     inputContainer: {
-        marginBottom: 15,
+        marginBottom: 10, // Slightly reduced to accommodate error text
         borderWidth: 1,
         borderColor: '#0000004D',
         borderRadius: 15,
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 15,
+    },
+    inputError: {
+        borderColor: 'red',
+    },
+    errorText: {
+        color: 'red',
+        fontSize: 12,
+        marginBottom: 10,
+        marginLeft: 5,
+        fontFamily: 'SF-Pro-Display-Regular',
     },
     input: {
         flex: 1,

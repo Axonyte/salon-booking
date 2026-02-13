@@ -1,16 +1,24 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import authService from '../../src/services/auth';
+import { useAuth } from '../../src/hooks/useAuth';
 
 const OTPVerification = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
+    const { checkAuth, user } = useAuth(); // Add useAuth hook
     const role = params.role || 'customer';
     const type = params.type || 'forgot-password';
+    const email = params.email || '';
     const [otp, setOtp] = useState(['', '', '', '', '', '']);
+    const [loading, setLoading] = useState(false);
+    const [resending, setResending] = useState(false);
     const inputRefs = useRef([]);
+
+    console.log(user)
 
     useEffect(() => {
         // Focus first input on mount
@@ -39,6 +47,55 @@ const OTPVerification = () => {
         }
     };
 
+    const handleContinue = async () => {
+        const code = otp.join('');
+        if (code.length < 6) {
+            Alert.alert('Error', 'Please enter 6-digit code');
+            return;
+        }
+
+        setLoading(true);
+        try {
+            await authService.verifyOtp(email, code);
+
+            Alert.alert('Success', 'Verification successful!', [
+                {
+                    text: 'OK',
+                    onPress: async () => {
+                        await checkAuth();
+                        if (type === 'signup') {
+                            if (role === 'barber') {
+                                router.replace('/barber/complete-profile-step1');
+                            } else {
+                                router.replace('/home');
+                            }
+                        } else {
+                            router.push('/auth/reset-password');
+                        }
+                    }
+                }
+            ]);
+        } catch (error) {
+            console.error('Verification failed:', error);
+            const errorMessage = error?.response?.data?.message || 'Invalid or expired OTP';
+            Alert.alert('Verification Failed', errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleResend = async () => {
+        setResending(true);
+        try {
+            await authService.sendOtp(email);
+            Alert.alert('Success', 'A new verification code has been sent to your email.');
+        } catch (error) {
+            console.error('Resend failed:', error);
+            Alert.alert('Error', 'Failed to resend code. Please try again.');
+        } finally {
+            setResending(false);
+        }
+    };
     return (
         <SafeAreaView style={styles.container}>
             <KeyboardAvoidingView
@@ -51,8 +108,8 @@ const OTPVerification = () => {
                         <Text style={styles.logoText}>Logo Here</Text>
                     </View>
 
-                    <Text style={styles.title}>Verify Your Phone</Text>
-                    <Text style={styles.subtitle}>Your OTP has been sent to you phone no*******903</Text>
+                    <Text style={styles.title}>Verify Your Email</Text>
+                    <Text style={styles.subtitle}>Your OTP has been sent to {email}</Text>
 
                     <View style={styles.otpContainer}>
                         {otp.map((digit, index) => (
@@ -73,27 +130,33 @@ const OTPVerification = () => {
                     <View style={{ flex: 1 }} />
 
                     <View style={styles.bottomContainer}>
-                        <TouchableOpacity style={styles.continueButton} onPress={() => {
-                            if (type === 'signup') {
-                                if (role === 'barber') {
-                                    router.replace('/barber/complete-profile-step1');
-                                } else {
-                                    router.replace('/home');
-                                }
-                            } else {
-                                router.push('/auth/reset-password');
-                            }
-                        }}>
-                            <Text style={styles.buttonText}>Continue</Text>
+                        <TouchableOpacity
+                            style={[styles.continueButton, loading && { opacity: 0.7 }]}
+                            onPress={handleContinue}
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <ActivityIndicator color={colors.white} />
+                            ) : (
+                                <Text style={styles.buttonText}>Continue</Text>
+                            )}
                         </TouchableOpacity>
 
-                        <TouchableOpacity style={styles.resendButton}>
-                            <Text style={styles.resendText}>Resend</Text>
+                        <TouchableOpacity
+                            style={styles.resendButton}
+                            onPress={handleResend}
+                            disabled={resending}
+                        >
+                            {resending ? (
+                                <ActivityIndicator color="#235AFF" />
+                            ) : (
+                                <Text style={styles.resendText}>Resend</Text>
+                            )}
                         </TouchableOpacity>
                     </View>
-                </ScrollView>
-            </KeyboardAvoidingView>
-        </SafeAreaView>
+                </ScrollView >
+            </KeyboardAvoidingView >
+        </SafeAreaView >
     );
 };
 

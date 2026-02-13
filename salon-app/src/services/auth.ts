@@ -32,6 +32,42 @@ export const loginCustomer = async (email: string, password: string): Promise<Lo
     }
 };
 
+export const registerCustomer = async (data: any): Promise<any> => {
+    try {
+        const response = await api.post('/auth/customer/register', data);
+        return response.data;
+    } catch (error) {
+        console.error('Registration error:', error);
+        throw error;
+    }
+};
+
+export const sendOtp = async (email: string): Promise<any> => {
+    try {
+        const response = await api.post('/auth/send-otp', { email });
+        return response.data;
+    } catch (error) {
+        console.error('Send OTP error:', error);
+        throw error;
+    }
+};
+
+export const verifyOtp = async (email: string, code: string): Promise<LoginResponse> => {
+    try {
+        const response = await api.post<LoginResponse>('/auth/verify-otp', { email, code });
+        const { access_token } = response.data;
+
+        if (access_token) {
+            await saveAuthToken(access_token);
+        }
+
+        return response.data;
+    } catch (error) {
+        console.error('Verify OTP error:', error);
+        throw error;
+    }
+};
+
 export const logout = async (): Promise<void> => {
     await clearAuth();
 };
@@ -43,6 +79,9 @@ export const validateToken = async (): Promise<{ valid: boolean; user?: any }> =
 
 const authService = {
     loginCustomer,
+    registerCustomer,
+    sendOtp,
+    verifyOtp,
     logout,
     validateToken,
 };
