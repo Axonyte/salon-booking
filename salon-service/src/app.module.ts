@@ -14,6 +14,8 @@ import { AdminsModule } from './modules/admins/admins.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { GalleryModule } from './modules/gallery/gallery.module';
+import { MailModule } from './modules/mail/mail.module';
+import { OtpModule } from './modules/otp/otp.module';
 
 @Module({
   imports: [
@@ -73,6 +75,8 @@ import { GalleryModule } from './modules/gallery/gallery.module';
     DashboardModule,
     StorageModule,
     GalleryModule,
+    MailModule,
+    OtpModule,
   ],
   controllers: [AppController],
   providers: [AppService],

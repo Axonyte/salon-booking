@@ -97,16 +97,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (isLoading) return;
 
         const inAuthGroup = segments[0] === 'auth';
+        const isOtpScreen = segments[1] === 'otp-verification';
+        const onSplash = !segments[0] || segments[0] === 'splash-screen';
+
+        if (onSplash) return; // Let splash screen handle initial navigation
 
         if (!isAuthenticated && !inAuthGroup && !showSessionError) {
             // Redirect to role selection if not authenticated and not in auth screens
             // Only redirect if NOT showing the session error modal yet (let the modal handle the action)
             router.replace('/auth/role-selection' as any);
-        } else if (isAuthenticated && inAuthGroup) {
-            // Redirect to home if authenticated and in auth screens
-            router.replace('/home');
+        } else if (isAuthenticated) {
+            if (user?.userType === 'CUSTOMER' && !user?.isVerified) {
+                if (!isOtpScreen) {
+                    router.replace({
+                        pathname: '/auth/otp-verification' as any,
+                        params: { email: user.email, type: 'signup' }
+                    });
+                }
+            } else if (inAuthGroup) {
+                // Redirect to home if authenticated and in auth screens
+                router.replace('/home');
+            }
         }
-    }, [isAuthenticated, segments, isLoading, showSessionError]);
+    }, [isAuthenticated, segments, isLoading, showSessionError, user?.isVerified, user?.userType]);
 
     const logout = async () => {
         await authLogout();

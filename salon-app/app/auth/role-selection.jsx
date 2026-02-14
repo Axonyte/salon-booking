@@ -23,24 +23,28 @@ const RoleSelection = () => {
                         style={styles.gradientTop}
                     />
                     <TouchableOpacity
-                        style={styles.customerRegisterButton}
-                        onPress={() => router.push({ pathname: '/auth/language-selection', params: { role: 'customer', action: 'register' } })}
-                    >
-                        <Text style={styles.buttonText}>Customer Register</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
                         style={styles.customerLoginButton}
                         onPress={() => router.push({ pathname: '/auth/login', params: { role: 'customer' } })}
                     >
                         <Text style={styles.buttonText}>Customer Login</Text>
                     </TouchableOpacity>
 
+                    <View style={styles.spacer} />
+
                     <TouchableOpacity
-                        style={styles.employeeLoginButton}
+                        style={styles.customerRegisterButton}
+                        onPress={() => router.push({ pathname: '/auth/language-selection', params: { role: 'customer', action: 'register' } })}
+                    >
+                        <Text style={styles.buttonText}>Customer Register</Text>
+                    </TouchableOpacity>
+
+                    <View style={styles.spacer} />
+
+                    <TouchableOpacity
+                        style={styles.employeeHyperlink}
                         onPress={() => router.push({ pathname: '/auth/login', params: { role: 'barber' } })}
                     >
-                        <Text style={styles.buttonText}>Employee Login</Text>
+                        <Text style={styles.hyperlinkText}>Employee Login</Text>
                     </TouchableOpacity>
                 </View>
             </SafeAreaView>
@@ -77,9 +81,11 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingBottom: 40,
         paddingTop: 20,
-        gap: 7,
         borderTopLeftRadius: 30,
         borderTopRightRadius: 30,
+    },
+    spacer: {
+        height: 40, // Estimated button height (20px padding + text)
     },
     customerRegisterButton: {
         backgroundColor: '#235AFF',
@@ -109,19 +115,16 @@ const styles = StyleSheet.create({
         shadowRadius: 3.84,
         elevation: 5,
     },
-    employeeLoginButton: {
-        backgroundColor: '#8F8F8F',
+    employeeHyperlink: {
         paddingVertical: 10,
-        borderRadius: 10,
         alignItems: 'center',
-        shadowColor: "#000",
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.15,
-        shadowRadius: 3.84,
-        elevation: 5,
+    },
+    hyperlinkText: {
+        color: '#235AFF', // Using the same blue as buttons for the link
+        fontSize: 16,
+        fontWeight: 'bold',
+        fontFamily: 'Montserrat_700Bold',
+        textDecorationLine: 'underline',
     },
     buttonText: {
         color: colors.white,

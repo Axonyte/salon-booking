@@ -76,6 +76,27 @@ export class RescheduleHistory {
     timestamp: Date;
 }
 
+@Schema({ _id: false })
+export class Review {
+    @Prop({ required: true, min: 0, max: 5 })
+    rating: number;
+
+    @Prop()
+    note: string;
+
+    @Prop({ default: Date.now })
+    timestamp: Date;
+}
+
+@Schema({ _id: false })
+export class PartyAction {
+    @Prop({ enum: ['pending', 'completed', 'cancelled'], default: 'pending' })
+    status: string;
+
+    @Prop({ type: Review })
+    review?: Review;
+}
+
 @Schema({
     timestamps: true,
     toJSON: {
@@ -124,6 +145,12 @@ export class Booking extends Document {
 
     @Prop({ required: true, enum: ['confirmed', 'start', 'completed', 'paid', 'cancelled'], default: 'confirmed' })
     status: string;
+
+    @Prop({ type: PartyAction, default: { status: 'pending' } })
+    barberAction: PartyAction;
+
+    @Prop({ type: PartyAction, default: { status: 'pending' } })
+    customerAction: PartyAction;
 
     @Prop()
     notes: string;
