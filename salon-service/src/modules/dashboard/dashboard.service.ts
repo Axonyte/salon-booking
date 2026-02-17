@@ -216,30 +216,30 @@ export class DashboardService {
 
         const [todaySchedule, totalCompleted, upcomingBookings, monthStats] = await Promise.all([
             this.bookingModel.find({
-                barber_id: bid,
-                booking_date: { $gte: todayStart, $lte: todayEnd },
-                booking_status: { $in: ['confirmed', 'start'] }
-            } as any).sort({ start_time: 1 }).exec(),
+                barberId: bid,
+                bookingDate: { $gte: todayStart, $lte: todayEnd },
+                status: { $in: ['confirmed', 'start'] }
+            } as any).sort({ startTime: 1 }).populate('customerId', 'name avatar full_name').exec(),
             this.bookingModel.countDocuments({
-                barber_id: bid,
-                booking_status: 'completed'
+                barberId: bid,
+                status: 'completed'
             } as any),
             this.bookingModel.find({
-                barber_id: bid,
-                booking_date: { $gt: todayEnd },
-                booking_status: 'confirmed'
-            } as any).sort({ booking_date: 1, start_time: 1 }).limit(5).exec(),
+                barberId: bid,
+                bookingDate: { $gt: todayEnd },
+                status: 'confirmed'
+            } as any).sort({ bookingDate: 1, startTime: 1 }).limit(5).populate('customerId', 'name avatar full_name').exec(),
             this.bookingModel.aggregate([
                 {
                     $match: {
-                        barber_id: bid,
-                        booking_status: 'completed',
-                        booking_date: { $gte: subDays(todayStart, 30) }
+                        barberId: bid,
+                        status: 'completed',
+                        bookingDate: { $gte: subDays(todayStart, 30) }
                     }
                 },
                 {
                     $group: {
-                        _id: { $dateToString: { format: "%Y-%m-%d", date: "$booking_date" } },
+                        _id: { $dateToString: { format: "%Y-%m-%d", date: "$bookingDate" } },
                         count: { $sum: 1 }
                     }
                 }
@@ -253,17 +253,22 @@ export class DashboardService {
                 rating: 4.8, // Placeholder
             },
             todaySchedule: todaySchedule.map(s => ({
-                id: s._id,
-                customer: (s as any).customerId,
+                id: (s as any).id || s._id,
+                customer: (s as any).customerId?.name || (s as any).customerId?.full_name || 'Customer',
+                customerImage: (s as any).customerId?.avatar || (s as any).customerId?.image || 'https://randomuser.me/api/portraits/men/1.jpg',
                 time: `${(s as any).startTime} - ${(s as any).endTime}`,
                 service: s.services?.[0]?.name || 'N/A',
-                status: (s as any).status
+                status: (s as any).status,
+                date: format((s as any).bookingDate, 'MM-dd-yyyy')
             })),
             upcoming: upcomingBookings.map(s => ({
-                id: s._id,
+                id: (s as any).id || s._id,
+                customer: (s as any).customerId?.name || (s as any).customerId?.full_name || 'Customer',
+                customerImage: (s as any).customerId?.avatar || (s as any).customerId?.image || 'https://randomuser.me/api/portraits/men/1.jpg',
                 date: format((s as any).bookingDate, 'MMM dd, yyyy'),
                 time: (s as any).startTime,
-                service: s.services?.[0]?.name || 'N/A'
+                service: s.services?.[0]?.name || 'N/A',
+                status: (s as any).status
             })),
             performance: monthStats
         };

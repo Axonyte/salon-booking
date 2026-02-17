@@ -1,12 +1,38 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import { getLanguage } from '../../src/utils/storage';
 
 const RoleSelection = () => {
     const router = useRouter();
+    const [hasLanguage, setHasLanguage] = useState(false);
+
+    useEffect(() => {
+        const checkLanguage = async () => {
+            const lang = await getLanguage();
+            setHasLanguage(!!lang);
+        };
+        checkLanguage();
+    }, []);
+
+    const handleRegister = () => {
+        if (hasLanguage) {
+            router.push({ pathname: '/auth/sign-up', params: { role: 'customer' } });
+        } else {
+            router.push({ pathname: '/auth/language-selection', params: { role: 'customer', action: 'register' } });
+        }
+    };
+
+    const handleLogin = (role) => {
+        if (hasLanguage) {
+            router.push({ pathname: '/auth/login', params: { role } });
+        } else {
+            router.push({ pathname: '/auth/language-selection', params: { role, action: 'login' } });
+        }
+    };
 
     return (
         <View style={styles.container}>
@@ -24,7 +50,7 @@ const RoleSelection = () => {
                     />
                     <TouchableOpacity
                         style={styles.customerLoginButton}
-                        onPress={() => router.push({ pathname: '/auth/login', params: { role: 'customer' } })}
+                        onPress={() => handleLogin('customer')}
                     >
                         <Text style={styles.buttonText}>Customer Login</Text>
                     </TouchableOpacity>
@@ -33,7 +59,7 @@ const RoleSelection = () => {
 
                     <TouchableOpacity
                         style={styles.customerRegisterButton}
-                        onPress={() => router.push({ pathname: '/auth/language-selection', params: { role: 'customer', action: 'register' } })}
+                        onPress={handleRegister}
                     >
                         <Text style={styles.buttonText}>Customer Register</Text>
                     </TouchableOpacity>
@@ -42,7 +68,7 @@ const RoleSelection = () => {
 
                     <TouchableOpacity
                         style={styles.employeeHyperlink}
-                        onPress={() => router.push({ pathname: '/auth/login', params: { role: 'barber' } })}
+                        onPress={() => handleLogin('barber')}
                     >
                         <Text style={styles.hyperlinkText}>Employee Login</Text>
                     </TouchableOpacity>

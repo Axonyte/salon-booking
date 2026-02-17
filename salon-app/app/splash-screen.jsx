@@ -17,7 +17,18 @@ const SplashScreen = () => {
 
     const [animationFinished, setAnimationFinished] = useState(false);
 
+    const [hasLanguage, setHasLanguage] = useState(false);
+    const [isLangChecked, setIsLangChecked] = useState(false);
+
     useEffect(() => {
+        const checkLanguage = async () => {
+            const { getLanguage } = require('../src/utils/storage');
+            const lang = await getLanguage();
+            setHasLanguage(!!lang);
+            setIsLangChecked(true);
+        };
+        checkLanguage();
+
         // ... (keep reset logic)
         backgroundScale.setValue(0);
         logoOpacity.setValue(0);
@@ -62,7 +73,7 @@ const SplashScreen = () => {
     }, []);
 
     useEffect(() => {
-        if (animationFinished && !isLoading) {
+        if (animationFinished && !isLoading && isLangChecked) {
             if (isAuthenticated) {
                 if (user?.userType === 'CUSTOMER' && !user?.isVerified) {
                     router.replace({
@@ -73,10 +84,14 @@ const SplashScreen = () => {
                     router.replace('/home');
                 }
             } else {
-                router.replace('/auth/role-selection');
+                if (!hasLanguage) {
+                    router.replace('/auth/language-selection');
+                } else {
+                    router.replace('/auth/role-selection');
+                }
             }
         }
-    }, [animationFinished, isLoading, isAuthenticated, user]);
+    }, [animationFinished, isLoading, isAuthenticated, user, hasLanguage, isLangChecked]);
 
     // Calculate the scale needed to cover the entire screen
     // Using diagonal to ensure full coverage

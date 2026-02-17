@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
 import {
+    Alert,
     Image,
     Modal,
     ScrollView,
@@ -14,8 +15,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BarberBottomNav from '../../src/components/barber/BottomNav';
 import { colors } from '../../src/constants/colors';
+import { clearAuth } from '../../src/utils/storage';
+import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 
 const BarberProfile = () => {
+    const router = useRouter();
+    const queryClient = useQueryClient();
     const [activeTab, setActiveTab] = useState('profile'); // 'profile', 'gallery', 'password'
 
     // Profile tab state
@@ -88,6 +94,22 @@ const BarberProfile = () => {
     const handleUpdate = () => {
         console.log('Update clicked for tab:', activeTab);
         // Handle update logic based on active tab
+    };
+
+    const handleLogout = async () => {
+        console.log('=== LOGOUT BUTTON PRESSED ===');
+        try {
+            const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+            console.log('1. Removing token...');
+            await AsyncStorage.removeItem('auth_token');
+            console.log('2. Token removed!');
+            queryClient.clear();
+            console.log('3. Query cache cleared!');
+            router.replace('/auth/role-selection');
+            console.log('4. Redirecting...');
+        } catch (err) {
+            console.error('LOGOUT ERROR:', err);
+        }
     };
 
     const getHeaderTitle = () => {
@@ -350,17 +372,25 @@ const BarberProfile = () => {
                         </View>
                     </View>
                 )}
-            </ScrollView>
 
-            {/* Update Button */}
-            <View style={styles.footer}>
-                <TouchableOpacity
-                    style={styles.updateButton}
-                    onPress={handleUpdate}
-                >
-                    <Text style={styles.updateButtonText}>Update</Text>
-                </TouchableOpacity>
-            </View>
+                {/* Update & Logout Buttons */}
+                <View style={styles.buttonsContainer}>
+                    <TouchableOpacity
+                        style={styles.updateButton}
+                        onPress={handleUpdate}
+                    >
+                        <Text style={styles.updateButtonText}>Update</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        style={styles.logoutButton}
+                        onPress={handleLogout}
+                    >
+                        <Ionicons name="log-out-outline" size={20} color="#FF4444" />
+                        <Text style={styles.logoutButtonText}>Logout</Text>
+                    </TouchableOpacity>
+                </View>
+            </ScrollView>
 
             {/* Experience Picker Modal */}
             <Modal
@@ -451,7 +481,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#235AFF',
     },
     scrollContent: {
-        paddingBottom: 180,
+        paddingBottom: 100,
     },
     tabContent: {
         paddingHorizontal: 20,
@@ -636,14 +666,10 @@ const styles = StyleSheet.create({
         color: colors.black,
         fontFamily: 'Inter_400Regular',
     },
-    footer: {
-        position: 'absolute',
-        bottom: 80,
-        left: 0,
-        right: 0,
-        backgroundColor: colors.white,
+    buttonsContainer: {
         paddingHorizontal: 20,
-        paddingVertical: 15,
+        paddingTop: 20,
+        paddingBottom: 10,
     },
     updateButton: {
         backgroundColor: '#235AFF',
@@ -656,6 +682,23 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: colors.white,
         fontFamily: 'Inter_700Bold',
+    },
+    logoutButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1.5,
+        borderColor: '#FF4444',
+        borderRadius: 12,
+        paddingVertical: 14,
+        marginTop: 12,
+        gap: 8,
+    },
+    logoutButtonText: {
+        fontSize: 16,
+        fontWeight: '600',
+        color: '#FF4444',
+        fontFamily: 'Inter_600SemiBold',
     },
     modalOverlay: {
         flex: 1,

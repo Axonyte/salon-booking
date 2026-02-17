@@ -6,7 +6,9 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View
+    View,
+    ActivityIndicator,
+    RefreshControl
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BookingCard from '../../src/components/barber/BookingCard';
@@ -14,30 +16,52 @@ import BarberBottomNav from '../../src/components/barber/BottomNav';
 import CalendarView from '../../src/components/barber/CalendarView';
 import StatCard from '../../src/components/barber/StatCard';
 import { colors } from '../../src/constants/colors';
+import { useAuth } from '../../src/hooks/useAuth';
+import useBarberDashboard from '../../src/hooks/barber/useBarberDashboard';
 
 const BarberDashboard = () => {
     const router = useRouter();
+    const { user } = useAuth();
     const [showCalendar, setShowCalendar] = useState(false);
 
-    // Mock data - in real app, this would come from backend
-    const barberName = "John Smith";
+    const {
+        data: dashboardData,
+        isLoading,
+        isError,
+        refetch,
+        isRefetching
+    } = useBarberDashboard(user?.id);
+
+    const barberName = user?.name || "Barber";
 
     const stats = {
-        todayBooking: 5,
-        allBooking: 50,
-        upcomingBooking: 8,
+        todayBooking: dashboardData?.stats?.todayBookings || 0,
+        allBooking: dashboardData?.stats?.totalLifetimeBookings || 0,
+        upcomingBooking: dashboardData?.upcoming?.length || 0,
     };
 
-    const todayBookings = [
-        {
-            id: 1,
-            customerName: 'John Smith',
-            customerImage: 'https://randomuser.me/api/portraits/men/1.jpg',
-            services: ['Hair Styling', 'Hair Wash', 'Hair Wash'],
-            date: '6-21-2025',
-            time: '10:00 AM',
-        },
-    ];
+    const todayBookings = dashboardData?.todaySchedule || [];
+
+    if (isLoading && !isRefetching) {
+        return (
+            <SafeAreaView style={[styles.container, styles.centerContent]}>
+                <ActivityIndicator size="large" color="#235AFF" />
+                <Text style={styles.loadingText}>Loading Dashboard...</Text>
+            </SafeAreaView>
+        );
+    }
+
+    if (isError) {
+        return (
+            <SafeAreaView style={[styles.container, styles.centerContent]}>
+                <Ionicons name="cloud-offline-outline" size={64} color="#999" />
+                <Text style={styles.errorText}>Failed to load dashboard data.</Text>
+                <TouchableOpacity style={styles.retryButton} onPress={() => refetch()}>
+                    <Text style={styles.retryText}>Retry</Text>
+                </TouchableOpacity>
+            </SafeAreaView>
+        );
+    }
 
     return (
         <SafeAreaView style={styles.container}>
@@ -53,7 +77,13 @@ const BarberDashboard = () => {
                 </TouchableOpacity>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.scrollContent}
+                refreshControl={
+                    <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#235AFF" />
+                }
+            >
                 {/* Stats Grid */}
                 <View style={styles.statsGrid}>
                     <StatCard title="Today Booking" value={String(stats.todayBooking).padStart(2, '0')} />
@@ -64,22 +94,37 @@ const BarberDashboard = () => {
 
                 {/* Today Booking Section */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>Today Booking</Text>
-                    {todayBookings.map((booking) => (
-                        <BookingCard
-                            key={booking.id}
-                            booking={booking}
-                            onPress={() => router.push({
-                                pathname: '/barber/booking-detail',
-                                params: {
-                                    id: booking.id,
-                                    customerName: booking.customerName,
-                                    customerImage: booking.customerImage,
-                                    status: 'Upcoming'
-                                }
-                            })}
-                        />
-                    ))}
+                    <View style={styles.sectionHeader}>
+                        <Text style={styles.sectionTitle}>Today Booking</Text>
+                        <Text style={styles.bookingCount}>{todayBookings.length} bookings</Text>
+                    </View>
+
+                    {todayBookings.length > 0 ? (
+                        todayBookings.map((booking) => (
+                            <BookingCard
+                                key={booking.id}
+                                booking={{
+                                    ...booking,
+                                    customerName: booking.customer,
+                                    // Mapping backend fields to BookingCard props
+                                }}
+                                onPress={() => router.push({
+                                    pathname: '/barber/booking-detail',
+                                    params: {
+                                        id: booking.id,
+                                        customerName: booking.customer,
+                                        customerImage: booking.customerImage,
+                                        status: booking.status
+                                    }
+                                })}
+                            />
+                        ))
+                    ) : (
+                        <View style={styles.emptyState}>
+                            <Ionicons name="calendar-outline" size={48} color="#CCC" />
+                            <Text style={styles.emptyText}>No bookings for today</Text>
+                        </View>
+                    )}
                 </View>
             </ScrollView>
 
@@ -146,12 +191,68 @@ const styles = StyleSheet.create({
     section: {
         marginBottom: 20,
     },
+    sectionHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 15,
+    },
     sectionTitle: {
         fontSize: 18,
         fontWeight: 'bold',
         color: colors.black,
-        marginBottom: 15,
         fontFamily: 'Inter_700Bold',
+    },
+    bookingCount: {
+        fontSize: 14,
+        color: '#999',
+        fontFamily: 'Inter_400Regular',
+    },
+    centerContent: {
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    loadingText: {
+        marginTop: 10,
+        fontSize: 16,
+        color: '#666',
+        fontFamily: 'Inter_400Regular',
+    },
+    errorText: {
+        marginTop: 20,
+        fontSize: 16,
+        color: '#FF4444',
+        textAlign: 'center',
+        fontFamily: 'Inter_400Regular',
+    },
+    retryButton: {
+        marginTop: 20,
+        backgroundColor: '#235AFF',
+        paddingHorizontal: 30,
+        paddingVertical: 12,
+        borderRadius: 25,
+    },
+    retryText: {
+        color: colors.white,
+        fontSize: 16,
+        fontWeight: '600',
+        fontFamily: 'Inter_600SemiBold',
+    },
+    emptyState: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 40,
+        backgroundColor: '#FAFAFA',
+        borderRadius: 15,
+        borderWidth: 1,
+        borderColor: '#EEE',
+        borderStyle: 'dashed',
+    },
+    emptyText: {
+        marginTop: 10,
+        fontSize: 14,
+        color: '#999',
+        fontFamily: 'Inter_400Regular',
     },
 });
 

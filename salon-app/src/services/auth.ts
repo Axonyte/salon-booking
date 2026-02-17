@@ -32,9 +32,34 @@ export const loginCustomer = async (email: string, password: string): Promise<Lo
     }
 };
 
-export const registerCustomer = async (data: any): Promise<any> => {
+export const loginBarber = async (email: string, password: string): Promise<LoginResponse> => {
     try {
-        const response = await api.post('/auth/customer/register', data);
+        const response = await api.post<LoginResponse>('/auth/barber/login', {
+            email,
+            password,
+        });
+
+        const { access_token } = response.data;
+
+        // Store token
+        await saveAuthToken(access_token);
+
+        return response.data;
+    } catch (error) {
+        console.error('Barber login error:', error);
+        throw error;
+    }
+};
+
+export const registerCustomer = async (data: any): Promise<LoginResponse> => {
+    try {
+        const response = await api.post<LoginResponse>('/auth/customer/register', data);
+        const { access_token } = response.data;
+
+        if (access_token) {
+            await saveAuthToken(access_token);
+        }
+
         return response.data;
     } catch (error) {
         console.error('Registration error:', error);
@@ -79,6 +104,7 @@ export const validateToken = async (): Promise<{ valid: boolean; user?: any }> =
 
 const authService = {
     loginCustomer,
+    loginBarber,
     registerCustomer,
     sendOtp,
     verifyOtp,

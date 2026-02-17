@@ -4,12 +4,14 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
-import authService from '../../src/services/auth';
+import CustomAlert from '../../src/components/common/CustomAlert';
+import { useAuth } from '../../src/hooks/useAuth';
 
 const SignUp: React.FC = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
     const role = (params.role as string) || 'customer';
+    const { register } = useAuth();
 
     const [firstName, setFirstName] = useState<string>('');
     const [lastName, setLastName] = useState<string>('');
@@ -23,6 +25,24 @@ const SignUp: React.FC = () => {
     const [agree, setAgree] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
+
+    // Custom Alert State
+    const [alertVisible, setAlertVisible] = useState(false);
+    const [alertConfig, setAlertConfig] = useState<{
+        title: string;
+        message: string;
+        type: 'success' | 'error' | 'info';
+        onAction?: () => void;
+    }>({
+        title: '',
+        message: '',
+        type: 'info'
+    });
+
+    const showAlert = (title: string, message: string, type: 'success' | 'error' | 'info' = 'info', onAction?: () => void) => {
+        setAlertConfig({ title, message, type, onAction });
+        setAlertVisible(true);
+    };
 
     const validateForm = () => {
         const newErrors: Record<string, string> = {};
@@ -77,17 +97,71 @@ const SignUp: React.FC = () => {
                 password: password,
             };
 
-            await authService.registerCustomer(registrationData);
-            Alert.alert('Success', 'Registration successful! Please verify your OTP.', [
-                {
-                    text: 'OK',
-                    onPress: () => router.push({ pathname: '/auth/otp-verification' as any, params: { role, type: 'signup', email: email.toLowerCase().trim() } })
+            console.log("Starting registration for:", registrationData.email);
+            await register(registrationData);
+            console.log("Registration successful - AuthProvider will handle redirection");
+
+            // We can show a quick success message, but AuthProvider will likely
+            // redirect almost immediately once the token query invalidates.
+            // If it's too fast, we might not need an alert here, but let's keep it for feedback.
+            showAlert(
+                'Success',
+                'Registration successful! Proceed to verify your account.',
+                'success',
+                () => {
+                    router.push({
+                        pathname: '/auth/otp-verification' as any,
+                        params: {
+                            role,
+                            type: 'signup',
+                            email: email.toLowerCase().trim()
+                        }
+                    });
                 }
-            ]);
+            );
         } catch (error: any) {
             console.error('Registration error:', error);
-            const errorMessage = error?.response?.data?.message || 'Something went wrong. Please try again.';
-            Alert.alert('Registration Failed', Array.isArray(errorMessage) ? errorMessage[0] : errorMessage);
+
+            let errorMessage = 'Something went wrong. Please try again.';
+            let errorTitle = 'Registration Failed';
+            const newFieldErrors: Record<string, string> = {};
+
+            if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+                errorMessage = 'The request timed out. Please check your internet connection or try again later.';
+                errorTitle = 'Connection Timeout';
+                showAlert(errorTitle, errorMessage, 'error');
+            } else if (!error.response) {
+                errorMessage = 'Cannot connect to the server. Please check your internet connection.';
+                errorTitle = 'Network Error';
+                showAlert(errorTitle, errorMessage, 'error');
+            } else {
+                const backendMessage = error?.response?.data?.message;
+                const status = error?.response?.status;
+
+                if (backendMessage) {
+                    const msg = Array.isArray(backendMessage) ? backendMessage[0] : backendMessage;
+
+                    // Map specific backend errors to fields
+                    if (msg.toLowerCase().includes('email already registered')) {
+                        newFieldErrors.email = 'This email is already registered';
+                    } else if (msg.toLowerCase().includes('email')) {
+                        newFieldErrors.email = msg;
+                    } else if (msg.toLowerCase().includes('phone')) {
+                        newFieldErrors.phone = msg;
+                    } else {
+                        // General backend error
+                        showAlert(errorTitle, msg, 'error');
+                    }
+                } else if (status === 400) {
+                    showAlert('Registration Failed', 'Invalid registration data. Please check your inputs.', 'error');
+                } else {
+                    showAlert(errorTitle, errorMessage, 'error');
+                }
+            }
+
+            if (Object.keys(newFieldErrors).length > 0) {
+                setErrors(prev => ({ ...prev, ...newFieldErrors }));
+            }
         } finally {
             setLoading(false);
         }
@@ -250,6 +324,19 @@ const SignUp: React.FC = () => {
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
+
+            <CustomAlert
+                visible={alertVisible}
+                title={alertConfig.title}
+                message={alertConfig.message}
+                type={alertConfig.type}
+                onClose={() => {
+                    setAlertVisible(false);
+                    if (alertConfig.onAction) {
+                        alertConfig.onAction();
+                    }
+                }}
+            />
         </SafeAreaView>
     );
 };

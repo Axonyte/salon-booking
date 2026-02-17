@@ -5,7 +5,7 @@ const API_URL: string = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:300
 
 const api: AxiosInstance = axios.create({
     baseURL: API_URL,
-    timeout: 10000,
+    timeout: 30000,
     headers: {
         'Content-Type': 'application/json',
     },

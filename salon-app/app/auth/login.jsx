@@ -27,7 +27,7 @@ const Login = () => {
 
         setLoading(true);
         try {
-            await login(email, password);
+            await login(email, password, role);
             // Redirection is handled by AuthProvider automatically
         } catch (error) {
             console.error('Login failed:', error);

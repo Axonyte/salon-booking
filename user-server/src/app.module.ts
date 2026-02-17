@@ -9,6 +9,7 @@ import { BarbersModule } from './modules/barbers/barbers.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { ServicesModule } from './modules/services/services.module';
 import { CustomerControllersModule } from './modules/customer-controllers/customer-controllers.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
@@ -24,6 +25,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
     BookingsModule,
     ServicesModule,
     CustomerControllersModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [

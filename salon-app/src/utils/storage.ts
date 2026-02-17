@@ -18,13 +18,13 @@ export const saveLanguage = async (language: string): Promise<void> => {
     }
 };
 
-export const getLanguage = async (): Promise<string> => {
+export const getLanguage = async (): Promise<string | null> => {
     try {
         const language = await AsyncStorage.getItem(STORAGE_KEYS.LANGUAGE);
-        return language || 'en';
+        return language;
     } catch (error) {
         console.error('Error getting language:', error);
-        return 'en';
+        return null;
     }
 };
 

@@ -63,12 +63,11 @@ const LanguageSelection: React.FC = () => {
 
         if (action === 'register') {
             router.push({ pathname: '/auth/sign-up', params: { role, language: selectedLanguage } });
+        } else if (action === 'login') {
+            router.push({ pathname: '/auth/login', params: { role, language: selectedLanguage } });
         } else {
-            if (role === 'barber') {
-                router.replace('/barber/complete-profile-step1');
-            } else {
-                router.replace('/home');
-            }
+            // Coming from splash screen (initial language selection)
+            router.replace('/auth/role-selection');
         }
     };
 

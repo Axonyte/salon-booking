@@ -58,10 +58,7 @@ export class AuthService extends BaseProxyService {
             });
             const customer = response.data;
 
-            // Send OTP
-            await this.sendOtp(registerDto.email);
-
-            return { message: 'OTP sent to your email', email: registerDto.email };
+            return this.generateCustomerToken(customer);
         } catch (error) {
             if (error instanceof BadRequestException) throw error;
             this.handleError(error);
