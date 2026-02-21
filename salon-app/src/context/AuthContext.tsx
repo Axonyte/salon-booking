@@ -10,6 +10,7 @@ import SessionErrorModal from '../components/common/SessionErrorModal';
 interface AuthContextType {
     user: any;
     isLoading: boolean;
+    isFetching: boolean;
     isAuthenticated: boolean;
     logout: () => Promise<void>;
     checkAuth: () => void;
@@ -43,7 +44,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
     }, [queryClient]);
 
-    const { data, isLoading, refetch } = useQuery({
+    const { data, isLoading, isFetching, refetch } = useQuery({
         queryKey: ['auth-status'],
         queryFn: async () => {
             const token = await getAuthToken();
@@ -112,6 +113,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         <AuthContext.Provider value={{
             user,
             isLoading,
+            isFetching,
             isAuthenticated,
             logout,
             checkAuth: refetch,

@@ -1,32 +1,47 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
+    ActivityIndicator,
+    Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import { useAuth } from '../../src/hooks/useAuth';
+import { updateBarberProfile } from '../../src/services/auth';
+import { useQueryClient } from '@tanstack/react-query';
 
 const CompleteProfileStep2 = () => {
     const router = useRouter();
+    const { user, logout } = useAuth();
+    const queryClient = useQueryClient();
 
     // Available services with durations
     const availableServices = [
-        { id: 1, name: 'Hair Cut', duration: '30 Min' },
-        { id: 2, name: 'Hair Color', duration: '30 Min' },
-        { id: 3, name: 'Hair Extensions', duration: '30 Min' },
-        { id: 4, name: 'Extensions', duration: '30 Min' },
-        { id: 5, name: 'Pedicures', duration: '30 Min' },
-        { id: 6, name: 'Manicures', duration: '30 Min' },
-        { id: 7, name: 'Facial', duration: '45 Min' },
-        { id: 8, name: 'Beard Trim', duration: '20 Min' },
+        { id: '1', name: 'Hair Cut', duration: '30 Min' },
+        { id: '2', name: 'Hair Color', duration: '30 Min' },
+        { id: '3', name: 'Hair Extensions', duration: '30 Min' },
+        { id: '4', name: 'Extensions', duration: '30 Min' },
+        { id: '5', name: 'Pedicures', duration: '30 Min' },
+        { id: '6', name: 'Manicures', duration: '30 Min' },
+        { id: '7', name: 'Facial', duration: '45 Min' },
+        { id: '8', name: 'Beard Trim', duration: '20 Min' },
     ];
 
     const [selectedServices, setSelectedServices] = useState([]);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        if (user?.services) {
+            const preSelected = availableServices.filter(s => user.services.includes(s.name));
+            setSelectedServices(preSelected);
+        }
+    }, [user]);
 
     const toggleService = (service) => {
         if (selectedServices.find(s => s.id === service.id)) {
@@ -44,6 +59,29 @@ const CompleteProfileStep2 = () => {
         return selectedServices.find(s => s.id === serviceId) !== undefined;
     };
 
+    const handleNext = async () => {
+        if (selectedServices.length === 0) {
+            Alert.alert('Error', 'Please select at least one service to continue.');
+            return;
+        }
+
+        setLoading(true);
+        try {
+            await updateBarberProfile({
+                services: selectedServices.map(s => s.name),
+                onboardingStep: 3
+            });
+
+            await queryClient.invalidateQueries({ queryKey: ['auth-status'] });
+            router.push('/barber/complete-profile-step3');
+        } catch (error) {
+            console.error('Update Step 2 failed:', error);
+            Alert.alert('Error', 'Failed to save services. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <SafeAreaView style={styles.container}>
             {/* Header */}
@@ -57,7 +95,7 @@ const CompleteProfileStep2 = () => {
                     <Text style={styles.stepText}>Step 2 Of 3</Text>
                 </View>
 
-                <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                <TouchableOpacity onPress={() => router.push('/barber/complete-profile-step1')} style={styles.backButton}>
                     <Ionicons name="chevron-back" size={24} color={colors.black} />
                 </TouchableOpacity>
             </View>
@@ -114,14 +152,16 @@ const CompleteProfileStep2 = () => {
                 <TouchableOpacity
                     style={[
                         styles.nextButton,
-                        selectedServices.length === 0 && styles.nextButtonDisabled
+                        (selectedServices.length === 0 || loading) && styles.nextButtonDisabled
                     ]}
-                    onPress={() => {
-                        router.push('/barber/complete-profile-step3');
-                    }}
-                    disabled={selectedServices.length === 0}
+                    onPress={handleNext}
+                    disabled={selectedServices.length === 0 || loading}
                 >
-                    <Text style={styles.nextButtonText}>Next</Text>
+                    {loading ? (
+                        <ActivityIndicator color="#fff" />
+                    ) : (
+                        <Text style={styles.nextButtonText}>Next</Text>
+                    )}
                 </TouchableOpacity>
             </View>
         </SafeAreaView>

@@ -97,13 +97,10 @@ const SignUp: React.FC = () => {
                 password: password,
             };
 
-            console.log("Starting registration for:", registrationData.email);
-            await register(registrationData);
+            console.log(`Starting ${role} registration for:`, registrationData.email);
+            await register(registrationData, role);
             console.log("Registration successful - AuthProvider will handle redirection");
 
-            // We can show a quick success message, but AuthProvider will likely
-            // redirect almost immediately once the token query invalidates.
-            // If it's too fast, we might not need an alert here, but let's keep it for feedback.
             showAlert(
                 'Success',
                 'Registration successful! Proceed to verify your account.',
@@ -317,7 +314,7 @@ const SignUp: React.FC = () => {
 
                         <View style={styles.footer}>
                             <Text style={styles.footerText}>Already Have an Account? </Text>
-                            <TouchableOpacity onPress={() => router.push('/auth/login' as any)}>
+                            <TouchableOpacity onPress={() => router.push({ pathname: '/auth/login' as any, params: { role } })}>
                                 <Text style={styles.loginText}>Login</Text>
                             </TouchableOpacity>
                         </View>

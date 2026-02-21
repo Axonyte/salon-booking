@@ -52,6 +52,13 @@ export class CreateBarberDto {
     @IsEnum(['active', 'inactive', 'on_leave'])
     @IsOptional()
     status?: string;
+
+    @IsOptional()
+    isOnboarded?: boolean;
+
+    @IsOptional()
+    @IsNumber()
+    onboardingStep?: number;
 }
 
 // UpdateBarberDto - all fields optional for PATCH updates
@@ -107,4 +114,11 @@ export class UpdateBarberDto {
     @IsEnum(['active', 'inactive', 'on_leave'])
     @IsOptional()
     status?: string;
+
+    @IsOptional()
+    isOnboarded?: boolean;
+
+    @IsOptional()
+    @IsNumber()
+    onboardingStep?: number;
 }

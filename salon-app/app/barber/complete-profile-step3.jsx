@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     Image,
     ScrollView,
@@ -9,13 +9,64 @@ import {
     Text,
     TouchableOpacity,
     View,
+    ActivityIndicator,
+    Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import { useAuth } from '../../src/hooks/useAuth';
+import { updateBarberProfile } from '../../src/services/auth';
+import { useQueryClient } from '@tanstack/react-query';
+import { useSignedUrl } from '../../src/hooks/useSignedUrl';
+import { uploadFile } from '../../src/services/storage';
+
+const SignedImage = ({ imageKey, style }) => {
+    const { data: signedUrl } = useSignedUrl(imageKey);
+    const [error, setError] = React.useState(false);
+
+    // Reset error if key changes
+    React.useEffect(() => {
+        setError(false);
+    }, [imageKey]);
+
+    const uri = error ? null : (signedUrl || (imageKey?.startsWith('http') || imageKey?.startsWith('blob:') || imageKey?.startsWith('file:') ? imageKey : null));
+
+    if (!uri) return <View style={[style, { backgroundColor: '#f0f0f0' }]} />;
+
+    return (
+        <Image
+            source={{ uri }}
+            style={style}
+            onError={() => {
+                // Only set error if it's a blob/file that likely failed
+                if (uri?.startsWith('blob:') || uri?.startsWith('file:')) {
+                    setError(true);
+                }
+            }}
+        />
+    );
+};
 
 const CompleteProfileStep3 = () => {
     const router = useRouter();
+    const { user, logout } = useAuth();
+    const queryClient = useQueryClient();
+
     const [portfolioImages, setPortfolioImages] = useState([]);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        if (user?.gallery) {
+            // Map strings to objects if needed, but here we'll just use strings for simplicity
+            // since the component expects objects with id/uri in its original form.
+            // Let's stick to the structure the component uses: { id, uri }
+            const images = user.gallery.map((uri, index) => ({
+                id: Date.now() + index,
+                uri: uri
+            }));
+            setPortfolioImages(images);
+        }
+    }, [user]);
 
     const pickImages = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -37,13 +88,45 @@ const CompleteProfileStep3 = () => {
         setPortfolioImages(portfolioImages.filter(img => img.id !== imageId));
     };
 
-    const handleComplete = () => {
-        // In a real app, you would submit all the profile data to backend here
-        console.log('Profile completed!');
-        console.log('Portfolio images:', portfolioImages);
+    const handleComplete = async () => {
+        if (portfolioImages.length === 0) {
+            Alert.alert('Error', 'Please upload at least one work image to complete your profile.');
+            return;
+        }
 
-        // Navigate to barber dashboard
-        router.replace('/barber/dashboard');
+        setLoading(true);
+        try {
+            const finalGallery = await Promise.all(
+                portfolioImages.map(async (img) => {
+                    // If it's a local URI, upload it
+                    if (img.uri.startsWith('file:') || img.uri.startsWith('blob:')) {
+                        const uploadResult = await uploadFile(img.uri, 'portfolio');
+                        return uploadResult.imageKey;
+                    }
+                    // If it's already an image key, keep it
+                    return img.uri;
+                })
+            );
+
+            await updateBarberProfile({
+                gallery: finalGallery,
+                isOnboarded: true,
+                onboardingStep: 4
+            });
+
+            await queryClient.refetchQueries({ queryKey: ['auth-status'] });
+
+            Alert.alert(
+                'Congratulations!',
+                'Your profile is now complete. Welcome to the team!',
+                [{ text: 'Go to Dashboard', onPress: () => router.replace('/barber/dashboard') }]
+            );
+        } catch (error) {
+            console.error('Finalize Onboarding failed:', error);
+            Alert.alert('Error', 'Failed to complete onboarding. Please try again.');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -59,7 +142,7 @@ const CompleteProfileStep3 = () => {
                     <Text style={styles.stepText}>Step 3 Of 3</Text>
                 </View>
 
-                <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                <TouchableOpacity onPress={() => router.push('/barber/complete-profile-step2')} style={styles.backButton}>
                     <Ionicons name="chevron-back" size={24} color={colors.black} />
                 </TouchableOpacity>
             </View>
@@ -78,7 +161,7 @@ const CompleteProfileStep3 = () => {
                     <View style={styles.imagesGrid}>
                         {portfolioImages.map((image) => (
                             <View key={image.id} style={styles.imageContainer}>
-                                <Image source={{ uri: image.uri }} style={styles.portfolioImage} />
+                                <SignedImage imageKey={image.uri} style={styles.portfolioImage} />
                                 <TouchableOpacity
                                     style={styles.removeImageButton}
                                     onPress={() => removeImage(image.id)}
@@ -94,10 +177,18 @@ const CompleteProfileStep3 = () => {
             {/* Footer with Complete Button */}
             <View style={styles.footer}>
                 <TouchableOpacity
-                    style={styles.completeButton}
+                    style={[
+                        styles.completeButton,
+                        (portfolioImages.length === 0 || loading) && styles.completeButtonDisabled
+                    ]}
                     onPress={handleComplete}
+                    disabled={portfolioImages.length === 0 || loading}
                 >
-                    <Text style={styles.completeButtonText}>Complete</Text>
+                    {loading ? (
+                        <ActivityIndicator color="#fff" />
+                    ) : (
+                        <Text style={styles.completeButtonText}>Complete Onboarding</Text>
+                    )}
                 </TouchableOpacity>
             </View>
         </SafeAreaView>
@@ -226,6 +317,10 @@ const styles = StyleSheet.create({
         shadowRadius: 8,
         elevation: 10,
     },
+    completeButtonDisabled: {
+        backgroundColor: '#A0A0A0',
+        shadowColor: 'transparent',
+    },
     completeButtonText: {
         color: colors.white,
         fontSize: 16,
@@ -235,5 +330,3 @@ const styles = StyleSheet.create({
 });
 
 export default CompleteProfileStep3;
-
-

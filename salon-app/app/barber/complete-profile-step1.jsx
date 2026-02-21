@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     Image,
     ScrollView,
@@ -9,39 +9,63 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
-    View
+    View,
+    ActivityIndicator,
+    Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import { useAuth } from '../../src/hooks/useAuth';
+import { updateBarberProfile } from '../../src/services/auth';
+import { useQueryClient } from '@tanstack/react-query';
+import { useSignedUrl } from '../../src/hooks/useSignedUrl';
+import { uploadFile } from '../../src/services/storage';
 
 const CompleteProfileStep1 = () => {
     const router = useRouter();
+    const { user, logout } = useAuth();
+    const queryClient = useQueryClient();
 
-    // Form state
-    const [profileImage, setProfileImage] = useState(null);
-    const [fullName, setFullName] = useState('');
-    const [bio, setBio] = useState('');
-    const [experience, setExperience] = useState('');
+    // Form state pre-filled from user profile
+    const [profileImage, setProfileImage] = useState(user?.avatar || null);
+    const [fullName, setFullName] = useState(user?.name || '');
+    const [bio, setBio] = useState(user?.bio || '');
+    const [experience, setExperience] = useState(user?.experience || '');
     const [showExperienceDropdown, setShowExperienceDropdown] = useState(false);
 
     // Available days state
-    const [selectedDays, setSelectedDays] = useState([]);
+    const initialDays = user?.workingHours ? Object.keys(user.workingHours).filter(day => user.workingHours[day].active) : [];
+    const [selectedDays, setSelectedDays] = useState(initialDays);
 
     // Time selection state
-    const [startTime, setStartTime] = useState('09:00 AM');
-    const [endTime, setEndTime] = useState('05:00 PM');
+    const [startTime, setStartTime] = useState(user?.workingHours?.Monday?.start || '09:00 AM');
+    const [endTime, setEndTime] = useState(user?.workingHours?.Monday?.end || '05:00 PM');
+
+    const [loading, setLoading] = useState(false);
+    const [errors, setErrors] = useState({});
+
+    // Resolve signed URL if profileImage is a key
+    const { data: resolvedAvatarUrl } = useSignedUrl(profileImage);
+
+    useEffect(() => {
+        if (user) {
+            if (user.avatar) setProfileImage(user.avatar);
+            if (user.name) setFullName(user.name);
+            if (user.bio) setBio(user.bio);
+            if (user.experience) setExperience(user.experience);
+            if (user.workingHours) {
+                const activeDays = Object.keys(user.workingHours).filter(day => user.workingHours[day].active);
+                setSelectedDays(activeDays);
+                const firstDay = activeDays[0] || 'Monday';
+                setStartTime(user.workingHours[firstDay]?.start || '09:00 AM');
+                setEndTime(user.workingHours[firstDay]?.end || '05:00 PM');
+            }
+        }
+    }, [user]);
 
     const experienceOptions = [
-        '1 Year',
-        '2 Years',
-        '3 Years',
-        '4 Years',
-        '5 Years',
-        '6 Years',
-        '7 Years',
-        '8 Years',
-        '9 Years',
-        '10+ Years',
+        '1 Year', '2 Years', '3 Years', '4 Years', '5 Years',
+        '6 Years', '7 Years', '8 Years', '9 Years', '10+ Years',
     ];
 
     const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -56,6 +80,7 @@ const CompleteProfileStep1 = () => {
 
         if (!result.canceled) {
             setProfileImage(result.assets[0].uri);
+            if (errors.profileImage) setErrors(prev => ({ ...prev, profileImage: null }));
         }
     };
 
@@ -65,10 +90,65 @@ const CompleteProfileStep1 = () => {
         } else {
             setSelectedDays([...selectedDays, day]);
         }
+        if (errors.selectedDays) setErrors(prev => ({ ...prev, selectedDays: null }));
     };
 
-    const formatTime = (time) => {
-        return time;
+    const validate = () => {
+        const newErrors = {};
+        if (!profileImage) newErrors.profileImage = 'Profile picture is required';
+        if (!fullName.trim()) newErrors.fullName = 'Full name is required';
+        if (!bio.trim()) newErrors.bio = 'Bio is required';
+        if (bio.trim().length < 20) newErrors.bio = 'Bio should be at least 20 characters';
+        if (!experience) newErrors.experience = 'Experience level is required';
+        if (selectedDays.length === 0) newErrors.selectedDays = 'Please select at least one working day';
+
+        // Basic time validation
+        if (!startTime) newErrors.startTime = 'Start time is required';
+        if (!endTime) newErrors.endTime = 'End time is required';
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const handleNext = async () => {
+        if (!validate()) return;
+
+        setLoading(true);
+        try {
+            const workingHours = {};
+            weekDays.forEach(day => {
+                workingHours[day] = {
+                    active: selectedDays.includes(day),
+                    start: startTime,
+                    end: endTime
+                };
+            });
+
+            let avatarKey = profileImage;
+
+            // If it's a local URI, upload it first
+            if (profileImage && (profileImage.startsWith('file:') || profileImage.startsWith('blob:'))) {
+                const uploadResult = await uploadFile(profileImage, 'avatars');
+                avatarKey = uploadResult.imageKey;
+            }
+
+            await updateBarberProfile({
+                name: fullName,
+                bio,
+                experience,
+                workingHours,
+                avatar: avatarKey,
+                onboardingStep: 2
+            });
+
+            await queryClient.invalidateQueries({ queryKey: ['auth-status'] });
+            router.push('/barber/complete-profile-step2');
+        } catch (error) {
+            console.error('Update Step 1 failed:', error);
+            Alert.alert('Error', 'Failed to save profile information. Please try again.');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -84,7 +164,19 @@ const CompleteProfileStep1 = () => {
                     <Text style={styles.stepText}>Step 1 Of 3</Text>
                 </View>
 
-                <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                <TouchableOpacity
+                    onPress={() => {
+                        Alert.alert(
+                            'Logout',
+                            'Are you sure you want to logout? Your progress will be saved.',
+                            [
+                                { text: 'Cancel', style: 'cancel' },
+                                { text: 'Logout', onPress: () => logout(), style: 'destructive' }
+                            ]
+                        );
+                    }}
+                    style={styles.backButton}
+                >
                     <Ionicons name="chevron-back" size={24} color={colors.black} />
                 </TouchableOpacity>
             </View>
@@ -94,42 +186,60 @@ const CompleteProfileStep1 = () => {
 
                 {/* Section 1: Profile Information */}
                 <View style={styles.section}>
-                    <TouchableOpacity style={styles.profileImageContainer} onPress={pickImage}>
+                    <TouchableOpacity
+                        style={[styles.profileImageContainer, errors.profileImage && styles.imageError]}
+                        onPress={pickImage}
+                    >
                         {profileImage ? (
-                            <Image source={{ uri: profileImage }} style={styles.profileImage} />
+                            <Image
+                                source={{
+                                    uri: resolvedAvatarUrl || (profileImage.startsWith('http') || profileImage.startsWith('blob:') || profileImage.startsWith('file:') ? profileImage : null)
+                                }}
+                                style={styles.profileImage}
+                            />
                         ) : (
                             <View style={styles.profileImagePlaceholder}>
-                                <Ionicons name="camera-outline" size={40} color="#C0C0C0" />
+                                <Ionicons name="camera-outline" size={40} color={errors.profileImage ? "#FF3B30" : "#C0C0C0"} />
                             </View>
                         )}
                     </TouchableOpacity>
-                    <Text style={styles.uploadText}>Upload Profile Picture</Text>
+                    <Text style={[styles.uploadText, errors.profileImage && { color: '#FF3B30' }]}>
+                        {errors.profileImage || 'Upload Profile Picture'}
+                    </Text>
 
-                    <View style={styles.inputContainer}>
+                    <View style={[styles.inputContainer, errors.fullName && styles.inputError]}>
                         <TextInput
                             placeholder="Your Full Name"
                             placeholderTextColor="#999"
                             style={styles.input}
                             value={fullName}
-                            onChangeText={setFullName}
+                            onChangeText={(text) => {
+                                setFullName(text);
+                                if (errors.fullName) setErrors(prev => ({ ...prev, fullName: null }));
+                            }}
                         />
                     </View>
+                    {errors.fullName && <Text style={styles.errorText}>{errors.fullName}</Text>}
 
-                    <View style={styles.inputContainer}>
+                    <View style={[styles.inputContainer, errors.bio && styles.inputError]}>
                         <TextInput
-                            placeholder="Enter Your Bio"
+                            placeholder="Enter Your Bio (Min 20 characters)"
                             placeholderTextColor="#999"
                             style={[styles.input, styles.bioInput]}
                             value={bio}
-                            onChangeText={setBio}
+                            onChangeText={(text) => {
+                                setBio(text);
+                                if (errors.bio) setErrors(prev => ({ ...prev, bio: null }));
+                            }}
                             multiline
                             numberOfLines={3}
                             textAlignVertical="top"
                         />
                     </View>
+                    {errors.bio && <Text style={styles.errorText}>{errors.bio}</Text>}
 
                     <TouchableOpacity
-                        style={styles.inputContainer}
+                        style={[styles.inputContainer, errors.experience && styles.inputError]}
                         onPress={() => setShowExperienceDropdown(!showExperienceDropdown)}
                     >
                         <Text style={[styles.input, experience ? styles.selectedText : styles.placeholderText]}>
@@ -137,6 +247,7 @@ const CompleteProfileStep1 = () => {
                         </Text>
                         <Ionicons name="chevron-down" size={20} color="#999" style={styles.dropdownIcon} />
                     </TouchableOpacity>
+                    {errors.experience && <Text style={styles.errorText}>{errors.experience}</Text>}
 
                     {showExperienceDropdown && (
                         <View style={styles.dropdown}>
@@ -148,6 +259,7 @@ const CompleteProfileStep1 = () => {
                                         onPress={() => {
                                             setExperience(option);
                                             setShowExperienceDropdown(false);
+                                            if (errors.experience) setErrors(prev => ({ ...prev, experience: null }));
                                         }}
                                     >
                                         <Text style={styles.dropdownItemText}>{option}</Text>
@@ -161,36 +273,40 @@ const CompleteProfileStep1 = () => {
                 {/* Section 2: Available Week Days Time */}
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Available Week Days Time</Text>
-                    <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={styles.daysContainer}
-                    >
-                        {weekDays.map((day, index) => (
-                            <TouchableOpacity
-                                key={index}
-                                style={[
-                                    styles.dayButton,
-                                    selectedDays.includes(day) && styles.dayButtonSelected
-                                ]}
-                                onPress={() => toggleDay(day)}
-                            >
-                                <Text style={[
-                                    styles.dayButtonText,
-                                    selectedDays.includes(day) && styles.dayButtonTextSelected
-                                ]}>
-                                    {day}
-                                </Text>
-                            </TouchableOpacity>
-                        ))}
-                    </ScrollView>
+                    {errors.selectedDays && <Text style={[styles.errorText, { marginBottom: 10 }]}>{errors.selectedDays}</Text>}
+                    <View>
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={styles.daysContainer}
+                        >
+                            {weekDays.map((day, index) => (
+                                <TouchableOpacity
+                                    key={index}
+                                    style={[
+                                        styles.dayButton,
+                                        selectedDays.includes(day) && styles.dayButtonSelected,
+                                        errors.selectedDays && !selectedDays.includes(day) && { borderColor: '#FF3B3030' }
+                                    ]}
+                                    onPress={() => toggleDay(day)}
+                                >
+                                    <Text style={[
+                                        styles.dayButtonText,
+                                        selectedDays.includes(day) && styles.dayButtonTextSelected
+                                    ]}>
+                                        {day}
+                                    </Text>
+                                </TouchableOpacity>
+                            ))}
+                        </ScrollView>
+                    </View>
                 </View>
 
                 {/* Section 3: Select Your Time */}
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Select Your Time</Text>
                     <View style={styles.timePickersRow}>
-                        <View style={styles.timePickerButton}>
+                        <View style={[styles.timePickerButton, errors.startTime && styles.inputError]}>
                             <Text style={styles.timePickerLabel}>Start Time</Text>
                             <View style={styles.timePickerValue}>
                                 <TextInput
@@ -203,7 +319,7 @@ const CompleteProfileStep1 = () => {
                             </View>
                         </View>
 
-                        <View style={styles.timePickerButton}>
+                        <View style={[styles.timePickerButton, errors.endTime && styles.inputError]}>
                             <Text style={styles.timePickerLabel}>End Time</Text>
                             <View style={styles.timePickerValue}>
                                 <TextInput
@@ -219,17 +335,18 @@ const CompleteProfileStep1 = () => {
                 </View>
             </ScrollView>
 
-
-
             {/* Footer with Next Button */}
             <View style={styles.footer}>
                 <TouchableOpacity
-                    style={styles.nextButton}
-                    onPress={() => {
-                        router.push('/barber/complete-profile-step2');
-                    }}
+                    style={[styles.nextButton, loading && { opacity: 0.7 }]}
+                    onPress={handleNext}
+                    disabled={loading}
                 >
-                    <Text style={styles.nextButtonText}>Next</Text>
+                    {loading ? (
+                        <ActivityIndicator color="#fff" />
+                    ) : (
+                        <Text style={styles.nextButtonText}>Next</Text>
+                    )}
                 </TouchableOpacity>
             </View>
         </SafeAreaView>
@@ -328,8 +445,22 @@ const styles = StyleSheet.create({
         borderColor: '#E0E0E0',
         borderRadius: 15,
         paddingHorizontal: 15,
-        marginBottom: 15,
+        marginBottom: 10,
         backgroundColor: colors.white,
+    },
+    inputError: {
+        borderColor: '#FF3B30',
+    },
+    imageError: {
+        borderColor: '#FF3B30',
+        borderStyle: 'solid',
+    },
+    errorText: {
+        color: '#FF3B30',
+        fontSize: 12,
+        marginBottom: 10,
+        marginLeft: 5,
+        fontFamily: 'Inter_400Regular',
     },
     input: {
         paddingVertical: 14,

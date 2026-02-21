@@ -43,4 +43,10 @@ export class BarberUpdateProfileDto {
     @IsObject()
     @IsOptional()
     workingHours?: Record<string, any>;
+
+    @IsOptional()
+    isOnboarded?: boolean;
+
+    @IsOptional()
+    onboardingStep?: number;
 }

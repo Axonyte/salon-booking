@@ -8,6 +8,10 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
 
+  const { json, urlencoded } = require('express');
+  app.use(json({ limit: '50mb' }));
+  app.use(urlencoded({ extended: true, limit: '50mb' }));
+
   const isProduction = configService.get<string>('NODE_ENV') === 'production';
   const adminServerUrl = configService.get<string>('ADMIN_SERVER_URL') || 'http://localhost:3001';
   const userServerUrl = configService.get<string>('USER_SERVER_URL') || 'http://localhost:3002';

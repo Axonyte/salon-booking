@@ -10,12 +10,12 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role }) => {
-    const { user, isAuthenticated, isLoading } = useAuth();
+    const { user, isAuthenticated, isLoading, isFetching } = useAuth();
     const router = useRouter();
     const segments = useSegments();
 
     useEffect(() => {
-        if (isLoading) return;
+        if (isLoading || isFetching) return;
 
         if (!isAuthenticated) {
             // Not logged in -> Redirect to role selection
@@ -50,9 +50,39 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role }) => {
             return;
         }
 
-    }, [isAuthenticated, user, isLoading, segments, role]);
+        // --- BARBER ONBOARDING REDIRECTION ---
+        if (user?.userType?.toUpperCase() === 'BARBER' && user?.isOnboarded === false) {
+            const currentPath = segments.join('/');
+            const segmentsAny = segments as any;
+            const isOnboardingPage = segmentsAny.includes('barber') && segmentsAny.some((s: string) => s.startsWith('complete-profile-step'));
 
-    if (isLoading) {
+            // Determine last incomplete step using the dedicated onboardingStep field
+            const onboardingStep = user.onboardingStep || 1;
+
+            // Allow navigation to any step <= onboardingStep
+            const currentStepMatch = currentPath.match(/complete-profile-step(\d+)/);
+            if (currentStepMatch) {
+                const currentStepNumber = parseInt(currentStepMatch[1], 10);
+                if (currentStepNumber <= onboardingStep) {
+                    // Allow the user to stay on this step or go back
+                    return;
+                }
+            }
+
+            // If they are on a forward step or not on an onboarding page at all, redirect to onboardingStep
+            const targetStep = `complete-profile-step${onboardingStep > 3 ? 3 : onboardingStep}`;
+            const targetPath = `barber/${targetStep}`;
+
+            if (currentPath !== targetPath) {
+                console.log(`[ProtectedRoute] Barber not onboarded, redirecting to Step ${onboardingStep}`);
+                router.replace(`/${targetPath}` as any);
+                return;
+            }
+        }
+
+    }, [isAuthenticated, user, isLoading, isFetching, segments, role]);
+
+    if (isLoading || isFetching) {
         return (
             <View style={styles.loadingContainer}>
                 <ActivityIndicator size="large" color={colors.primary || '#235AFF'} />

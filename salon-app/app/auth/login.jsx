@@ -18,21 +18,35 @@ const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
+    const [errors, setErrors] = useState({});
 
     const handleLogin = async () => {
-        if (!email || !password) {
-            Alert.alert('Error', 'Please enter both email and password');
+        const newErrors = {};
+        if (!email) newErrors.email = 'Email is required';
+        if (!password) newErrors.password = 'Password is required';
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
             return;
         }
 
         setLoading(true);
+        setErrors({});
         try {
             await login(email, password, role);
             // Redirection is handled by AuthProvider automatically
         } catch (error) {
             console.error('Login failed:', error);
-            const errorMessage = error.response?.data?.message || 'Invalid email or password';
-            Alert.alert('Login Failed', errorMessage);
+            const backendMessage = error.response?.data?.message;
+            const status = error.response?.status;
+
+            if (status === 401) {
+                setErrors({ general: 'Invalid email or password' });
+            } else if (backendMessage) {
+                setErrors({ general: Array.isArray(backendMessage) ? backendMessage[0] : backendMessage });
+            } else {
+                setErrors({ general: 'Something went wrong. Please try again.' });
+            }
         } finally {
             setLoading(false);
         }
@@ -53,26 +67,42 @@ const Login = () => {
                     <View style={styles.formContainer}>
                         <Text style={styles.title}>Login</Text>
 
-                        <View style={styles.inputContainer}>
+                        {errors.general && (
+                            <View style={styles.generalErrorContainer}>
+                                <Ionicons name="alert-circle" size={18} color="#FF3B30" />
+                                <Text style={styles.generalErrorText}>{errors.general}</Text>
+                            </View>
+                        )}
+
+                        <View style={[styles.inputContainer, errors.email && styles.inputError]}>
                             <TextInput
                                 placeholder="Email Address"
                                 style={styles.input}
                                 keyboardType="email-address"
                                 placeholderTextColor="#00000080"
                                 value={email}
-                                onChangeText={setEmail}
+                                onChangeText={(text) => {
+                                    setEmail(text);
+                                    if (errors.email) setErrors(prev => ({ ...prev, email: '' }));
+                                    if (errors.general) setErrors(prev => ({ ...prev, general: '' }));
+                                }}
                                 autoCapitalize="none"
                             />
                         </View>
+                        {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
 
-                        <View style={styles.inputContainer}>
+                        <View style={[styles.inputContainer, errors.password && styles.inputError]}>
                             <TextInput
                                 placeholder="Enter Your Password"
                                 secureTextEntry={secureTextEntry}
                                 style={styles.input}
                                 placeholderTextColor="#00000080"
                                 value={password}
-                                onChangeText={setPassword}
+                                onChangeText={(text) => {
+                                    setPassword(text);
+                                    if (errors.password) setErrors(prev => ({ ...prev, password: '' }));
+                                    if (errors.general) setErrors(prev => ({ ...prev, general: '' }));
+                                }}
                             />
                             <TouchableOpacity
                                 onPress={() => setSecureTextEntry(!secureTextEntry)}
@@ -82,6 +112,7 @@ const Login = () => {
                                 <Ionicons name={secureTextEntry ? "eye-off-outline" : "eye-outline"} size={22} color={colors.black} />
                             </TouchableOpacity>
                         </View>
+                        {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
 
                         <View style={styles.optionsRow}>
                             <View style={styles.rememberContainer}>
@@ -110,8 +141,8 @@ const Login = () => {
                         </TouchableOpacity>
 
                         <View style={styles.footer}>
-                            <Text style={styles.footerText}>Not a Customer yet? </Text>
-                            <TouchableOpacity onPress={() => router.push({ pathname: '/auth/language-selection', params: { role: 'customer', action: 'register' } })}>
+                            <Text style={styles.footerText}>Not a {role === 'barber' ? 'Barber' : 'Customer'} yet? </Text>
+                            <TouchableOpacity onPress={() => router.push({ pathname: '/auth/language-selection', params: { role, action: 'register' } })}>
                                 <Text style={styles.signUpText}>Sign Up</Text>
                             </TouchableOpacity>
                         </View>
@@ -156,13 +187,37 @@ const styles = StyleSheet.create({
         color: colors.black,
     },
     inputContainer: {
-        marginBottom: 15,
+        marginBottom: 10,
         borderWidth: 1,
         borderColor: '#0000004D',
         borderRadius: 15,
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 15,
+    },
+    inputError: {
+        borderColor: '#FF3B30',
+    },
+    errorText: {
+        color: '#FF3B30',
+        fontSize: 12,
+        marginBottom: 10,
+        marginLeft: 5,
+        fontFamily: 'SF-Pro-Display-Regular',
+    },
+    generalErrorContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#FF3B3010',
+        padding: 10,
+        borderRadius: 10,
+        marginBottom: 20,
+    },
+    generalErrorText: {
+        color: '#FF3B30',
+        fontSize: 14,
+        marginLeft: 8,
+        fontFamily: 'SF-Pro-Display-Medium',
     },
     input: {
         flex: 1,

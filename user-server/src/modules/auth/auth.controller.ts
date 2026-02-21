@@ -6,7 +6,8 @@ import {
     CustomerLoginDto,
     CustomerRegisterDto,
     SetPasswordDto,
-    BarberLoginDto
+    BarberLoginDto,
+    BarberRegisterDto
 } from './dto';
 
 @Controller('auth')
@@ -68,6 +69,13 @@ export class AuthController {
 
     // ============= BARBER AUTH =============
     @Public()
+    @Post('barber/register')
+    @HttpCode(HttpStatus.CREATED)
+    async barberRegister(@Body() registerDto: BarberRegisterDto) {
+        return this.authService.registerBarber(registerDto);
+    }
+
+    @Public()
     @Post('barber/login')
     @HttpCode(HttpStatus.OK)
     async barberLogin(@Body() loginDto: BarberLoginDto) {
@@ -79,6 +87,15 @@ export class AuthController {
     @Get('barber/profile')
     async barberProfile(@CurrentUser('sub') barberId: string) {
         return this.authService.getBarberProfile(barberId);
+    }
+
+    @UseGuards(JwtAuthGuard, UserTypeGuard)
+    @UserTypes(UserType.BARBER)
+    @Patch('barber/profile')
+    @HttpCode(HttpStatus.OK)
+    async updateBarberProfile(@CurrentUser('sub') barberId: string, @Body() updateDto: any) {
+        console.log(`[AuthController] updateBarberProfile for barberId: ${barberId}`, updateDto);
+        return this.authService.updateBarberProfile(barberId, updateDto);
     }
 
     // ============= COMMON =============

@@ -55,6 +55,12 @@ export class Barber extends Document {
 
     @Prop({ default: 'active', enum: ['active', 'inactive', 'on_leave'] })
     status: string;
+
+    @Prop({ default: false })
+    isOnboarded: boolean;
+
+    @Prop({ default: 1 })
+    onboardingStep: number;
 }
 
 export const BarberSchema = SchemaFactory.createForClass(Barber);

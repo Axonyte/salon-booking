@@ -210,36 +210,45 @@ export class AuthService extends BaseProxyService {
                 throw new UnauthorizedException('Your account is not active');
             }
 
-            const barberId = barber.id;
-            const payload = {
-                sub: barberId,
-                email: barber.email,
-                name: barber.name,
-                userType: UserType.BARBER,
-                branchId: barber.branchId,
-                passwordHash: barber.password,
-            };
-
-            return {
-                access_token: this.jwtService.sign(payload),
-                user: {
-                    id: barberId,
-                    email: barber.email,
-                    name: barber.name,
-                    phone: barber.phone,
-                    userType: UserType.BARBER,
-                    branchId: barber.branchId,
-                    specialization: barber.specialization,
-                    avatar: barber.avatar,
-                    status: barber.status,
-                },
-            };
+            return this.generateBarberToken(barber);
         } catch (error) {
             if (error instanceof UnauthorizedException) throw error;
             if (error.response?.status === 404) {
                 throw new UnauthorizedException('Invalid credentials');
             }
             throw error;
+        }
+    }
+
+    async registerBarber(registerDto: { email: string; password: string; name: string; phone?: string }) {
+        try {
+            // Check if barber exists
+            const existing = await this.findBarberByEmail(registerDto.email);
+            if (existing) {
+                throw new BadRequestException('Email already registered');
+            }
+
+            // Create barber
+            const barberData = {
+                name: registerDto.name,
+                email: registerDto.email,
+                password: registerDto.password,
+                phone: registerDto.phone,
+                status: 'active', // Default to active for now or 'pending' if verification needed
+            };
+
+            const response = await lastValueFrom(
+                this.httpService.post(`${this.baseUrl}/barbers`, barberData)
+            ).catch(err => {
+                console.error('Barber registration failed in salon-service:', err.response?.data || err.message);
+                throw err;
+            });
+            const barber = response.data;
+
+            return this.generateBarberToken(barber);
+        } catch (error) {
+            if (error instanceof BadRequestException) throw error;
+            this.handleError(error);
         }
     }
 
@@ -272,6 +281,17 @@ export class AuthService extends BaseProxyService {
                             email: customer.email,
                             phone: customer.phone,
                             avatar: customer.avatar,
+                        }
+                    };
+                }
+            } else if (payload.userType === UserType.BARBER) {
+                const barber = await this.getBarberProfile(payload.sub);
+                if (barber) {
+                    return {
+                        valid: true,
+                        user: {
+                            ...payload,
+                            ...barber,
                         }
                     };
                 }
@@ -320,6 +340,22 @@ export class AuthService extends BaseProxyService {
             if (error.response) {
                 const status = error.response.status;
                 const message = error.response.data?.message || 'Barber not found';
+                throw new (require('@nestjs/common').HttpException)(message, status);
+            }
+            throw error;
+        }
+    }
+
+    async updateBarberProfile(barberId: string, updateData: any) {
+        try {
+            const response = await lastValueFrom(
+                this.httpService.patch(`${this.baseUrl}/barbers/${barberId}`, updateData)
+            );
+            return response.data;
+        } catch (error: any) {
+            if (error.response) {
+                const status = error.response.status;
+                const message = error.response.data?.message || 'Failed to update barber profile';
                 throw new (require('@nestjs/common').HttpException)(message, status);
             }
             throw error;
@@ -383,6 +419,8 @@ export class AuthService extends BaseProxyService {
                 specialization: barber.specialization,
                 avatar: barber.avatar,
                 status: barber.status,
+                isOnboarded: barber.isOnboarded || false,
+                onboardingStep: barber.onboardingStep || 1,
             },
         };
     }

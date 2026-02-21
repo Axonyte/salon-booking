@@ -62,7 +62,23 @@ export const registerCustomer = async (data: any): Promise<LoginResponse> => {
 
         return response.data;
     } catch (error) {
-        console.error('Registration error:', error);
+        console.error('Customer registration error:', error);
+        throw error;
+    }
+};
+
+export const registerBarber = async (data: any): Promise<LoginResponse> => {
+    try {
+        const response = await api.post<LoginResponse>('/auth/barber/register', data);
+        const { access_token } = response.data;
+
+        if (access_token) {
+            await saveAuthToken(access_token);
+        }
+
+        return response.data;
+    } catch (error) {
+        console.error('Barber registration error:', error);
         throw error;
     }
 };
@@ -97,6 +113,16 @@ export const logout = async (): Promise<void> => {
     await clearAuth();
 };
 
+export const updateBarberProfile = async (data: any): Promise<any> => {
+    try {
+        const response = await api.patch('/auth/barber/profile', data);
+        return response.data;
+    } catch (error) {
+        console.error('Update barber profile error:', error);
+        throw error;
+    }
+};
+
 export const validateToken = async (): Promise<{ valid: boolean; user?: any }> => {
     const response = await api.get('/auth/validate');
     return response.data;
@@ -106,9 +132,11 @@ const authService = {
     loginCustomer,
     loginBarber,
     registerCustomer,
+    registerBarber,
     sendOtp,
     verifyOtp,
     logout,
+    updateBarberProfile,
     validateToken,
 };
 

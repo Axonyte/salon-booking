@@ -1,9 +1,9 @@
 import { useAuthContext } from '../context/AuthContext';
-import { loginCustomer, loginBarber, registerCustomer } from '../services/auth';
+import { loginCustomer, loginBarber, registerCustomer, registerBarber } from '../services/auth';
 import { useQueryClient } from '@tanstack/react-query';
 
 export const useAuth = () => {
-    const { user, isLoading, isAuthenticated, logout, checkAuth } = useAuthContext();
+    const { user, isLoading, isFetching, isAuthenticated, logout, checkAuth } = useAuthContext();
     const queryClient = useQueryClient();
 
     const login = async (email: string, password: string, role: string = 'customer') => {
@@ -18,8 +18,13 @@ export const useAuth = () => {
         return response;
     };
 
-    const register = async (data: any) => {
-        const response = await registerCustomer(data);
+    const register = async (data: any, role: string = 'customer') => {
+        let response;
+        if (role.toUpperCase() === 'BARBER') {
+            response = await registerBarber(data);
+        } else {
+            response = await registerCustomer(data);
+        }
         await queryClient.invalidateQueries({ queryKey: ['auth-status'] });
         return response;
     };
@@ -27,6 +32,7 @@ export const useAuth = () => {
     return {
         user,
         isLoading,
+        isFetching,
         isAuthenticated,
         login,
         register,
