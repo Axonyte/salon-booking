@@ -6,6 +6,7 @@ import {
     CustomerLoginDto,
     CustomerRegisterDto,
     SetPasswordDto,
+    ChangePasswordDto,
     BarberLoginDto,
     BarberRegisterDto
 } from './dto';
@@ -96,6 +97,14 @@ export class AuthController {
     async updateBarberProfile(@CurrentUser('sub') barberId: string, @Body() updateDto: any) {
         console.log(`[AuthController] updateBarberProfile for barberId: ${barberId}`, updateDto);
         return this.authService.updateBarberProfile(barberId, updateDto);
+    }
+
+    @UseGuards(JwtAuthGuard, UserTypeGuard)
+    @UserTypes(UserType.BARBER)
+    @Patch('barber/change-password')
+    @HttpCode(HttpStatus.OK)
+    async changeBarberPassword(@CurrentUser('sub') barberId: string, @Body() dto: ChangePasswordDto) {
+        return this.authService.changeBarberPassword(barberId, dto);
     }
 
     // ============= COMMON =============

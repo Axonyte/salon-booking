@@ -56,15 +56,19 @@ const CompleteProfileStep3 = () => {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (user?.gallery) {
-            // Map strings to objects if needed, but here we'll just use strings for simplicity
-            // since the component expects objects with id/uri in its original form.
-            // Let's stick to the structure the component uses: { id, uri }
-            const images = user.gallery.map((uri, index) => ({
-                id: Date.now() + index,
-                uri: uri
-            }));
-            setPortfolioImages(images);
+        if (user) {
+            if (user.isOnboarded) {
+                router.replace('/barber/dashboard');
+                return;
+            }
+
+            if (user.gallery) {
+                const images = user.gallery.map((uri, index) => ({
+                    id: Date.now() + index,
+                    uri: uri
+                }));
+                setPortfolioImages(images);
+            }
         }
     }, [user]);
 

@@ -11,6 +11,7 @@ export interface Barber {
     rating?: number;
     experience?: number;
     avatar?: string;
+    services?: string[];
 }
 
 export interface BarberStats {
@@ -63,7 +64,7 @@ export const getBarberByEmail = async (email: string): Promise<Barber> => {
  * Update barber profile data
  */
 export const updateBarberProfile = async (id: string, data: Partial<Barber>): Promise<Barber> => {
-    const response = await api.patch(`/barbers/${id}`, data);
+    const response = await api.patch('/barbers/profile', data);
     return response.data;
 };
 

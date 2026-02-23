@@ -49,6 +49,12 @@ const CompleteProfileStep1 = () => {
 
     useEffect(() => {
         if (user) {
+            // If already onboarded, redirect to dashboard
+            if (user.isOnboarded) {
+                router.replace('/barber/dashboard');
+                return;
+            }
+
             if (user.avatar) setProfileImage(user.avatar);
             if (user.name) setFullName(user.name);
             if (user.bio) setBio(user.bio);

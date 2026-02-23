@@ -123,6 +123,16 @@ export const updateBarberProfile = async (data: any): Promise<any> => {
     }
 };
 
+export const changeBarberPassword = async (data: any): Promise<any> => {
+    try {
+        const response = await api.patch('/auth/barber/change-password', data);
+        return response.data;
+    } catch (error) {
+        console.error('Change barber password error:', error);
+        throw error;
+    }
+};
+
 export const validateToken = async (): Promise<{ valid: boolean; user?: any }> => {
     const response = await api.get('/auth/validate');
     return response.data;
@@ -137,6 +147,7 @@ const authService = {
     verifyOtp,
     logout,
     updateBarberProfile,
+    changeBarberPassword,
     validateToken,
 };
 

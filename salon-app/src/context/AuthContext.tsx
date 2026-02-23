@@ -61,20 +61,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     return { valid: false };
                 }
 
-                // Only verify customer profile for customer users
-                const userType = tokenResult.user?.userType?.toUpperCase();
-                if (userType === 'CUSTOMER') {
-                    try {
-                        await getCustomerProfile();
-                    } catch (error: any) {
-                        // If customer doesn't exist (404), auto-logout
-                        if (error.response?.status === 404) {
-                            console.log('Customer not found in database, auto-logging out...');
-                            await clearAuth();
-                            return { valid: false };
-                        }
+                // Fetch fresh profile data for ALL users
+                try {
+                    const profileResponse = await api.get('/auth/profile');
+                    if (profileResponse.data) {
+                        // Robust merge: Preserve userType from token, prefer profile data for other fields
+                        const mergedUser = {
+                            ...tokenResult.user,
+                            ...profileResponse.data,
+                            userType: tokenResult.user.userType?.toUpperCase(), // Force preserve userType from token
+                            id: tokenResult.user.sub || tokenResult.user.id || profileResponse.data.id || profileResponse.data._id,
+                            branchId: profileResponse.data.branchId?.$oid ||
+                                (typeof profileResponse.data.branchId === 'object' ? profileResponse.data.branchId.toString() : profileResponse.data.branchId) ||
+                                tokenResult.user.branchId
+                        };
+                        return {
+                            ...tokenResult,
+                            user: mergedUser
+                        };
                     }
+                } catch (profileError: any) {
+                    // If profile doesn't exist (e.g. 404), auto-logout if it's a critical error
+                    if (profileError.response?.status === 401 || profileError.response?.status === 404) {
+                        console.log('Profile not found or unauthorized during fetch, auto-logging out...');
+                        await clearAuth();
+                        return { valid: false };
+                    }
+                    // For other errors, we can still fall back to token data but maybe we should still return valid: true
+                    console.error('Non-critical profile fetch error:', profileError);
                 }
+
                 return tokenResult;
             } catch (error: any) {
                 console.error('Auth check error:', error);
@@ -92,7 +108,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const isAuthenticated = !!data?.valid;
     const user = data?.user ? {
         ...data.user,
-        id: data.user.sub || data.user.id || data.user._id
+        // Ensure ID consistency across the app
+        id: data.user.id || data.user.sub || data.user._id
     } : null;
 
     const logout = async () => {

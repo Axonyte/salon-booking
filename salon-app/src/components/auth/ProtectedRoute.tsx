@@ -52,29 +52,30 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role }) => {
 
         // --- BARBER ONBOARDING REDIRECTION ---
         if (user?.userType?.toUpperCase() === 'BARBER' && user?.isOnboarded === false) {
-            const currentPath = segments.join('/');
+            const onboardingStep = user.onboardingStep || 1;
+
+            // If they reached step 4, they are effectively onboarded (even if flag is lagging)
+            if (onboardingStep >= 4) return;
+
             const segmentsAny = segments as any;
             const isOnboardingPage = segmentsAny.includes('barber') && segmentsAny.some((s: string) => s.startsWith('complete-profile-step'));
-
-            // Determine last incomplete step using the dedicated onboardingStep field
-            const onboardingStep = user.onboardingStep || 1;
+            const currentPath = segments.join('/');
 
             // Allow navigation to any step <= onboardingStep
             const currentStepMatch = currentPath.match(/complete-profile-step(\d+)/);
             if (currentStepMatch) {
                 const currentStepNumber = parseInt(currentStepMatch[1], 10);
                 if (currentStepNumber <= onboardingStep) {
-                    // Allow the user to stay on this step or go back
                     return;
                 }
             }
 
-            // If they are on a forward step or not on an onboarding page at all, redirect to onboardingStep
+            // Redirect to the correct incomplete step
             const targetStep = `complete-profile-step${onboardingStep > 3 ? 3 : onboardingStep}`;
             const targetPath = `barber/${targetStep}`;
 
             if (currentPath !== targetPath) {
-                console.log(`[ProtectedRoute] Barber not onboarded, redirecting to Step ${onboardingStep}`);
+                console.log(`[ProtectedRoute] Barber not onboarded (Step ${onboardingStep}), redirecting`);
                 router.replace(`/${targetPath}` as any);
                 return;
             }

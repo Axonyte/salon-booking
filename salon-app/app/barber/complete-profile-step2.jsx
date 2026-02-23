@@ -37,9 +37,16 @@ const CompleteProfileStep2 = () => {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (user?.services) {
-            const preSelected = availableServices.filter(s => user.services.includes(s.name));
-            setSelectedServices(preSelected);
+        if (user) {
+            if (user.isOnboarded) {
+                router.replace('/barber/dashboard');
+                return;
+            }
+
+            if (user.services) {
+                const preSelected = availableServices.filter(s => user.services.includes(s.name));
+                setSelectedServices(preSelected);
+            }
         }
     }, [user]);
 

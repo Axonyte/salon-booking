@@ -7,6 +7,7 @@ import * as bcrypt from 'bcrypt';
 import * as fs from 'fs';
 import * as path from 'path';
 import { BaseProxyService } from '../../common/services/base-proxy.service';
+import { ChangePasswordDto } from './dto';
 
 export enum UserType {
     CUSTOMER = 'CUSTOMER',
@@ -217,6 +218,34 @@ export class AuthService extends BaseProxyService {
                 throw new UnauthorizedException('Invalid credentials');
             }
             throw error;
+        }
+    }
+
+    async changeBarberPassword(barberId: string, dto: ChangePasswordDto) {
+        try {
+            const response = await lastValueFrom(
+                this.httpService.get(`${this.baseUrl}/barbers/${barberId}`)
+            );
+            const barber = response.data;
+
+            if (!barber) {
+                throw new BadRequestException('Barber not found');
+            }
+
+            const isPasswordValid = await bcrypt.compare(dto.currentPassword, barber.password);
+            if (!isPasswordValid) {
+                throw new BadRequestException('Invalid current password');
+            }
+
+            const hashedPassword = await bcrypt.hash(dto.newPassword, 10);
+            await lastValueFrom(
+                this.httpService.patch(`${this.baseUrl}/barbers/${barberId}`, { password: hashedPassword })
+            );
+
+            return { message: 'Password changed successfully' };
+        } catch (error) {
+            console.error('Change barber password error:', error.response?.data || error.message);
+            throw new BadRequestException(error.response?.data?.message || 'Failed to change password');
         }
     }
 

@@ -11,6 +11,9 @@ import { Document, Schema as MongooseSchema } from 'mongoose';
                 ret.id = ret._id.toString();
                 delete ret._id;
             }
+            if (ret.branchId && typeof ret.branchId === 'object') {
+                ret.branchId = ret.branchId.toString();
+            }
             return ret;
         }
     },

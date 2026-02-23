@@ -51,6 +51,16 @@ export class SetPasswordDto {
     password: string;
 }
 
+export class ChangePasswordDto {
+    @IsString()
+    @IsNotEmpty()
+    currentPassword: string;
+
+    @Matches(REGEX.PASSWORD.regex, { message: REGEX.PASSWORD.message })
+    @IsNotEmpty()
+    newPassword: string;
+}
+
 export class BarberLoginDto {
     @IsEmail({}, { message: VALIDATION_MESSAGES.EMAIL })
     @IsNotEmpty({ message: `Email ${VALIDATION_MESSAGES.REQUIRED}` })

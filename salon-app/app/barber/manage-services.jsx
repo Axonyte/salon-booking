@@ -1,29 +1,49 @@
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
+    ActivityIndicator,
+    Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import { useAuth } from '../../src/hooks/useAuth';
+import { getBarberServices, updateBarberProfile } from '../../src/services/barbers';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const ManageServices = () => {
     const router = useRouter();
+    const { user } = useAuth();
+    const queryClient = useQueryClient();
     const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     // Available services with selection state
-    const [availableServices, setAvailableServices] = useState([
-        { id: 1, name: 'Hair Cut', duration: '30 Min', selected: false },
-        { id: 2, name: 'Hair Color', duration: '30 Min', selected: false },
-        { id: 3, name: 'Hair Extensions', duration: '30 Min', selected: false },
-        { id: 4, name: 'Extensions', duration: '30 Min', selected: false },
-        { id: 5, name: 'Pedicures', duration: '30 Min', selected: false },
-    ]);
+    const [availableServices, setAvailableServices] = useState([]);
+
+    // Fetch all services for the barber's branch
+    const { data: branchServices = [], isLoading: servicesLoading } = useQuery({
+        queryKey: ['branch-services', user?.branchId],
+        queryFn: () => getBarberServices(user.branchId),
+        enabled: !!user?.branchId,
+    });
+
+    // Initialize selection state from user profile
+    useEffect(() => {
+        if (branchServices.length > 0) {
+            const mapped = branchServices.map(service => ({
+                ...service,
+                selected: user?.services?.includes(service.id) || false
+            }));
+            setAvailableServices(mapped);
+        }
+    }, [branchServices, user?.services]);
 
     const toggleService = (serviceId) => {
         setAvailableServices(availableServices.map(service =>
@@ -41,10 +61,19 @@ const ManageServices = () => {
         ));
     };
 
-    const handleContinue = () => {
-        // In real app, save services to backend
-        console.log('Selected services:', availableServices.filter(s => s.selected));
-        setShowSuccessModal(true);
+    const handleContinue = async () => {
+        setLoading(true);
+        try {
+            const selectedIds = availableServices.filter(s => s.selected).map(s => s.id);
+            await updateBarberProfile(user.id, { services: selectedIds });
+            await queryClient.invalidateQueries({ queryKey: ['auth-status'] });
+            setShowSuccessModal(true);
+        } catch (error) {
+            console.error('Error updating services:', error);
+            Alert.alert('Error', 'Failed to update services. Please try again.');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleBackToHome = () => {
@@ -53,6 +82,16 @@ const ManageServices = () => {
     };
 
     const selectedServices = availableServices.filter(s => s.selected);
+
+    if (servicesLoading || loading) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" color={colors.primary || '#235AFF'} />
+                </View>
+            </SafeAreaView>
+        );
+    }
 
     return (
         <SafeAreaView style={styles.container}>
@@ -137,9 +176,9 @@ const ManageServices = () => {
                         <View style={styles.checkmarkCircle}>
                             <Ionicons name="checkmark" size={30} color={colors.white} />
                         </View>
-                        <Text style={styles.successTitle}>Successfully Manage Your Service</Text>
+                        <Text style={styles.successTitle}>Services Updated Successfully</Text>
                         <Text style={styles.successMessage}>
-                            Thank you for your payment. We look forward to seeing you soon.
+                            Your professional services have been updated and are now visible to customers.
                         </Text>
                         <TouchableOpacity
                             style={styles.backToHomeButton}
@@ -356,6 +395,11 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#235AFF',
         fontFamily: 'Inter_700Bold',
+    },
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 });
 

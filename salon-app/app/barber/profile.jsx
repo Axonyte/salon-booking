@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     Alert,
     Image,
@@ -11,6 +11,7 @@ import {
     TextInput,
     TouchableOpacity,
     View,
+    ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BarberBottomNav from '../../src/components/barber/BottomNav';
@@ -18,18 +19,49 @@ import { colors } from '../../src/constants/colors';
 import { clearAuth } from '../../src/utils/storage';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import { useAuth } from '../../src/hooks/useAuth';
+import { updateBarberProfile, changeBarberPassword } from '../../src/services/auth';
+import { useSignedUrl } from '../../src/hooks/useSignedUrl';
+import { uploadFile } from '../../src/services/storage';
+
+const SignedImage = ({ imageKey, style }) => {
+    const { data: signedUrl } = useSignedUrl(imageKey);
+    const [error, setError] = React.useState(false);
+
+    React.useEffect(() => {
+        setError(false);
+    }, [imageKey]);
+
+    const uri = error ? null : (signedUrl || (imageKey?.startsWith('http') || imageKey?.startsWith('blob:') || imageKey?.startsWith('file:') ? imageKey : null));
+
+    if (!uri) return <View style={[style, { backgroundColor: '#f0f0f0' }]} />;
+
+    return (
+        <Image
+            source={{ uri }}
+            style={style}
+            onError={() => {
+                if (uri?.startsWith('blob:') || uri?.startsWith('file:')) {
+                    setError(true);
+                }
+            }}
+        />
+    );
+};
 
 const BarberProfile = () => {
     const router = useRouter();
     const queryClient = useQueryClient();
+    const { user, logout } = useAuth();
     const [activeTab, setActiveTab] = useState('profile'); // 'profile', 'gallery', 'password'
+    const [loading, setLoading] = useState(false);
 
     // Profile tab state
     const [profileImage, setProfileImage] = useState(null);
     const [fullName, setFullName] = useState('');
     const [bio, setBio] = useState('');
     const [experience, setExperience] = useState('+1 Year');
-    const [selectedDays, setSelectedDays] = useState(['Monday']);
+    const [selectedDays, setSelectedDays] = useState([]);
     const [startTime, setStartTime] = useState('9:00 AM');
     const [endTime, setEndTime] = useState('5:00 PM');
     const [showExperiencePicker, setShowExperiencePicker] = useState(false);
@@ -47,6 +79,24 @@ const BarberProfile = () => {
 
     const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     const experienceOptions = ['+1 Year', '+2 Years', '+3 Years', '+4 Years', '+5 Years', '+6 Years', '+7 Years', '+8 Years', '+9 Years', '+10 Years'];
+
+    useEffect(() => {
+        if (user) {
+            setFullName(user.name || '');
+            setBio(user.bio || '');
+            setExperience(user.experience || '+1 Year');
+            setProfileImage(user.avatar || null);
+            setGalleryImages(user.gallery || []);
+
+            if (user.workingHours) {
+                const activeDays = Object.keys(user.workingHours).filter(day => user.workingHours[day].active);
+                setSelectedDays(activeDays);
+                const firstDay = activeDays[0] || 'Monday';
+                setStartTime(user.workingHours[firstDay]?.start || '9:00 AM');
+                setEndTime(user.workingHours[firstDay]?.end || '5:00 PM');
+            }
+        }
+    }, [user]);
 
     const pickProfileImage = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -74,8 +124,7 @@ const BarberProfile = () => {
     };
 
     const removeGalleryImage = (index) => {
-        const newImages = galleryImages.filter((_, i) => i !== index);
-        setGalleryImages(newImages);
+        setGalleryImages(galleryImages.filter((_, i) => i !== index));
     };
 
     const toggleDay = (day) => {
@@ -91,22 +140,73 @@ const BarberProfile = () => {
         setShowExperiencePicker(false);
     };
 
-    const handleUpdate = () => {
-        console.log('Update clicked for tab:', activeTab);
-        // Handle update logic based on active tab
+    const handleUpdate = async () => {
+        setLoading(true);
+        try {
+            if (activeTab === 'profile') {
+                let avatarKey = profileImage;
+                if (profileImage && (profileImage.startsWith('file:') || profileImage.startsWith('blob:'))) {
+                    const uploadResult = await uploadFile(profileImage, 'avatars');
+                    avatarKey = uploadResult.imageKey;
+                }
+
+                const workingHours = {};
+                weekDays.forEach(day => {
+                    workingHours[day] = {
+                        active: selectedDays.includes(day),
+                        start: startTime,
+                        end: endTime
+                    };
+                });
+
+                await updateBarberProfile({
+                    name: fullName,
+                    bio,
+                    experience,
+                    workingHours,
+                    avatar: avatarKey
+                });
+                Alert.alert('Success', 'Profile updated successfully');
+            } else if (activeTab === 'gallery') {
+                const finalGallery = await Promise.all(
+                    galleryImages.map(async (img) => {
+                        if (img.startsWith('file:') || img.startsWith('blob:')) {
+                            const uploadResult = await uploadFile(img, 'portfolio');
+                            return uploadResult.imageKey;
+                        }
+                        return img;
+                    })
+                );
+
+                await updateBarberProfile({ gallery: finalGallery });
+                Alert.alert('Success', 'Gallery updated successfully');
+            } else if (activeTab === 'password') {
+                if (newPassword !== confirmPassword) {
+                    Alert.alert('Error', 'New passwords do not match');
+                    return;
+                }
+                await changeBarberPassword({
+                    currentPassword,
+                    newPassword
+                });
+                setCurrentPassword('');
+                setNewPassword('');
+                setConfirmPassword('');
+                Alert.alert('Success', 'Password changed successfully');
+            }
+            await queryClient.invalidateQueries({ queryKey: ['auth-status'] });
+        } catch (error) {
+            console.error('Update failed:', error);
+            Alert.alert('Error', error.message || 'Failed to update profile');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleLogout = async () => {
-        console.log('=== LOGOUT BUTTON PRESSED ===');
         try {
-            const AsyncStorage = require('@react-native-async-storage/async-storage').default;
-            console.log('1. Removing token...');
-            await AsyncStorage.removeItem('auth_token');
-            console.log('2. Token removed!');
-            queryClient.clear();
-            console.log('3. Query cache cleared!');
+            await logout();
             router.replace('/auth/role-selection');
-            console.log('4. Redirecting...');
         } catch (err) {
             console.error('LOGOUT ERROR:', err);
         }
@@ -114,14 +214,10 @@ const BarberProfile = () => {
 
     const getHeaderTitle = () => {
         switch (activeTab) {
-            case 'profile':
-                return 'Profile Settings';
-            case 'gallery':
-                return 'Gallery Settings';
-            case 'password':
-                return 'Password Setting';
-            default:
-                return 'Profile Settings';
+            case 'profile': return 'Profile Settings';
+            case 'gallery': return 'Gallery Settings';
+            case 'password': return 'Password Setting';
+            default: return 'Profile Settings';
         }
     };
 
@@ -134,51 +230,29 @@ const BarberProfile = () => {
 
             {/* Tab Navigation */}
             <View style={styles.tabContainer}>
-                <TouchableOpacity
-                    style={styles.tab}
-                    onPress={() => setActiveTab('profile')}
-                >
-                    <Text style={[styles.tabText, activeTab === 'profile' && styles.tabTextActive]}>
-                        Profile
-                    </Text>
+                <TouchableOpacity style={styles.tab} onPress={() => setActiveTab('profile')}>
+                    <Text style={[styles.tabText, activeTab === 'profile' && styles.tabTextActive]}>Profile</Text>
                     {activeTab === 'profile' && <View style={styles.tabIndicator} />}
                 </TouchableOpacity>
 
-                <TouchableOpacity
-                    style={styles.tab}
-                    onPress={() => setActiveTab('gallery')}
-                >
-                    <Text style={[styles.tabText, activeTab === 'gallery' && styles.tabTextActive]}>
-                        Gallery
-                    </Text>
+                <TouchableOpacity style={styles.tab} onPress={() => setActiveTab('gallery')}>
+                    <Text style={[styles.tabText, activeTab === 'gallery' && styles.tabTextActive]}>Gallery</Text>
                     {activeTab === 'gallery' && <View style={styles.tabIndicator} />}
                 </TouchableOpacity>
 
-                <TouchableOpacity
-                    style={styles.tab}
-                    onPress={() => setActiveTab('password')}
-                >
-                    <Text style={[styles.tabText, activeTab === 'password' && styles.tabTextActive]}>
-                        Password
-                    </Text>
+                <TouchableOpacity style={styles.tab} onPress={() => setActiveTab('password')}>
+                    <Text style={[styles.tabText, activeTab === 'password' && styles.tabTextActive]}>Password</Text>
                     {activeTab === 'password' && <View style={styles.tabIndicator} />}
                 </TouchableOpacity>
             </View>
 
-            <ScrollView
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.scrollContent}
-            >
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
                 {/* Profile Tab */}
                 {activeTab === 'profile' && (
                     <View style={styles.tabContent}>
-                        {/* Profile Picture Upload */}
-                        <TouchableOpacity
-                            style={styles.profilePictureContainer}
-                            onPress={pickProfileImage}
-                        >
+                        <TouchableOpacity style={styles.profilePictureContainer} onPress={pickProfileImage}>
                             {profileImage ? (
-                                <Image source={{ uri: profileImage }} style={styles.profileImage} />
+                                <SignedImage imageKey={profileImage} style={styles.profileImage} />
                             ) : (
                                 <View style={styles.profilePicturePlaceholder}>
                                     <Ionicons name="camera-outline" size={40} color="#999" />
@@ -187,7 +261,6 @@ const BarberProfile = () => {
                         </TouchableOpacity>
                         <Text style={styles.uploadText}>Upload Profile Picture</Text>
 
-                        {/* Full Name */}
                         <TextInput
                             style={styles.input}
                             placeholder="Your Full Name"
@@ -196,7 +269,6 @@ const BarberProfile = () => {
                             placeholderTextColor="#999"
                         />
 
-                        {/* Bio */}
                         <TextInput
                             style={[styles.input, styles.bioInput]}
                             placeholder="Enter Your Bio"
@@ -208,45 +280,24 @@ const BarberProfile = () => {
                             placeholderTextColor="#999"
                         />
 
-                        {/* Experience Dropdown */}
-                        <TouchableOpacity
-                            style={styles.pickerContainer}
-                            onPress={() => setShowExperiencePicker(true)}
-                        >
-                            <Text style={styles.pickerText}>
-                                Enter Your Experience ({experience})
-                            </Text>
+                        <TouchableOpacity style={styles.pickerContainer} onPress={() => setShowExperiencePicker(true)}>
+                            <Text style={styles.pickerText}>Enter Your Experience ({experience})</Text>
                             <Ionicons name="chevron-down" size={20} color="#999" />
                         </TouchableOpacity>
 
-                        {/* Available Week Days */}
                         <Text style={styles.sectionTitle}>Available Week Days Time</Text>
-                        <ScrollView
-                            horizontal
-                            showsHorizontalScrollIndicator={false}
-                            style={styles.daysScroll}
-                            contentContainerStyle={styles.daysContainer}
-                        >
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.daysScroll} contentContainerStyle={styles.daysContainer}>
                             {weekDays.map((day) => (
                                 <TouchableOpacity
                                     key={day}
-                                    style={[
-                                        styles.dayButton,
-                                        selectedDays.includes(day) && styles.dayButtonActive
-                                    ]}
+                                    style={[styles.dayButton, selectedDays.includes(day) && styles.dayButtonActive]}
                                     onPress={() => toggleDay(day)}
                                 >
-                                    <Text style={[
-                                        styles.dayButtonText,
-                                        selectedDays.includes(day) && styles.dayButtonTextActive
-                                    ]}>
-                                        {day}
-                                    </Text>
+                                    <Text style={[styles.dayButtonText, selectedDays.includes(day) && styles.dayButtonTextActive]}>{day}</Text>
                                 </TouchableOpacity>
                             ))}
                         </ScrollView>
 
-                        {/* Select Time */}
                         <Text style={styles.sectionTitle}>Select Your Time</Text>
                         <View style={styles.timeContainer}>
                             <View style={styles.timeInput}>
@@ -277,25 +328,17 @@ const BarberProfile = () => {
                 {/* Gallery Tab */}
                 {activeTab === 'gallery' && (
                     <View style={styles.tabContent}>
-                        {/* Upload Area */}
-                        <TouchableOpacity
-                            style={styles.galleryUploadArea}
-                            onPress={pickGalleryImage}
-                        >
+                        <TouchableOpacity style={styles.galleryUploadArea} onPress={pickGalleryImage}>
                             <Ionicons name="camera-outline" size={40} color="#999" />
                             <Text style={styles.galleryUploadText}>Upload Portfolio Picture</Text>
                         </TouchableOpacity>
 
-                        {/* Gallery Images */}
                         {galleryImages.length > 0 && (
                             <View style={styles.galleryGrid}>
                                 {galleryImages.map((image, index) => (
                                     <View key={index} style={styles.galleryImageContainer}>
-                                        <Image source={{ uri: image }} style={styles.galleryImage} />
-                                        <TouchableOpacity
-                                            style={styles.deleteButton}
-                                            onPress={() => removeGalleryImage(index)}
-                                        >
+                                        <SignedImage imageKey={image} style={styles.galleryImage} />
+                                        <TouchableOpacity style={styles.deleteButton} onPress={() => removeGalleryImage(index)}>
                                             <Ionicons name="close" size={16} color="#fff" />
                                         </TouchableOpacity>
                                     </View>
@@ -308,7 +351,6 @@ const BarberProfile = () => {
                 {/* Password Tab */}
                 {activeTab === 'password' && (
                     <View style={styles.tabContent}>
-                        {/* Current Password */}
                         <View style={styles.passwordInputContainer}>
                             <TextInput
                                 style={styles.passwordInput}
@@ -318,18 +360,11 @@ const BarberProfile = () => {
                                 secureTextEntry={!showCurrentPassword}
                                 placeholderTextColor="#999"
                             />
-                            <TouchableOpacity
-                                onPress={() => setShowCurrentPassword(!showCurrentPassword)}
-                            >
-                                <Ionicons
-                                    name={showCurrentPassword ? 'eye-outline' : 'eye-off-outline'}
-                                    size={22}
-                                    color="#999"
-                                />
+                            <TouchableOpacity onPress={() => setShowCurrentPassword(!showCurrentPassword)}>
+                                <Ionicons name={showCurrentPassword ? 'eye-outline' : 'eye-off-outline'} size={22} color="#999" />
                             </TouchableOpacity>
                         </View>
 
-                        {/* New Password */}
                         <View style={styles.passwordInputContainer}>
                             <TextInput
                                 style={styles.passwordInput}
@@ -339,18 +374,11 @@ const BarberProfile = () => {
                                 secureTextEntry={!showNewPassword}
                                 placeholderTextColor="#999"
                             />
-                            <TouchableOpacity
-                                onPress={() => setShowNewPassword(!showNewPassword)}
-                            >
-                                <Ionicons
-                                    name={showNewPassword ? 'eye-outline' : 'eye-off-outline'}
-                                    size={22}
-                                    color="#999"
-                                />
+                            <TouchableOpacity onPress={() => setShowNewPassword(!showNewPassword)}>
+                                <Ionicons name={showNewPassword ? 'eye-outline' : 'eye-off-outline'} size={22} color="#999" />
                             </TouchableOpacity>
                         </View>
 
-                        {/* Confirm Password */}
                         <View style={styles.passwordInputContainer}>
                             <TextInput
                                 style={styles.passwordInput}
@@ -360,14 +388,8 @@ const BarberProfile = () => {
                                 secureTextEntry={!showConfirmPassword}
                                 placeholderTextColor="#999"
                             />
-                            <TouchableOpacity
-                                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-                            >
-                                <Ionicons
-                                    name={showConfirmPassword ? 'eye-outline' : 'eye-off-outline'}
-                                    size={22}
-                                    color="#999"
-                                />
+                            <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
+                                <Ionicons name={showConfirmPassword ? 'eye-outline' : 'eye-off-outline'} size={22} color="#999" />
                             </TouchableOpacity>
                         </View>
                     </View>
@@ -375,17 +397,11 @@ const BarberProfile = () => {
 
                 {/* Update & Logout Buttons */}
                 <View style={styles.buttonsContainer}>
-                    <TouchableOpacity
-                        style={styles.updateButton}
-                        onPress={handleUpdate}
-                    >
-                        <Text style={styles.updateButtonText}>Update</Text>
+                    <TouchableOpacity style={[styles.updateButton, loading && { opacity: 0.7 }]} onPress={handleUpdate} disabled={loading}>
+                        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.updateButtonText}>Update</Text>}
                     </TouchableOpacity>
 
-                    <TouchableOpacity
-                        style={styles.logoutButton}
-                        onPress={handleLogout}
-                    >
+                    <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
                         <Ionicons name="log-out-outline" size={20} color="#FF4444" />
                         <Text style={styles.logoutButtonText}>Logout</Text>
                     </TouchableOpacity>
@@ -393,17 +409,8 @@ const BarberProfile = () => {
             </ScrollView>
 
             {/* Experience Picker Modal */}
-            <Modal
-                visible={showExperiencePicker}
-                transparent={true}
-                animationType="slide"
-                onRequestClose={() => setShowExperiencePicker(false)}
-            >
-                <TouchableOpacity
-                    style={styles.modalOverlay}
-                    activeOpacity={1}
-                    onPress={() => setShowExperiencePicker(false)}
-                >
+            <Modal visible={showExperiencePicker} transparent={true} animationType="slide" onRequestClose={() => setShowExperiencePicker(false)}>
+                <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowExperiencePicker(false)}>
                     <View style={styles.modalContent}>
                         <View style={styles.modalHeader}>
                             <Text style={styles.modalTitle}>Select Experience</Text>
@@ -413,15 +420,9 @@ const BarberProfile = () => {
                         </View>
                         <ScrollView>
                             {experienceOptions.map((option) => (
-                                <TouchableOpacity
-                                    key={option}
-                                    style={styles.modalOption}
-                                    onPress={() => selectExperience(option)}
-                                >
+                                <TouchableOpacity key={option} style={styles.modalOption} onPress={() => selectExperience(option)}>
                                     <Text style={styles.modalOptionText}>{option}</Text>
-                                    {experience === option && (
-                                        <Ionicons name="checkmark" size={24} color="#235AFF" />
-                                    )}
+                                    {experience === option && <Ionicons name="checkmark" size={24} color="#235AFF" />}
                                 </TouchableOpacity>
                             ))}
                         </ScrollView>

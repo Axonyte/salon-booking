@@ -1,4 +1,4 @@
-import { Controller, Patch, Body, UseGuards } from '@nestjs/common';
+import { Controller, Patch, Body, UseGuards, Param } from '@nestjs/common';
 import { BarbersService } from './barbers.service';
 import { JwtAuthGuard, UserTypeGuard } from '../auth/guards';
 import { UserTypes, CurrentUser } from '../auth/decorators';
@@ -17,5 +17,14 @@ export class BarbersController {
         @Body() dto: BarberUpdateProfileDto,
     ) {
         return this.barbersService.updateProfile(barberId, dto);
+    }
+
+    @Patch(':id')
+    @UserTypes(UserType.BARBER)
+    async update(
+        @Param('id') id: string,
+        @Body() dto: BarberUpdateProfileDto,
+    ) {
+        return this.barbersService.updateProfile(id, dto);
     }
 }
