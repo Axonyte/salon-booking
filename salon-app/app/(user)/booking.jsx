@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
-import { Animated, PanResponder, ScrollView, View } from 'react-native';
+import { Animated, PanResponder, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Constants & Store
@@ -27,7 +27,7 @@ import { styles } from '../../src/components/booking/styles';
 
 const Booking = () => {
     const router = useRouter();
-    const { barber, selectedServices, setDateTime, branchId } = useBookingStore();
+    const { barber, selectedServices, setDateTime } = useBookingStore();
 
     // 1. Memoized Core Data
     const totalDuration = useMemo(() => {

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import {
     FlatList,
     Modal,
@@ -49,7 +49,7 @@ const Bookings = () => {
     const { data: rawBookings, isLoading } = useCustomerBookings({});
     const { mutate: updateStatus, isPending: isUpdating } = useUpdateBookingStatus();
 
-    const bookings = React.useMemo(() => {
+    const bookings = useMemo(() => {
         if (!rawBookings) return [];
 
         return rawBookings.map(b => {

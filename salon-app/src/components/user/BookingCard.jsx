@@ -1,6 +1,7 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
+import SignedImage from '../common/SignedImage';
 
 const BookingCard = ({ item, onCancel, onViewDetails }) => (
     <View style={styles.card}>
@@ -11,7 +12,7 @@ const BookingCard = ({ item, onCancel, onViewDetails }) => (
             )}
         </View>
         <View style={styles.cardContent}>
-            <Image source={{ uri: item.image }} style={styles.salonImage} />
+            <SignedImage imageKey={item.image} style={styles.salonImage} />
             <View style={styles.salonInfo}>
                 <Text style={styles.salonName}>{item.salonName}</Text>
                 <Text style={styles.salonLocation}>{item.location}</Text>

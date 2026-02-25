@@ -16,13 +16,13 @@ import { colors } from '../../src/constants/colors';
 
 import useBookingStore from '../../src/store/useBookingStore';
 import { useAuthContext } from '../../src/context/AuthContext';
-import useCreateBooking from '../../src/hooks/customer/useCreateBooking';
+import { useCreateBooking } from '../../src/hooks/customer/useCreateBooking';
 
 const PaymentMethod = () => {
     const router = useRouter();
     const { salon, branchId, barber, selectedServices, selectedDate, selectedTime, resetBooking } = useBookingStore();
     const { user } = useAuthContext();
-    const { mutate: createBooking, isPending } = useCreateBooking();
+    const { mutate: createBooking } = useCreateBooking();
     const [selectedCard, setSelectedCard] = useState('card1');
     const [showAddCardModal, setShowAddCardModal] = useState(false);
     const [showProcessingModal, setShowProcessingModal] = useState(false);
@@ -57,7 +57,7 @@ const PaymentMethod = () => {
             totalDuration: selectedTime?.totalDuration,
             status: 'confirmed'
         };
-        
+
         setShowProcessingModal(true);
 
         createBooking(bookingPayload, {

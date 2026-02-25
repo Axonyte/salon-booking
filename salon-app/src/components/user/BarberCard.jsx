@@ -1,14 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
+import SignedImage from '../common/SignedImage';
 
 const BarberCard = ({ barber, isSelected, onPress }) => (
     <TouchableOpacity
         style={[styles.barberCard, isSelected && styles.selectedBarberCard]}
         onPress={onPress}
     >
-        <Image source={{ uri: barber.image }} style={styles.barberImage} />
+        <SignedImage imageKey={barber.image} style={styles.barberImage} />
         <View style={styles.barberInfo}>
             <Text style={styles.barberName}>{barber.name}</Text>
             <Text style={styles.barberRole}>{barber.role}</Text>

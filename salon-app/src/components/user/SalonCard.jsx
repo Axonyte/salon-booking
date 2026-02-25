@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
 import useBookingStore from '../../store/useBookingStore';
 import { useGalleryFirstImage } from '../../hooks/customer/useGalleryFirstImage';
+import SignedImage from '../common/SignedImage';
 
 const SalonCard = (props) => {
     const { id, name, address, rating, reviews, distance, image: propsImage, branchId } = props;
@@ -12,8 +13,6 @@ const SalonCard = (props) => {
     const setSalon = useBookingStore((state) => state.setSalon);
 
     const { displayImage } = useGalleryFirstImage(branchId, propsImage);
-
-    const imageSource = typeof displayImage === 'string' ? { uri: displayImage } : displayImage;
 
     const handlePress = () => {
         setSalon({
@@ -32,17 +31,10 @@ const SalonCard = (props) => {
 
     return (
         <TouchableOpacity style={styles.container} onPress={handlePress} activeOpacity={0.9}>
-            {imageSource?.uri ? (
-                <Image
-                    source={imageSource}
-                    style={styles.image}
-                />
-            ) : (
-                <View style={[styles.image, styles.placeholderContainer]}>
-                    <Ionicons name="images-outline" size={24} color={colors.secondary} />
-                    <Text style={styles.placeholderText}>No Image</Text>
-                </View>
-            )}
+            <SignedImage
+                imageKey={displayImage}
+                style={styles.image}
+            />
             <View style={styles.infoContainer}>
                 <Text style={styles.name}>{name}</Text>
                 <View style={styles.locationRow}>

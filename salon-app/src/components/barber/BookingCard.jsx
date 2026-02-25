@@ -1,13 +1,14 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
+import SignedImage from '../common/SignedImage';
 
 const BookingCard = ({ booking, onPress, showButton = true }) => (
     <View style={styles.bookingCard}>
         <View style={styles.bookingHeader}>
             <View style={styles.customerInfo}>
-                <Image
-                    source={{ uri: booking.customerImage }}
+                <SignedImage
+                    imageKey={booking.customerImage}
                     style={styles.customerImage}
                 />
                 <Text style={styles.customerName}>{booking.customerName}</Text>

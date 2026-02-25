@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
-import authService from '../../src/services/auth';
+import { sendOtp, verifyOtp } from '../../src/services/auth';
 import { useAuth } from '../../src/hooks/useAuth';
 import CustomAlert from '../../src/components/common/CustomAlert';
 
@@ -51,7 +51,7 @@ const OTPVerification = () => {
         if (user?.isVerified) {
             router.replace('/home');
         }
-    }, [user?.isVerified]);
+    }, [user?.isVerified, router]);
 
     useEffect(() => {
         setTimeout(() => {
@@ -65,7 +65,7 @@ const OTPVerification = () => {
         setLoading(true);
         setStatus('default');
         try {
-            await authService.verifyOtp(email, code);
+            await verifyOtp(email, code);
             setStatus('success');
 
             // Short delay to show success state before alert
@@ -92,7 +92,7 @@ const OTPVerification = () => {
             console.error('Verification failed:', error);
             setStatus('error');
             triggerShake();
-            const errorMessage = error?.response?.data?.message || 'Invalid or expired OTP';
+            // const errorMessage = error?.response?.data?.message || 'Invalid or expired OTP';
             // We don't necessarily need an alert for wrong OTP if we have visual feedback,
             // but let's keep it for accessibility/clarity unless it's too intrusive.
             // For Telegram feel, we just shake and turn red.
@@ -158,7 +158,7 @@ const OTPVerification = () => {
     const handleSendOtp = async () => {
         setResending(true);
         try {
-            await authService.sendOtp(email);
+            await sendOtp(email);
             setOtpSent(true);
             showAlert('Success', otpSent ? 'OTP resent successfully!' : 'OTP sent successfully!', 'success');
         } catch (error) {

@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
     ActivityIndicator,
@@ -18,9 +17,9 @@ import BottomTabs from '../../src/components/common/BottomTabs';
 import { colors } from '../../src/constants/colors';
 import { useAuthContext } from '../../src/context/AuthContext';
 import { useUpdateCustomerProfile } from '../../src/hooks/customer/useCustomerProfile';
+import SignedImage from '../../src/components/common/SignedImage';
 
 const Profile = () => {
-    const router = useRouter();
     const { logout, user } = useAuthContext();
     const { mutate: updateProfile, isPending: isUpdating } = useUpdateCustomerProfile();
     const [activeTab, setActiveTab] = useState('profile'); // 'profile', 'password'
@@ -125,13 +124,13 @@ const Profile = () => {
                             style={styles.profilePictureContainer}
                             onPress={pickProfileImage}
                         >
-                            {profileImage ? (
-                                <Image source={{ uri: profileImage }} style={styles.profileImage} />
-                            ) : (
-                                <View style={styles.profilePicturePlaceholder}>
+                            <SignedImage
+                                imageKey={profileImage || user?.avatar}
+                                style={styles.profileImage}
+                                fallback={<View style={styles.profilePicturePlaceholder}>
                                     <Ionicons name="camera-outline" size={40} color="#999" />
-                                </View>
-                            )}
+                                </View>}
+                            />
                         </TouchableOpacity>
                         <Text style={styles.uploadText}>Upload Profile Picture</Text>
 

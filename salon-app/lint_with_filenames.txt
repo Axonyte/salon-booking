@@ -1,0 +1,13 @@
+﻿
+C:\Users\hamza\Documents\Projects\salon-booking\salon-app\app\(user)\barber-details.jsx
+  304:91  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+C:\Users\hamza\Documents\Projects\salon-booking\salon-app\app\(user)\salon-details.jsx
+  439:5  error  Duplicate key 'tabContentContainer'  no-dupe-keys
+
+C:\Users\hamza\Documents\Projects\salon-booking\salon-app\app\barber\services.jsx
+  144:63  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+  144:79  error  `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`  react/no-unescaped-entities
+
+Γ£û 4 problems (4 errors, 0 warnings)
+

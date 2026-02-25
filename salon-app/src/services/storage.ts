@@ -1,5 +1,6 @@
 import api from './api';
 import { getAuthToken } from '../utils/storage';
+import { Platform } from 'react-native';
 
 export const getSignedUrl = async (key: string): Promise<{ url: string }> => {
     try {
@@ -23,7 +24,7 @@ export const uploadFile = async (uri: string, subPath: string): Promise<{ imageK
         const match = /\.(\w+)$/.exec(filename);
         const type = match ? `image/${match[1]}` : `image/jpeg`;
 
-        if (require('react-native').Platform.OS === 'web') {
+        if (Platform.OS === 'web') {
             // On web, we need to fetch the blob from the URI
             const response = await fetch(uri);
             const blob = await response.blob();

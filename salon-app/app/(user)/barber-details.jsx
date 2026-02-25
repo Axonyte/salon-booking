@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +7,7 @@ import { colors } from '../../src/constants/colors';
 import useBookingStore from '../../src/store/useBookingStore';
 import { useCustomerServices } from '../../src/hooks/customer/useCustomerServices';
 import { useCustomerBarberGallery } from '../../src/hooks/customer/useCustomerBarberGallery';
+import SignedImage from '../../src/components/common/SignedImage';
 
 const BarberDetails = () => {
     const router = useRouter();
@@ -99,7 +100,7 @@ const BarberDetails = () => {
                 {/* Profile Card Section (Overlapping) */}
                 <View style={styles.profileCard}>
                     <View style={styles.avatarContainer}>
-                        <Image source={{ uri: barberImage }} style={styles.avatar} />
+                        <SignedImage imageKey={barberImage} style={styles.avatar} />
                     </View>
 
                     <Text style={styles.nameText}>{barber.name}</Text>
@@ -222,9 +223,9 @@ const BarberDetails = () => {
                         {galleryImages.length > 0 ? (
                             <View style={styles.galleryGrid}>
                                 {galleryImages.map((img, index) => (
-                                    <Image
+                                    <SignedImage
                                         key={index}
-                                        source={{ uri: typeof img === 'string' ? img : img.src || img.url }}
+                                        imageKey={typeof img === 'string' ? img : img.src || img.url}
                                         style={styles.galleryImage}
                                     />
                                 ))}
@@ -301,7 +302,7 @@ const BarberDetails = () => {
                                 <Text style={styles.ratingLabel}>
                                     {rating === 5 ? 'Excellent' : rating === 4 ? 'Great' : rating === 3 ? 'Good' : rating === 2 ? 'Fair' : rating === 1 ? 'Poor' : 'Rate Us'}
                                 </Text>
-                                <Text style={styles.ratingSubtext}>You rated {barber.name}'s {rating} star</Text>
+                                <Text style={styles.ratingSubtext}>You rated {barber.name}&apos;s {rating} star</Text>
 
                                 <TextInput
                                     style={styles.feedbackInput}

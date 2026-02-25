@@ -17,7 +17,7 @@ import { colors } from '../../src/constants/colors';
 import useBookingStore from '../../src/store/useBookingStore';
 
 import { useAuthContext } from '../../src/context/AuthContext';
-import useCreateBooking from '../../src/hooks/customer/useCreateBooking';
+import { useCreateBooking } from '../../src/hooks/customer/useCreateBooking';
 
 const BookingSummary = () => {
     const router = useRouter();
@@ -36,7 +36,7 @@ const BookingSummary = () => {
         try {
             const date = new Date(dateStr);
             return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        } catch (e) {
+        } catch (_e) {
             return dateStr;
         }
     };

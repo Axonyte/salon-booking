@@ -19,6 +19,7 @@ import { colors } from '../../src/constants/colors';
 import { useBookingDetail } from '../../src/hooks/customer/useBookingDetail';
 import { useCustomerBranch } from '../../src/hooks/customer/useCustomerBranch';
 import { useBarber } from '../../src/hooks/customer/useBarber';
+import SignedImage from '../../src/components/common/SignedImage';
 
 const BookingDetail = () => {
     const router = useRouter();
@@ -27,7 +28,6 @@ const BookingDetail = () => {
     const [showThankYouModal, setShowThankYouModal] = useState(false);
     const [rating, setRating] = useState(0);
     const [feedback, setFeedback] = useState('');
-    const [isFeedbackSubmitted, setIsFeedbackSubmitted] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [confirmConfig, setConfirmConfig] = useState({ title: '', message: '', onConfirm: () => { } });
 
@@ -46,14 +46,6 @@ const BookingDetail = () => {
     const { data: branch } = useCustomerBranch(branchId);
     const { data: barber } = useBarber(barberId);
 
-    const ratingLabels = {
-        0: '',
-        1: 'Terrible',
-        2: 'Poor',
-        3: 'OK',
-        4: 'Good',
-        5: 'Excellent'
-    };
 
     // Auto-open feedback modal if openFeedback param is true
     useEffect(() => {
@@ -101,7 +93,6 @@ const BookingDetail = () => {
 
     const handleSubmitFeedback = () => {
         closeActionDeck(() => {
-            setIsFeedbackSubmitted(true);
             setShowThankYouModal(true);
         });
     };
@@ -170,9 +161,13 @@ const BookingDetail = () => {
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
                 {/* Salon/Branch Card */}
                 <View style={styles.salonCard}>
-                    <Image
-                        source={{ uri: branch?.gallery?.[0]?.imageUrl || 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop' }}
+                    <SignedImage
+                        imageKey={branch?.gallery?.[0]?.imageKey || branch?.gallery?.[0]?.imageUrl}
                         style={styles.salonImage}
+                        fallback={<Image
+                            source={{ uri: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop' }}
+                            style={styles.salonImage}
+                        />}
                     />
                     <View style={styles.salonInfo}>
                         <View style={styles.salonHeaderRow}>

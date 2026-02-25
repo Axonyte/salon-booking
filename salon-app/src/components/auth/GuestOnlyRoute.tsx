@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useRouter } from 'expo-router';
+import { useRouter, useSegments } from 'expo-router';
 import { useAuth } from '../../hooks/useAuth';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { colors } from '../../constants/colors';
@@ -11,11 +11,22 @@ interface GuestOnlyRouteProps {
 const GuestOnlyRoute: React.FC<GuestOnlyRouteProps> = ({ children }) => {
     const { user, isAuthenticated, isLoading } = useAuth();
     const router = useRouter();
+    const segments = useSegments();
 
     useEffect(() => {
         if (isLoading) return;
 
         if (isAuthenticated) {
+            // Check if unverified customer is on OTP screen
+            const isCustomer = user?.userType?.toUpperCase() === 'CUSTOMER';
+            const isUnverified = user?.isVerified === false;
+            const isOtpScreen = segments[segments.length - 1] === 'otp-verification';
+
+            if (isCustomer && isUnverified && isOtpScreen) {
+                // Stay on OTP screen
+                return;
+            }
+
             // User is already logged in, redirect away from guest screens
             const userType = user?.userType?.toUpperCase();
 
@@ -27,7 +38,7 @@ const GuestOnlyRoute: React.FC<GuestOnlyRouteProps> = ({ children }) => {
                 router.replace('/home');
             }
         }
-    }, [isAuthenticated, user, isLoading]);
+    }, [isAuthenticated, user, isLoading, segments]);
 
     if (isLoading) {
         return (
@@ -38,7 +49,12 @@ const GuestOnlyRoute: React.FC<GuestOnlyRouteProps> = ({ children }) => {
     }
 
     // Only render children if NOT authenticated
-    if (isAuthenticated) return null;
+    // OR if it's an unverified customer on the OTP screen
+    const isCustomer = user?.userType?.toUpperCase() === 'CUSTOMER';
+    const isUnverified = user?.isVerified === false;
+    const isOtpScreen = segments[segments.length - 1] === 'otp-verification';
+
+    if (isAuthenticated && !(isCustomer && isUnverified && isOtpScreen)) return null;
 
     return <>{children}</>;
 };

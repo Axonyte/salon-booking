@@ -7,14 +7,15 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import SignedImage from '../../src/components/common/SignedImage';
 
 const BarberBookingDetail = () => {
     const router = useRouter();
-    const { id, customerName, customerImage, status } = useLocalSearchParams();
+    const { customerName, customerImage } = useLocalSearchParams();
 
     return (
         <SafeAreaView style={styles.container}>
@@ -28,9 +29,13 @@ const BarberBookingDetail = () => {
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
                 {/* Customer Section */}
                 <View style={styles.customerRow}>
-                    <Image
-                        source={{ uri: customerImage || 'https://images.unsplash.com/photo-1599351431247-f10b21ce5037?q=80&w=2544&auto=format&fit=crop' }}
+                    <SignedImage
+                        imageKey={customerImage}
                         style={styles.avatar}
+                        fallback={<Image
+                            source={{ uri: 'https://images.unsplash.com/photo-1599351431247-f10b21ce5037?q=80&w=2544&auto=format&fit=crop' }}
+                            style={styles.avatar}
+                        />}
                     />
                     <Text style={styles.customerName}>{customerName || 'John Smith'}</Text>
                 </View>
@@ -107,103 +112,108 @@ const styles = StyleSheet.create({
         color: colors.black,
     },
     scrollContent: {
-        paddingHorizontal: 25,
-        paddingBottom: 120,
+        paddingHorizontal: 20,
+        paddingBottom: 40,
     },
     customerRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 20,
-        gap: 15,
+        marginBottom: 30,
+        marginTop: 10,
     },
     avatar: {
         width: 60,
         height: 60,
         borderRadius: 30,
+        marginRight: 15,
+        backgroundColor: '#F5F5F5',
     },
     customerName: {
-        fontSize: 18,
+        fontSize: 20,
         fontWeight: 'bold',
         color: colors.black,
         fontFamily: 'Inter_700Bold',
     },
     infoSection: {
-        gap: 20,
-        marginVertical: 10,
+        marginBottom: 10,
     },
     infoItem: {
-        gap: 6,
+        marginBottom: 20,
     },
     infoLabel: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: colors.black,
-        fontFamily: 'Inter_700Bold',
+        fontSize: 14,
+        color: colors.secondary,
+        marginBottom: 5,
+        fontFamily: 'Inter_400Regular',
     },
     infoValue: {
-        fontSize: 14,
-        color: '#999',
-        fontFamily: 'Inter_400Regular',
+        fontSize: 16,
+        fontWeight: '600',
+        color: colors.black,
+        fontFamily: 'Inter_600SemiBold',
     },
     sectionDivider: {
         height: 1,
-        backgroundColor: '#F5F5F5',
-        marginVertical: 20,
+        backgroundColor: '#F0F0F0',
+        marginVertical: 10,
+        marginBottom: 25,
     },
     section: {
-        gap: 12,
+        marginBottom: 25,
     },
     sectionHeader: {
         fontSize: 18,
         fontWeight: 'bold',
         color: colors.black,
+        marginBottom: 15,
         fontFamily: 'Inter_700Bold',
-        marginBottom: 5,
     },
     paymentMethod: {
         fontSize: 16,
-        fontWeight: 'bold',
+        fontWeight: '600',
         color: colors.black,
-        fontFamily: 'Inter_700Bold',
+        marginBottom: 5,
+        fontFamily: 'Inter_600SemiBold',
     },
     paymentSub: {
         fontSize: 14,
-        color: '#999',
+        color: colors.secondary,
         fontFamily: 'Inter_400Regular',
     },
     priceRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingVertical: 4,
+        marginBottom: 12,
     },
     priceItem: {
         fontSize: 16,
-        color: '#999',
+        color: colors.secondary,
         fontFamily: 'Inter_400Regular',
     },
     priceAmount: {
         fontSize: 16,
-        color: '#999',
-        fontFamily: 'Inter_400Regular',
+        fontWeight: '500',
+        color: colors.black,
+        fontFamily: 'Inter_500Medium',
     },
     totalRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        alignItems: 'center',
-        marginTop: 20,
-        paddingTop: 10,
+        marginTop: 15,
+        paddingTop: 15,
+        borderTopWidth: 1,
+        borderTopColor: '#F0F0F0',
     },
     totalLabel: {
-        fontSize: 20,
+        fontSize: 18,
         fontWeight: 'bold',
         color: colors.black,
         fontFamily: 'Inter_700Bold',
     },
     totalAmount: {
-        fontSize: 20,
+        fontSize: 18,
         fontWeight: 'bold',
-        color: colors.black,
+        color: '#235AFF',
         fontFamily: 'Inter_700Bold',
     },
 });

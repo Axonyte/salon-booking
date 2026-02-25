@@ -15,7 +15,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role }) => {
     const segments = useSegments();
 
     useEffect(() => {
-        if (isLoading || isFetching) return;
+        if (isLoading) return;
 
         if (!isAuthenticated) {
             // Not logged in -> Redirect to role selection
@@ -50,40 +50,11 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role }) => {
             return;
         }
 
-        // --- BARBER ONBOARDING REDIRECTION ---
-        if (user?.userType?.toUpperCase() === 'BARBER' && user?.isOnboarded === false) {
-            const onboardingStep = user.onboardingStep || 1;
 
-            // If they reached step 4, they are effectively onboarded (even if flag is lagging)
-            if (onboardingStep >= 4) return;
 
-            const segmentsAny = segments as any;
-            const isOnboardingPage = segmentsAny.includes('barber') && segmentsAny.some((s: string) => s.startsWith('complete-profile-step'));
-            const currentPath = segments.join('/');
+    }, [isAuthenticated, user, isLoading, segments, role]);
 
-            // Allow navigation to any step <= onboardingStep
-            const currentStepMatch = currentPath.match(/complete-profile-step(\d+)/);
-            if (currentStepMatch) {
-                const currentStepNumber = parseInt(currentStepMatch[1], 10);
-                if (currentStepNumber <= onboardingStep) {
-                    return;
-                }
-            }
-
-            // Redirect to the correct incomplete step
-            const targetStep = `complete-profile-step${onboardingStep > 3 ? 3 : onboardingStep}`;
-            const targetPath = `barber/${targetStep}`;
-
-            if (currentPath !== targetPath) {
-                console.log(`[ProtectedRoute] Barber not onboarded (Step ${onboardingStep}), redirecting`);
-                router.replace(`/${targetPath}` as any);
-                return;
-            }
-        }
-
-    }, [isAuthenticated, user, isLoading, isFetching, segments, role]);
-
-    if (isLoading || isFetching) {
+    if (isLoading) {
         return (
             <View style={styles.loadingContainer}>
                 <ActivityIndicator size="large" color={colors.primary || '#235AFF'} />

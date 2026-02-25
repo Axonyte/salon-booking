@@ -56,7 +56,7 @@ export const timeToMinutes = (time) => {
     if (!time) return 0;
     const amPmMatch = time.match(/^(\d{1,2}):(\d{1,2})\s(AM|PM)$/i);
     if (amPmMatch) {
-        let [_, hoursStr, minutesStr, period] = amPmMatch;
+        let [, hoursStr, minutesStr, period] = amPmMatch;
         let hours = parseInt(hoursStr, 10);
         let minutes = parseInt(minutesStr, 10);
         if (period.toUpperCase() === "PM" && hours < 12) hours += 12;

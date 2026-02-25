@@ -5,7 +5,9 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View
+    View,
+    ActivityIndicator,
+    RefreshControl
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BookingCard from '../../src/components/barber/BookingCard';
@@ -13,90 +15,38 @@ import BarberBottomNav from '../../src/components/barber/BottomNav';
 import CancelModal from '../../src/components/barber/CancelModal';
 import SuccessModal from '../../src/components/barber/SuccessModal';
 import { colors } from '../../src/constants/colors';
+import { useAuth } from '../../src/hooks/useAuth';
+import { useBarberBookings } from '../../src/hooks/barber/useBarberBookings';
 
 const BarberBookings = () => {
-    // ... existing state ...
     const router = useRouter();
+    const { user } = useAuth();
     const [activeTab, setActiveTab] = useState('Upcoming');
     const [showCancelModal, setShowCancelModal] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [cancelReason, setCancelReason] = useState('');
     const [selectedBooking, setSelectedBooking] = useState(null);
 
-    // Mock data - in real app, this would come from backend
-    const [bookingsData, setBookingsData] = useState({
-        Upcoming: [
-            {
-                id: 1,
-                customerName: 'John Smith',
-                customerImage: 'https://randomuser.me/api/portraits/men/1.jpg',
-                services: ['Hair Styling', 'Hair Wash', 'Hair Wash'],
-                date: '12-21-2025',
-                time: '09:00 AM',
-            },
-            {
-                id: 2,
-                customerName: 'John Smith',
-                customerImage: 'https://randomuser.me/api/portraits/men/1.jpg',
-                services: ['Hair Styling', 'Hair Wash', 'Hair Wash'],
-                date: '12-21-2025',
-                time: '09:00 AM',
-            },
-            {
-                id: 3,
-                customerName: 'John Smith',
-                customerImage: 'https://randomuser.me/api/portraits/men/1.jpg',
-                services: ['Hair Styling', 'Hair Wash', 'Hair Wash'],
-                date: '12-21-2025',
-                time: '09:00 AM',
-            },
-        ],
-        Completed: [
-            {
-                id: 4,
-                customerName: 'Jane Doe',
-                customerImage: 'https://randomuser.me/api/portraits/women/2.jpg',
-                services: ['Hair Color', 'Hair Wash'],
-                date: '12-15-2025',
-                time: '02:00 PM',
-            },
-        ],
-        Cancelled: [
-            {
-                id: 5,
-                customerName: 'Mike Johnson',
-                customerImage: 'https://randomuser.me/api/portraits/men/3.jpg',
-                services: ['Beard Trim'],
-                date: '12-10-2025',
-                time: '11:00 AM',
-            },
-        ],
-    });
-
-    const handleCancelBooking = (booking) => {
-        setSelectedBooking(booking);
-        setShowCancelModal(true);
+    // Map tab names to backend statuses
+    const statusMap = {
+        'Upcoming': 'confirmed',
+        'Completed': 'completed',
+        'Cancelled': 'cancelled'
     };
+
+    const {
+        data: bookings = [],
+        isLoading,
+        refetch,
+        isRefetching
+    } = useBarberBookings(user?.id, statusMap[activeTab]);
 
     const confirmCancelBooking = () => {
         if (!selectedBooking) return;
-
         // In real app, send cancellation to backend
         console.log('Cancelling booking:', selectedBooking.id);
-        console.log('Reason:', cancelReason);
-
-        // Remove the booking from the upcoming list
-        setBookingsData(prevData => ({
-            ...prevData,
-            Upcoming: prevData.Upcoming.filter(booking => booking.id !== selectedBooking.id),
-            // Optionally, add to Cancelled list
-            Cancelled: [...prevData.Cancelled, { ...selectedBooking, cancelReason }]
-        }));
-
         setShowCancelModal(false);
         setCancelReason('');
-
-        // Show success modal
         setShowSuccessModal(true);
     };
 
@@ -144,23 +94,43 @@ const BarberBookings = () => {
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
+                refreshControl={
+                    <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#235AFF" />
+                }
             >
-                {bookingsData[activeTab].map((booking) => (
-                    <BookingCard
-                        key={booking.id}
-                        booking={booking}
-                        onPress={() => router.push({
-                            pathname: '/barber/booking-detail',
-                            params: {
-                                id: booking.id,
-                                customerName: booking.customerName,
-                                customerImage: booking.customerImage,
-                                status: activeTab
-                            }
-                        })}
-                        showButton={activeTab === 'Upcoming'}
-                    />
-                ))}
+                {isLoading && !isRefetching ? (
+                    <View style={styles.loaderContainer}>
+                        <ActivityIndicator size="large" color="#235AFF" />
+                    </View>
+                ) : bookings.length > 0 ? (
+                    bookings.map((booking) => (
+                        <BookingCard
+                            key={booking.id}
+                            booking={{
+                                ...booking,
+                                customerName: booking.customerId?.name || booking.customerId?.full_name || 'Customer',
+                                customerImage: booking.customerId?.avatar || 'https://randomuser.me/api/portraits/men/1.jpg',
+                                services: booking.services?.map(s => s.name) || [],
+                                date: new Date(booking.bookingDate).toLocaleDateString(),
+                                time: booking.startTime
+                            }}
+                            onPress={() => router.push({
+                                pathname: '/barber/booking-detail',
+                                params: {
+                                    id: booking.id,
+                                    customerName: booking.customerId?.name,
+                                    customerImage: booking.customerId?.avatar,
+                                    status: activeTab
+                                }
+                            })}
+                            showButton={activeTab === 'Upcoming'}
+                        />
+                    ))
+                ) : (
+                    <View style={styles.emptyContainer}>
+                        <Text style={styles.emptyText}>No {activeTab.toLowerCase()} bookings found</Text>
+                    </View>
+                )}
             </ScrollView>
 
             {/* Cancel Booking Modal */}
@@ -230,36 +200,18 @@ const styles = StyleSheet.create({
         height: 2,
         backgroundColor: '#235AFF',
     },
-    scrollContent: {
-        paddingHorizontal: 20,
-        paddingBottom: 100,
-    },
-    bottomNav: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        flexDirection: 'row',
-        backgroundColor: colors.white,
-        borderTopWidth: 1,
-        borderTopColor: '#F0F0F0',
-        paddingBottom: 20,
-        paddingTop: 10,
-        paddingHorizontal: 20,
-    },
-    navItem: {
-        flex: 1,
+    loaderContainer: {
+        paddingVertical: 50,
         alignItems: 'center',
-        gap: 4,
     },
-    navText: {
-        fontSize: 12,
+    emptyContainer: {
+        paddingVertical: 100,
+        alignItems: 'center',
+    },
+    emptyText: {
+        fontSize: 16,
         color: '#999',
         fontFamily: 'Inter_400Regular',
-    },
-    navTextActive: {
-        color: '#235AFF',
-        fontFamily: 'Inter_600SemiBold',
     },
 });
 

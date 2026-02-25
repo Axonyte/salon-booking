@@ -51,18 +51,6 @@ const CalendarDayView = () => {
         { id: 8, time: '12:30PM', status: 'free' },
     ];
 
-    const getStatusColor = (status) => {
-        switch (status) {
-            case 'booked':
-                return '#235AFF';
-            case 'free':
-                return '#00C853';
-            case 'blocked':
-                return '#FF3B30';
-            default:
-                return '#999';
-        }
-    };
 
     const getStatusBorderColor = (status) => {
         switch (status) {

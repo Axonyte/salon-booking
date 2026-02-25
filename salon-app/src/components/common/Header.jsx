@@ -133,7 +133,7 @@ const Header = () => {
                             keyExtractor={(item) => item.id}
                             renderItem={({ item }) => (
                                 <TouchableOpacity style={styles.locationItem} onPress={() => handleSelectLocation(item)}>
-                                    <View style={styles.locationIconContainer}>
+                                    <View style={styles.itemLocationIconContainer}>
                                         <Ionicons name="location-outline" size={24} color={colors.black} />
                                     </View>
                                     <View style={styles.locationInfo}>
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: 20,
     },
-    locationIconContainer: {
+    itemLocationIconContainer: {
         marginRight: 15,
     },
     locationInfo: {

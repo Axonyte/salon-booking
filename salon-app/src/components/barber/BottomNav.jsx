@@ -1,11 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { Link } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../constants/colors';
 
 const BarberBottomNav = ({ activeRoute }) => {
-    const router = useRouter();
     const insets = useSafeAreaInsets();
 
     const tabs = [
@@ -15,31 +14,24 @@ const BarberBottomNav = ({ activeRoute }) => {
         { name: 'Profile', route: '/barber/profile', icon: 'person-outline', iconActive: 'person', label: 'Profile' },
     ];
 
-    const handlePress = (route) => {
-        if (activeRoute !== route) {
-            router.push(route);
-        }
-    };
 
     return (
         <View style={[styles.bottomNav, { paddingBottom: Math.max(insets.bottom, 15) }]}>
             {tabs.map((tab) => {
                 const isActive = activeRoute === tab.route;
                 return (
-                    <TouchableOpacity
-                        key={tab.name}
-                        style={styles.navItem}
-                        onPress={() => handlePress(tab.route)}
-                    >
-                        <Ionicons
-                            name={isActive ? tab.iconActive : tab.icon}
-                            size={24}
-                            color={isActive ? '#235AFF' : '#999'}
-                        />
-                        <Text style={[styles.navText, isActive && styles.navTextActive]}>
-                            {tab.label}
-                        </Text>
-                    </TouchableOpacity>
+                    <Link href={tab.route} replace asChild key={tab.name}>
+                        <TouchableOpacity style={styles.navItem}>
+                            <Ionicons
+                                name={isActive ? tab.iconActive : tab.icon}
+                                size={24}
+                                color={isActive ? '#235AFF' : '#999'}
+                            />
+                            <Text style={[styles.navText, isActive && styles.navTextActive]}>
+                                {tab.label}
+                            </Text>
+                        </TouchableOpacity>
+                    </Link>
                 );
             })}
         </View>

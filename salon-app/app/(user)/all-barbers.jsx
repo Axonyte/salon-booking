@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
+import SignedImage from '../../src/components/common/SignedImage';
 
 const AllBarbers = () => {
     const router = useRouter();
@@ -44,7 +45,7 @@ const AllBarbers = () => {
                         style={[styles.barberCard, selectedBarber === index && styles.selectedBarberCard]}
                         onPress={() => handleSelectBarber(index)}
                     >
-                        <Image source={{ uri: barber.image }} style={styles.barberImage} />
+                        <SignedImage imageKey={barber.image} style={styles.barberImage} />
                         <View style={styles.barberInfo}>
                             <Text style={styles.barberName}>{barber.name}</Text>
                             <Text style={styles.barberRole}>{barber.role}</Text>

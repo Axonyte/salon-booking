@@ -1,30 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
-import {
-    Alert,
-    Dimensions,
-    FlatList,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
-} from 'react-native';
+import { Stack, useRouter } from 'expo-router';
+import React, { useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Dimensions, FlatList, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BarberCard from '../../src/components/user/BarberCard';
 import ReviewCard from '../../src/components/user/ReviewCard';
 import ServiceCard from '../../src/components/user/ServiceCard';
 import { colors } from '../../src/constants/colors';
 import useBookingStore from '../../src/store/useBookingStore';
-import { useCustomerBarberGallery } from '../../src/hooks/customer/useCustomerBarberGallery';
 
 import { useCustomerBranch } from '../../src/hooks/customer/useCustomerBranch';
 import { useCustomerBarbers } from '../../src/hooks/customer/useCustomerBarbers';
 import { useCustomerServices } from '../../src/hooks/customer/useCustomerServices';
 import { useCustomerGallery } from '../../src/hooks/customer/useCustomerGallery';
-import { ActivityIndicator } from 'react-native';
+import SignedImage from '../../src/components/common/SignedImage';
 
 const { width } = Dimensions.get('window');
 
@@ -70,8 +59,8 @@ const SalonDetails = () => {
 
     // Build images array from gallery items
     const images = galleryItems && galleryItems.length > 0
-        ? galleryItems.map(item => ({ uri: item.src || item.url || item }))
-        : (displaySalon.image ? [{ uri: displaySalon.image }] : [{ uri: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2000&auto=format&fit=crop' }]);
+        ? galleryItems.map(item => item.imageKey || item.src || item.url || item)
+        : (displaySalon.image ? [displaySalon.image] : ['https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2000&auto=format&fit=crop']);
 
     const handleScrollSlider = (direction) => {
         let newIndex = sliderIndex;
@@ -94,10 +83,10 @@ const SalonDetails = () => {
                     <View style={styles.photosTabContainer}>
                         <Text style={styles.sectionTitle}>Photos</Text>
                         <View style={styles.gridContainer}>
-                            {images.map((img, index) => (
+                            {images.map((imgKey, index) => (
                                 <View key={`photo-${index}`} style={styles.gridItem}>
-                                    <Image
-                                        source={img}
+                                    <SignedImage
+                                        imageKey={imgKey}
                                         style={styles.gridImage}
                                         resizeMode="cover"
                                     />
@@ -240,7 +229,7 @@ const SalonDetails = () => {
                         }}
                         renderItem={({ item }) => (
                             <View style={{ width: width, justifyContent: 'center', alignItems: 'center' }}>
-                                <Image source={item} style={styles.sliderImage} resizeMode="cover" />
+                                <SignedImage imageKey={item} style={styles.sliderImage} resizeMode="cover" />
                             </View>
                         )}
                     />
@@ -344,9 +333,6 @@ const styles = StyleSheet.create({
         marginTop: 20,
     },
 
-    tabContentContainer: {
-        paddingHorizontal: 20,
-    },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',

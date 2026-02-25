@@ -1,8 +1,8 @@
 import React from 'react';
-import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
 import { useCustomerBranch } from '../../hooks/customer/useCustomerBranch';
-import { useSignedUrl } from '../../hooks/useSignedUrl';
+import SignedImage from '../common/SignedImage';
 
 const BookingCardWithBranch = ({ item, onCancel, onViewDetails }) => {
     // Extract branchId - handle both string and object formats for backward compatibility
@@ -11,13 +11,11 @@ const BookingCardWithBranch = ({ item, onCancel, onViewDetails }) => {
     // Fetch branch details using the dedicated hook
     const { data: branch, isLoading: branchLoading } = useCustomerBranch(branchId || '');
 
-    // Fetch signed URL for the branch image
+    // The image key is the first image of the branch
     const imageKey = branch?.images?.[0];
-    const { data: signedImageUrl } = useSignedUrl(imageKey);
 
     const salonName = branch?.name || 'Loading...';
     const location = branch?.address || 'Loading...';
-    const image = signedImageUrl || 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop';
 
     return (
         <View style={styles.card}>
@@ -28,7 +26,10 @@ const BookingCardWithBranch = ({ item, onCancel, onViewDetails }) => {
                 )}
             </View>
             <View style={styles.cardContent}>
-                <Image source={{ uri: image }} style={styles.salonImage} />
+                <SignedImage
+                    imageKey={imageKey}
+                    style={styles.salonImage}
+                />
                 <View style={styles.salonInfo}>
                     {branchLoading ? (
                         <ActivityIndicator size="small" color="#2C5FFF" />

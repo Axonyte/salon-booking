@@ -67,7 +67,7 @@ const CompleteProfileStep1 = () => {
                 setEndTime(user.workingHours[firstDay]?.end || '05:00 PM');
             }
         }
-    }, [user]);
+    }, [user, router]);
 
     const experienceOptions = [
         '1 Year', '2 Years', '3 Years', '4 Years', '5 Years',

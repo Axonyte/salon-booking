@@ -197,6 +197,7 @@ export class SeedingService {
 
             // Create Barbers
             const barbersForBranch = barbersByBranch[i];
+            const createdBarbers: any[] = [];
             for (let j = 0; j < barbersForBranch.length; j++) {
                 const barberData = barbersForBranch[j];
                 try {
@@ -214,6 +215,7 @@ export class SeedingService {
                         workingHours: barberWorkingHours,
                         status: 'active'
                     });
+                    createdBarbers.push(response.data);
                     this.logger.log(`✅ Barber "${barberData.name}" created at ${branch.name}.`);
 
                     // Upload gallery for barber
@@ -230,6 +232,50 @@ export class SeedingService {
                     this.logger.warn(`⚠️ Could not create barber "${barberData.name}"`);
                 }
                 barberIdx++;
+            }
+
+            // Create Bookings for Today
+            if (customers.length > 0 && createdBarbers.length > 0 && branchServices.length > 0) {
+                const today = new Date().toISOString().split('T')[0];
+                const bookingDataList = [
+                    { time: '09:00 AM', hour: 9, status: 'pending' },
+                    { time: '10:00 AM', hour: 10, status: 'confirmed' },
+                    { time: '11:00 AM', hour: 11, status: 'completed' },
+                    { time: '01:00 PM', hour: 13, status: 'cancelled' }
+                ];
+
+                for (let k = 0; k < bookingDataList.length; k++) {
+                    const bData = bookingDataList[k];
+                    const customer = customers[k % customers.length];
+                    const barber = createdBarbers[k % createdBarbers.length];
+                    const service = branchServices[k % branchServices.length];
+                    
+                    const endDate = new Date();
+                    endDate.setHours(bData.hour, service.duration, 0, 0);
+
+                    try {
+                        await axios.post(`${this.salonServiceUrl}/bookings`, {
+                            customerId: customer.id || customer._id,
+                            branchId: branchId,
+                            barberId: barber.id || barber._id,
+                            services: [{
+                                serviceId: service.id || service._id,
+                                name: service.name,
+                                price: service.price,
+                                durationMinutes: service.duration
+                            }],
+                            bookingDate: today,
+                            startTime: bData.time,
+                            endTime: this.formatTime(endDate),
+                            totalDuration: service.duration,
+                            status: bData.status,
+                            notes: `Test ${bData.status} booking for today`
+                        });
+                        this.logger.log(`✅ ${bData.status} booking created for ${customer.name} at ${branch.name}.`);
+                    } catch (e: any) {
+                        this.logger.warn(`⚠️ Could not create ${bData.status} booking: ${e.response?.data?.message || e.message}`);
+                    }
+                }
             }
 
             // Upload gallery for branch

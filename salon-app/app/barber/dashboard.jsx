@@ -17,7 +17,7 @@ import CalendarView from '../../src/components/barber/CalendarView';
 import StatCard from '../../src/components/barber/StatCard';
 import { colors } from '../../src/constants/colors';
 import { useAuth } from '../../src/hooks/useAuth';
-import useBarberDashboard from '../../src/hooks/barber/useBarberDashboard';
+import { useBarberDashboard } from '../../src/hooks/barber/useBarberDashboard';
 
 const BarberDashboard = () => {
     const router = useRouter();
@@ -106,7 +106,8 @@ const BarberDashboard = () => {
                                 booking={{
                                     ...booking,
                                     customerName: booking.customer,
-                                    // Mapping backend fields to BookingCard props
+                                    customerImage: booking.customerImage,
+                                    services: booking.services || [],
                                 }}
                                 onPress={() => router.push({
                                     pathname: '/barber/booking-detail',

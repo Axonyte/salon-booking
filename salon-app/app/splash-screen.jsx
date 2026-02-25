@@ -70,7 +70,7 @@ const SplashScreen = () => {
             clearTimeout(animationTimer);
             clearTimeout(navigationTimer);
         };
-    }, []);
+    }, [backgroundScale, logoOpacity, logoScale]);
 
     useEffect(() => {
         if (animationFinished && !isLoading && isLangChecked) {
@@ -91,7 +91,7 @@ const SplashScreen = () => {
                 }
             }
         }
-    }, [animationFinished, isLoading, isAuthenticated, user, hasLanguage, isLangChecked]);
+    }, [animationFinished, isLoading, isAuthenticated, user, hasLanguage, isLangChecked, router]);
 
     // Calculate the scale needed to cover the entire screen
     // Using diagonal to ensure full coverage

@@ -3,6 +3,7 @@ import { View, Text, Modal, Animated, TouchableOpacity, ScrollView, Image } from
 import { styles } from './styles';
 import { colors } from '../../constants/colors';
 import { formatDate, toNormalizedISO } from '../../utils/dateTime';
+import SignedImage from '../common/SignedImage';
 
 const CalendarModal = ({
     visible,
@@ -80,9 +81,13 @@ const CalendarModal = ({
                     </View>
                     <Text style={styles.bookingTitle}>Booking Detail</Text>
                     <View style={styles.barberInfo}>
-                        <Image
-                            source={{ uri: barber?.avatar || barber?.image || 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=2669&auto=format&fit=crop' }}
+                        <SignedImage
+                            imageKey={barber?.avatar || barber?.image}
                             style={styles.barberAvatar}
+                            fallback={<Image
+                                source={{ uri: 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=2669&auto=format&fit=crop' }}
+                                style={styles.barberAvatar}
+                            />}
                         />
                         <View>
                             <Text style={styles.barberName}>{barber?.name || 'Any Barber'}</Text>

@@ -3,7 +3,6 @@ import * as ImagePicker from 'expo-image-picker';
 import React, { useState, useEffect } from 'react';
 import {
     Alert,
-    Image,
     Modal,
     ScrollView,
     StyleSheet,
@@ -11,43 +10,18 @@ import {
     TextInput,
     TouchableOpacity,
     View,
-    ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BarberBottomNav from '../../src/components/barber/BottomNav';
 import { colors } from '../../src/constants/colors';
-import { clearAuth } from '../../src/utils/storage';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/hooks/useAuth';
 import { updateBarberProfile, changeBarberPassword } from '../../src/services/auth';
-import { useSignedUrl } from '../../src/hooks/useSignedUrl';
 import { uploadFile } from '../../src/services/storage';
+import SignedImage from '../../src/components/common/SignedImage';
+import PrimaryButton from '../../src/components/common/PrimaryButton';
 
-const SignedImage = ({ imageKey, style }) => {
-    const { data: signedUrl } = useSignedUrl(imageKey);
-    const [error, setError] = React.useState(false);
-
-    React.useEffect(() => {
-        setError(false);
-    }, [imageKey]);
-
-    const uri = error ? null : (signedUrl || (imageKey?.startsWith('http') || imageKey?.startsWith('blob:') || imageKey?.startsWith('file:') ? imageKey : null));
-
-    if (!uri) return <View style={[style, { backgroundColor: '#f0f0f0' }]} />;
-
-    return (
-        <Image
-            source={{ uri }}
-            style={style}
-            onError={() => {
-                if (uri?.startsWith('blob:') || uri?.startsWith('file:')) {
-                    setError(true);
-                }
-            }}
-        />
-    );
-};
 
 const BarberProfile = () => {
     const router = useRouter();
@@ -397,9 +371,11 @@ const BarberProfile = () => {
 
                 {/* Update & Logout Buttons */}
                 <View style={styles.buttonsContainer}>
-                    <TouchableOpacity style={[styles.updateButton, loading && { opacity: 0.7 }]} onPress={handleUpdate} disabled={loading}>
-                        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.updateButtonText}>Update</Text>}
-                    </TouchableOpacity>
+                    <PrimaryButton
+                        title="Update"
+                        onPress={handleUpdate}
+                        loading={loading}
+                    />
 
                     <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
                         <Ionicons name="log-out-outline" size={20} color="#FF4444" />
@@ -671,18 +647,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingTop: 20,
         paddingBottom: 10,
-    },
-    updateButton: {
-        backgroundColor: '#235AFF',
-        borderRadius: 12,
-        paddingVertical: 16,
-        alignItems: 'center',
-    },
-    updateButtonText: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: colors.white,
-        fontFamily: 'Inter_700Bold',
     },
     logoutButton: {
         flexDirection: 'row',

@@ -257,7 +257,7 @@ export class DashboardService {
                 customer: (s as any).customerId?.name || (s as any).customerId?.full_name || 'Customer',
                 customerImage: (s as any).customerId?.avatar || (s as any).customerId?.image || 'https://randomuser.me/api/portraits/men/1.jpg',
                 time: `${(s as any).startTime} - ${(s as any).endTime}`,
-                service: s.services?.[0]?.name || 'N/A',
+                services: (s as any).services?.map((serv: any) => serv.name) || [],
                 status: (s as any).status,
                 date: format((s as any).bookingDate, 'MM-dd-yyyy')
             })),
@@ -267,7 +267,7 @@ export class DashboardService {
                 customerImage: (s as any).customerId?.avatar || (s as any).customerId?.image || 'https://randomuser.me/api/portraits/men/1.jpg',
                 date: format((s as any).bookingDate, 'MMM dd, yyyy'),
                 time: (s as any).startTime,
-                service: s.services?.[0]?.name || 'N/A',
+                services: (s as any).services?.map((serv: any) => serv.name) || [],
                 status: (s as any).status
             })),
             performance: monthStats

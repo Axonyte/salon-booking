@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import {
     ScrollView,
     StyleSheet,
@@ -141,7 +141,7 @@ const BarberServices = () => {
                 ) : (
                     <View style={styles.emptyContainer}>
                         <Text style={styles.emptyText}>No services added yet.</Text>
-                        <Text style={styles.emptySubText}>Tap "Manage Services" to add some!</Text>
+                        <Text style={styles.emptySubText}>Tap &quot;Manage Services&quot; to add some!</Text>
                     </View>
                 )}
             </ScrollView>

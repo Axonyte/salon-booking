@@ -14,7 +14,7 @@ import { colors } from '../../src/constants/colors';
 const TakeSelfie = () => {
     const router = useRouter();
     const [permission, requestPermission] = useCameraPermissions();
-    const [facing, setFacing] = useState('front');
+    const [facing] = useState('front');
 
     if (!permission) {
         // Camera permissions are still loading.

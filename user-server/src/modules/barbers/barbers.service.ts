@@ -29,4 +29,12 @@ export class BarbersService extends BaseProxyService {
 
         return this.update(barberId, updateData);
     }
+
+    async findByEmail(email: string) {
+        return this.getCustom(`barbers/email/${email}`);
+    }
+
+    async getAvailability(barberId: string, params: any) {
+        return this.getCustom(`barbers/${barberId}/availability`, params);
+    }
 }

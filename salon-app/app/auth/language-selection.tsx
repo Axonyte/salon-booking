@@ -55,7 +55,7 @@ const LanguageSelection: React.FC = () => {
             I18nManager.forceRTL(isRTL);
             try {
                 await Updates.reloadAsync();
-            } catch (error) {
+            } catch {
                 // Fallback if Updates not available (e.g. dev client without updates)
                 console.log("Could not reload bundle to apply RTL changes immediately");
             }

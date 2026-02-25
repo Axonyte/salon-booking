@@ -1,76 +1,35 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
-    Image,
     ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
-    ActivityIndicator,
     Alert,
+    Modal,
+    TouchableWithoutFeedback,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 import { useAuth } from '../../src/hooks/useAuth';
 import { updateBarberProfile } from '../../src/services/auth';
 import { useQueryClient } from '@tanstack/react-query';
-import { useSignedUrl } from '../../src/hooks/useSignedUrl';
 import { uploadFile } from '../../src/services/storage';
+import SignedImage from '../../src/components/common/SignedImage';
+import PrimaryButton from '../../src/components/common/PrimaryButton';
 
-const SignedImage = ({ imageKey, style }) => {
-    const { data: signedUrl } = useSignedUrl(imageKey);
-    const [error, setError] = React.useState(false);
-
-    // Reset error if key changes
-    React.useEffect(() => {
-        setError(false);
-    }, [imageKey]);
-
-    const uri = error ? null : (signedUrl || (imageKey?.startsWith('http') || imageKey?.startsWith('blob:') || imageKey?.startsWith('file:') ? imageKey : null));
-
-    if (!uri) return <View style={[style, { backgroundColor: '#f0f0f0' }]} />;
-
-    return (
-        <Image
-            source={{ uri }}
-            style={style}
-            onError={() => {
-                // Only set error if it's a blob/file that likely failed
-                if (uri?.startsWith('blob:') || uri?.startsWith('file:')) {
-                    setError(true);
-                }
-            }}
-        />
-    );
-};
 
 const CompleteProfileStep3 = () => {
     const router = useRouter();
-    const { user, logout } = useAuth();
+    useAuth();
     const queryClient = useQueryClient();
 
     const [portfolioImages, setPortfolioImages] = useState([]);
     const [loading, setLoading] = useState(false);
-
-    useEffect(() => {
-        if (user) {
-            if (user.isOnboarded) {
-                router.replace('/barber/dashboard');
-                return;
-            }
-
-            if (user.gallery) {
-                const images = user.gallery.map((uri, index) => ({
-                    id: Date.now() + index,
-                    uri: uri
-                }));
-                setPortfolioImages(images);
-            }
-        }
-    }, [user]);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
 
     const pickImages = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -120,17 +79,18 @@ const CompleteProfileStep3 = () => {
 
             await queryClient.refetchQueries({ queryKey: ['auth-status'] });
 
-            Alert.alert(
-                'Congratulations!',
-                'Your profile is now complete. Welcome to the team!',
-                [{ text: 'Go to Dashboard', onPress: () => router.replace('/barber/dashboard') }]
-            );
+            setShowSuccessModal(true);
         } catch (error) {
             console.error('Finalize Onboarding failed:', error);
             Alert.alert('Error', 'Failed to complete onboarding. Please try again.');
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleGoToDashboard = () => {
+        setShowSuccessModal(false);
+        router.replace('/barber/dashboard');
     };
 
     return (
@@ -180,22 +140,41 @@ const CompleteProfileStep3 = () => {
 
             {/* Footer with Complete Button */}
             <View style={styles.footer}>
-                <TouchableOpacity
-                    style={[
-                        styles.completeButton,
-                        (portfolioImages.length === 0 || loading) && styles.completeButtonDisabled
-                    ]}
+                <PrimaryButton
+                    title="Complete Onboarding"
                     onPress={handleComplete}
-                    disabled={portfolioImages.length === 0 || loading}
-                >
-                    {loading ? (
-                        <ActivityIndicator color="#fff" />
-                    ) : (
-                        <Text style={styles.completeButtonText}>Complete Onboarding</Text>
-                    )}
-                </TouchableOpacity>
+                    loading={loading}
+                    disabled={portfolioImages.length === 0}
+                />
             </View>
-        </SafeAreaView>
+
+            {/* Success Modal */}
+            <Modal
+                visible={showSuccessModal}
+                transparent={true}
+                animationType="fade"
+                onRequestClose={handleGoToDashboard}
+            >
+                <TouchableWithoutFeedback onPress={handleGoToDashboard}>
+                    <View style={styles.modalOverlay}>
+                        <TouchableWithoutFeedback>
+                            <View style={styles.thankYouModal}>
+                                <View style={styles.checkmarkCircle}>
+                                    <Ionicons name="checkmark" size={50} color={colors.white} />
+                                </View>
+                                <Text style={styles.thankYouTitle}>Congratulations!</Text>
+                                <Text style={styles.thankYouText}>Your profile is now complete. Welcome to the team!</Text>
+                                <PrimaryButton
+                                    title="Go to Dashboard"
+                                    onPress={handleGoToDashboard}
+                                    style={styles.backToHomeButton}
+                                />
+                            </View>
+                        </TouchableWithoutFeedback>
+                    </View>
+                </TouchableWithoutFeedback>
+            </Modal>
+        </SafeAreaView >
     );
 };
 
@@ -310,26 +289,46 @@ const styles = StyleSheet.create({
         borderTopWidth: 1,
         borderTopColor: '#F0F0F0',
     },
-    completeButton: {
-        backgroundColor: '#235AFF',
-        paddingVertical: 16,
-        borderRadius: 12,
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        justifyContent: 'center',
         alignItems: 'center',
-        shadowColor: '#235AFF',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 10,
     },
-    completeButtonDisabled: {
-        backgroundColor: '#A0A0A0',
-        shadowColor: 'transparent',
+    thankYouModal: {
+        backgroundColor: colors.white,
+        borderRadius: 25,
+        padding: 40,
+        marginHorizontal: 30,
+        alignItems: 'center',
+        alignSelf: 'center',
+        width: '85%',
     },
-    completeButtonText: {
-        color: colors.white,
-        fontSize: 16,
+    checkmarkCircle: {
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        backgroundColor: '#235AFF',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 25,
+    },
+    thankYouTitle: {
+        fontSize: 24,
         fontWeight: 'bold',
         fontFamily: 'Inter_700Bold',
+        color: colors.black,
+        marginBottom: 12,
+    },
+    thankYouText: {
+        fontSize: 14,
+        color: '#8F8F8F',
+        fontFamily: 'Inter_400Regular',
+        textAlign: 'center',
+        marginBottom: 30,
+    },
+    backToHomeButton: {
+        width: '100%',
     },
 });
 

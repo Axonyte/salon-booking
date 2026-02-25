@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
     ScrollView,
     StyleSheet,
@@ -18,11 +18,11 @@ import { useQueryClient } from '@tanstack/react-query';
 
 const CompleteProfileStep2 = () => {
     const router = useRouter();
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const queryClient = useQueryClient();
 
     // Available services with durations
-    const availableServices = [
+    const availableServices = useMemo(() => [
         { id: '1', name: 'Hair Cut', duration: '30 Min' },
         { id: '2', name: 'Hair Color', duration: '30 Min' },
         { id: '3', name: 'Hair Extensions', duration: '30 Min' },
@@ -31,7 +31,7 @@ const CompleteProfileStep2 = () => {
         { id: '6', name: 'Manicures', duration: '30 Min' },
         { id: '7', name: 'Facial', duration: '45 Min' },
         { id: '8', name: 'Beard Trim', duration: '20 Min' },
-    ];
+    ], []);
 
     const [selectedServices, setSelectedServices] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -48,7 +48,7 @@ const CompleteProfileStep2 = () => {
                 setSelectedServices(preSelected);
             }
         }
-    }, [user]);
+    }, [user, router, availableServices]);
 
     const toggleService = (service) => {
         if (selectedServices.find(s => s.id === service.id)) {

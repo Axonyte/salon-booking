@@ -1,14 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../constants/colors';
+import SignedImage from '../common/SignedImage';
 
 const ReviewCard = ({ review }) => (
     <View style={styles.reviewCard}>
         <View style={styles.reviewHeader}>
             <View style={styles.reviewerInfo}>
-                <Image
-                    source={{ uri: review.avatar || 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=2574&auto=format&fit=crop' }}
+                <SignedImage
+                    imageKey={review.avatar || 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=2574&auto=format&fit=crop'}
                     style={styles.avatar}
                 />
                 <Text style={styles.reviewerName}>{review.name || 'Mr. Jack'}</Text>
