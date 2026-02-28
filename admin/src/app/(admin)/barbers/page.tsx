@@ -14,6 +14,7 @@ import {
 import { useBarbers } from "@/hooks/api/useBarberQueries";
 import { useBranches } from "@/hooks/api/useBranchQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
+import BarberAvatar from "@/components/barbers/BarberAvatar";
 
 export default function GlobalBarbersPage() {
     const { data: barbers, isLoading: isBarbersLoading, isError } = useBarbers();
@@ -145,13 +146,12 @@ export default function GlobalBarbersPage() {
                                     <TableRow key={barber.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
                                         <TableCell className="py-4 px-6 text-start">
                                             <div className="flex items-center gap-3">
-                                                {barber.avatar ? (
-                                                    <img src={barber.avatar} alt={barber.name} className="w-10 h-10 rounded-xl object-cover shrink-0 shrink-0 border border-gray-100 dark:border-gray-800" />
-                                                ) : (
-                                                    <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-500/10 flex items-center justify-center text-brand-500 shrink-0 font-bold">
-                                                        {barber.name.charAt(0)}
-                                                    </div>
-                                                )}
+                                                <BarberAvatar
+                                                    avatar={barber.avatar}
+                                                    name={barber.name}
+                                                    size="sm"
+                                                    className="shrink-0"
+                                                />
                                                 <div className="flex flex-col text-start">
                                                     <Link
                                                         href={`/branch/${branchId}/barbers/${barber.id}`}

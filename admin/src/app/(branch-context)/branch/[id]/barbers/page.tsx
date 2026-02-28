@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { PlusIcon, TimeIcon, UserCircleIcon } from "@/icons";
 import { useBarbers } from "@/hooks/api/useBarberQueries";
 import CardSkeleton from "@/components/ui/skeleton/CardSkeleton";
+import BarberAvatar from "@/components/barbers/BarberAvatar";
 
 export default function BarberList() {
     const params = useParams();
@@ -50,17 +51,13 @@ export default function BarberList() {
                 {barbers?.map((barber: any) => (
                     <div key={barber.id} className="group relative rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] transition-all hover:shadow-theme-md">
                         <div className="flex flex-col items-center text-center">
-                            <div className="relative h-20 w-20 mb-4">
-                                <div className="w-20 h-20 rounded-full bg-brand-50 flex items-center justify-center text-brand-500 overflow-hidden border-2 border-white shadow-sm dark:border-gray-800 dark:bg-gray-800 flex-shrink-0 p-0 leading-none">
-                                    {barber.avatar ? (
-                                        <img src={barber.avatar} alt={barber.name} className="w-full h-full object-cover block m-0" />
-                                    ) : (
-                                        <UserCircleIcon className="w-12 h-12 block m-0" />
-                                    )}
-                                </div>
-                                <span className={`absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-white dark:border-gray-900 ${barber.status === "active" ? "bg-green-500" : "bg-gray-400"
-                                    }`}></span>
-                            </div>
+                            <BarberAvatar
+                                avatar={barber.avatar}
+                                name={barber.name}
+                                size="md"
+                                status={barber.status}
+                                className="mb-4"
+                            />
 
                             <h3 className="text-lg font-bold text-gray-800 dark:text-white capitalize">{barber.name}</h3>
                             <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">{barber.specialization}</p>

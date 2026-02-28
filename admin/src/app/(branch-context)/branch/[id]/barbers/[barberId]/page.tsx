@@ -12,6 +12,7 @@ import Image from "next/image";
 import Badge from "@/components/ui/badge/Badge";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
+import BarberAvatar from "@/components/barbers/BarberAvatar";
 
 export default function BarberProfile() {
     const params = useParams();
@@ -64,16 +65,13 @@ export default function BarberProfile() {
                 <div className="xl:col-span-1 space-y-6">
                     <ComponentCard title="Basic Info">
                         <div className="flex flex-col items-center py-6">
-                            <div className="relative h-32 w-32 mb-4">
-                                <div className="w-32 h-32 rounded-full bg-brand-50 flex items-center justify-center text-brand-500 overflow-hidden border-4 border-white shadow-sm dark:border-gray-800 dark:bg-gray-800 flex-shrink-0 p-0 leading-none">
-                                    {barber.avatar ? (
-                                        <img src={barber.avatar} alt={barber.name} className="w-full h-full object-cover block m-0" />
-                                    ) : (
-                                        <UserCircleIcon className="w-20 h-20 block m-0" />
-                                    )}
-                                </div>
-                                <span className={`absolute bottom-2 right-2 h-5 w-5 rounded-full border-4 border-white dark:border-gray-800 ${barber.status === "active" ? "bg-green-500" : "bg-gray-400"}`}></span>
-                            </div>
+                            <BarberAvatar
+                                avatar={barber.avatar}
+                                name={barber.name}
+                                size="lg"
+                                status={barber.status}
+                                className="mb-4"
+                            />
                             <h3 className="text-xl font-bold text-gray-800 dark:text-white">{barber.name}</h3>
                             <p className="text-sm text-gray-500 dark:text-gray-400">{barber.specialization}</p>
                             <div className="mt-3">
