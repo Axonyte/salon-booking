@@ -7,6 +7,7 @@ import { UserCircle, Mail, Phone, Calendar, ArrowLeft, ShieldCheck, ShieldAlert,
 import Link from "next/link";
 import { useCustomer, useCustomerBookings, useUpdateCustomerStatus } from "@/hooks/useCustomers";
 import { format } from "date-fns";
+import SignedAvatar from "@/components/common/SignedAvatar";
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -63,13 +64,12 @@ export default function CustomerDetailPage({ params }: PageProps) {
                     <ComponentCard title="Customer Profile" className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20 overflow-hidden">
                         <div className="space-y-6 relative">
                             <div className="text-center pt-4">
-                                <div className="h-24 w-24 rounded-2xl bg-brand-500 text-white shadow-2xl shadow-brand-500/40 mx-auto mb-4 border-4 border-white dark:border-gray-800 flex items-center justify-center">
-                                    {customer.avatar ? (
-                                        <img src={customer.avatar} alt={customer.name} className="h-full w-full object-cover rounded-xl" />
-                                    ) : (
-                                        <UserCircle size={48} />
-                                    )}
-                                </div>
+                                <SignedAvatar
+                                    avatar={customer.avatar}
+                                    name={customer.name}
+                                    size="lg"
+                                    className="mx-auto mb-4 border-4 border-white dark:border-gray-800 shadow-2xl shadow-brand-500/40"
+                                />
                                 <h3 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight mb-1">{customer.name}</h3>
                                 <span className={`inline-flex rounded-full py-1 px-4 text-[10px] font-black uppercase tracking-widest ${customer.isActive !== false ? 'bg-success/10 text-success border border-success/20' : 'bg-error/10 text-error border border-error/20'}`}>
                                     {customer.isActive !== false ? 'Active Account' : 'Account Banned'}

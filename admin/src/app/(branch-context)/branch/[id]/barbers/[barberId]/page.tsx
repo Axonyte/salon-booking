@@ -13,6 +13,7 @@ import Badge from "@/components/ui/badge/Badge";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import BarberAvatar from "@/components/barbers/BarberAvatar";
+import SignedImage from "@/components/common/SignedImage";
 
 export default function BarberProfile() {
     const params = useParams();
@@ -220,7 +221,7 @@ export default function BarberProfile() {
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                             {barber.gallery?.map((img: string, index: number) => (
                                 <div key={index} className="aspect-square rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 relative group">
-                                    <Image
+                                    <SignedImage
                                         src={img}
                                         alt={`Work by ${barber.name}`}
                                         fill

@@ -7,24 +7,17 @@ import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { useProfile } from "@/hooks/useProfile";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
+import SignedAvatar from "../common/SignedAvatar";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [isRtl, setIsRtl] = useState(false);
   const { data: user, isLoading } = useProfile();
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const router = useRouter();
 
   React.useEffect(() => {
     setIsRtl(document.documentElement.dir === "rtl");
-    if (user?.avatar) {
-      import("@/services/gallery.service").then(({ galleryService }) => {
-        galleryService.getStorageSignedUrl(user.avatar!).then(url => setAvatarUrl(url));
-      });
-    } else {
-      setAvatarUrl(null);
-    }
-  }, [user?.avatar]);
+  }, []);
 
   async function handleLogout() {
     await authService.logout();
@@ -50,23 +43,14 @@ export default function UserDropdown() {
         onClick={toggleDropdown}
         className="flex items-center text-gray-700 dark:text-gray-400 dropdown-toggle"
       >
-        <span className="mr-3 overflow-hidden rounded-full h-11 w-11 shrink-0 flex items-center justify-center bg-brand-500">
-          {avatarUrl ? (
-            <Image
-              width={44}
-              height={44}
-              src={avatarUrl}
-              alt="User"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span className="text-white text-lg font-bold">
-              {user?.name?.charAt(0).toUpperCase() || "U"}
-            </span>
-          )}
-        </span>
+        <SignedAvatar
+          avatar={user?.avatar}
+          name={user?.name}
+          size="sm"
+          useNextImage
+        />
 
-        <span className="block mr-1 font-medium text-theme-sm">{user?.name?.split(" ")[0] || "User"}</span>
+        <span className="block mr-1 font-medium text-theme-sm ml-3">{user?.name?.split(" ")[0] || "User"}</span>
 
         <svg
           className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""

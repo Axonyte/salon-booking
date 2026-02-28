@@ -7,7 +7,7 @@ import Input from "../form/input/InputField";
 import Label from "../form/Label";
 import { User, Mail, Lock, Camera, Eye, EyeOff, KeyRound } from "lucide-react";
 import { useProfile, useUpdateProfile, useChangePassword, useUpdateAvatar } from "@/hooks/useProfile";
-import { galleryService } from "@/services/gallery.service";
+import SignedAvatar from "../common/SignedAvatar";
 
 export default function UserProfileCard() {
     const { isOpen, openModal, closeModal } = useModal();
@@ -19,17 +19,7 @@ export default function UserProfileCard() {
     const changePasswordMutation = useChangePassword();
     const updateAvatarMutation = useUpdateAvatar();
 
-    const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
     const fileInputRef = React.useRef<HTMLInputElement>(null);
-
-    // Fetch signed URL for avatar if exists
-    React.useEffect(() => {
-        if (user?.avatar) {
-            galleryService.getStorageSignedUrl(user.avatar).then(url => setAvatarUrl(url));
-        } else {
-            setAvatarUrl(null);
-        }
-    }, [user?.avatar]);
 
     const handleCameraClick = () => {
         fileInputRef.current?.click();
@@ -133,23 +123,20 @@ export default function UserProfileCard() {
                                 accept="image/*"
                                 onChange={handleFileChange}
                             />
-                            <div className="h-24 w-24 rounded-2xl bg-brand-500 overflow-hidden flex items-center justify-center shadow-lg shadow-brand-500/30">
-                                {avatarUrl ? (
-                                    <img src={avatarUrl} alt={user.name} className="h-full w-full object-cover" />
-                                ) : (
-                                    <span className="text-white text-3xl font-black">
-                                        {user.name.charAt(0).toUpperCase()}
-                                    </span>
-                                )}
-                                {updateAvatarMutation.isPending && (
-                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                                        <div className="h-6 w-6 border-2 border-white border-b-transparent rounded-full animate-spin" />
-                                    </div>
-                                )}
-                            </div>
+                            <SignedAvatar
+                                avatar={user.avatar}
+                                name={user.name}
+                                size="lg"
+                                className="shadow-lg shadow-brand-500/30"
+                            />
+                            {updateAvatarMutation.isPending && (
+                                <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-2xl z-10">
+                                    <div className="h-6 w-6 border-2 border-white border-b-transparent rounded-full animate-spin" />
+                                </div>
+                            )}
                             <div
                                 onClick={handleCameraClick}
-                                className="absolute -bottom-2 -right-2 h-8 w-8 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-400 cursor-pointer hover:text-brand-500 transition-colors shadow-sm"
+                                className="absolute -bottom-2 -right-2 h-8 w-8 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-400 cursor-pointer hover:text-brand-500 transition-colors shadow-sm z-20"
                             >
                                 <Camera size={14} />
                             </div>

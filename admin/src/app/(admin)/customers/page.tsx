@@ -5,6 +5,7 @@ import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { UserCircle, Search, ArrowRight, Mail, Phone, ShieldCheck, ShieldAlert, Eye } from "lucide-react";
 import { useCustomers } from "@/hooks/useCustomers";
+import SignedAvatar from "@/components/common/SignedAvatar";
 
 export default function CustomersPage() {
     const [searchTerm, setSearchTerm] = useState("");
@@ -71,13 +72,12 @@ export default function CustomersPage() {
                                     <tr key={customer.id} className="group hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
                                         <td className="px-6 py-5">
                                             <div className="flex items-center gap-4">
-                                                <div className="h-10 w-10 rounded-full bg-brand-50 dark:bg-brand-500/10 flex items-center justify-center text-brand-500 shadow-inner flex-shrink-0">
-                                                    {customer.avatar ? (
-                                                        <img src={customer.avatar} alt={customer.name} className="h-full w-full object-cover rounded-full" />
-                                                    ) : (
-                                                        <UserCircle size={20} />
-                                                    )}
-                                                </div>
+                                                <SignedAvatar
+                                                    avatar={customer.avatar}
+                                                    name={customer.name}
+                                                    size="sm"
+                                                    className="flex-shrink-0"
+                                                />
                                                 <span className="font-bold text-gray-900 dark:text-white capitalize">{customer.name}</span>
                                             </div>
                                         </td>
