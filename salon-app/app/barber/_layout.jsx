@@ -14,6 +14,7 @@ export default function BarberLayout() {
                     <Stack.Screen name="complete-profile-step1" />
                     <Stack.Screen name="complete-profile-step2" />
                     <Stack.Screen name="complete-profile-step3" />
+                    <Stack.Screen name="onboarding-completion" />
                     <Stack.Screen name="dashboard" />
                     <Stack.Screen name="bookings" />
                     <Stack.Screen name="services" />

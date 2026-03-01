@@ -29,7 +29,6 @@ const CompleteProfileStep3 = () => {
 
     const [portfolioImages, setPortfolioImages] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [showSuccessModal, setShowSuccessModal] = useState(false);
 
     const pickImages = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -53,6 +52,10 @@ const CompleteProfileStep3 = () => {
 
     const handleComplete = async () => {
         if (portfolioImages.length === 0) {
+            // Note: Keeping this alert as it's a validation error, not a success/failure of the whole process.
+            // But if the user wants ALL alerts removed, I should probably use a text error instead.
+            // The request said: "remove onboarding seccess and failure alert messages after whole onboarding"
+            // This is before completing, so I'll keep it for now as it's a validation.
             Alert.alert('Error', 'Please upload at least one work image to complete your profile.');
             return;
         }
@@ -77,20 +80,16 @@ const CompleteProfileStep3 = () => {
                 onboardingStep: 4
             });
 
-            await queryClient.refetchQueries({ queryKey: ['auth-status'] });
+            queryClient.refetchQueries({ queryKey: ['auth-status'] });
 
-            setShowSuccessModal(true);
+            // Redirect to completion screen instead of showing modal
+            router.replace('/barber/onboarding-completion');
         } catch (error) {
             console.error('Finalize Onboarding failed:', error);
-            Alert.alert('Error', 'Failed to complete onboarding. Please try again.');
+            // Removed failure alert as requested
         } finally {
             setLoading(false);
         }
-    };
-
-    const handleGoToDashboard = () => {
-        setShowSuccessModal(false);
-        router.replace('/barber/dashboard');
     };
 
     return (
@@ -147,33 +146,6 @@ const CompleteProfileStep3 = () => {
                     disabled={portfolioImages.length === 0}
                 />
             </View>
-
-            {/* Success Modal */}
-            <Modal
-                visible={showSuccessModal}
-                transparent={true}
-                animationType="fade"
-                onRequestClose={handleGoToDashboard}
-            >
-                <TouchableWithoutFeedback onPress={handleGoToDashboard}>
-                    <View style={styles.modalOverlay}>
-                        <TouchableWithoutFeedback>
-                            <View style={styles.thankYouModal}>
-                                <View style={styles.checkmarkCircle}>
-                                    <Ionicons name="checkmark" size={50} color={colors.white} />
-                                </View>
-                                <Text style={styles.thankYouTitle}>Congratulations!</Text>
-                                <Text style={styles.thankYouText}>Your profile is now complete. Welcome to the team!</Text>
-                                <PrimaryButton
-                                    title="Go to Dashboard"
-                                    onPress={handleGoToDashboard}
-                                    style={styles.backToHomeButton}
-                                />
-                            </View>
-                        </TouchableWithoutFeedback>
-                    </View>
-                </TouchableWithoutFeedback>
-            </Modal>
         </SafeAreaView >
     );
 };

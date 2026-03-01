@@ -34,12 +34,20 @@ export const BarberRouteValidation = ({ children }: { children: React.ReactNode 
                     }
                 }
             } else {
-                // Already onboarded
-                // We check if the current path includes complete-profile-step.
-                // However, we avoid redirecting immediately on complete-profile-step3
-                // to allow the completion alert and its manual redirection to work without race conditions.
-                if (currentPath.includes('complete-profile-step') && !currentPath.includes('complete-profile-step3')) {
+                // Already onboarded - handle redirects from onboarding pages to dashboard
+                // We only redirect if they are on a "complete-profile-stepX" screen that IS NOT step 3
+                // Step 3 is skipped to allow its own handleComplete to transition to onboarding-completion
+
+                const isStep1 = (segments as string[]).includes('complete-profile-step1');
+                const isStep2 = (segments as string[]).includes('complete-profile-step2');
+                const isStep3 = (segments as string[]).includes('complete-profile-step3');
+                const isCompletionScreen = (segments as string[]).includes('onboarding-completion');
+
+                if (isStep1 || isStep2) {
                     router.replace('/barber/dashboard');
+                } else if (isStep3 || isCompletionScreen) {
+                    // Explicitly allow these screens even when onboarded 
+                    // to support the final transition flow
                 }
             }
         }
