@@ -34,3 +34,13 @@ export const updateBookingStatusGeneric = async (id: string, status: string) => 
     const response = await api.patch(`/bookings/${id}/status`, { status });
     return response.data;
 };
+
+export const submitBookingReview = async (id: string, review: { rating: number, note: string }) => {
+    const response = await api.patch(`/customer/bookings/${id}`, {
+        customerAction: {
+            status: 'completed',
+            review
+        }
+    });
+    return response.data;
+};

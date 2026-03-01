@@ -1,10 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../constants/colors';
 import SalonCard from './SalonCard';
-
 import { useCustomerBranches } from '../../hooks/customer/useCustomerBranches';
-import { ActivityIndicator } from 'react-native';
 
 const SalonList = () => {
     const { data: branches, isLoading, error } = useCustomerBranches();

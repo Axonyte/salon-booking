@@ -36,16 +36,18 @@ export class BarbersService {
         return this.barbersRepository.find(mongoFilter, null, {});
     }
 
-    async findById(id: string): Promise<Barber> {
-        const barber = await this.barbersRepository.findById(id);
+    async findById(id: string, includePassword = false): Promise<Barber> {
+        const projection = includePassword ? '+password' : null;
+        const barber = await this.barbersRepository.findById(id, projection);
         if (!barber) {
             throw new NotFoundException('Barber not found');
         }
         return barber;
     }
 
-    async findByEmail(email: string): Promise<Barber | null> {
-        return this.barbersRepository.findOne({ email });
+    async findByEmail(email: string, includePassword = false): Promise<Barber | null> {
+        const projection = includePassword ? '+password' : null;
+        return this.barbersRepository.findOne({ email }, projection);
     }
 
     async update(id: string, updateData: any): Promise<Barber> {

@@ -22,8 +22,11 @@ export class CustomersController {
     }
 
     @Get('email/:email')
-    async findByEmail(@Param('email') email: string): Promise<Customer | null> {
-        return this.customersService.findByEmail(email);
+    async findByEmail(
+        @Param('email') email: string,
+        @Query('includePassword') includePassword?: string
+    ): Promise<Customer | null> {
+        return this.customersService.findByEmail(email, includePassword === 'true');
     }
 
     @Get('count')
@@ -33,8 +36,11 @@ export class CustomersController {
     }
 
     @Get(':id')
-    async findById(@Param('id') id: string): Promise<Customer> {
-        return this.customersService.findById(id);
+    async findById(
+        @Param('id') id: string,
+        @Query('includePassword') includePassword?: string
+    ): Promise<Customer> {
+        return this.customersService.findById(id, includePassword === 'true');
     }
 
     @Patch(':id')

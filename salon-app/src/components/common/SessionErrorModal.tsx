@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, StyleSheet, Text, View, TouchableOpacity, Dimensions } from 'react-native';
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../constants/colors';
@@ -11,7 +11,6 @@ interface SessionErrorModalProps {
     onAction: () => void;
 }
 
-const { width } = Dimensions.get('window');
 
 const SessionErrorModal: React.FC<SessionErrorModalProps> = ({
     visible,

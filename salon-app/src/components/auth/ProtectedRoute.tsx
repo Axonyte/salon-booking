@@ -10,7 +10,7 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role }) => {
-    const { user, isAuthenticated, isLoading, isFetching } = useAuth();
+    const { user, isAuthenticated, isLoading } = useAuth();
     const router = useRouter();
     const segments = useSegments();
 
@@ -52,7 +52,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role }) => {
 
 
 
-    }, [isAuthenticated, user, isLoading, segments, role]);
+    }, [isAuthenticated, user, isLoading, segments, role, router]);
 
     if (isLoading) {
         return (

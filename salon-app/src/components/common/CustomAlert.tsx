@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, StyleSheet, Text, View, TouchableOpacity, Animated, Dimensions } from 'react-native';
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../constants/colors';
@@ -13,7 +13,6 @@ interface CustomAlertProps {
     actionText?: string;
 }
 
-const { width } = Dimensions.get('window');
 
 const CustomAlert: React.FC<CustomAlertProps> = ({
     visible,

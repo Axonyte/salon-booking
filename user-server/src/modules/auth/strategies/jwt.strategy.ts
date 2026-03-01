@@ -20,7 +20,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
             name: payload.name,
             userType: payload.userType,
             branchId: payload.branchId,
-            passwordHash: payload.passwordHash,
         };
     }
 }

@@ -18,16 +18,18 @@ export class CustomersService {
         return this.customersRepository.find(filter);
     }
 
-    async findById(id: string): Promise<Customer> {
-        const customer = await this.customersRepository.findById(id);
+    async findById(id: string, includePassword = false): Promise<Customer> {
+        const projection = includePassword ? '+password' : null;
+        const customer = await this.customersRepository.findById(id, projection);
         if (!customer) {
             throw new NotFoundException('Customer not found');
         }
         return customer;
     }
 
-    async findByEmail(email: string): Promise<Customer | null> {
-        return this.customersRepository.findOne({ email });
+    async findByEmail(email: string, includePassword = false): Promise<Customer | null> {
+        const projection = includePassword ? '+password' : null;
+        return this.customersRepository.findOne({ email }, projection);
     }
 
     async update(id: string, updateData: any): Promise<Customer> {

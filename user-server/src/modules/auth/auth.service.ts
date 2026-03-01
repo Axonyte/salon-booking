@@ -131,7 +131,7 @@ export class AuthService extends BaseProxyService {
 
     async loginCustomer(loginDto: { email: string; password: string }) {
         try {
-            const customer = await this.findCustomerByEmail(loginDto.email);
+            const customer = await this.findCustomerByEmail(loginDto.email, true);
 
             if (!customer) {
                 throw new UnauthorizedException('Invalid credentials');
@@ -194,7 +194,9 @@ export class AuthService extends BaseProxyService {
     async loginBarber(loginDto: { email: string; password: string }) {
         try {
             const response = await lastValueFrom(
-                this.httpService.get(`${this.baseUrl}/barbers/email/${loginDto.email}`)
+                this.httpService.get(`${this.baseUrl}/barbers/email/${loginDto.email}`, {
+                    params: { includePassword: 'true' }
+                })
             );
             const barber = response.data;
 
@@ -224,7 +226,9 @@ export class AuthService extends BaseProxyService {
     async changeBarberPassword(barberId: string, dto: ChangePasswordDto) {
         try {
             const response = await lastValueFrom(
-                this.httpService.get(`${this.baseUrl}/barbers/${barberId}`)
+                this.httpService.get(`${this.baseUrl}/barbers/${barberId}`, {
+                    params: { includePassword: 'true' }
+                })
             );
             const barber = response.data;
 
@@ -391,10 +395,12 @@ export class AuthService extends BaseProxyService {
         }
     }
 
-    private async findCustomerByEmail(email: string): Promise<any> {
+    private async findCustomerByEmail(email: string, includePassword = false): Promise<any> {
         try {
             const response = await lastValueFrom(
-                this.httpService.get(`${this.baseUrl}/customers/email/${email}`)
+                this.httpService.get(`${this.baseUrl}/customers/email/${email}`, {
+                    params: includePassword ? { includePassword: 'true' } : {}
+                })
             );
             const customer = response.data;
             const logMsg = `[DEBUG] findCustomerByEmail(${email}) result: ${JSON.stringify(customer)}\n`;
@@ -406,10 +412,12 @@ export class AuthService extends BaseProxyService {
         }
     }
 
-    private async findCustomerById(id: string): Promise<any> {
+    private async findCustomerById(id: string, includePassword = false): Promise<any> {
         try {
             const response = await lastValueFrom(
-                this.httpService.get(`${this.baseUrl}/customers/${id}`)
+                this.httpService.get(`${this.baseUrl}/customers/${id}`, {
+                    params: includePassword ? { includePassword: 'true' } : {}
+                })
             );
             const customer = response.data;
             const logMsg = `[DEBUG] findCustomerById(${id}) result: ${JSON.stringify(customer)}\n`;
@@ -433,7 +441,6 @@ export class AuthService extends BaseProxyService {
             name: barber.name,
             userType: UserType.BARBER,
             branchId: barber.branchId,
-            passwordHash: barber.password,
         };
 
         return {
@@ -461,7 +468,6 @@ export class AuthService extends BaseProxyService {
             email: customer.email,
             name: customer.name,
             userType: UserType.CUSTOMER,
-            passwordHash: customer.password || '',
             isVerified: customer.isVerified,
         };
 

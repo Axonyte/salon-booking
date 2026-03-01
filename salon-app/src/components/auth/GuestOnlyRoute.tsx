@@ -38,7 +38,7 @@ const GuestOnlyRoute: React.FC<GuestOnlyRouteProps> = ({ children }) => {
                 router.replace('/home');
             }
         }
-    }, [isAuthenticated, user, isLoading, segments]);
+    }, [isAuthenticated, user, isLoading, segments, router]);
 
     if (isLoading) {
         return (

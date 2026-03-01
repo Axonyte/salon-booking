@@ -1,7 +1,6 @@
 import React from 'react';
-import { View, Text, Modal, Animated, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { Animated, Image, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { styles } from './styles';
-import { colors } from '../../constants/colors';
 import { formatDate, toNormalizedISO } from '../../utils/dateTime';
 import SignedImage from '../common/SignedImage';
 

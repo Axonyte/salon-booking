@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState, useRef } from 'react';
 import {
     ActivityIndicator,
+    Alert,
     Animated,
     Image,
     Modal,
@@ -18,8 +19,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 import { useBookingDetail } from '../../src/hooks/customer/useBookingDetail';
 import { useCustomerBranch } from '../../src/hooks/customer/useCustomerBranch';
-import { useBarber } from '../../src/hooks/customer/useBarber';
+import { useUserProfile } from '../../src/hooks/useUserProfile';
 import SignedImage from '../../src/components/common/SignedImage';
+import { submitBookingReview, updateBookingStatus } from '../../src/services/bookings';
 
 const BookingDetail = () => {
     const router = useRouter();
@@ -30,13 +32,14 @@ const BookingDetail = () => {
     const [feedback, setFeedback] = useState('');
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [confirmConfig, setConfirmConfig] = useState({ title: '', message: '', onConfirm: () => { } });
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleConfirmAction = (title, message, onConfirm) => {
         setConfirmConfig({ title, message, onConfirm });
         setShowConfirmModal(true);
     };
 
-    const { data: booking, isLoading: bookingLoading } = useBookingDetail(bookingId);
+    const { data: booking, isLoading: bookingLoading, refetch: refetchBooking } = useBookingDetail(bookingId);
 
 
     // Get branch and barber IDs from booking
@@ -44,15 +47,15 @@ const BookingDetail = () => {
     const barberId = booking?.barberId?.id || booking?.barberId;
 
     const { data: branch } = useCustomerBranch(branchId);
-    const { data: barber } = useBarber(barberId);
+    const { data: barber } = useUserProfile(barberId, 'barber');
 
 
     // Auto-open feedback modal if openFeedback param is true
     useEffect(() => {
-        if (openFeedback === 'true' && status === 'Completed') {
+        if (openFeedback === 'true' && status === 'Completed' && !booking?.customerAction?.review) {
             setShowFeedbackModal(true);
         }
-    }, [openFeedback, status]);
+    }, [openFeedback, status, booking]);
 
     const fadeAnim = useRef(new Animated.Value(0)).current;
     const slideAnim = useRef(new Animated.Value(300)).current;
@@ -91,10 +94,36 @@ const BookingDetail = () => {
         });
     };
 
-    const handleSubmitFeedback = () => {
-        closeActionDeck(() => {
-            setShowThankYouModal(true);
-        });
+    const handleSubmitFeedback = async () => {
+        if (rating === 0) {
+            Alert.alert('Error', 'Please provide a rating');
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            await submitBookingReview(bookingId, { rating, note: feedback });
+            closeActionDeck(() => {
+                setShowThankYouModal(true);
+                refetchBooking();
+            });
+        } catch (error) {
+            console.error('Error submitting feedback:', error);
+            Alert.alert('Error', 'Failed to submit feedback. Please try again.');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleCancelBooking = async () => {
+        try {
+            await updateBookingStatus(bookingId, 'cancelled');
+            Alert.alert('Success', 'Booking cancelled successfully');
+            refetchBooking();
+        } catch (error) {
+            console.error('Error cancelling booking:', error);
+            Alert.alert('Error', 'Failed to cancel booking');
+        }
     };
 
     const handleBackToHome = () => {
@@ -227,16 +256,50 @@ const BookingDetail = () => {
                         <Text style={styles.totalValue}>${calculateTotal().toFixed(2)}</Text>
                     </View>
                 </View>
+
+                {/* Existing Review Section */}
+                {booking?.customerAction?.review && (
+                    <View style={styles.reviewSection}>
+                        <Text style={styles.sectionTitle}>Your Review</Text>
+                        <View style={styles.reviewCard}>
+                            <View style={styles.reviewHeader}>
+                                <View style={styles.reviewStars}>
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <Ionicons
+                                            key={star}
+                                            name={star <= booking.customerAction.review.rating ? "star" : "star-outline"}
+                                            size={16}
+                                            color="#FFD700"
+                                        />
+                                    ))}
+                                </View>
+                                <Text style={styles.reviewDate}>
+                                    {booking.customerAction.review.timestamp ? new Date(booking.customerAction.review.timestamp).toLocaleDateString() : ''}
+                                </Text>
+                            </View>
+                            <Text style={styles.reviewNote}>{booking.customerAction.review.note}</Text>
+                        </View>
+                    </View>
+                )}
             </ScrollView>
 
             <View style={styles.footer}>
                 <View style={styles.footerButtonRow}>
-                    <TouchableOpacity
-                        style={styles.actionButton}
-                        onPress={openActionDeck}
-                    >
-                        <Text style={styles.actionButtonText}>Take Action</Text>
-                    </TouchableOpacity>
+                    {booking.status === 'confirmed' ? (
+                        <TouchableOpacity
+                            style={styles.actionButton}
+                            onPress={openActionDeck}
+                        >
+                            <Text style={styles.actionButtonText}>Take Action</Text>
+                        </TouchableOpacity>
+                    ) : (booking.status === 'completed' || booking.status === 'cancelled') && !booking?.customerAction?.review ? (
+                        <TouchableOpacity
+                            style={styles.actionButton}
+                            onPress={openActionDeck}
+                        >
+                            <Text style={styles.actionButtonText}>Give Review</Text>
+                        </TouchableOpacity>
+                    ) : null}
                 </View>
             </View>
 
@@ -264,7 +327,9 @@ const BookingDetail = () => {
                                     <Ionicons name="close" size={24} color="#8F8F8F" />
                                 </TouchableOpacity>
 
-                                <Text style={styles.deckTitle}>Booking Action</Text>
+                                <Text style={styles.deckTitle}>
+                                    {booking.status === 'confirmed' ? 'Booking Action' : 'Give Review'}
+                                </Text>
 
                                 <View style={styles.starsContainer}>
                                     {[1, 2, 3, 4, 5].map((star) => (
@@ -289,26 +354,43 @@ const BookingDetail = () => {
                                 />
 
                                 <View style={styles.deckButtonRow}>
-                                    <TouchableOpacity
-                                        style={[styles.deckButton, styles.cancelButton]}
-                                        onPress={() => handleConfirmAction(
-                                            'Cancel Booking',
-                                            'Are you sure you want to cancel this booking?',
-                                            () => closeActionDeck()
-                                        )}
-                                    >
-                                        <Text style={styles.cancelButtonText}>Cancel</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity
-                                        style={[styles.deckButton, styles.completeButton]}
-                                        onPress={() => handleConfirmAction(
-                                            'Complete Booking',
-                                            'Are you sure you want to mark this booking as complete?',
-                                            () => closeActionDeck(handleSubmitFeedback)
-                                        )}
-                                    >
-                                        <Text style={styles.completeButtonText}>Complete</Text>
-                                    </TouchableOpacity>
+                                    {booking.status === 'confirmed' ? (
+                                        <>
+                                            <TouchableOpacity
+                                                style={[styles.deckButton, styles.cancelButton]}
+                                                onPress={() => handleConfirmAction(
+                                                    'Cancel Booking',
+                                                    'Are you sure you want to cancel this booking?',
+                                                    handleCancelBooking
+                                                )}
+                                            >
+                                                <Text style={styles.cancelButtonText}>Cancel Booking</Text>
+                                            </TouchableOpacity>
+                                            <TouchableOpacity
+                                                style={[styles.deckButton, styles.completeButton]}
+                                                onPress={handleSubmitFeedback}
+                                                disabled={isSubmitting}
+                                            >
+                                                {isSubmitting ? (
+                                                    <ActivityIndicator color={colors.white} />
+                                                ) : (
+                                                    <Text style={styles.completeButtonText}>Complete & Review</Text>
+                                                )}
+                                            </TouchableOpacity>
+                                        </>
+                                    ) : (
+                                        <TouchableOpacity
+                                            style={[styles.deckButton, styles.completeButton]}
+                                            onPress={handleSubmitFeedback}
+                                            disabled={isSubmitting}
+                                        >
+                                            {isSubmitting ? (
+                                                <ActivityIndicator color={colors.white} />
+                                            ) : (
+                                                <Text style={styles.completeButtonText}>Submit Review</Text>
+                                            )}
+                                        </TouchableOpacity>
+                                    )}
                                 </View>
                             </Animated.View>
                         </TouchableWithoutFeedback>
@@ -785,6 +867,37 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: 'bold',
         fontFamily: 'Inter_700Bold',
+    },
+    reviewSection: {
+        marginTop: 10,
+    },
+    reviewCard: {
+        backgroundColor: '#F9F9F9',
+        borderRadius: 15,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: '#EFEFEF',
+    },
+    reviewHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 10,
+    },
+    reviewStars: {
+        flexDirection: 'row',
+        gap: 2,
+    },
+    reviewDate: {
+        fontSize: 12,
+        color: '#BCBCBC',
+        fontFamily: 'Inter_400Regular',
+    },
+    reviewNote: {
+        fontSize: 14,
+        color: colors.black,
+        fontFamily: 'Inter_400Regular',
+        lineHeight: 20,
     },
 });
 

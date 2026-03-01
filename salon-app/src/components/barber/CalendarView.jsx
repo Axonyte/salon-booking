@@ -1,18 +1,11 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import {
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../../src/constants/colors';
 
 const CalendarView = ({ visible, onClose }) => {
     const router = useRouter();
-    const [selectedDates, setSelectedDates] = useState([10, 11, 12, 13, 18, 19, 20, 21]);
+    const [selectedDates] = useState([10, 11, 12, 13, 18, 19, 20, 21]);
 
     const months = [
         { name: 'September 2024', days: 30, startDay: 0 }, // September starts on Sunday

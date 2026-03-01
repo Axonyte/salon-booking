@@ -15,7 +15,7 @@ export class Customer extends Document {
     @Prop({ required: true, unique: true })
     email: string;
 
-    @Prop({ required: false })
+    @Prop({ required: false, select: false })
     password?: string;
 
     @Prop()

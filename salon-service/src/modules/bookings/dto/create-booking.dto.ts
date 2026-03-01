@@ -1,5 +1,6 @@
-import { IsString, IsNotEmpty, IsDateString, IsNumber, IsOptional, IsArray, ValidateNested, IsMongoId } from 'class-validator';
+import { IsString, IsNotEmpty, IsDateString, IsNumber, IsOptional, IsArray, ValidateNested, IsMongoId, Min, Max, IsEnum } from 'class-validator';
 import { Type } from 'class-transformer';
+import { PartialType } from '@nestjs/mapped-types';
 
 export class BookingServiceDto {
     @IsMongoId()
@@ -93,6 +94,33 @@ export class RescheduleHistoryDto {
     timestamp?: string;
 }
 
+export class ReviewDto {
+    @IsNumber()
+    @Min(0)
+    @Max(5)
+    @IsNotEmpty()
+    rating: number;
+
+    @IsString()
+    @IsOptional()
+    note?: string;
+
+    @IsDateString()
+    @IsOptional()
+    timestamp?: string;
+}
+
+export class PartyActionDto {
+    @IsEnum(['pending', 'completed', 'cancelled'])
+    @IsOptional()
+    status?: string;
+
+    @IsOptional()
+    @ValidateNested()
+    @Type(() => ReviewDto)
+    review?: ReviewDto;
+}
+
 export class CreateBookingDto {
     @IsMongoId()
     @IsNotEmpty()
@@ -153,9 +181,19 @@ export class CreateBookingDto {
     @Type(() => RescheduleHistoryDto)
     @IsOptional()
     rescheduleHistory?: RescheduleHistoryDto[];
+
+    @IsOptional()
+    @ValidateNested()
+    @Type(() => PartyActionDto)
+    barberAction?: PartyActionDto;
+
+    @IsOptional()
+    @ValidateNested()
+    @Type(() => PartyActionDto)
+    customerAction?: PartyActionDto;
 }
 
-export class UpdateBookingDto extends CreateBookingDto { }
+export class UpdateBookingDto extends PartialType(CreateBookingDto) { }
 
 export class UpdateBookingStatusDto {
     @IsString()

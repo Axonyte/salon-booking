@@ -24,8 +24,11 @@ export class BarbersController {
     }
 
     @Get('email/:email')
-    async findByEmail(@Param('email') email: string): Promise<Barber | null> {
-        return this.barbersService.findByEmail(email);
+    async findByEmail(
+        @Param('email') email: string,
+        @Query('includePassword') includePassword?: string
+    ): Promise<Barber | null> {
+        return this.barbersService.findByEmail(email, includePassword === 'true');
     }
 
     @Get('count')
@@ -37,8 +40,11 @@ export class BarbersController {
     }
 
     @Get(':id')
-    async findById(@Param('id') id: string): Promise<Barber> {
-        return this.barbersService.findById(id);
+    async findById(
+        @Param('id') id: string,
+        @Query('includePassword') includePassword?: string
+    ): Promise<Barber> {
+        return this.barbersService.findById(id, includePassword === 'true');
     }
 
     @Patch(':id')

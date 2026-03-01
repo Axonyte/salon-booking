@@ -25,7 +25,7 @@ export abstract class BaseProxyService {
     async findAll(params?: any): Promise<any> {
         try {
             const response = await lastValueFrom(this.httpService.get(this.fullUrl, { params }));
-            return response.data;
+            return this.sanitize(response.data);
         } catch (error) {
             this.handleError(error);
         }
@@ -34,7 +34,7 @@ export abstract class BaseProxyService {
     async findById(id: string): Promise<any> {
         try {
             const response = await lastValueFrom(this.httpService.get(`${this.fullUrl}/${id}`));
-            return response.data;
+            return this.sanitize(response.data);
         } catch (error) {
             this.handleError(error);
         }
@@ -43,7 +43,7 @@ export abstract class BaseProxyService {
     async create(data: any): Promise<any> {
         try {
             const response = await lastValueFrom(this.httpService.post(this.fullUrl, data));
-            return response.data;
+            return this.sanitize(response.data);
         } catch (error) {
             this.handleError(error);
         }
@@ -52,7 +52,7 @@ export abstract class BaseProxyService {
     async update(id: string, data: any): Promise<any> {
         try {
             const response = await lastValueFrom(this.httpService.patch(`${this.fullUrl}/${id}`, data));
-            return response.data;
+            return this.sanitize(response.data);
         } catch (error) {
             this.handleError(error);
         }
@@ -61,7 +61,7 @@ export abstract class BaseProxyService {
     async delete(id: string): Promise<any> {
         try {
             const response = await lastValueFrom(this.httpService.delete(`${this.fullUrl}/${id}`));
-            return response.data;
+            return this.sanitize(response.data);
         } catch (error) {
             this.handleError(error);
         }
@@ -78,10 +78,33 @@ export abstract class BaseProxyService {
     protected async getCustom(path: string, params?: any): Promise<any> {
         try {
             const response = await lastValueFrom(this.httpService.get(`${this.baseUrl}/${path}`, { params }));
-            return response.data;
+            return this.sanitize(response.data);
         } catch (error) {
             this.handleError(error);
         }
+    }
+
+    protected sanitize(data: any): any {
+        if (!data) return data;
+
+        if (Array.isArray(data)) {
+            return data.map(item => this.sanitize(item));
+        }
+
+        if (typeof data === 'object') {
+            const sanitized = { ...data };
+            delete sanitized.password;
+            delete sanitized.passwordHash;
+            // Also sanitize nested objects if any
+            for (const key in sanitized) {
+                if (typeof sanitized[key] === 'object') {
+                    sanitized[key] = this.sanitize(sanitized[key]);
+                }
+            }
+            return sanitized;
+        }
+
+        return data;
     }
 
     protected handleError(error: any) {

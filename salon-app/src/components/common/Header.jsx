@@ -50,7 +50,7 @@ const Header = () => {
                 setLocation(locationName);
                 setSearchModalVisible(false);
             }
-        } catch (error) {
+        } catch (_error) {
             Alert.alert('Error', 'Could not fetch location');
         } finally {
             setLoadingLocation(false);

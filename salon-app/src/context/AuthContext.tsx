@@ -1,9 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter, useSegments } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { validateToken, logout as authLogout } from '../services/auth';
 import { getAuthToken, clearAuth } from '../utils/storage';
-import { getCustomerProfile } from '../services/customers';
 import api from '../services/api';
 import SessionErrorModal from '../components/common/SessionErrorModal';
 
@@ -20,7 +19,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const router = useRouter();
-    const segments = useSegments();
     const queryClient = useQueryClient();
     const [showSessionError, setShowSessionError] = useState(false);
     const [errorDetails, setErrorDetails] = useState({ title: '', message: '' });
