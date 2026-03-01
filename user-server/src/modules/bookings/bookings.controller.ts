@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards, Param, Patch, Body } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { JwtAuthGuard, UserTypeGuard } from '../auth/guards';
 import { UserTypes } from '../auth/decorators';
@@ -29,5 +29,20 @@ export class BookingsController {
             startDate,
             endDate,
         });
+    }
+
+    @Get(':id')
+    @UserTypes(UserType.BARBER, UserType.CUSTOMER)
+    async findById(@Param('id') id: string) {
+        return this.bookingsService.findById(id);
+    }
+
+    @Patch(':id/status')
+    @UserTypes(UserType.BARBER, UserType.CUSTOMER)
+    async updateStatus(
+        @Param('id') id: string,
+        @Body() updateStatusDto: any,
+    ) {
+        return this.bookingsService.update(`${id}/status`, updateStatusDto);
     }
 }

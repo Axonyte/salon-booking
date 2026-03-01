@@ -24,3 +24,13 @@ export const updateBookingStatus = async (id: string, status: string) => {
     const response = await api.patch(`/customer/bookings/${id}/status`, { status });
     return response.data;
 };
+
+export const getBooking = async (id: string) => {
+    const response = await api.get(`/bookings/${id}`);
+    return response.data;
+};
+
+export const updateBookingStatusGeneric = async (id: string, status: string) => {
+    const response = await api.patch(`/bookings/${id}/status`, { status });
+    return response.data;
+};

@@ -12,10 +12,50 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 import SignedImage from '../../src/components/common/SignedImage';
+import { useBarberBookingDetail } from '../../src/hooks/barber/useBarberBookingDetail';
+import { updateBookingStatusGeneric } from '../../src/services/bookings';
+import { ActivityIndicator, Alert } from 'react-native';
 
 const BarberBookingDetail = () => {
     const router = useRouter();
-    const { customerName, customerImage } = useLocalSearchParams();
+    const { id, customerName: paramCustomerName, customerImage: paramCustomerImage } = useLocalSearchParams();
+
+    const { data: booking, isLoading, refetch } = useBarberBookingDetail(id);
+
+    const handleCompleteBooking = async () => {
+        try {
+            await updateBookingStatusGeneric(id, 'completed');
+            Alert.alert('Success', 'Booking marked as completed');
+            refetch();
+        } catch (error) {
+            console.error('Error completing booking:', error);
+            Alert.alert('Error', 'Failed to complete booking. Please try again.');
+        }
+    };
+
+    if (isLoading) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <View style={styles.centerContainer}>
+                    <ActivityIndicator size="large" color="#235AFF" />
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (!booking) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <View style={styles.centerContainer}>
+                    <Text>Booking not found</Text>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    const customer = booking.customerId || {};
+    const customerFullName = customer.name || customer.full_name || paramCustomerName || 'John Smith';
+    const customerAvatar = customer.avatar || paramCustomerImage;
 
     return (
         <SafeAreaView style={styles.container}>
@@ -30,60 +70,76 @@ const BarberBookingDetail = () => {
                 {/* Customer Section */}
                 <View style={styles.customerRow}>
                     <SignedImage
-                        imageKey={customerImage}
+                        imageKey={customerAvatar}
                         style={styles.avatar}
                         fallback={<Image
                             source={{ uri: 'https://images.unsplash.com/photo-1599351431247-f10b21ce5037?q=80&w=2544&auto=format&fit=crop' }}
                             style={styles.avatar}
                         />}
                     />
-                    <Text style={styles.customerName}>{customerName || 'John Smith'}</Text>
+                    <Text style={styles.customerName}>{customerFullName}</Text>
                 </View>
 
                 {/* Booking Details */}
                 <View style={styles.infoSection}>
                     <View style={styles.infoItem}>
                         <Text style={styles.infoLabel}>Date</Text>
-                        <Text style={styles.infoValue}>Wed, Sep 10 at 9:30 AM</Text>
+                        <Text style={styles.infoValue}>
+                            {new Date(booking.bookingDate).toLocaleDateString('en-US', {
+                                weekday: 'short',
+                                month: 'short',
+                                day: 'numeric'
+                            })} at {booking.startTime}
+                        </Text>
                     </View>
                     <View style={styles.infoItem}>
                         <Text style={styles.infoLabel}>Stylist</Text>
-                        <Text style={styles.infoValue}>John Smith - Any stylist - 40 Mins</Text>
+                        <Text style={styles.infoValue}>
+                            {booking.barberId?.name || 'Assigned Stylist'} - {booking.totalDuration} Mins
+                        </Text>
+                    </View>
+                    <View style={styles.infoItem}>
+                        <Text style={styles.infoLabel}>Status</Text>
+                        <View style={[
+                            styles.statusBadge,
+                            { backgroundColor: booking.status === 'completed' ? '#E7F7EF' : booking.status === 'cancelled' ? '#FEECEB' : '#F0F4FF' }
+                        ]}>
+                            <Text style={[
+                                styles.statusText,
+                                { color: booking.status === 'completed' ? '#0D9488' : booking.status === 'cancelled' ? '#E11D48' : '#235AFF' }
+                            ]}>
+                                {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                            </Text>
+                        </View>
                     </View>
                 </View>
 
                 <View style={styles.sectionDivider} />
 
-                {/* Payment Section */}
+                {/* Services Section */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionHeader}>Payment</Text>
-                    <Text style={styles.paymentMethod}>Pay Online Now</Text>
-                    <Text style={styles.paymentSub}>Secure your booking instantly</Text>
-                </View>
-
-                <View style={styles.sectionDivider} />
-
-                {/* Pricing Details */}
-                <View style={styles.section}>
-                    <Text style={styles.sectionHeader}>Pricing Details</Text>
-                    <View style={styles.priceRow}>
-                        <Text style={styles.priceItem}>Hair Cut</Text>
-                        <Text style={styles.priceAmount}>$10.00</Text>
-                    </View>
-                    <View style={styles.priceRow}>
-                        <Text style={styles.priceItem}>Hair Wash</Text>
-                        <Text style={styles.priceAmount}>$5.00</Text>
-                    </View>
-                    <View style={styles.priceRow}>
-                        <Text style={styles.priceItem}>Discount</Text>
-                        <Text style={styles.priceAmount}>$3.00</Text>
-                    </View>
+                    <Text style={styles.sectionHeader}>Services</Text>
+                    {booking.services?.map((service, index) => (
+                        <View key={index} style={styles.priceRow}>
+                            <Text style={styles.priceItem}>{service.name}</Text>
+                            <Text style={styles.priceAmount}>${service.price.toFixed(2)}</Text>
+                        </View>
+                    ))}
 
                     <View style={styles.totalRow}>
                         <Text style={styles.totalLabel}>Total</Text>
-                        <Text style={styles.totalAmount}>$12.00</Text>
+                        <Text style={styles.totalAmount}>${booking.services?.reduce((sum, s) => sum + s.price, 0).toFixed(2) || '0.00'}</Text>
                     </View>
                 </View>
+
+                {booking.status === 'confirmed' && (
+                    <TouchableOpacity
+                        style={styles.completeButton}
+                        onPress={handleCompleteBooking}
+                    >
+                        <Text style={styles.completeButtonText}>Complete Booking</Text>
+                    </TouchableOpacity>
+                )}
             </ScrollView>
         </SafeAreaView>
     );
@@ -214,6 +270,40 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: 'bold',
         color: '#235AFF',
+        fontFamily: 'Inter_700Bold',
+    },
+    centerContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    statusBadge: {
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 20,
+        alignSelf: 'flex-start',
+    },
+    statusText: {
+        fontSize: 14,
+        fontWeight: '600',
+        fontFamily: 'Inter_600SemiBold',
+    },
+    completeButton: {
+        backgroundColor: '#235AFF',
+        borderRadius: 12,
+        paddingVertical: 16,
+        alignItems: 'center',
+        marginTop: 20,
+        shadowColor: '#235AFF',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+        elevation: 4,
+    },
+    completeButtonText: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: colors.white,
         fontFamily: 'Inter_700Bold',
     },
 });
