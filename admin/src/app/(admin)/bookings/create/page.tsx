@@ -361,7 +361,7 @@ function CreateBookingContent() {
                                                 <div className="text-sm text-gray-500 flex items-center gap-2">
                                                     <span>{s.duration} mins</span>
                                                     <span>•</span>
-                                                    <span className="font-bold text-brand-600">${s.price}</span>
+                                                    <span className="font-bold text-brand-600">{s.price}</span>
                                                 </div>
                                             </div>
                                             {isSelected && <CheckCircle2 className="text-brand-500" />}
@@ -374,7 +374,7 @@ function CreateBookingContent() {
                                 <div className="flex items-center justify-between max-w-lg mx-auto bg-gray-50 dark:bg-gray-800/50 p-4 rounded-2xl">
                                     <div className="text-gray-500 font-medium">Total: {selectedServices.length} services</div>
                                     <div className="text-right">
-                                        <div className="text-lg font-black text-brand-600">${totalPrice}</div>
+                                        <div className="text-lg font-black text-brand-600">{totalPrice}</div>
                                         <div className="text-sm text-gray-500 font-medium">{totalDuration} mins</div>
                                     </div>
                                 </div>

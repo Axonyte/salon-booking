@@ -77,7 +77,7 @@ export default function Dashboard() {
               <TrendingUp size={24} />
             </div>
             <div>
-              <p className="text-2xl font-black text-gray-900 dark:text-white">${stats.todayRevenue.toLocaleString()}</p>
+              <p className="text-2xl font-black text-gray-900 dark:text-white">{stats.todayRevenue.toLocaleString()}</p>
               <p className="text-sm text-gray-500">Today&apos;s Revenue</p>
             </div>
           </div>

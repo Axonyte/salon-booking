@@ -195,7 +195,7 @@ export default function BarberProfile() {
                                                     )}
                                                     <div className="flex items-center gap-4 text-xs">
                                                         <span className="flex items-center gap-1 text-green-600 font-bold">
-                                                            <span className="text-green-500">$</span>
+                                                            
                                                             {service.price}
                                                         </span>
                                                         <span className="flex items-center gap-1 text-gray-500">

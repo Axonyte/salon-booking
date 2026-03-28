@@ -180,7 +180,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                         <div className="flex items-center justify-between sm:justify-end gap-6">
                                             <div className="text-right hidden sm:block">
                                                 <p className="text-[10px] text-gray-400 uppercase tracking-widest font-black mb-0.5">Price</p>
-                                                <p className="font-bold text-gray-900 dark:text-white">${booking.price || '0.00'}</p>
+                                                <p className="font-bold text-gray-900 dark:text-white">{booking.price || '0.00'}</p>
                                             </div>
                                             <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${booking.status === "COMPLETED" ? 'bg-success/10 text-success' :
                                                 booking.status === "CANCELLED" ? 'bg-error/10 text-error' :

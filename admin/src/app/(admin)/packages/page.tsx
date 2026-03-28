@@ -173,7 +173,7 @@ export default function PackagesPage() {
     };
 
     const formatPrice = (price: number) => {
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price);
+        return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price);
     };
 
     if (isLoading) {
@@ -415,7 +415,7 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label>Total Package Price ($)</Label>
+                            <Label>Total Package Price</Label>
                             <Input
                                 type="number"
                                 step="0.01"
@@ -550,7 +550,7 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label>Price ($)</Label>
+                            <Label>Price</Label>
                             <Input
                                 type="number"
                                 step="0.01"

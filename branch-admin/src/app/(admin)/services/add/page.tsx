@@ -71,7 +71,7 @@ export default function AddService() {
                 <ComponentCard title="Pricing & Timing">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <Label>Price ($)</Label>
+                            <Label>Price</Label>
                             <Input
                                 type="text"
                                 placeholder="30.00"

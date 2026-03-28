@@ -143,7 +143,7 @@ export default function AddPackagePage() {
                         <h3 className="text-lg font-bold text-gray-800 dark:text-white">Pricing</h3>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Package Special Price ($)</label>
+                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Package Special Price</label>
                             <input
                                 required
                                 type="number"
@@ -163,7 +163,7 @@ export default function AddPackagePage() {
                                 </li>
                                 <li className="flex justify-between text-base font-bold text-gray-800 dark:text-white">
                                     <span>Package Total:</span>
-                                    <span className="text-purple-500">${form.price || "0"}</span>
+                                    <span className="text-purple-500">{form.price || "0"}</span>
                                 </li>
                             </ul>
                         </div>

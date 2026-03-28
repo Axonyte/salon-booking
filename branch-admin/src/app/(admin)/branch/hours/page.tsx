@@ -18,9 +18,16 @@ export default function BranchHours() {
 
     const [hours, setHours] = useState<any[]>([]);
 
+    const dayOrder: Record<string, number> = {
+        "Sunday": 0, "Monday": 1, "Tuesday": 2, "Wednesday": 3,
+        "Thursday": 4, "Friday": 5, "Saturday": 6
+    };
+
     useEffect(() => {
         if (initialHours) {
-            setHours(JSON.parse(JSON.stringify(initialHours))); // Deep clone to avoid mutation
+            const parsedHours = JSON.parse(JSON.stringify(initialHours));
+            parsedHours.sort((a: any, b: any) => dayOrder[a.day] - dayOrder[b.day]);
+            setHours(parsedHours);
         }
     }, [initialHours]);
 
@@ -210,7 +217,18 @@ export default function BranchHours() {
                         </button>
                         <button
                             type="button"
-                            onClick={() => setHours(JSON.parse(JSON.stringify(initialHours || [])))}
+                            onClick={() => {
+                                const DEFAULT_WORKING_HOURS = [
+                                    { day: "Sunday", open: "09:00 AM", close: "10:00 PM", closed: true },
+                                    { day: "Monday", open: "09:00 AM", close: "10:00 PM", closed: false },
+                                    { day: "Tuesday", open: "09:00 AM", close: "10:00 PM", closed: false },
+                                    { day: "Wednesday", open: "09:00 AM", close: "10:00 PM", closed: false },
+                                    { day: "Thursday", open: "09:00 AM", close: "10:00 PM", closed: false },
+                                    { day: "Friday", open: "09:00 AM", close: "10:00 PM", closed: true },
+                                    { day: "Saturday", open: "09:00 AM", close: "10:00 PM", closed: true },
+                                ];
+                                setHours(DEFAULT_WORKING_HOURS);
+                            }}
                             className="w-full py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-2xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all font-bold active:scale-[0.98]"
                         >
                             Reset to Default

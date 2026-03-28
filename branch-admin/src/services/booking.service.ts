@@ -48,7 +48,7 @@ export const bookingService = {
             date: date ? new Date(date).toLocaleDateString() : "N/A",
             startTime: startTime || "N/A",
             endTime: endTime || "N/A",
-            price: `USD ${booking.services?.[0]?.price || booking.packages?.[0]?.price || 0}`,
+            price: `${booking.services?.[0]?.price || booking.packages?.[0]?.price || 0}`,
             status: status ? status.charAt(0).toUpperCase() + status.slice(1) : "Soon",
             service: booking.services?.[0]?.name || booking.packages?.[0]?.name || "N/A",
         };

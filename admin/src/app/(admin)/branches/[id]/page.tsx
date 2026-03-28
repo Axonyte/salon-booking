@@ -5,10 +5,10 @@ import ComponentCard from "@/components/common/ComponentCard";
 import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
-import { MapPin, Phone, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle } from "lucide-react";
+import { MapPin, Phone, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle, Edit2, Check, X } from "lucide-react";
 
 import Link from "next/link";
-import { useBranch } from "@/hooks/useBranches";
+import { useBranch, useUpdateBranch } from "@/hooks/useBranches";
 import { useAdmins, useAssignAdmin } from "@/hooks/useAdmins";
 
 interface PageProps {
@@ -22,10 +22,15 @@ export default function BranchDetailPage({ params }: PageProps) {
     const { data: branch, isLoading } = useBranch(id);
     const { data: allAdmins = [] } = useAdmins();
     const assignAdminMutation = useAssignAdmin();
+    const updateBranchMutation = useUpdateBranch();
 
     // Assign modal
     const { isOpen, openModal, closeModal } = useModal();
     const [selectedAdminId, setSelectedAdminId] = useState<string>("");
+    
+    // Edit Name State
+    const [isEditingName, setIsEditingName] = useState(false);
+    const [editedName, setEditedName] = useState("");
 
     // Unassign confirmation modal
     const [unassignModalOpen, setUnassignModalOpen] = useState(false);
@@ -42,6 +47,18 @@ export default function BranchDetailPage({ params }: PageProps) {
         allAdmins.filter(a => !a.branchId),
         [allAdmins]
     );
+
+    const handleSaveName = async () => {
+        if (!editedName.trim() || editedName === branch?.name) {
+            setIsEditingName(false);
+            return;
+        }
+        await updateBranchMutation.mutateAsync({
+            id: branchId,
+            data: { name: editedName.trim() }
+        });
+        setIsEditingName(false);
+    };
 
     const handleAssignAdmin = async () => {
         if (!selectedAdminId) return;
@@ -121,7 +138,37 @@ export default function BranchDetailPage({ params }: PageProps) {
                             </div>
 
                             <div className="text-center">
-                                <h3 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter mb-2">{branch.name}</h3>
+                                {isEditingName ? (
+                                    <div className="flex items-center justify-center gap-2 mb-2">
+                                        <input
+                                            type="text"
+                                            value={editedName}
+                                            onChange={(e) => setEditedName(e.target.value)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') handleSaveName();
+                                                if (e.key === 'Escape') setIsEditingName(false);
+                                            }}
+                                            className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter bg-transparent border-b-2 border-brand-500 focus:outline-none text-center px-2 py-1 max-w-[80%]"
+                                            autoFocus
+                                        />
+                                        <button onClick={handleSaveName} disabled={updateBranchMutation.isPending} className="p-1.5 text-success hover:bg-success/10 rounded-lg transition-colors">
+                                            <Check size={20} />
+                                        </button>
+                                        <button onClick={() => setIsEditingName(false)} className="p-1.5 text-error hover:bg-error/10 rounded-lg transition-colors">
+                                            <X size={20} />
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div 
+                                        className="flex items-center justify-center gap-2 mb-2 group/name cursor-pointer" 
+                                        onClick={() => { setIsEditingName(true); setEditedName(branch.name || ""); }}
+                                    >
+                                        <h3 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">{branch.name}</h3>
+                                        <button className="opacity-0 group-hover/name:opacity-100 p-1 text-gray-400 hover:text-brand-500 transition-all">
+                                            <Edit2 size={18} />
+                                        </button>
+                                    </div>
+                                )}
                                 <span className={`inline-flex rounded-full py-1.5 px-5 text-[10px] font-black uppercase tracking-[0.2em] ${branch.isActive !== false ? 'bg-success/10 text-success border border-success/20' : 'bg-gray-200 text-gray-500 border border-gray-300'}`}>
                                     {branch.isActive !== false ? 'Active' : 'Inactive'}
                                 </span>

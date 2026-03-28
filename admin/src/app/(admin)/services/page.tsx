@@ -11,9 +11,11 @@ import { serviceService, Service } from "@/services/service.service";
 import { useForm, SubmitHandler, Controller } from "react-hook-form";
 import { useBranches } from "@/hooks/useBranches";
 import Select from "@/components/form/Select";
+import { X } from "lucide-react";
 
 export interface ServiceFormData {
-    name: string;
+    name?: string;
+    names?: string[];
     description: string;
     price: number;
     duration: number;
@@ -29,6 +31,10 @@ export default function ServicesPage() {
     const [selectedService, setSelectedService] = useState<Service | null>(null);
     const [hoveredService, setHoveredService] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    
+    // Custom Multi-select state
+    const [nameInputValue, setNameInputValue] = useState("");
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
     // Filtering state
     const [searchQuery, setSearchQuery] = useState("");
@@ -44,6 +50,7 @@ export default function ServicesPage() {
     } = useForm<ServiceFormData>({
         defaultValues: {
             name: "",
+            names: [],
             description: "",
             price: 0,
             duration: 30,
@@ -69,6 +76,7 @@ export default function ServicesPage() {
     const resetForm = () => {
         reset({
             name: "",
+            names: [],
             description: "",
             price: 0,
             duration: 30,
@@ -87,13 +95,29 @@ export default function ServicesPage() {
     };
 
     const handleCreate: SubmitHandler<ServiceFormData> = async (data) => {
+        if (!data.name && (!data.names || data.names.length === 0)) {
+            toast.error("Please enter a new name or select existing names");
+            return;
+        }
+
         setIsSubmitting(true);
         try {
-            await serviceService.create({
-                ...data,
-                description: data.description || "",
-            });
-            toast.success("Service created successfully");
+            const namesToCreate = [...(data.names || [])];
+            if (data.name && data.name.trim() !== '') {
+                namesToCreate.push(data.name.trim());
+            }
+
+            await Promise.all(namesToCreate.map(name => 
+                serviceService.create({
+                    name,
+                    description: data.description || "",
+                    price: data.price,
+                    duration: data.duration,
+                    branchId: data.branchId
+                })
+            ));
+
+            toast.success("Service(s) created successfully");
             closeCreateModal();
             loadData();
         } catch (error: any) {
@@ -106,12 +130,43 @@ export default function ServicesPage() {
 
     const handleUpdate: SubmitHandler<ServiceFormData> = async (data) => {
         if (!selectedService) return;
+        
+        const namesToUpdateOrCreate = [...(data.names || [])];
+        if (data.name && data.name.trim() !== '') {
+            if (!namesToUpdateOrCreate.includes(data.name.trim())) {
+                namesToUpdateOrCreate.push(data.name.trim());
+            }
+        }
+
+        if (namesToUpdateOrCreate.length === 0) {
+            toast.error("Name is required");
+            return;
+        }
+
         setIsSubmitting(true);
         try {
+            // Update the existing service with the first name
             await serviceService.update(selectedService.id, {
-                ...data,
+                name: namesToUpdateOrCreate[0],
                 description: data.description || "",
+                price: data.price,
+                duration: data.duration,
+                isActive: selectedService.isActive,
             });
+
+            // If there are more names, create them
+            if (namesToUpdateOrCreate.length > 1) {
+                await Promise.all(namesToUpdateOrCreate.slice(1).map(name => 
+                    serviceService.create({
+                        name,
+                        description: data.description || "",
+                        price: data.price,
+                        duration: data.duration,
+                        branchId: data.branchId
+                    })
+                ));
+            }
+
             toast.success("Service updated successfully");
             setEditModalOpen(false);
             resetForm();
@@ -141,17 +196,19 @@ export default function ServicesPage() {
 
     const openEditModal = (service: Service) => {
         setSelectedService(service);
-        setValue("name", service.name);
+        setValue("name", "");
+        setValue("names", [service.name]);
         setValue("description", service.description || "");
         setValue("price", service.price);
         setValue("duration", service.duration);
         setValue("branchId", service.branchId);
+        setNameInputValue("");
         setEditModalOpen(true);
     };
 
 
     const formatPrice = (price: number) => {
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price);
+        return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price);
     };
 
     const filteredServices = services.filter(service => {
@@ -168,6 +225,12 @@ export default function ServicesPage() {
             </div>
         );
     }
+
+    const uniqueServiceNames = Array.from(new Set(services.map(s => s.name)));
+    const filteredNameOptions = uniqueServiceNames.filter(name => 
+        name.toLowerCase().includes(nameInputValue.toLowerCase()) && 
+        !(control._formValues.names || []).includes(name)
+    );
 
     return (
         <div className="p-4 md:p-6 2xl:p-10">
@@ -348,18 +411,94 @@ export default function ServicesPage() {
                         )}
                     </div>
 
-                    <div>
-                        <Label>Service Name</Label>
-                        <Input
-                            type="text"
-                            placeholder="e.g., Haircut"
-                            {...register("name", {
-                                required: "Name is required",
-                                minLength: { value: 2, message: "Name must be at least 2 characters" },
-                                maxLength: { value: 100, message: "Name must not exceed 100 characters" }
-                            })}
-                            error={!!errors.name}
-                            hint={errors.name?.message}
+                    <div className="relative">
+                        <Label>Service Name(s)</Label>
+                        <Controller
+                            name="names"
+                            control={control}
+                            render={({ field }) => (
+                                <div className="relative">
+                                    <div 
+                                        className={`min-h-[44px] w-full items-center flex flex-wrap gap-2 rounded-lg border px-3 py-2 text-sm shadow-theme-xs transition-all dark:bg-gray-900 ${isDropdownOpen ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-gray-300 dark:border-gray-700'}`}
+                                        onClick={() => setIsDropdownOpen(true)}
+                                    >
+                                        {(field.value || []).map((name: string) => (
+                                            <span key={name} className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-50 dark:bg-brand-500/10 text-brand-700 dark:text-brand-400 font-medium">
+                                                {name}
+                                                <button type="button" onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    field.onChange((field.value || []).filter(v => v !== name));
+                                                }} className="hover:text-brand-900 dark:hover:text-brand-200">
+                                                    <X size={14} />
+                                                </button>
+                                            </span>
+                                        ))}
+                                        <input
+                                            type="text"
+                                            value={nameInputValue}
+                                            onChange={(e) => {
+                                                setNameInputValue(e.target.value);
+                                                setIsDropdownOpen(true);
+                                            }}
+                                            onFocus={() => setIsDropdownOpen(true)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' && nameInputValue.trim() !== '') {
+                                                    e.preventDefault();
+                                                    if (!(field.value || []).includes(nameInputValue.trim())) {
+                                                        field.onChange([...(field.value || []), nameInputValue.trim()]);
+                                                    }
+                                                    setNameInputValue("");
+                                                }
+                                                if (e.key === 'Backspace' && nameInputValue === '' && (field.value || []).length > 0) {
+                                                    const newArr = [...(field.value || [])];
+                                                    newArr.pop();
+                                                    field.onChange(newArr);
+                                                }
+                                            }}
+                                            onBlur={() => {
+                                                setTimeout(() => setIsDropdownOpen(false), 200);
+                                            }}
+                                            placeholder={(field.value || []).length === 0 ? "Select or enter a service name" : ""}
+                                            className="flex-1 bg-transparent min-w-[120px] outline-none text-gray-800 dark:text-gray-200 placeholder:text-gray-400"
+                                        />
+                                    </div>
+                                    
+                                    {isDropdownOpen && (nameInputValue || filteredNameOptions.length > 0) && (
+                                        <div className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto">
+                                            {nameInputValue && !uniqueServiceNames.includes(nameInputValue.trim()) && (
+                                                <div 
+                                                    className="px-4 py-2.5 hover:bg-brand-50 dark:hover:bg-brand-500/10 cursor-pointer text-sm font-medium text-brand-600 dark:text-brand-400 border-b border-gray-100 dark:border-gray-700/50 flex items-center gap-2"
+                                                    onClick={() => {
+                                                        if (!(field.value || []).includes(nameInputValue.trim())) {
+                                                            field.onChange([...(field.value || []), nameInputValue.trim()]);
+                                                        }
+                                                        setNameInputValue("");
+                                                    }}
+                                                >
+                                                    <Plus size={16} /> Add "{nameInputValue}"
+                                                </div>
+                                            )}
+                                            {filteredNameOptions.map(name => (
+                                                <div 
+                                                    key={name}
+                                                    className="px-4 py-2 hover:bg-gray-50 dark:hover:bg-white/5 cursor-pointer text-sm text-gray-700 dark:text-gray-300"
+                                                    onClick={() => {
+                                                        if (!(field.value || []).includes(name)) {
+                                                            field.onChange([...(field.value || []), name]);
+                                                        }
+                                                        setNameInputValue("");
+                                                    }}
+                                                >
+                                                    {name}
+                                                </div>
+                                            ))}
+                                            {filteredNameOptions.length === 0 && !nameInputValue && (
+                                                <div className="px-4 py-3 text-sm text-gray-500 text-center">No existing services found</div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         />
                     </div>
 
@@ -379,7 +518,7 @@ export default function ServicesPage() {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <Label>Price ($)</Label>
+                            <Label>Price</Label>
                             <Input
                                 type="number"
                                 step="0.01"
@@ -455,18 +594,94 @@ export default function ServicesPage() {
                         )}
                     </div>
 
-                    <div>
-                        <Label>Service Name</Label>
-                        <Input
-                            type="text"
-                            placeholder="e.g., Haircut"
-                            {...register("name", {
-                                required: "Name is required",
-                                minLength: { value: 2, message: "Name must be at least 2 characters" },
-                                maxLength: { value: 100, message: "Name must not exceed 100 characters" }
-                            })}
-                            error={!!errors.name}
-                            hint={errors.name?.message}
+                    <div className="relative">
+                        <Label>Service Name(s)</Label>
+                        <Controller
+                            name="names"
+                            control={control}
+                            render={({ field }) => (
+                                <div className="relative">
+                                    <div 
+                                        className={`min-h-[44px] w-full items-center flex flex-wrap gap-2 rounded-lg border px-3 py-2 text-sm shadow-theme-xs transition-all dark:bg-gray-900 ${isDropdownOpen ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-gray-300 dark:border-gray-700'}`}
+                                        onClick={() => setIsDropdownOpen(true)}
+                                    >
+                                        {(field.value || []).map((name: string) => (
+                                            <span key={name} className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-50 dark:bg-brand-500/10 text-brand-700 dark:text-brand-400 font-medium">
+                                                {name}
+                                                <button type="button" onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    field.onChange((field.value || []).filter(v => v !== name));
+                                                }} className="hover:text-brand-900 dark:hover:text-brand-200">
+                                                    <X size={14} />
+                                                </button>
+                                            </span>
+                                        ))}
+                                        <input
+                                            type="text"
+                                            value={nameInputValue}
+                                            onChange={(e) => {
+                                                setNameInputValue(e.target.value);
+                                                setIsDropdownOpen(true);
+                                            }}
+                                            onFocus={() => setIsDropdownOpen(true)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' && nameInputValue.trim() !== '') {
+                                                    e.preventDefault();
+                                                    if (!(field.value || []).includes(nameInputValue.trim())) {
+                                                        field.onChange([...(field.value || []), nameInputValue.trim()]);
+                                                    }
+                                                    setNameInputValue("");
+                                                }
+                                                if (e.key === 'Backspace' && nameInputValue === '' && (field.value || []).length > 0) {
+                                                    const newArr = [...(field.value || [])];
+                                                    newArr.pop();
+                                                    field.onChange(newArr);
+                                                }
+                                            }}
+                                            onBlur={() => {
+                                                setTimeout(() => setIsDropdownOpen(false), 200);
+                                            }}
+                                            placeholder={(field.value || []).length === 0 ? "Select or enter a service name" : ""}
+                                            className="flex-1 bg-transparent min-w-[120px] outline-none text-gray-800 dark:text-gray-200 placeholder:text-gray-400"
+                                        />
+                                    </div>
+                                    
+                                    {isDropdownOpen && (nameInputValue || filteredNameOptions.length > 0) && (
+                                        <div className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto">
+                                            {nameInputValue && !uniqueServiceNames.includes(nameInputValue.trim()) && (
+                                                <div 
+                                                    className="px-4 py-2.5 hover:bg-brand-50 dark:hover:bg-brand-500/10 cursor-pointer text-sm font-medium text-brand-600 dark:text-brand-400 border-b border-gray-100 dark:border-gray-700/50 flex items-center gap-2"
+                                                    onClick={() => {
+                                                        if (!(field.value || []).includes(nameInputValue.trim())) {
+                                                            field.onChange([...(field.value || []), nameInputValue.trim()]);
+                                                        }
+                                                        setNameInputValue("");
+                                                    }}
+                                                >
+                                                    <Plus size={16} /> Add "{nameInputValue}"
+                                                </div>
+                                            )}
+                                            {filteredNameOptions.map(name => (
+                                                <div 
+                                                    key={name}
+                                                    className="px-4 py-2 hover:bg-gray-50 dark:hover:bg-white/5 cursor-pointer text-sm text-gray-700 dark:text-gray-300"
+                                                    onClick={() => {
+                                                        if (!(field.value || []).includes(name)) {
+                                                            field.onChange([...(field.value || []), name]);
+                                                        }
+                                                        setNameInputValue("");
+                                                    }}
+                                                >
+                                                    {name}
+                                                </div>
+                                            ))}
+                                            {filteredNameOptions.length === 0 && !nameInputValue && (
+                                                <div className="px-4 py-3 text-sm text-gray-500 text-center">No existing services found</div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         />
                     </div>
 
@@ -486,7 +701,7 @@ export default function ServicesPage() {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <Label>Price ($)</Label>
+                            <Label>Price</Label>
                             <Input
                                 type="number"
                                 step="0.01"
