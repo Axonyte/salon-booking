@@ -54,7 +54,7 @@ export default function BranchDetailPage({ params }: PageProps) {
             return;
         }
         await updateBranchMutation.mutateAsync({
-            id: branchId,
+            id: id,
             data: { name: editedName.trim() }
         });
         setIsEditingName(false);
