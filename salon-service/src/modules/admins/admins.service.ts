@@ -11,12 +11,20 @@ export class AdminsService {
         return this.adminsRepository.create(adminData);
     }
 
-    async findAll(filter: any = {}): Promise<Admin[]> {
-        return this.adminsRepository.find(filter);
+    async findAll(filter: any = {}, populate: boolean = false): Promise<Admin[]> {
+        const mongoFilter = { ...filter };
+        if (mongoFilter.branch_id) {
+            mongoFilter.branchId = mongoFilter.branch_id;
+            delete mongoFilter.branch_id;
+        }
+
+        const populateOptions = populate ? [{ path: 'branchId', model: 'Branch' }] : null;
+        return this.adminsRepository.find(mongoFilter, undefined, undefined, populateOptions as any);
     }
 
-    async findById(id: string): Promise<Admin> {
-        const admin = await this.adminsRepository.findById(id);
+    async findById(id: string, populate: boolean = false): Promise<Admin> {
+        const populateOptions = populate ? [{ path: 'branchId', model: 'Branch' }] : null;
+        const admin = await this.adminsRepository.findById(id, undefined, undefined, populateOptions as any);
         if (!admin) {
             throw new NotFoundException('Admin not found');
         }

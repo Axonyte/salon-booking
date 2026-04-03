@@ -156,7 +156,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                 <p className="text-sm text-gray-400">This customer hasn't made any bookings in the system.</p>
                             </div>
                         ) : (
-                            <div className="space-y-4">
+                            <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
                                 {bookings.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((booking) => (
                                     <div
                                         key={booking.id}

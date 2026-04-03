@@ -1,10 +1,15 @@
 import axiosInstance from "@/api/axios";
 
+export enum AdminRole {
+    SUPER_ADMIN = "SUPER_ADMIN",
+    BRANCH_ADMIN = "BRANCH_ADMIN",
+}
+
 export interface User {
     id: string;
     email: string;
     name: string;
-    role: string;
+    role: AdminRole;
     branchId?: string | null;
     avatar?: string;
 }
@@ -30,13 +35,36 @@ class UserService {
         return response.data.map((u) => this.mapUser(u));
     }
 
+    async getSuperAdmins(): Promise<User[]> {
+        const response = await axiosInstance.get<any[]>("/super-admin/users/super-admins");
+        return response.data.map((u) => this.mapUser(u));
+    }
+
+    async getAllAdmins(): Promise<User[]> {
+        const [branchAdmins, superAdmins] = await Promise.all([
+            this.getBranchAdmins(),
+            this.getSuperAdmins(),
+        ]);
+        return [...branchAdmins, ...superAdmins];
+    }
+
     async createBranchAdmin(data: CreateBranchAdminRequest): Promise<User> {
         const response = await axiosInstance.post<any>("/super-admin/users/branch-admin", data);
         return this.mapUser(response.data);
     }
 
+    async createSuperAdmin(data: any): Promise<User> {
+        const response = await axiosInstance.post<any>("/super-admin/users/super-admin", data);
+        return this.mapUser(response.data);
+    }
+
     async updateBranchAdmin(id: string, data: Partial<CreateBranchAdminRequest>): Promise<User> {
         const response = await axiosInstance.patch<any>(`/super-admin/users/branch-admin/${id}`, data);
+        return this.mapUser(response.data);
+    }
+
+    async updateSuperAdmin(id: string, data: any): Promise<User> {
+        const response = await axiosInstance.patch<any>(`/super-admin/users/super-admin/${id}`, data);
         return this.mapUser(response.data);
     }
 

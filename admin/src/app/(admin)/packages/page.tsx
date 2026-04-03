@@ -31,6 +31,8 @@ export default function PackagesPage() {
     const [selectedPackage, setSelectedPackage] = useState<Package | null>(null);
     const [hoveredPackage, setHoveredPackage] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [servicesLoading, setServicesLoading] = useState(false);
+    const [serviceSearchQuery, setServiceSearchQuery] = useState("");
 
     // Filtering state
     const [searchQuery, setSearchQuery] = useState("");
@@ -63,13 +65,11 @@ export default function PackagesPage() {
 
     const loadData = async () => {
         try {
-            const [pkgsData, svcsData] = await Promise.all([
+            const [pkgsData] = await Promise.all([
                 packageService.getAll(),
-                serviceService.getAll()
             ]);
 
             setPackages(pkgsData);
-            setServices(svcsData);
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to load data");
         } finally {
@@ -152,14 +152,33 @@ export default function PackagesPage() {
         }
     };
 
-    const openEditModal = (pkg: Package) => {
+    const openEditModal = async (pkg: Package) => {
         setSelectedPackage(pkg);
         setValue("name", pkg.name);
         setValue("description", pkg.description || "");
         setValue("price", pkg.price);
-        setValue("services", pkg.services.map(s => s.id));
+        setValue("services", pkg.services.map((s: any) => s.id || s._id || s));
         setValue("branchId", pkg.branchId || "");
         setEditModalOpen(true);
+        
+        // Fetch services for this branch if we don't have them
+        if (pkg.branchId) {
+            fetchServicesByBranch(pkg.branchId);
+        }
+    };
+
+    const fetchServicesByBranch = async (branchId: string) => {
+        if (!branchId) return;
+        setServicesLoading(true);
+        try {
+            // Using serviceApi if available or serviceService.getAll with params
+            const svcs = await serviceService.getAll(branchId);
+            setServices(svcs);
+        } catch (error) {
+            toast.error("Failed to load services for this branch");
+        } finally {
+            setServicesLoading(false);
+        }
     };
 
 
@@ -192,10 +211,10 @@ export default function PackagesPage() {
         return matchesSearch && matchesBranch;
     });
 
-    // Filter services by selected branch in modal
-    const filteredServices = selectedBranchId
-        ? services.filter(s => s.branchId === selectedBranchId)
-        : services;
+    // Filter services by active and search query
+    const filteredServices = services
+        .filter(s => s.isActive) // Only active services as requested
+        .filter(s => s.name.toLowerCase().includes(serviceSearchQuery.toLowerCase()));
 
     return (
         <div className="p-4 md:p-6 2xl:p-10">
@@ -377,6 +396,7 @@ export default function PackagesPage() {
                                         onChange={(value) => {
                                             field.onChange(value);
                                             setValue("services", []); // Reset selected services when branch changes
+                                            fetchServicesByBranch(value); // Fetch new services for selected branch
                                         }}
                                     />
                                 )}
@@ -431,35 +451,62 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label className="mb-3 block">Select Services</Label>
+                            <div className="flex items-center justify-between mb-3">
+                                <Label className="!mb-0">Select Services</Label>
+                                {selectedBranchId && (
+                                    <div className="relative w-48">
+                                        <Scissors className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+                                        <input
+                                            type="text"
+                                            placeholder="Search services..."
+                                            value={serviceSearchQuery}
+                                            onChange={(e) => setServiceSearchQuery(e.target.value)}
+                                            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 outline-none focus:ring-1 focus:ring-purple-500"
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                            
                             {!selectedBranchId ? (
                                 <div className="p-4 bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-900/30 rounded-xl text-center">
                                     <p className="text-sm text-yellow-700 dark:text-yellow-500">Please select a branch first to see available services.</p>
                                 </div>
+                            ) : servicesLoading ? (
+                                <div className="flex flex-col items-center justify-center p-8 space-y-3 bg-gray-50/50 dark:bg-gray-900/30 border border-gray-100 dark:border-gray-800 rounded-xl">
+                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500"></div>
+                                    <p className="text-xs text-gray-500">Loading services...</p>
+                                </div>
                             ) : (
-                                <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30">
+                                <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30 custom-scrollbar">
                                     {filteredServices.length === 0 ? (
-                                        <p className="text-sm text-gray-500 text-center py-4 italic">No services available for this branch. Create services first.</p>
+                                        <p className="text-sm text-gray-500 text-center py-4 italic">
+                                            {serviceSearchQuery ? "No matching services found." : "No active services available for this branch."}
+                                        </p>
                                     ) : (
                                         filteredServices.map((svc) => {
-                                            const svcId = svc.id;
+                                            const svcId = svc.id || (svc as any)._id;
                                             const isSelected = selectedServices.includes(svcId);
                                             return (
                                                 <div
                                                     key={svcId}
                                                     onClick={() => toggleService(svcId)}
                                                     className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isSelected
-                                                        ? 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30 ring-1 ring-blue-500/10'
-                                                        : 'bg-white border-gray-100 hover:border-blue-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600'
+                                                        ? 'bg-purple-50 border-purple-200 dark:bg-purple-500/10 dark:border-purple-500/30 ring-1 ring-purple-500/10'
+                                                        : 'bg-white border-gray-100 hover:border-purple-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600 shadow-sm'
                                                         }`}
                                                 >
-                                                    <div className={`h-5 w-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-blue-500 border-blue-500 text-white' : 'bg-transparent border-gray-300 dark:border-gray-600'
+                                                    <div className={`h-5 w-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-purple-500 border-purple-500 text-white shadow-sm shadow-purple-500/30' : 'bg-transparent border-gray-300 dark:border-gray-600'
                                                         }`}>
                                                         {isSelected && <Check size={14} strokeWidth={4} />}
                                                     </div>
                                                     <div className="flex-1">
-                                                        <p className={`text-sm font-bold ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-gray-700 dark:text-gray-200'}`}>{svc.name}</p>
-                                                        <p className="text-xs text-gray-500">{formatPrice(svc.price)} • {svc.duration} mins</p>
+                                                        <div className="flex items-center justify-between">
+                                                            <p className={`text-sm font-bold ${isSelected ? 'text-purple-700 dark:text-purple-400' : 'text-gray-700 dark:text-gray-200'}`}>{svc.name}</p>
+                                                            <span className="text-xs font-bold text-gray-400">{formatPrice(svc.price)}</span>
+                                                        </div>
+                                                        <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-2">
+                                                            <Clock size={10} /> {svc.duration} mins
+                                                        </p>
                                                     </div>
                                                 </div>
                                             );
@@ -468,7 +515,7 @@ export default function PackagesPage() {
                                 </div>
                             )}
                             {errors.services && (
-                                <p className="mt-1 text-xs text-error-500 font-medium">Please select at least one service</p>
+                                <p className="mt-1 text-xs text-error-500 font-medium font-bold">Please select at least one service</p>
                             )}
                         </div>
                     </div>
@@ -565,35 +612,62 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label className="mb-3 block">Included Services</Label>
+                            <div className="flex items-center justify-between mb-3">
+                                <Label className="!mb-0 block">Included Services</Label>
+                                {selectedBranchId && (
+                                    <div className="relative w-48">
+                                        <Scissors className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+                                        <input
+                                            type="text"
+                                            placeholder="Search services..."
+                                            value={serviceSearchQuery}
+                                            onChange={(e) => setServiceSearchQuery(e.target.value)}
+                                            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 outline-none focus:ring-1 focus:ring-purple-500"
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                            
                             {!selectedBranchId ? (
                                 <div className="p-4 bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-900/30 rounded-xl text-center">
                                     <p className="text-sm text-yellow-700 dark:text-yellow-500">Please select a branch first to see available services.</p>
                                 </div>
+                            ) : servicesLoading ? (
+                                <div className="flex flex-col items-center justify-center p-8 space-y-3 bg-gray-50/50 dark:bg-gray-900/30 border border-gray-100 dark:border-gray-800 rounded-xl">
+                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500"></div>
+                                    <p className="text-xs text-gray-500">Loading services...</p>
+                                </div>
                             ) : (
-                                <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30">
+                                <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30 custom-scrollbar">
                                     {filteredServices.length === 0 ? (
-                                        <p className="text-sm text-gray-500 text-center py-4 italic">No services available for this branch.</p>
+                                        <p className="text-sm text-gray-500 text-center py-4 italic">
+                                            {serviceSearchQuery ? "No matching services found." : "No active services available for this branch."}
+                                        </p>
                                     ) : (
                                         filteredServices.map((svc) => {
-                                            const svcId = svc.id;
+                                            const svcId = svc.id || (svc as any)._id;
                                             const isSelected = selectedServices.includes(svcId);
                                             return (
                                                 <div
                                                     key={svcId}
                                                     onClick={() => toggleService(svcId)}
                                                     className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isSelected
-                                                        ? 'bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/30 ring-1 ring-blue-500/10'
-                                                        : 'bg-white border-gray-100 hover:border-blue-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600'
+                                                        ? 'bg-purple-50 border-purple-200 dark:bg-purple-500/10 dark:border-purple-500/30 ring-1 ring-purple-500/10'
+                                                        : 'bg-white border-gray-100 hover:border-purple-200 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600 shadow-sm'
                                                         }`}
                                                 >
-                                                    <div className={`h-5 w-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-blue-500 border-blue-500 text-white' : 'bg-transparent border-gray-300 dark:border-gray-600'
+                                                    <div className={`h-5 w-5 rounded-md border flex items-center justify-center transition-all ${isSelected ? 'bg-purple-500 border-purple-500 text-white shadow-sm shadow-purple-500/30' : 'bg-transparent border-gray-300 dark:border-gray-600'
                                                         }`}>
                                                         {isSelected && <Check size={14} strokeWidth={4} />}
                                                     </div>
                                                     <div className="flex-1">
-                                                        <p className={`text-sm font-bold ${isSelected ? 'text-blue-700 dark:text-blue-400' : 'text-gray-700 dark:text-gray-200'}`}>{svc.name}</p>
-                                                        <p className="text-xs text-gray-500">{formatPrice(svc.price)} • {svc.duration} mins</p>
+                                                        <div className="flex items-center justify-between">
+                                                            <p className={`text-sm font-bold ${isSelected ? 'text-purple-700 dark:text-purple-400' : 'text-gray-700 dark:text-gray-200'}`}>{svc.name}</p>
+                                                            <span className="text-xs font-bold text-gray-400">{formatPrice(svc.price)}</span>
+                                                        </div>
+                                                        <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-2">
+                                                            <Clock size={10} /> {svc.duration} mins
+                                                        </p>
                                                     </div>
                                                 </div>
                                             );

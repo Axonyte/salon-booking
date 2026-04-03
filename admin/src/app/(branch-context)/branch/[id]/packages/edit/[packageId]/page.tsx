@@ -25,8 +25,13 @@ export default function EditPackagePage() {
         selectedServices: [] as string[]
     });
 
-    const { data: services = [] } = useServices(form.branchId);
+    const [serviceSearch, setServiceSearch] = React.useState("");
+    const { data: services = [], isLoading: isServicesLoading } = useServices(form.branchId);
     const { mutate: updatePackage, isPending } = useUpdatePackage();
+
+    const filteredServices = services
+        ?.filter((s: any) => s.isActive)
+        ?.filter((s: any) => s.name.toLowerCase().includes(serviceSearch.toLowerCase()));
 
     useEffect(() => {
         if (pkg) {
@@ -128,9 +133,31 @@ export default function EditPackagePage() {
                     </div>
 
                     <div className="p-6 bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm space-y-4">
-                        <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">Included Services</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            {services?.map((service: any) => (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                            <h3 className="text-lg font-bold text-gray-800 dark:text-white">Included Services</h3>
+                            <div className="relative">
+                                <input
+                                    type="text"
+                                    placeholder="Search services..."
+                                    value={serviceSearch}
+                                    onChange={(e) => setServiceSearch(e.target.value)}
+                                    className="w-full sm:w-64 px-4 py-2 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl text-sm outline-none focus:ring-2 focus:ring-purple-500/10 focus:border-purple-500 transition-all font-medium"
+                                />
+                            </div>
+                        </div>
+
+                        {isServicesLoading ? (
+                            <div className="py-10 text-center">
+                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500 mx-auto mb-2"></div>
+                                <p className="text-sm text-gray-500">Loading services...</p>
+                            </div>
+                        ) : filteredServices.length === 0 ? (
+                            <div className="py-10 text-center border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-2xl">
+                                <p className="text-sm text-gray-500">{serviceSearch ? "No matching services found." : "No active services available for this branch."}</p>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                                {filteredServices.map((service: any) => (
                                 <div
                                     key={service.id}
                                     onClick={() => handleServiceToggle(service.id)}
@@ -153,7 +180,8 @@ export default function EditPackagePage() {
                                     </div>
                                 </div>
                             ))}
-                        </div>
+                            </div>
+                        )}
                     </div>
                 </div>
 

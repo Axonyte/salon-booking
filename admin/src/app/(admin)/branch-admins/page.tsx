@@ -10,7 +10,7 @@ import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import toast from "react-hot-toast";
 import { Edit, Trash2, User as UserIcon, Mail, MapPin, ShieldCheck, Plus, CheckCircle, XCircle } from "lucide-react";
-import { User } from "@/services/user.service";
+import { User, AdminRole } from "@/services/user.service";
 
 export default function BranchAdminsPage() {
     const { data: admins = [], isLoading: isAdminLoading } = useAdmins();
@@ -28,6 +28,7 @@ export default function BranchAdminsPage() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [role, setRole] = useState<AdminRole>(AdminRole.BRANCH_ADMIN);
     const [branchId, setBranchId] = useState("");
     const [selectedAdmin, setSelectedAdmin] = useState<User | null>(null);
 
@@ -38,6 +39,7 @@ export default function BranchAdminsPage() {
         setName("");
         setEmail("");
         setPassword("");
+        setRole(AdminRole.BRANCH_ADMIN);
         setBranchId("");
         setSelectedAdmin(null);
     };
@@ -53,6 +55,7 @@ export default function BranchAdminsPage() {
         setName(admin.name);
         setEmail(admin.email);
         setPassword(""); // Don't show password
+        setRole(admin.role || "BRANCH_ADMIN");
         setBranchId(admin.branchId || "");
         openEditModal();
     };
@@ -69,11 +72,21 @@ export default function BranchAdminsPage() {
             return;
         }
 
+        if (role === "BRANCH_ADMIN" && !branchId) {
+            toast.error("Assigning a branch is mandatory for Branch Admins");
+            return;
+        }
+
         try {
-            await createAdminMutation.mutateAsync({ name, email, password, branchId: branchId || undefined });
+            await createAdminMutation.mutateAsync({ 
+                name, 
+                email, 
+                password, 
+                role,
+                branchId: role === "BRANCH_ADMIN" ? branchId : undefined 
+            });
             closeCreateModal();
             resetForm();
-            toast.success("Admin created successfully");
         } catch (error: any) {
             // Error handled in hook
         }
@@ -83,14 +96,27 @@ export default function BranchAdminsPage() {
         e.preventDefault();
         if (!selectedAdmin) return;
 
-        const updateData: any = { name, email, branchId: branchId || null };
+        if (role === "BRANCH_ADMIN" && !branchId) {
+            toast.error("Assigning a branch is mandatory for Branch Admins");
+            return;
+        }
+
+        const updateData: any = { 
+            name, 
+            email, 
+            role,
+            branchId: role === "BRANCH_ADMIN" ? (branchId || null) : null 
+        };
         if (password) updateData.password = password;
 
         try {
-            await updateAdminMutation.mutateAsync({ id: selectedAdmin.id, data: updateData });
+            await updateAdminMutation.mutateAsync({ 
+                id: selectedAdmin.id, 
+                role: selectedAdmin.role,
+                data: updateData 
+            });
             closeEditModal();
             resetForm();
-            toast.success("Admin updated successfully");
         } catch (error: any) {
             // Error handled in hook
         }
@@ -130,10 +156,10 @@ export default function BranchAdminsPage() {
                             <ShieldCheck size={28} className="text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Branch Admins</h1>
+                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">System Administrators</h1>
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium flex items-center gap-2">
                                 <UserIcon size={14} />
-                                {admins.length} administrator{admins.length !== 1 ? 's' : ''} managing branches
+                                {admins.length} administrator{admins.length !== 1 ? 's' : ''} with system access
                             </p>
                         </div>
                     </div>
@@ -153,6 +179,7 @@ export default function BranchAdminsPage() {
                         <thead className="border-gray-100 dark:border-gray-800 border-y">
                             <tr>
                                 <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[220px]">Admin Details</th>
+                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[120px]">Role</th>
                                 <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">Assigned Branch</th>
                                 <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">Email Address</th>
                                 <th className="py-4 px-4 font-bold text-gray-400 text-end text-xs uppercase tracking-wider min-w-[100px]">Actions</th>
@@ -198,9 +225,22 @@ export default function BranchAdminsPage() {
                                             </div>
                                         </td>
                                         <td className="py-4 px-4">
-                                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold ring-1 ring-indigo-500/10">
-                                                <MapPin size={12} /> {getBranchName(admin.branchId)}
+                                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                admin.role === 'SUPER_ADMIN' 
+                                                    ? 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400' 
+                                                    : 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'
+                                            }`}>
+                                                {admin.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Branch Admin'}
                                             </span>
+                                        </td>
+                                        <td className="py-4 px-4">
+                                            {admin.role === 'SUPER_ADMIN' ? (
+                                                <span className="text-gray-400 italic text-xs">All Branches</span>
+                                            ) : (
+                                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold ring-1 ring-indigo-500/10">
+                                                    <MapPin size={12} /> {getBranchName(admin.branchId)}
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="py-4 px-4 text-sm text-gray-600 dark:text-gray-400 font-medium">
                                             <div className="flex items-center gap-2">
@@ -241,9 +281,9 @@ export default function BranchAdminsPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Plus size={20} />
                         </div>
-                        Create Branch Admin
+                        Create System Admin
                     </h4>
-                    <p className="text-purple-100 text-sm mt-1">Setup access for a new branch administrator.</p>
+                    <p className="text-purple-100 text-sm mt-1">Setup access for a new administrator.</p>
                 </div>
 
                 <form onSubmit={handleCreateAdmin} className="p-6 space-y-5">
@@ -278,20 +318,34 @@ export default function BranchAdminsPage() {
                             />
                         </div>
                         <div>
-                            <Label>Assign to Branch (Optional)</Label>
+                            <Label>Admin Role</Label>
                             <select
-                                value={branchId}
-                                onChange={(e) => setBranchId(e.target.value)}
+                                value={role}
+                                onChange={(e) => setRole(e.target.value as AdminRole)}
                                 className="h-11 w-full rounded-lg border border-gray-200 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all dark:border-gray-700"
                             >
-                                <option value="">Select a branch</option>
-                                {availableBranches.map((branch: Branch) => (
-                                    <option key={branch.id} value={branch.id}>
-                                        {branch.name}
-                                    </option>
-                                ))}
+                                <option value="BRANCH_ADMIN">Branch Admin</option>
+                                <option value="SUPER_ADMIN">Super Admin</option>
                             </select>
                         </div>
+                        {role === "BRANCH_ADMIN" && (
+                            <div>
+                                <Label>Assign to Branch (Mandatory)</Label>
+                                <select
+                                    value={branchId}
+                                    onChange={(e) => setBranchId(e.target.value)}
+                                    className="h-11 w-full rounded-lg border border-gray-200 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all dark:border-gray-700"
+                                    required
+                                >
+                                    <option value="">Select a branch</option>
+                                    {availableBranches.map((branch: Branch) => (
+                                        <option key={branch.id} value={branch.id}>
+                                            {branch.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
                         <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
                             <Button
                                 variant="outline"
@@ -317,7 +371,7 @@ export default function BranchAdminsPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Edit size={20} />
                         </div>
-                        Edit Branch Admin
+                        Edit System Admin
                     </h4>
                     <p className="text-purple-100 text-sm mt-1">Updating <strong className="text-white font-bold">{selectedAdmin?.name}</strong></p>
                 </div>
@@ -353,20 +407,34 @@ export default function BranchAdminsPage() {
                             />
                         </div>
                         <div>
-                            <Label>Assign to Branch</Label>
+                            <Label>Admin Role</Label>
                             <select
-                                value={branchId}
-                                onChange={(e) => setBranchId(e.target.value)}
+                                value={role}
+                                onChange={(e) => setRole(e.target.value as AdminRole)}
                                 className="h-11 w-full rounded-lg border border-gray-200 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all dark:border-gray-700"
                             >
-                                <option value="">Select a branch</option>
-                                {availableBranchesForEdit.map((branch: Branch) => (
-                                    <option key={branch.id} value={branch.id}>
-                                        {branch.name}
-                                    </option>
-                                ))}
+                                <option value="BRANCH_ADMIN">Branch Admin</option>
+                                <option value="SUPER_ADMIN">Super Admin</option>
                             </select>
                         </div>
+                        {role === "BRANCH_ADMIN" && (
+                            <div>
+                                <Label>Assign to Branch (Mandatory)</Label>
+                                <select
+                                    value={branchId}
+                                    onChange={(e) => setBranchId(e.target.value)}
+                                    className="h-11 w-full rounded-lg border border-gray-200 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all dark:border-gray-700"
+                                    required
+                                >
+                                    <option value="">Select a branch</option>
+                                    {availableBranchesForEdit.map((branch: Branch) => (
+                                        <option key={branch.id} value={branch.id}>
+                                            {branch.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
                         <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
                             <Button
                                 variant="outline"

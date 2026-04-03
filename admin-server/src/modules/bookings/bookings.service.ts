@@ -22,7 +22,7 @@ export class BookingsService extends BaseProxyService {
     }
 
     async findAllBookings(user: any): Promise<any[]> {
-        const params: any = {};
+        const params: any = { populate: 'true' };
 
         if (user.userType === 'ADMIN') {
             if (user.role === 'BRANCH_ADMIN') {
@@ -37,47 +37,23 @@ export class BookingsService extends BaseProxyService {
         const bookings = await this.findAll(params);
         if (!bookings || !Array.isArray(bookings)) return [];
 
-        // Enrich bookings
-        const [branches, customers, barbers] = await Promise.all([
-            this.branchesService.findAll(),
-            this.customersService.findAll(),
-            this.barbersService.findAll()
-        ]);
-
-        const branchMap = new Map((branches || []).map((b: any) => [b.id || b._id, b]));
-        const customerMap = new Map((customers || []).map((c: any) => [c.id || c._id, c]));
-        const barberMap = new Map((barbers || []).map((b: any) => [b.id || b._id, b]));
-
         return bookings.map(booking => ({
             ...booking,
-            branch: branchMap.get(booking.branchId || booking.branch_id) || null,
-            customer: customerMap.get(booking.customerId || booking.customer_id) || null,
-            barber: barberMap.get(booking.barberId || booking.barber_id) || null
+            branch: booking.branchId || null,
+            customer: booking.customerId || null,
+            barber: booking.barberId || null
         }));
     }
 
     async findBookingById(id: string): Promise<any> {
-        const booking = await this.findById(id);
+        const booking = await this.findById(id, { populate: 'true' });
         if (!booking) return null;
-
-        // Enrich single booking
-        const [branchId, customerId, barberId] = [
-            booking.branchId || booking.branch_id,
-            booking.customerId || booking.customer_id,
-            booking.barberId || booking.barber_id
-        ];
-
-        const [branch, customer, barber] = await Promise.all([
-            branchId ? this.branchesService.findById(branchId).catch(() => null) : null,
-            customerId ? this.customersService.findById(customerId).catch(() => null) : null,
-            barberId ? this.barbersService.findById(barberId).catch(() => null) : null
-        ]);
 
         return {
             ...booking,
-            branch,
-            customer,
-            barber
+            branch: booking.branchId || null,
+            customer: booking.customerId || null,
+            barber: booking.barberId || null
         };
     }
 

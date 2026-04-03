@@ -29,8 +29,9 @@ export interface UpdateServiceDto {
 }
 
 class ServiceService {
-    async getAll(): Promise<Service[]> {
-        const response = await axiosInstance.get<Service[]>("/super-admin/services");
+    async getAll(branchId?: string): Promise<Service[]> {
+        const params = branchId ? { branchId } : {};
+        const response = await axiosInstance.get<Service[]>("/super-admin/services", { params });
         return response.data;
     }
 

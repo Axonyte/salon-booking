@@ -15,35 +15,27 @@ export class BarbersService extends BaseProxyService {
     }
 
     async findAllByBranch(branchId?: string): Promise<any[]> {
-        const params = branchId ? { branchId } : {};
+        const params: any = { populate: 'true' };
+        if (branchId) params.branchId = branchId;
+        
         const barbers = await this.findAll(params);
 
         if (!barbers || !Array.isArray(barbers)) return [];
 
-        // Enrich with branch data
-        const branches = await this.branchesService.findAll();
-        const branchMap = new Map((branches || []).map((b: any) => [b.id || b._id, b]));
-
         return barbers.map(barber => ({
             ...barber,
-            branch: branchMap.get(barber.branchId || barber.branch_id) || null
+            branch: barber.branchId || null
         }));
     }
 
     async findByIdWithEnrichment(id: string): Promise<any> {
-        const barber = await this.findById(id);
+        const barber = await this.findById(id, { populate: 'true' });
         if (!barber) return null;
 
-        const branchId = barber.branchId || barber.branch_id;
-        if (branchId) {
-            try {
-                barber.branch = await this.branchesService.findById(branchId);
-            } catch (e) {
-                console.error(`Failed to fetch branch ${branchId} for barber ${id}`);
-            }
-        }
-
-        return barber;
+        return {
+            ...barber,
+            branch: barber.branchId || null
+        };
     }
 
     async getAvailability(id: string, params: any): Promise<any> {

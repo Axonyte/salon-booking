@@ -19,7 +19,7 @@ export class BarbersService {
         return this.barbersRepository.create(barberData);
     }
 
-    async findAll(filter: any = {}): Promise<Barber[]> {
+    async findAll(filter: any = {}, populate: boolean = false): Promise<Barber[]> {
         const mongoFilter: any = { ...filter };
 
         // Handle branchId - check both new (branchId) and old (branch_id) field names
@@ -33,12 +33,14 @@ export class BarbersService {
             ];
         }
 
-        return this.barbersRepository.find(mongoFilter, null, {});
+        const populateOptions = populate ? [{ path: 'branchId', model: 'Branch' }] : null;
+        return this.barbersRepository.find(mongoFilter, undefined, undefined, populateOptions as any);
     }
 
-    async findById(id: string, includePassword = false): Promise<Barber> {
+    async findById(id: string, includePassword = false, populate: boolean = false): Promise<Barber> {
         const projection = includePassword ? '+password' : null;
-        const barber = await this.barbersRepository.findById(id, projection);
+        const populateOptions = populate ? [{ path: 'branchId', model: 'Branch' }] : null;
+        const barber = await this.barbersRepository.findById(id, projection, undefined, populateOptions as any);
         if (!barber) {
             throw new NotFoundException('Barber not found');
         }

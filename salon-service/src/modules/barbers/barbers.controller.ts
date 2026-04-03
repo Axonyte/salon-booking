@@ -16,11 +16,12 @@ export class BarbersController {
     async findAll(
         @Query('branchId') branchId?: string,
         @Query('email') email?: string,
+        @Query('populate') populate?: string,
     ): Promise<Barber[]> {
         const filter: any = {};
         if (branchId) filter.branchId = branchId;
         if (email) filter.email = email;
-        return this.barbersService.findAll(filter);
+        return this.barbersService.findAll(filter, populate === 'true');
     }
 
     @Get('email/:email')
@@ -42,9 +43,10 @@ export class BarbersController {
     @Get(':id')
     async findById(
         @Param('id') id: string,
-        @Query('includePassword') includePassword?: string
+        @Query('includePassword') includePassword?: string,
+        @Query('populate') populate?: string,
     ): Promise<Barber> {
-        return this.barbersService.findById(id, includePassword === 'true');
+        return this.barbersService.findById(id, includePassword === 'true', populate === 'true');
     }
 
     @Patch(':id')

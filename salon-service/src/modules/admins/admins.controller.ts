@@ -11,8 +11,8 @@ export class AdminsController {
     }
 
     @Get()
-    findAll(@Query() filter: any) {
-        return this.adminsService.findAll(filter);
+    findAll(@Query() filter: any, @Query('populate') populate?: string) {
+        return this.adminsService.findAll(filter, populate === 'true');
     }
 
     @Get('email/:email')
@@ -28,8 +28,8 @@ export class AdminsController {
     }
 
     @Get(':id')
-    findOne(@Param('id') id: string) {
-        return this.adminsService.findById(id);
+    findOne(@Param('id') id: string, @Query('populate') populate?: string) {
+        return this.adminsService.findById(id, populate === 'true');
     }
 
     @Patch(':id')

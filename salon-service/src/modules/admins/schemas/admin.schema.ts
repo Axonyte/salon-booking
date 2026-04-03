@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Schema as MongooseSchema } from 'mongoose';
 
 export enum AdminRole {
     SUPER_ADMIN = 'SUPER_ADMIN',
@@ -36,8 +36,8 @@ export class Admin extends Document {
     @Prop({ type: String, default: null })
     avatar?: string;
 
-    @Prop({ type: String, default: null })
-    branch_id?: string; // Using snake_case for consistency in salon-service
+    @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Branch', default: null })
+    branchId?: MongooseSchema.Types.ObjectId;
 
     @Prop({ type: [String], default: [] })
     permissions: string[];

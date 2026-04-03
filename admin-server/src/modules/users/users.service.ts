@@ -24,7 +24,7 @@ export class UsersService extends BaseProxyService {
     }
 
     override async findById(id: string): Promise<any> {
-        const user = await super.findById(id);
+        const user = await super.findById(id, { populate: 'true' });
         return this.transformAdmin(user);
     }
 
@@ -56,11 +56,16 @@ export class UsersService extends BaseProxyService {
     }
 
     async findAllSuperAdmins(): Promise<any[]> {
-        return this.findAll({ role: 'SUPER_ADMIN' });
+        const admins = await this.findAll({ role: 'SUPER_ADMIN' });
+        return (admins || []).map(a => this.transformAdmin(a));
     }
 
-    async findAllBranchAdmins(): Promise<any[]> {
-        return this.findAll({ role: 'BRANCH_ADMIN' });
+    async findAllBranchAdmins(branchId?: string): Promise<any[]> {
+        const params: any = { role: 'BRANCH_ADMIN', populate: 'true' };
+        if (branchId) params.branchId = branchId;
+        
+        const admins = await this.findAll(params);
+        return (admins || []).map(a => this.transformAdmin(a));
     }
 
     async changePassword(id: string, dto: any): Promise<void> {

@@ -12,9 +12,9 @@ export class BookingsService {
         return this.bookingsRepository.create(createBookingDto);
     }
 
-    async findAll(filter: any = {}): Promise<Booking[]> {
+    async findAll(filter: any = {}, populate: boolean = false): Promise<Booking[]> {
         // Debug logging
-        console.log('[BOOKING-SERVICE] Incoming filter:', filter);
+        console.log('[BOOKING-SERVICE] Incoming filter:', filter, 'populate:', populate);
 
         // Convert string IDs to ObjectIds for proper MongoDB matching
         const mongoFilter: any = {};
@@ -60,15 +60,27 @@ export class BookingsService {
 
         console.log('[BOOKING-SERVICE] MongoDB filter:', JSON.stringify(mongoFilter));
 
-        const results = await this.bookingsRepository.find(mongoFilter);
+        const populateOptions = populate ? [
+            { path: 'branchId', model: 'Branch' },
+            { path: 'customerId', model: 'Customer' },
+            { path: 'barberId', model: 'Barber' }
+        ] : null;
+
+        const results = await this.bookingsRepository.find(mongoFilter, undefined, undefined, populateOptions as any);
 
         console.log('[BOOKING-SERVICE] Results count:', results?.length || 0);
 
         return results;
     }
 
-    async findById(id: string): Promise<Booking> {
-        const booking = await this.bookingsRepository.findById(id);
+    async findById(id: string, populate: boolean = false): Promise<Booking> {
+        const populateOptions = populate ? [
+            { path: 'branchId', model: 'Branch' },
+            { path: 'customerId', model: 'Customer' },
+            { path: 'barberId', model: 'Barber' }
+        ] : null;
+
+        const booking = await this.bookingsRepository.findById(id, undefined, undefined, populateOptions as any);
         if (!booking) {
             throw new NotFoundException(`Booking with ID ${id} not found`);
         }

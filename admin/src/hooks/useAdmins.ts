@@ -13,7 +13,7 @@ export const adminKeys = {
 export function useAdmins() {
     return useQuery({
         queryKey: adminKeys.list(),
-        queryFn: () => userService.getBranchAdmins(),
+        queryFn: () => userService.getAllAdmins(),
     });
 }
 
@@ -22,7 +22,12 @@ export function useCreateAdmin() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (data: any) => userService.createBranchAdmin(data),
+        mutationFn: (data: any) => {
+            if (data.role === "SUPER_ADMIN") {
+                return userService.createSuperAdmin(data);
+            }
+            return userService.createBranchAdmin(data);
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: adminKeys.lists() });
             toast.success("Admin created successfully!");
@@ -38,8 +43,12 @@ export function useUpdateAdmin() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: any }) =>
-            userService.updateBranchAdmin(id, data),
+        mutationFn: ({ id, role, data }: { id: string; role: string; data: any }) => {
+            if (role === "SUPER_ADMIN") {
+                return userService.updateSuperAdmin(id, data);
+            }
+            return userService.updateBranchAdmin(id, data);
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: adminKeys.lists() });
             toast.success("Admin information updated!");

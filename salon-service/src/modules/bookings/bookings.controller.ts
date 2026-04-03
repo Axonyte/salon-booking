@@ -21,6 +21,7 @@ export class BookingsController {
         @Query('bookingDate') bookingDate?: string,
         @Query('startDate') startDate?: string,
         @Query('endDate') endDate?: string,
+        @Query('populate') populate?: string,
     ): Promise<Booking[]> {
         const filter: any = {};
         if (branchId) filter.branchId = branchId;
@@ -30,12 +31,16 @@ export class BookingsController {
         if (bookingDate) filter.bookingDate = bookingDate;
         if (startDate) filter.startDate = startDate;
         if (endDate) filter.endDate = endDate;
-        return this.bookingsService.findAll(filter);
+        
+        return this.bookingsService.findAll(filter, populate === 'true');
     }
 
     @Get(':id')
-    async findById(@Param('id') id: string): Promise<Booking> {
-        return this.bookingsService.findById(id);
+    async findById(
+        @Param('id') id: string,
+        @Query('populate') populate?: string,
+    ): Promise<Booking> {
+        return this.bookingsService.findById(id, populate === 'true');
     }
 
     @Patch(':id')

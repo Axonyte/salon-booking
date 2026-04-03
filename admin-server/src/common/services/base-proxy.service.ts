@@ -31,9 +31,9 @@ export abstract class BaseProxyService {
         }
     }
 
-    async findById(id: string): Promise<any> {
+    async findById(id: string, params?: any): Promise<any> {
         try {
-            const response = await lastValueFrom(this.httpService.get(`${this.fullUrl}/${id}`));
+            const response = await lastValueFrom(this.httpService.get(`${this.fullUrl}/${id}`, { params }));
             return response.data;
         } catch (error) {
             this.handleError(error);
