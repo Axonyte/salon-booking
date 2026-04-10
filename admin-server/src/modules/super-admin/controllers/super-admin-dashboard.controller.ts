@@ -19,6 +19,20 @@ export class SuperAdminDashboardController {
         return this.dashboardService.getSuperAdminDashboard();
     }
 
+    @Get('reports')
+    @SuperAdminAccess({ permission: 'dashboard' })
+    @HttpCode(HttpStatus.OK)
+    async getGlobalReports() {
+        return this.dashboardService.getGlobalReports();
+    }
+
+    @Get('reports/branch/:branchId')
+    @SuperAdminAccess({ permission: 'dashboard' })
+    @HttpCode(HttpStatus.OK)
+    async getBranchReports(@Param('branchId') branchId: string) {
+        return this.dashboardService.getBranchReports(branchId);
+    }
+
     @Get('branch/:branchId')
     @SuperAdminAccess({ permission: 'branch_management' })
     @HttpCode(HttpStatus.OK)

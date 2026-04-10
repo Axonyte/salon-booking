@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { Scissors, UserCircle, MapPin, Mail, Phone, ExternalLink, Users } from "lucide-react";
+import { Scissors, UserCircle, MapPin, Mail, Phone, ExternalLink, Users, Search, XCircle } from "lucide-react";
 
 import Badge from "@/components/ui/badge/Badge";
 import {
@@ -22,6 +22,7 @@ export default function GlobalBarbersPage() {
 
     const [branchFilter, setBranchFilter] = React.useState("All Branches");
     const [statusFilter, setStatusFilter] = React.useState("All Status");
+    const [searchTerm, setSearchTerm] = React.useState("");
 
     const isLoading = isBarbersLoading || isBranchesLoading;
 
@@ -43,9 +44,13 @@ export default function GlobalBarbersPage() {
 
             const matchesStatus = statusFilter === "All Status" || barberStatusLabel === statusFilter;
 
-            return matchesBranch && matchesStatus;
+            const matchesSearch = !searchTerm ||
+                barber.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                barber.email?.toLowerCase().includes(searchTerm.toLowerCase());
+
+            return matchesBranch && matchesStatus && matchesSearch;
         });
-    }, [barbers, branchFilter, statusFilter]);
+    }, [barbers, branchFilter, statusFilter, searchTerm]);
 
     if (isLoading) {
         return (
@@ -65,11 +70,17 @@ export default function GlobalBarbersPage() {
             <div className="flex items-center justify-between">
                 <div>
                     <h2 className="text-2xl font-bold text-gray-800 dark:text-white">All Barbers</h2>
-                    <p className="text-sm text-gray-500 mt-1">Manage and view professional barbers across all branches</p>
+                    <p className="text-sm text-gray-500 mt-1">
+                        {searchTerm ? (
+                            <span>Found <strong className="text-brand-500">{filteredBarbers.length}</strong> barber{filteredBarbers.length !== 1 ? 's' : ''} matching &quot;{searchTerm}&quot;</span>
+                        ) : (
+                            <span>Manage and view professional barbers across all branches</span>
+                        )}
+                    </p>
                 </div>
                 <div className="flex items-center gap-3">
                     <button
-                        onClick={() => { setBranchFilter("All Branches"); setStatusFilter("All Status"); }}
+                        onClick={() => { setBranchFilter("All Branches"); setStatusFilter("All Status"); setSearchTerm(""); }}
                         className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
                     >
                         Reset Filters
@@ -107,6 +118,29 @@ export default function GlobalBarbersPage() {
                             <option>Inactive</option>
                             <option>On Leave</option>
                         </select>
+                    </div>
+
+                    {/* Search Filter */}
+                    <div className="sm:col-span-2 lg:col-span-1">
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider text-start">Search</label>
+                        <div className="relative group">
+                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-500 transition-colors" size={16} />
+                            <input
+                                type="text"
+                                placeholder="Search by name or email..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="w-full pl-10 pr-10 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
+                            />
+                            {searchTerm && (
+                                <button
+                                    onClick={() => setSearchTerm("")}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                                >
+                                    <XCircle size={14} />
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -211,10 +245,20 @@ export default function GlobalBarbersPage() {
                                     <TableCell colSpan={6} className="py-16 text-center">
                                         <div className="flex flex-col items-center gap-2">
                                             <div className="w-12 h-12 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center text-gray-400">
-                                                <Users size={24} />
+                                                <Search size={24} />
                                             </div>
                                             <p className="text-gray-500 font-medium">No barbers found</p>
-                                            <p className="text-gray-400 text-xs">Try adjusting your filters.</p>
+                                            <p className="text-gray-400 text-xs">
+                                                {searchTerm ? `We couldn't find any barbers matching "${searchTerm}"` : "Try adjusting your filters."}
+                                            </p>
+                                            {searchTerm && (
+                                                <button
+                                                    onClick={() => setSearchTerm("")}
+                                                    className="mt-2 text-brand-500 text-xs font-bold hover:underline"
+                                                >
+                                                    Clear Search
+                                                </button>
+                                            )}
                                         </div>
                                     </TableCell>
                                 </TableRow>

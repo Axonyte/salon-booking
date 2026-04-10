@@ -9,7 +9,7 @@ import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import toast from "react-hot-toast";
-import { Edit, Trash2, User as UserIcon, Mail, MapPin, ShieldCheck, Plus, CheckCircle, XCircle } from "lucide-react";
+import { Edit, Trash2, User as UserIcon, Mail, MapPin, ShieldCheck, Plus, CheckCircle, XCircle, Search } from "lucide-react";
 import { User, AdminRole } from "@/services/user.service";
 
 export default function BranchAdminsPage() {
@@ -31,6 +31,7 @@ export default function BranchAdminsPage() {
     const [role, setRole] = useState<AdminRole>(AdminRole.BRANCH_ADMIN);
     const [branchId, setBranchId] = useState("");
     const [selectedAdmin, setSelectedAdmin] = useState<User | null>(null);
+    const [searchTerm, setSearchTerm] = useState("");
 
     const isLoading = isAdminLoading || isBranchesLoading;
 
@@ -147,6 +148,13 @@ export default function BranchAdminsPage() {
         (b) => !occupiedBranchIds.has(b.id) || b.id === selectedAdmin?.branchId
     );
 
+    const filteredAdmins = React.useMemo(() => {
+        return (admins || []).filter(admin =>
+            admin.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            admin.email?.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [admins, searchTerm]);
+
     return (
         <div className="p-4 md:p-6 2xl:p-10">
             <div className="mb-8">
@@ -159,7 +167,11 @@ export default function BranchAdminsPage() {
                             <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">System Administrators</h1>
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium flex items-center gap-2">
                                 <UserIcon size={14} />
-                                {admins.length} administrator{admins.length !== 1 ? 's' : ''} with system access
+                                {searchTerm ? (
+                                    <span>Found <strong className="text-purple-600 dark:text-purple-400">{filteredAdmins.length}</strong> result{filteredAdmins.length !== 1 ? 's' : ''} for &quot;{searchTerm}&quot;</span>
+                                ) : (
+                                    <span>{admins.length} administrator{admins.length !== 1 ? 's' : ''} with system access</span>
+                                )}
                             </p>
                         </div>
                     </div>
@@ -170,6 +182,27 @@ export default function BranchAdminsPage() {
                     >
                         Create Admin
                     </Button>
+                </div>
+            </div>
+
+            {/* Search Section */}
+            <div className="mb-6 max-w-md">
+                <div className="relative group">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-purple-500 transition-colors" size={18} />
+                    <Input
+                        placeholder="Search by name or email address..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-11 pr-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 focus:ring-purple-500/10"
+                    />
+                    {searchTerm && (
+                        <button
+                            onClick={() => setSearchTerm("")}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                        >
+                            <XCircle size={16} />
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -188,30 +221,36 @@ export default function BranchAdminsPage() {
                         <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan={4} className="py-20 text-center">
+                                    <td colSpan={5} className="py-20 text-center">
                                         <div className="flex flex-col items-center justify-center gap-3">
                                             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500"></div>
                                             <p className="text-sm text-gray-500 font-medium">Loading administrators...</p>
                                         </div>
                                     </td>
                                 </tr>
-                            ) : !admins || admins.length === 0 ? (
+                            ) : !filteredAdmins || filteredAdmins.length === 0 ? (
                                 <tr>
-                                    <td colSpan={4} className="py-20 text-center">
+                                    <td colSpan={5} className="py-20 text-center">
                                         <div className="flex flex-col items-center justify-center gap-2">
                                             <div className="h-16 w-16 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center mb-2">
-                                                <UserIcon size={32} className="text-gray-300" />
+                                                <Search size={32} className="text-gray-300" />
                                             </div>
-                                            <h3 className="text-lg font-bold text-gray-700 dark:text-gray-300">No Branch Admins Found</h3>
-                                            <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs">You haven&apos;t created any branch administrators yet.</p>
-                                            <Button variant="outline" size="sm" className="mt-4" onClick={handleOpenCreate}>
-                                                Create First Admin
-                                            </Button>
+                                            <h3 className="text-lg font-bold text-gray-700 dark:text-gray-300">
+                                                {searchTerm ? "No Search Results" : "No Branch Admins Found"}
+                                            </h3>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs">
+                                                {searchTerm ? `We couldn't find any admins matching "${searchTerm}"` : "You haven't created any branch administrators yet."}
+                                            </p>
+                                            {searchTerm && (
+                                                <Button variant="outline" size="sm" className="mt-4" onClick={() => setSearchTerm("")}>
+                                                    Clear Search
+                                                </Button>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
                             ) : (
-                                admins.map((admin) => (
+                                filteredAdmins.map((admin) => (
                                     <tr key={admin.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
                                         <td className="py-4 px-4">
                                             <div className="flex items-center gap-3">

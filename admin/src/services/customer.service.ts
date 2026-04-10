@@ -32,4 +32,9 @@ export const customerService = {
         const response = await axiosInstance.patch(`/customers/${id}/status`, { isActive });
         return response.data;
     },
+
+    update: async (id: string, data: Partial<Customer>): Promise<Customer> => {
+        const response = await axiosInstance.patch(`/customers/${id}`, data);
+        return response.data;
+    },
 };

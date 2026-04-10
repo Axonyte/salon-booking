@@ -1,13 +1,15 @@
 "use client";
-import React, { use } from "react";
+import React, { use, useState } from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import Button from "@/components/ui/button/Button";
-import { UserCircle, Mail, Phone, Calendar, ArrowLeft, ShieldCheck, ShieldAlert, Clock, History, Ban, CheckCircle } from "lucide-react";
+import { UserCircle, Mail, Phone, Calendar, ArrowLeft, ShieldCheck, ShieldAlert, Clock, History, Ban, CheckCircle, Pencil } from "lucide-react";
 import Link from "next/link";
-import { useCustomer, useCustomerBookings, useUpdateCustomerStatus } from "@/hooks/useCustomers";
+import { useCustomer, useCustomerBookings, useUpdateCustomerStatus, useUpdateCustomer } from "@/hooks/useCustomers";
 import { format } from "date-fns";
 import SignedAvatar from "@/components/common/SignedAvatar";
+import { Modal } from "@/components/ui/modal";
+import { useProfile } from "@/hooks/useProfile";
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -19,6 +21,37 @@ export default function CustomerDetailPage({ params }: PageProps) {
     const { data: customer, isLoading: isLoadingCustomer } = useCustomer(id);
     const { data: bookings = [], isLoading: isLoadingBookings } = useCustomerBookings(id);
     const updateStatusMutation = useUpdateCustomerStatus();
+    const updateCustomerMutation = useUpdateCustomer();
+
+    const { data: profile } = useProfile();
+    const isSuperAdmin = profile?.role === "SUPER_ADMIN";
+
+    const [editModal, setEditModal] = useState<{
+        isOpen: boolean;
+        field: 'email' | 'phone' | null;
+        value: string;
+    }>({ isOpen: false, field: null, value: "" });
+
+    const handleEditField = (field: 'email' | 'phone', initialValue: string) => {
+        setEditModal({
+            isOpen: true,
+            field,
+            value: initialValue || ''
+        });
+    };
+
+    const handleSaveEdit = async () => {
+        if (!customer || !editModal.field) return;
+        try {
+            await updateCustomerMutation.mutateAsync({
+                id: customer.id,
+                data: { [editModal.field]: editModal.value }
+            });
+            setEditModal({ isOpen: false, field: null, value: "" });
+        } catch (error) {
+            // Error handling is managed by the hook's toast
+        }
+    };
 
     const handleToggleStatus = async () => {
         if (!customer) return;
@@ -81,18 +114,38 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                     <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-400">
                                         <Mail size={18} />
                                     </div>
-                                    <div className="min-w-0">
+                                    <div className="min-w-0 flex-1">
                                         <p className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-widest font-bold">Email Address</p>
-                                        <p className="text-sm text-gray-700 dark:text-gray-300 font-medium truncate">{customer.email}</p>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p className="text-sm text-gray-700 dark:text-gray-300 font-medium truncate">{customer.email}</p>
+                                            {isSuperAdmin && (
+                                                <button 
+                                                    onClick={() => handleEditField('email', customer.email)}
+                                                    className="p-1 text-gray-400 hover:text-brand-500 rounded-lg hover:bg-brand-50/50 transition-colors"
+                                                >
+                                                    <Pencil size={14} />
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-3">
                                     <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-400">
                                         <Phone size={18} />
                                     </div>
-                                    <div>
+                                    <div className="flex-1">
                                         <p className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-widest font-bold">Phone Number</p>
-                                        <p className="text-sm text-gray-700 dark:text-gray-300 font-medium">{customer.phone || 'Not provided'}</p>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p className="text-sm text-gray-700 dark:text-gray-300 font-medium">{customer.phone || 'Not provided'}</p>
+                                            {isSuperAdmin && (
+                                                <button 
+                                                    onClick={() => handleEditField('phone', customer.phone || '')}
+                                                    className="p-1 text-gray-400 hover:text-brand-500 rounded-lg hover:bg-brand-50/50 transition-colors"
+                                                >
+                                                    <Pencil size={14} />
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-3">
@@ -196,6 +249,43 @@ export default function CustomerDetailPage({ params }: PageProps) {
                     </ComponentCard>
                 </div>
             </div>
+
+            {/* Edit Modal */}
+            <Modal isOpen={editModal.isOpen} onClose={() => setEditModal(prev => ({ ...prev, isOpen: false }))}>
+                <div className="p-6 relative text-center sm:text-left h-full flex flex-col justify-between">
+                    <div>
+                        <h4 className="text-xl font-bold text-gray-900 dark:text-white capitalize tracking-widest">
+                            Edit {editModal.field}
+                        </h4>
+                        <div className="mt-8">
+                            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 capitalize">
+                                {editModal.field}
+                            </label>
+                            <input
+                                type={editModal.field === 'email' ? 'email' : 'text'}
+                                value={editModal.value}
+                                onChange={(e) => setEditModal(prev => ({ ...prev, value: e.target.value }))}
+                                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-gray-50/50 dark:bg-gray-800/50 outline-none text-gray-800 dark:text-white font-medium transition-all"
+                                placeholder={`Enter ${editModal.field}`}
+                            />
+                        </div>
+                    </div>
+                    <div className="flex justify-end gap-3 mt-8">
+                        <Button
+                            variant="outline"
+                            onClick={() => setEditModal(prev => ({ ...prev, isOpen: false }))}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={handleSaveEdit}
+                            loading={updateCustomerMutation.isPending}
+                        >
+                            Save Changes
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 }

@@ -16,6 +16,14 @@ export class DashboardService extends BaseProxyService {
         return this.getCustom('dashboard/super-admin');
     }
 
+    async getGlobalReports() {
+        return this.getCustom('dashboard/reports');
+    }
+
+    async getBranchReports(branchId: string) {
+        return this.getCustom(`dashboard/reports/branch/${branchId}`);
+    }
+
     async getBranchAdminDashboard(branchId: string) {
         return this.getCustom(`dashboard/branch-admin/${branchId}`);
     }

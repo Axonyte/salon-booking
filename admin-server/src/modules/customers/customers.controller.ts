@@ -30,6 +30,12 @@ export class CustomersController {
         return this.customersService.getBookings(id);
     }
 
+    @Patch(':id')
+    @SuperAdminAccess({ permission: 'customers' })
+    async update(@Param('id') id: string, @Body() updateData: any) {
+        return this.customersService.update(id, updateData);
+    }
+
     @Patch(':id/status')
     @SuperAdminAccess({ permission: 'customers' })
     async toggleStatus(@Param('id') id: string, @Body('isActive') isActive: boolean) {

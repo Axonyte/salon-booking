@@ -50,3 +50,20 @@ export function useUpdateCustomerStatus() {
         },
     });
 }
+
+export function useUpdateCustomer() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ id, data }: { id: string; data: Partial<Parameters<typeof customerService.update>[1]> }) =>
+            customerService.update(id, data),
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({ queryKey: customerKeys.detail(variables.id) });
+            queryClient.invalidateQueries({ queryKey: customerKeys.lists() });
+            toast.success("Customer updated successfully!");
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || "Failed to update customer");
+        },
+    });
+}

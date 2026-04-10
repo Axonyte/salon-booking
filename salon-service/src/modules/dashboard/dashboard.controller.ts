@@ -10,6 +10,16 @@ export class DashboardController {
         return this.dashboardService.getSuperAdminDashboard();
     }
 
+    @Get('reports')
+    async getGlobalReports() {
+        return this.dashboardService.getGlobalReports();
+    }
+
+    @Get('reports/branch/:branchId')
+    async getBranchReports(@Param('branchId') branchId: string) {
+        return this.dashboardService.getBranchReports(branchId);
+    }
+
     @Get('branch-admin/:branchId')
     async getBranchAdminDashboard(@Param('branchId') branchId: string) {
         return this.dashboardService.getBranchAdminDashboard(branchId);

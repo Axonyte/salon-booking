@@ -6,7 +6,7 @@ import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
-import { ShieldCheck, Plus, Trash2, Settings, Shield, UserCog, Calendar, BarChart3, Building2, Scissors, AlertTriangle, MoreVertical, Crown, Mail, Check, X, Edit3, FileText, LayoutDashboard, Package } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Settings, Shield, UserCog, Calendar, BarChart3, Building2, Scissors, AlertTriangle, MoreVertical, Crown, Mail, Check, X, Edit3, FileText, LayoutDashboard, Package, Search } from "lucide-react";
 import toast from "react-hot-toast";
 import { superAdminService, SuperAdmin, Permission } from "@/services/super-admin.service";
 
@@ -32,6 +32,7 @@ export default function EmployeesPage() {
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [selectedAdmin, setSelectedAdmin] = useState<SuperAdmin | null>(null);
     const [hoveredAdmin, setHoveredAdmin] = useState<string | null>(null);
+    const [searchTerm, setSearchTerm] = useState("");
 
     // Form state
     const [name, setName] = useState("");
@@ -144,6 +145,13 @@ export default function EmployeesPage() {
         setSelectedPermissions([]);
     };
 
+    const filteredAdmins = React.useMemo(() => {
+        return admins.filter(admin =>
+            admin.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            admin.email.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [admins, searchTerm]);
+
     if (isLoading) {
         return (
             <div className="p-4 md:p-6 2xl:p-10 flex items-center justify-center min-h-[500px]">
@@ -164,7 +172,11 @@ export default function EmployeesPage() {
                         <div>
                             <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Employees</h1>
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">
-                                {admins.length} employee{admins.length !== 1 ? 's' : ''} with elevated access
+                                {searchTerm ? (
+                                    <span>Found <strong className="text-brand-500">{filteredAdmins.length}</strong> result{filteredAdmins.length !== 1 ? 's' : ''} for &quot;{searchTerm}&quot;</span>
+                                ) : (
+                                    <span>{admins.length} employee{admins.length !== 1 ? 's' : ''} with elevated access</span>
+                                )}
                             </p>
                         </div>
                     </div>
@@ -175,6 +187,27 @@ export default function EmployeesPage() {
                     >
                         Add Employee
                     </Button>
+                </div>
+            </div>
+
+            {/* Search Section */}
+            <div className="mb-6 max-w-md">
+                <div className="relative group">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-500 transition-colors" size={18} />
+                    <Input
+                        placeholder="Search employee by name or email..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-11 pr-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 focus:ring-brand-500/10"
+                    />
+                    {searchTerm && (
+                        <button
+                            onClick={() => setSearchTerm("")}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                        >
+                            <X size={16} />
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -203,7 +236,7 @@ export default function EmployeesPage() {
 
                     {/* Admin Rows */}
                     <div className="divide-y divide-gray-50 dark:divide-gray-800">
-                        {admins.map((admin) => {
+                        {filteredAdmins.map((admin) => {
                             const adminId = admin.id;
                             return (
                                 <div
@@ -290,6 +323,21 @@ export default function EmployeesPage() {
                                 </div>
                             );
                         })}
+                        {filteredAdmins.length === 0 && (
+                            <div className="py-20 text-center">
+                                <div className="h-16 w-16 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center mx-auto mb-4">
+                                    <Search size={32} className="text-gray-300" />
+                                </div>
+                                <h3 className="text-lg font-bold text-gray-700 dark:text-gray-300">No results found</h3>
+                                <p className="text-sm text-gray-500">We couldn't find any employees matching "{searchTerm}"</p>
+                                <button
+                                    onClick={() => setSearchTerm("")}
+                                    className="mt-4 text-brand-500 font-bold text-sm hover:underline"
+                                >
+                                    Clear search
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}
