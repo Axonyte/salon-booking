@@ -242,7 +242,7 @@ export default function PackagesPage() {
     };
 
     const formatPrice = (price: number) =>
-        formatAmount(price, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        formatAmount(price, { minFractionDigits: 2, maxFractionDigits: 2 });
 
     if (isLoading) {
         return (

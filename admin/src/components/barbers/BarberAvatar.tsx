@@ -8,7 +8,7 @@ interface BarberAvatarProps {
     name: string;
     size?: "sm" | "md" | "lg" | "xl";
     className?: string;
-    status?: "active" | "inactive";
+    status?: "active" | "inactive" | "on_leave";
 }
 
 const BarberAvatar: React.FC<BarberAvatarProps> = ({

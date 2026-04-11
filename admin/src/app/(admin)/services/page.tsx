@@ -211,7 +211,7 @@ export default function ServicesPage() {
 
 
     const formatPrice = (price: number) =>
-        formatAmount(price, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        formatAmount(price, { minFractionDigits: 2, maxFractionDigits: 2 });
 
     const filteredServices = services.filter(service => {
         const matchesSearch = service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||

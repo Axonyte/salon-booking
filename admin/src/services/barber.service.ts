@@ -19,7 +19,7 @@ export interface Barber {
     /** Weekly schedule (barber app) or legacy `{ start, end }` */
     workingHours?: Record<string, unknown>;
     branchId: string;
-    status: 'active' | 'inactive';
+    status: 'active' | 'inactive' | 'on_leave';
     createdAt: string;
     updatedAt: string;
 }

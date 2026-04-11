@@ -62,8 +62,8 @@ export default function AmountDisplayPage() {
                                         <span className="mt-2 block font-mono text-sm font-semibold text-brand-600 dark:text-brand-400">
                                             Preview:{" "}
                                             {formatAmountForMode(opt.value as AmountDisplayMode, 1234.5, {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2,
+                                                minFractionDigits: 2,
+                                                maxFractionDigits: 2,
                                             })}
                                         </span>
                                     </span>

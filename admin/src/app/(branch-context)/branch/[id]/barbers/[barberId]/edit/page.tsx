@@ -336,7 +336,7 @@ export default function EditBarber() {
                             </p>
                             {branchServices && branchServices.length > 0 ? (
                                 <div className="space-y-2 max-h-64 overflow-y-auto pr-1 rounded-xl border border-gray-100 dark:border-gray-800 p-3 bg-gray-50/50 dark:bg-white/[0.02]">
-                                    {branchServices.map((s: { id: string; name: string; price?: string; duration?: number }) => (
+                                    {branchServices.map((s) => (
                                         <label
                                             key={s.id}
                                             className="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-white dark:hover:bg-white/5 transition-colors"
