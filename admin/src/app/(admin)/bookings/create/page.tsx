@@ -199,7 +199,7 @@ function CreateBookingContent() {
     );
 
     return (
-        <div className="p-4 md:p-6 2xl:p-10 max-w-5xl mx-auto">
+        <div className="w-full max-w-5xl mx-auto space-y-6">
             <PageBreadcrumb
             pageTitle="Create New Booking"
             items={[{ label: "Bookings", href: "/bookings" }]}

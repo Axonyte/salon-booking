@@ -39,7 +39,7 @@ export default function BranchesPage() {
 
 
     return (
-        <div className="p-4 md:p-6 2xl:p-10">
+        <div className="w-full space-y-6">
             <PageBreadcrumb
                 className="mb-10"
                 pageTitle="Branches"

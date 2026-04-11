@@ -63,7 +63,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
 
     if (isLoadingCustomer) {
         return (
-            <div className="p-4 md:p-6 2xl:p-10 flex items-center justify-center min-h-[500px]">
+            <div className="w-full flex items-center justify-center min-h-[500px]">
                 <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
             </div>
         );
@@ -71,7 +71,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
 
     if (!customer) {
         return (
-            <div className="p-4 md:p-6 2xl:p-10">
+            <div className="w-full">
                 <Link href="/customers" className="flex items-center gap-2 text-brand-500 mb-6 font-bold">
                     <ArrowLeft size={20} /> Back to Customers
                 </Link>
@@ -83,7 +83,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
     }
 
     return (
-        <div className="p-4 md:p-6 2xl:p-10">
+        <div className="w-full">
             <div className="mb-10">
                 <Link href="/customers" className="flex items-center gap-2 text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
                     <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" /> Back to Customers

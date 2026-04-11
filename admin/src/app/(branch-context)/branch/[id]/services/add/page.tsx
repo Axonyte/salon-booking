@@ -43,7 +43,7 @@ export default function AddService() {
     };
 
     return (
-        <div className="max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+        <div className="max-w-[1600px] mx-auto">
             <form onSubmit={handleSubmit} className="space-y-6">
                 <PageBreadcrumb
                     pageTitle="Add New Service"

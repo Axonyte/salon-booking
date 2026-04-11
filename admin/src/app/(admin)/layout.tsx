@@ -31,7 +31,9 @@ export default function AdminLayout({
         {/* Header */}
         <AppHeader />
         {/* Page Content */}
-        <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">{children}</div>
+        <div className="w-full max-w-full space-y-6 px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8 pb-10">
+          {children}
+        </div>
       </div>
     </div>
   );

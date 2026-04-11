@@ -246,7 +246,7 @@ export default function PackagesPage() {
 
     if (isLoading) {
         return (
-            <div className="p-4 md:p-6 2xl:p-10 space-y-6">
+            <div className="w-full space-y-6">
                 <PageBreadcrumb pageTitle="Packages Management" />
                 <div className="flex items-center justify-center min-h-[400px]">
                     <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
@@ -269,7 +269,7 @@ export default function PackagesPage() {
         .filter(s => s.name.toLowerCase().includes(serviceSearchQuery.toLowerCase()));
 
     return (
-        <div className="p-4 md:p-6 2xl:p-10">
+        <div className="w-full">
             <PageBreadcrumb pageTitle="Packages Management" />
             <div className="mb-8 mt-2">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

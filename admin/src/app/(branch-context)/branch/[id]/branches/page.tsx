@@ -34,7 +34,7 @@ const BranchesPage = () => {
     if (isLoading) return <div className="p-8">Loading branches...</div>;
 
     return (
-        <div className="p-4 md:p-6">
+        <div className="w-full space-y-6">
             <PageBreadcrumb
                 pageTitle="Branches Management"
                 subtitle="Create and manage salon locations across the network."

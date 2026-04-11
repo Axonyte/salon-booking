@@ -40,7 +40,7 @@ export default function BranchReportsPage() {
 
     if (isLoading) {
         return (
-            <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
+            <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
                 <PageBreadcrumb
                 pageTitle="Branch analytics"
                 items={[{ label: "Reports", href: "/reports" }]}
@@ -55,7 +55,7 @@ export default function BranchReportsPage() {
 
     if (error || !data) {
         return (
-            <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
+            <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
                 <PageBreadcrumb
                 pageTitle="Branch analytics"
                 items={[{ label: "Reports", href: "/reports" }]}
@@ -75,7 +75,7 @@ export default function BranchReportsPage() {
     }
 
     return (
-        <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
+        <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
             <PageBreadcrumb
                 pageTitle={`${data.branch.name} · Analytics`}
                 subtitle="Performance metrics for this specific location"

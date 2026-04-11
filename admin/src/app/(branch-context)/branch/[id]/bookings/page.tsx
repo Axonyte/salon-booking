@@ -82,7 +82,7 @@ export default function BookingsHistory() {
     }
 
     return (
-        <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">
+        <div className="space-y-6 max-w-full mx-auto">
             <PageBreadcrumb
                 pageTitle="Booking History"
                 subtitle="View and filter past appointments"

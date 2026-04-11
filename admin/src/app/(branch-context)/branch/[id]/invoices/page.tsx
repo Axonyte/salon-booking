@@ -70,7 +70,7 @@ export default function InvoiceList() {
 
     if (isLoading) {
         return (
-            <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">
+            <div className="space-y-6 max-w-full mx-auto">
                 <div className="flex items-center justify-between">
                     <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
                 </div>
@@ -84,7 +84,7 @@ export default function InvoiceList() {
     }
 
     return (
-        <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">
+        <div className="space-y-6 max-w-full mx-auto">
             <PageBreadcrumb
                 pageTitle="Invoices"
                 subtitle="View and manage branch payments and receipts"

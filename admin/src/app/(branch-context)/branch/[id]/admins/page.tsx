@@ -39,7 +39,7 @@ const AdminsPage = () => {
     if (adminsLoading || branchesLoading) return <div className="p-8">Loading administrators and branches...</div>;
 
     return (
-        <div className="p-4 md:p-6">
+        <div className="w-full space-y-6">
             <PageBreadcrumb
                 pageTitle="Administrators Management"
                 subtitle="Create branch admins and assign them to locations."

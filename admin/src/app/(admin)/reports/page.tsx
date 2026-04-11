@@ -38,7 +38,7 @@ export default function GlobalReportsPage() {
 
     if (isLoading) {
         return (
-            <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
+            <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
                 <PageBreadcrumb pageTitle="System Performance" />
                 <div className="flex flex-col items-center justify-center min-h-[500px] gap-4">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500"></div>
@@ -50,7 +50,7 @@ export default function GlobalReportsPage() {
 
     if (error || !data) {
         return (
-            <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
+            <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
                 <PageBreadcrumb pageTitle="System Performance" />
                 <div className="p-8 text-center bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-2xl border border-rose-100 dark:border-rose-500/20 max-w-2xl mx-auto">
                     <LayoutDashboard className="mx-auto mb-4 opacity-50" size={48} />
@@ -62,7 +62,7 @@ export default function GlobalReportsPage() {
     }
 
     return (
-        <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
+        <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
             <div>
                 <PageBreadcrumb pageTitle="System Performance" />
                 <p className="text-sm text-gray-500 dark:text-gray-400 -mt-4 font-medium">

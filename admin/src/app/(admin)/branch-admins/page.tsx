@@ -157,7 +157,7 @@ export default function BranchAdminsPage() {
     }, [admins, searchTerm]);
 
     return (
-        <div className="p-4 md:p-6 2xl:p-10">
+        <div className="w-full space-y-6">
             <PageBreadcrumb pageTitle="System Administrators" />
             <div className="mb-8 mt-2">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

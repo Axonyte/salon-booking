@@ -59,7 +59,7 @@ export default function BookingDetails() {
     };
 
     return (
-        <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+        <div className="space-y-6 max-w-[1600px] mx-auto">
             <PageBreadcrumb
                 pageTitle="Booking Details"
                 subtitle="Services, time, status, and customer information."

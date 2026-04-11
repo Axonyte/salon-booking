@@ -74,7 +74,7 @@ export default function GlobalInvoicesPage() {
 
     if (isLoading) {
         return (
-            <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+            <div className="space-y-6 max-w-[1600px] mx-auto">
                 <PageBreadcrumb pageTitle="Global Invoices" />
                 <div className="flex items-center justify-between">
                     <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
@@ -86,7 +86,7 @@ export default function GlobalInvoicesPage() {
 
     if (isError) {
         return (
-            <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+            <div className="space-y-6 max-w-[1600px] mx-auto">
                 <PageBreadcrumb pageTitle="Global Invoices" />
                 <div className="p-10 text-center text-red-500">Error loading invoices. Please try again.</div>
             </div>
@@ -94,7 +94,7 @@ export default function GlobalInvoicesPage() {
     }
 
     return (
-        <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+        <div className="space-y-6 max-w-[1600px] mx-auto">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                     <PageBreadcrumb pageTitle="Global Invoices" />

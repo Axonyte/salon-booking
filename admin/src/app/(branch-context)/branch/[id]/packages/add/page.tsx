@@ -59,7 +59,7 @@ export default function AddPackagePage() {
     };
 
     return (
-        <div className="max-w-[1600px] mx-auto space-y-8 pb-10 px-4 sm:px-0">
+        <div className="max-w-[1600px] mx-auto space-y-8 pb-10">
             <PageBreadcrumb
                 pageTitle="Create New Package"
                 subtitle="Bundle services and set a competitive price."

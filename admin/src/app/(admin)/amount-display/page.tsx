@@ -14,13 +14,11 @@ export default function AmountDisplayPage() {
     const { mode, setMode } = useAmountDisplay();
 
     return (
-        <div className="mx-auto max-w-4xl space-y-8 pb-10">
-            <div>
-                <PageBreadcrumb pageTitle="Amount display" />
-                <p className="-mt-4 text-sm font-medium text-gray-500 dark:text-gray-400">
-                    Choose how prices and revenue appear across the admin panel. This applies only to your browser.
-                </p>
-            </div>
+        <div className="mx-auto max-w-4xl space-y-8">
+            <PageBreadcrumb
+                pageTitle="Amount display"
+                subtitle="Choose how prices and revenue appear across the admin panel. This applies only to your browser."
+            />
 
             <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900/50 sm:p-8">
                 <div className="mb-6 flex items-start gap-4">

@@ -64,7 +64,7 @@ export default function Gallery() {
 
     if (isLoading) {
         return (
-            <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+            <div className="space-y-6 max-w-[1600px] mx-auto">
                 <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {[...Array(8)].map((_, i) => <CardSkeleton key={i} />)}
@@ -78,7 +78,7 @@ export default function Gallery() {
     }
 
     return (
-        <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+        <div className="space-y-6 max-w-[1600px] mx-auto">
             <PageBreadcrumb
                 pageTitle="Gallery"
                 subtitle="Showcase your branch's best work"

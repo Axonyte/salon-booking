@@ -55,7 +55,7 @@ export default function GlobalBarbersPage() {
 
     if (isLoading) {
         return (
-            <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+            <div className="space-y-6 max-w-[1600px] mx-auto">
                 <PageBreadcrumb
                     pageTitle="All Barbers"
                     subtitle="Manage and view professional barbers across all branches."
@@ -68,7 +68,7 @@ export default function GlobalBarbersPage() {
 
     if (isError) {
         return (
-            <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+            <div className="space-y-6 max-w-[1600px] mx-auto">
                 <PageBreadcrumb
                     pageTitle="All Barbers"
                     subtitle="Manage and view professional barbers across all branches."
@@ -79,7 +79,7 @@ export default function GlobalBarbersPage() {
     }
 
     return (
-        <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+        <div className="space-y-6 max-w-[1600px] mx-auto">
             <PageBreadcrumb
                 pageTitle="All Barbers"
                 subtitle={
