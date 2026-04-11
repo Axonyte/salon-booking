@@ -34,7 +34,7 @@ const SidebarSubMenu: React.FC<SidebarSubMenuProps> = ({
         >
             <ul className="mt-2 space-y-1 ml-9">
                 {subItems.map((subItem) => (
-                    <li key={subItem.name}>
+                    <li key={subItem.path}>
                         <Link
                             href={subItem.path}
                             className={`menu-dropdown-item ${isActive(subItem.path, subItem.exact)

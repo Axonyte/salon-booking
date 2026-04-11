@@ -15,6 +15,7 @@ export interface Branch {
     isOpen?: boolean;
     workingHours?: WorkingHours[];
     mapsUrl?: string;
+    coverImageKey?: string | null;
     isActive?: boolean;
     metadata?: Record<string, any>;
     createdAt?: string;
@@ -50,6 +51,7 @@ class BranchService {
     }
 
     async updateOperational(id: string, data: {
+        name?: string;
         address?: string;
         phone?: string;
         mapsUrl?: string;
@@ -62,6 +64,15 @@ class BranchService {
 
     async delete(id: string): Promise<void> {
         await axiosInstance.delete(`/super-admin/branches/${id}`);
+    }
+
+    async uploadCoverImage(branchId: string, file: File): Promise<Branch> {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await axiosInstance.post<Branch>(`/super-admin/branches/${branchId}/cover-image`, formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+        return response.data;
     }
 }
 

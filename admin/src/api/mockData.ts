@@ -164,9 +164,9 @@ export const WORKING_HOURS = [
 ];
 
 export const INVOICES_DATA = [
-    { id: "#INV-1001", customer: "Ahmed Mansour", date: "2025-05-20", amount: "AED 30.00", method: "Cash", status: "Paid" },
-    { id: "#INV-1002", customer: "John Doe", date: "2025-05-20", amount: "AED 25.00", method: "Card", status: "Paid" },
-    { id: "#INV-1003", customer: "Sami Al-Ali", date: "2025-05-19", amount: "AED 55.00", method: "Card", status: "Unpaid" },
+    { id: "#INV-1001", branchName: "Main Branch", customer: "Ahmed Mansour", date: "2025-05-20", amount: "AED 30.00", method: "Cash", status: "Paid" },
+    { id: "#INV-1002", branchName: "Main Branch", customer: "John Doe", date: "2025-05-20", amount: "AED 25.00", method: "Card", status: "Paid" },
+    { id: "#INV-1003", branchName: "Downtown Branch", customer: "Sami Al-Ali", date: "2025-05-19", amount: "AED 55.00", method: "Card", status: "Unpaid" },
 ];
 
 export const NOTIFICATIONS_DATA = [

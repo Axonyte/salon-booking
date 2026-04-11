@@ -3,20 +3,17 @@
 import React, { useState, useEffect } from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
-import Label from "@/components/form/Label";
-import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useUserProfile } from "@/hooks/api/useUserQueries";
 import { useBranchAdminInfo, useUpdateBranchInfo } from "@/hooks/api/useBranchQueries";
 
 export default function BranchInfo() {
     const pathname = usePathname();
-    const { data: user } = useUserProfile();
     const { data: branch, isLoading } = useBranchAdminInfo();
     const { mutate: updateBranch, isPending } = useUpdateBranchInfo();
 
     const [formData, setFormData] = useState({
+        name: "",
         phone: "",
         address: "",
         mapsUrl: "",
@@ -25,6 +22,7 @@ export default function BranchInfo() {
     useEffect(() => {
         if (branch) {
             setFormData({
+                name: branch.name || "",
                 phone: branch.phone || "",
                 address: branch.address || "",
                 mapsUrl: branch.mapsUrl || "",
@@ -34,7 +32,12 @@ export default function BranchInfo() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        updateBranch(formData);
+        updateBranch({
+            name: formData.name.trim(),
+            phone: formData.phone,
+            address: formData.address,
+            mapsUrl: formData.mapsUrl,
+        });
     };
 
     if (isLoading) {
@@ -83,11 +86,10 @@ export default function BranchInfo() {
                                 <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">Branch Name</label>
                                 <input
                                     type="text"
-                                    value={branch?.name || ""}
-                                    disabled
-                                    className="w-full h-12 px-4 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-xl text-sm text-gray-400 cursor-not-allowed transition-all"
+                                    value={formData.name}
+                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                    className="w-full h-12 px-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all"
                                 />
-                                <p className="mt-1.5 ml-1 text-[10px] text-gray-400 italic">Branch name can only be changed by a Super Admin.</p>
                             </div>
 
                             <div>

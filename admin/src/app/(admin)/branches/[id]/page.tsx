@@ -5,13 +5,12 @@ import ComponentCard from "@/components/common/ComponentCard";
 import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
-import { MapPin, Phone, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle, Edit2, Check, X, Pencil } from "lucide-react";
+import { MapPin, Phone, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle, Pencil } from "lucide-react";
 
 import Link from "next/link";
-import { useBranch, useUpdateBranch } from "@/hooks/useBranches";
+import { useBranch } from "@/hooks/useBranches";
 import { useAdmins, useAssignAdmin } from "@/hooks/useAdmins";
-import { useProfile } from "@/hooks/useProfile";
-import MapPicker from "@/components/common/MapPicker";
+import BranchCoverImageField from "@/components/branch/BranchCoverImageField";
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -24,66 +23,15 @@ export default function BranchDetailPage({ params }: PageProps) {
     const { data: branch, isLoading } = useBranch(id);
     const { data: allAdmins = [] } = useAdmins();
     const assignAdminMutation = useAssignAdmin();
-    const updateBranchMutation = useUpdateBranch();
 
     // Assign modal
     const { isOpen, openModal, closeModal } = useModal();
     const [selectedAdminId, setSelectedAdminId] = useState<string>("");
-    
-    // Edit Name State
-    const [isEditingName, setIsEditingName] = useState(false);
-    const [editedName, setEditedName] = useState("");
 
     // Unassign confirmation modal
     const [unassignModalOpen, setUnassignModalOpen] = useState(false);
     const [adminToUnassign, setAdminToUnassign] = useState<any>(null);
 
-
-    // Computed values
-    const { data: profile } = useProfile();
-    const isSuperAdmin = profile?.role === "SUPER_ADMIN";
-
-    const [branchEditModal, setBranchEditModal] = useState<{
-        isOpen: boolean;
-        field: 'address' | 'phone' | null;
-        value: string;
-    }>({ isOpen: false, field: null, value: "" });
-
-    const [isMapModalOpen, setIsMapModalOpen] = useState(false);
-
-    const handleEditBranchField = (field: 'address' | 'phone', initialValue: string) => {
-        setBranchEditModal({
-            isOpen: true,
-            field,
-            value: initialValue || ''
-        });
-    };
-
-    const handleSaveBranchEdit = async () => {
-        if (!branch || !branchEditModal.field) return;
-        try {
-            await updateBranchMutation.mutateAsync({
-                id: branch.id,
-                data: { [branchEditModal.field]: branchEditModal.value }
-            });
-            setBranchEditModal({ isOpen: false, field: null, value: "" });
-        } catch (error) {
-            // Error handling is managed by the hook's toast
-        }
-    };
-
-    const handleSaveMapLocation = async (url: string) => {
-        if (!branch) return;
-        try {
-            await updateBranchMutation.mutateAsync({
-                id: branch.id,
-                data: { mapsUrl: url }
-            });
-            setIsMapModalOpen(false);
-        } catch (error) {
-            // Error handling is managed by the hook's toast
-        }
-    };
 
     const branchId = branch?.id;
     const admins = useMemo(() =>
@@ -94,18 +42,6 @@ export default function BranchDetailPage({ params }: PageProps) {
         allAdmins.filter(a => !a.branchId),
         [allAdmins]
     );
-
-    const handleSaveName = async () => {
-        if (!editedName.trim() || editedName === branch?.name) {
-            setIsEditingName(false);
-            return;
-        }
-        await updateBranchMutation.mutateAsync({
-            id: id,
-            data: { name: editedName.trim() }
-        });
-        setIsEditingName(false);
-    };
 
     const handleAssignAdmin = async () => {
         if (!selectedAdminId) return;
@@ -175,49 +111,33 @@ export default function BranchDetailPage({ params }: PageProps) {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Branch Info Card */}
                 <div className="lg:col-span-1 space-y-8">
-                    <ComponentCard title="Branch Profile" className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20 overflow-hidden">
+                    <ComponentCard
+                        title="Branch Profile"
+                        className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20 overflow-hidden"
+                        headerAction={
+                            <Link
+                                href={`/branch/${id}/branch/info`}
+                                className="inline-flex items-center justify-center font-medium gap-2 rounded-lg transition px-4 py-3 text-sm bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600"
+                            >
+                                <Pencil size={16} />
+                                Edit Branch Profile
+                            </Link>
+                        }
+                    >
                         <div className="space-y-8 relative">
                             <div className="absolute top-0 right-0">
                                 <span className="flex h-3 w-3 rounded-full bg-success animate-pulse"></span>
                             </div>
-                            <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-brand-500 text-white shadow-2xl shadow-brand-500/40 mx-auto mb-2 border-4 border-white dark:border-gray-800">
-                                <MapPin size={40} />
-                            </div>
+                            <BranchCoverImageField
+                                variant="card"
+                                coverImageKey={branch.coverImageKey}
+                                canEdit={false}
+                            />
 
                             <div className="text-center">
-                                {isEditingName ? (
-                                    <div className="flex items-center justify-center gap-2 mb-2">
-                                        <input
-                                            type="text"
-                                            value={editedName}
-                                            onChange={(e) => setEditedName(e.target.value)}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter') handleSaveName();
-                                                if (e.key === 'Escape') setIsEditingName(false);
-                                            }}
-                                            className="text-2xl font-black text-gray-900 dark:text-white tracking-tighter bg-transparent border-b-2 border-brand-500 focus:outline-none text-center px-2 py-1 max-w-[80%]"
-                                            autoFocus
-                                        />
-                                        <button onClick={handleSaveName} disabled={updateBranchMutation.isPending} className="p-1.5 text-success hover:bg-success/10 rounded-lg transition-colors">
-                                            <Check size={20} />
-                                        </button>
-                                        <button onClick={() => setIsEditingName(false)} className="p-1.5 text-error hover:bg-error/10 rounded-lg transition-colors">
-                                            <X size={20} />
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <div 
-                                        className={`flex items-center justify-center gap-2 mb-2 group/name ${isSuperAdmin ? 'cursor-pointer' : ''}`}
-                                        onClick={() => { if (isSuperAdmin) { setIsEditingName(true); setEditedName(branch.name || ""); } }}
-                                    >
-                                        <h3 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">{branch.name}</h3>
-                                        {isSuperAdmin && (
-                                            <button className="opacity-0 group-hover/name:opacity-100 p-1 text-gray-400 hover:text-brand-500 transition-all">
-                                                <Edit2 size={18} />
-                                            </button>
-                                        )}
-                                    </div>
-                                )}
+                                <div className="mb-2">
+                                    <h3 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">{branch.name}</h3>
+                                </div>
                                 <span className={`inline-flex rounded-full py-1.5 px-5 text-[10px] font-black uppercase tracking-[0.2em] ${branch.isActive !== false ? 'bg-success/10 text-success border border-success/20' : 'bg-gray-200 text-gray-500 border border-gray-300'}`}>
                                     {branch.isActive !== false ? 'Active' : 'Inactive'}
                                 </span>
@@ -230,17 +150,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                                     </div>
                                     <div>
                                         <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">Official Address</p>
-                                        <div className="flex items-center justify-between gap-2">
-                                            <p className="text-sm text-gray-700 dark:text-gray-300 font-medium leading-relaxed">{branch.address}</p>
-                                            {isSuperAdmin && (
-                                                <button
-                                                    onClick={() => handleEditBranchField('address', branch.address)}
-                                                    className="p-1 text-gray-400 hover:text-brand-500 rounded-lg hover:bg-brand-50/50 transition-colors"
-                                                >
-                                                    <Pencil size={14} />
-                                                </button>
-                                            )}
-                                        </div>
+                                        <p className="text-sm text-gray-700 dark:text-gray-300 font-medium leading-relaxed">{branch.address}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-4">
@@ -249,17 +159,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                                     </div>
                                     <div>
                                         <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">Primary Phone</p>
-                                        <div className="flex items-center justify-between gap-2">
-                                            <p className="text-sm text-gray-700 dark:text-gray-300 font-medium leading-relaxed">{branch.phone || '+1 234 567 890'}</p>
-                                            {isSuperAdmin && (
-                                                <button
-                                                    onClick={() => handleEditBranchField('phone', branch.phone || '')}
-                                                    className="p-1 text-gray-400 hover:text-brand-500 rounded-lg hover:bg-brand-50/50 transition-colors"
-                                                >
-                                                    <Pencil size={14} />
-                                                </button>
-                                            )}
-                                        </div>
+                                        <p className="text-sm text-gray-700 dark:text-gray-300 font-medium leading-relaxed">{branch.phone || '+1 234 567 890'}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-4">
@@ -268,21 +168,11 @@ export default function BranchDetailPage({ params }: PageProps) {
                                     </div>
                                     <div className="flex-1">
                                         <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">Google Maps</p>
-                                        <div className="flex items-center justify-between gap-2">
-                                            {branch.mapsUrl ? (
-                                                <a href={branch.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-brand-500 hover:underline font-medium">View Location</a>
-                                            ) : (
-                                                <p className="text-sm text-gray-400 font-medium italic">No location set</p>
-                                            )}
-                                            {isSuperAdmin && (
-                                                <button
-                                                    onClick={() => setIsMapModalOpen(true)}
-                                                    className="p-1 text-gray-400 hover:text-brand-500 rounded-lg hover:bg-brand-50/50 transition-colors"
-                                                >
-                                                    <Pencil size={14} />
-                                                </button>
-                                            )}
-                                        </div>
+                                        {branch.mapsUrl ? (
+                                            <a href={branch.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-brand-500 hover:underline font-medium">View Location</a>
+                                        ) : (
+                                            <p className="text-sm text-gray-400 font-medium italic">No location set</p>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -474,81 +364,6 @@ export default function BranchDetailPage({ params }: PageProps) {
                             Remove Admin
                         </Button>
                     </div>
-                </div>
-            </Modal>
-
-            {/* Edit Branch Modal */}
-            <Modal isOpen={branchEditModal.isOpen} onClose={() => setBranchEditModal(prev => ({ ...prev, isOpen: false }))}>
-                <div className="p-8 relative text-center sm:text-left h-full flex flex-col justify-between">
-                    <div>
-                        <div className="h-16 w-16 bg-brand-50 text-brand-500 rounded-2xl flex items-center justify-center mx-auto sm:mx-0 mb-6 font-black text-2xl">
-                            <Pencil size={32} />
-                        </div>
-                        <h4 className="text-2xl font-black text-gray-900 dark:text-white capitalize tracking-tight">
-                            Edit {branchEditModal.field}
-                        </h4>
-                        <div className="mt-8">
-                            <label className="block text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest">
-                                New {branchEditModal.field} Value
-                            </label>
-                            {branchEditModal.field === 'address' ? (
-                                <textarea
-                                    value={branchEditModal.value}
-                                    onChange={(e) => setBranchEditModal(prev => ({ ...prev, value: e.target.value }))}
-                                    rows={3}
-                                    className="w-full px-5 py-4 rounded-2xl border border-gray-100 dark:border-gray-800 focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 bg-gray-50/30 dark:bg-gray-800/30 text-gray-800 dark:text-white font-medium transition-all resize-none"
-                                    placeholder={`Enter branch ${branchEditModal.field}`}
-                                />
-                            ) : (
-                                <input
-                                    type="text"
-                                    value={branchEditModal.value}
-                                    onChange={(e) => setBranchEditModal(prev => ({ ...prev, value: e.target.value }))}
-                                    className="w-full px-5 py-4 rounded-2xl border border-gray-100 dark:border-gray-800 focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 bg-gray-50/30 dark:bg-gray-800/30 text-gray-800 dark:text-white font-medium transition-all"
-                                    placeholder={`Enter branch ${branchEditModal.field}`}
-                                />
-                            )}
-                        </div>
-                    </div>
-                    <div className="flex gap-4 mt-8">
-                        <Button
-                            variant="outline"
-                            className="w-full"
-                            onClick={() => setBranchEditModal(prev => ({ ...prev, isOpen: false }))}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            className="w-full"
-                            onClick={handleSaveBranchEdit}
-                            loading={updateBranchMutation.isPending}
-                        >
-                            Save Changes
-                        </Button>
-                    </div>
-                </div>
-            </Modal>
-
-            {/* Map Location Modal */}
-            <Modal isOpen={isMapModalOpen} onClose={() => setIsMapModalOpen(false)} className="max-w-[700px] !rounded-3xl overflow-hidden">
-                <div className="p-8">
-                    <div className="flex items-center gap-4 mb-8">
-                        <div className="h-14 w-14 bg-brand-500 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/20">
-                            <MapPin size={28} />
-                        </div>
-                        <div>
-                            <h4 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
-                                Branch Location
-                            </h4>
-                            <p className="text-sm text-gray-500 font-medium">Update the geographical coordinates for <strong>{branch.name}</strong>.</p>
-                        </div>
-                    </div>
-
-                    <MapPicker
-                        initialUrl={branch.mapsUrl}
-                        onSave={handleSaveMapLocation}
-                        onCancel={() => setIsMapModalOpen(false)}
-                    />
                 </div>
             </Modal>
         </div>

@@ -3,32 +3,44 @@
 import React, { useState, useEffect } from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
-import Label from "@/components/form/Label";
-import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { usePathname, useParams } from "next/navigation";
-import { useBranchAdminInfo, useUpdateBranchInfo } from "@/hooks/api/useBranchQueries";
+import { useBranchAdminInfo, useUpdateBranchInfo, useUploadBranchCover } from "@/hooks/api/useBranchQueries";
+import { useProfile } from "@/hooks/useProfile";
+import BranchCoverImageField from "@/components/branch/BranchCoverImageField";
+import { Modal } from "@/components/ui/modal";
+import Button from "@/components/ui/button/Button";
+import MapPicker from "@/components/common/MapPicker";
+import MapViewer from "@/components/common/MapViewer";
+import { MapPin } from "lucide-react";
 
 export default function BranchInfo() {
     const pathname = usePathname();
     const params = useParams();
     const branchId = params?.id as string;
 
+    const { data: profile } = useProfile();
     const { data: branch, isLoading } = useBranchAdminInfo(branchId);
-    const { mutate: updateBranch, isPending } = useUpdateBranchInfo();
+    const { mutate: updateBranch, mutateAsync: updateBranchAsync, isPending } = useUpdateBranchInfo();
+    const uploadCover = useUploadBranchCover(branchId);
+
+    const canEditBranchName =
+        profile?.role === "SUPER_ADMIN" || profile?.role === "BRANCH_ADMIN";
+
+    const [isMapModalOpen, setIsMapModalOpen] = useState(false);
 
     const [formData, setFormData] = useState({
+        name: "",
         phone: "",
         address: "",
-        mapsUrl: "",
     });
 
     useEffect(() => {
         if (branch) {
             setFormData({
+                name: branch.name || "",
                 phone: branch.phone || "",
                 address: branch.address || "",
-                mapsUrl: branch.mapsUrl || "",
             });
         }
     }, [branch]);
@@ -36,7 +48,27 @@ export default function BranchInfo() {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!branchId) return;
-        updateBranch({ id: branchId, data: formData });
+        updateBranch({
+            id: branchId,
+            data: {
+                phone: formData.phone,
+                address: formData.address,
+                ...(canEditBranchName ? { name: formData.name.trim() } : {}),
+            },
+        });
+    };
+
+    const handleSaveMapLocation = async (url: string) => {
+        if (!branchId) return;
+        try {
+            await updateBranchAsync({
+                id: branchId,
+                data: { mapsUrl: url },
+            });
+            setIsMapModalOpen(false);
+        } catch {
+            /* error toast from useUpdateBranchInfo */
+        }
     };
 
     if (isLoading) {
@@ -81,15 +113,31 @@ export default function BranchInfo() {
                 <div className="space-y-6">
                     <ComponentCard title="Branch Information" desc="Public details that customers see in the booking app.">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <BranchCoverImageField
+                                coverImageKey={branch?.coverImageKey}
+                                canEdit
+                                isUploading={uploadCover.isPending}
+                                onPickFile={(file) => uploadCover.mutate(file)}
+                            />
+
                             <div className="md:col-span-2">
                                 <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">Branch Name</label>
                                 <input
                                     type="text"
-                                    value={branch?.name || ""}
-                                    disabled
-                                    className="w-full h-12 px-4 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-xl text-sm text-gray-400 cursor-not-allowed transition-all"
+                                    value={formData.name}
+                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                    disabled={!canEditBranchName}
+                                    className={
+                                        canEditBranchName
+                                            ? "w-full h-12 px-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all"
+                                            : "w-full h-12 px-4 bg-gray-50/50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-xl text-sm text-gray-400 cursor-not-allowed transition-all"
+                                    }
                                 />
-                                <p className="mt-1.5 ml-1 text-[10px] text-gray-400 italic">Branch name can only be changed by an Employee.</p>
+                                {!canEditBranchName && (
+                                    <p className="mt-1.5 ml-1 text-[10px] text-gray-400 italic">
+                                        Only Super Admins and Branch Admins can change the branch name.
+                                    </p>
+                                )}
                             </div>
 
                             <div>
@@ -112,14 +160,23 @@ export default function BranchInfo() {
                                 />
                             </div>
 
-                            <div className="md:col-span-2">
-                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">Google Maps URL</label>
-                                <input
-                                    type="text"
-                                    value={formData.mapsUrl}
-                                    onChange={(e) => setFormData({ ...formData, mapsUrl: e.target.value })}
-                                    className="w-full h-12 px-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl text-sm font-medium focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all"
-                                />
+                            <div className="md:col-span-2 space-y-3">
+                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
+                                        Location on map
+                                    </label>
+                                    {canEditBranchName && (
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            onClick={() => setIsMapModalOpen(true)}
+                                            startIcon={<MapPin size={16} />}
+                                        >
+                                            Update location
+                                        </Button>
+                                    )}
+                                </div>
+                                <MapViewer mapsUrl={branch?.mapsUrl} />
                             </div>
                         </div>
                     </ComponentCard>
@@ -140,6 +197,39 @@ export default function BranchInfo() {
                     ) : "Save Changes"}
                 </button>
             </div>
+
+            <Modal
+                isOpen={isMapModalOpen}
+                onClose={() => setIsMapModalOpen(false)}
+                className="max-w-[700px] !rounded-3xl overflow-hidden"
+            >
+                <div className="p-8">
+                    <div className="flex items-center gap-4 mb-8">
+                        <div className="h-14 w-14 bg-brand-500 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/20">
+                            <MapPin size={28} />
+                        </div>
+                        <div>
+                            <h4 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+                                Branch location
+                            </h4>
+                            <p className="text-sm text-gray-500 font-medium">
+                                Set the location using OpenStreetMap.{" "}
+                                {branch?.name && (
+                                    <>
+                                        Coordinates apply to <strong>{branch.name}</strong>.
+                                    </>
+                                )}
+                            </p>
+                        </div>
+                    </div>
+
+                    <MapPicker
+                        initialUrl={branch?.mapsUrl}
+                        onSave={handleSaveMapLocation}
+                        onCancel={() => setIsMapModalOpen(false)}
+                    />
+                </div>
+            </Modal>
         </form>
     );
 }

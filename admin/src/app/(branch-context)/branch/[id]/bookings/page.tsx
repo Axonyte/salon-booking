@@ -14,6 +14,7 @@ import { useBookings } from "@/hooks/api/useBookingQueries";
 import { useBarbers } from "@/hooks/api/useBarberQueries";
 import { useServices } from "@/hooks/api/useServiceQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
+import FilterDatePicker from "@/components/common/FilterDatePicker";
 
 export default function BookingsHistory() {
     const { data: bookings, isLoading, isError } = useBookings();
@@ -132,22 +133,22 @@ export default function BookingsHistory() {
                     {/* From Date */}
                     <div>
                         <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">From Date</label>
-                        <input
-                            type="date"
+                        <FilterDatePicker
                             value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 transition-all"
+                            onChange={setStartDate}
+                            maxDate={endDate || undefined}
+                            placeholder="From date"
                         />
                     </div>
 
                     {/* To Date */}
                     <div>
                         <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">To Date</label>
-                        <input
-                            type="date"
+                        <FilterDatePicker
                             value={endDate}
-                            onChange={(e) => setEndDate(e.target.value)}
-                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 transition-all"
+                            onChange={setEndDate}
+                            minDate={startDate || undefined}
+                            placeholder="To date"
                         />
                     </div>
                 </div>

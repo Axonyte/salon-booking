@@ -45,7 +45,6 @@ export default function EditBarber() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        // Prepare data - convert experience to number if provided
         const updateData: any = {
             name: formData.name,
             email: formData.email,
@@ -54,12 +53,8 @@ export default function EditBarber() {
             status: formData.status,
         };
 
-        // Only add experience if it's a valid number
-        if (formData.experience) {
-            const expNum = parseInt(formData.experience, 10);
-            if (!isNaN(expNum)) {
-                updateData.experience = expNum;
-            }
+        if (formData.experience.trim()) {
+            updateData.experience = formData.experience.trim();
         }
 
         updateBarber({ id: id as string, data: updateData }, {

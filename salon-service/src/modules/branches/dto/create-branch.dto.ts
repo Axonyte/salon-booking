@@ -1,5 +1,6 @@
 import { IsString, IsNotEmpty, IsPhoneNumber, IsOptional, IsBoolean, IsArray, ValidateNested, IsUrl } from 'class-validator';
 import { Type } from 'class-transformer';
+import { PartialType } from '@nestjs/mapped-types';
 
 export class WorkingHoursDto {
     @IsString()
@@ -36,6 +37,10 @@ export class CreateBranchDto {
     @IsOptional()
     mapsUrl?: string;
 
+    @IsString()
+    @IsOptional()
+    coverImageKey?: string;
+
     @IsBoolean()
     @IsOptional()
     isOpen?: boolean;
@@ -51,16 +56,4 @@ export class CreateBranchDto {
     workingHours?: WorkingHoursDto[];
 }
 
-export class UpdateBranchDto extends CreateBranchDto { }
-
-export class UpdateOperationalDto {
-    @IsBoolean()
-    @IsOptional()
-    isOpen?: boolean;
-
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => WorkingHoursDto)
-    @IsOptional()
-    workingHours?: WorkingHoursDto[];
-}
+export class UpdateBranchDto extends PartialType(CreateBranchDto) {}

@@ -41,6 +41,10 @@ export class Branch extends Document {
     @Prop({ type: String, default: null })
     mapsUrl?: string;
 
+    /** Storage key for branch cover / listing image (signed URL when displayed) */
+    @Prop({ type: String, default: null })
+    coverImageKey?: string | null;
+
     @Prop({ default: true })
     isOpen: boolean;
 

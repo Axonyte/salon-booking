@@ -13,6 +13,7 @@ import {
 import { useBookings } from "@/hooks/api/useBookingQueries";
 import { useBranches } from "@/hooks/api/useBranchQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
+import FilterDatePicker from "@/components/common/FilterDatePicker";
 
 export default function GlobalBookingsPage() {
     const { data: bookings, isLoading: isBookingsLoading, isError } = useBookings();
@@ -20,6 +21,8 @@ export default function GlobalBookingsPage() {
 
     const [branchFilter, setBranchFilter] = React.useState("All Branches");
     const [statusFilter, setStatusFilter] = React.useState("All Status");
+    const [customerNameFilter, setCustomerNameFilter] = React.useState("");
+    const [barberNameFilter, setBarberNameFilter] = React.useState("");
     const [startDate, setStartDate] = React.useState("");
     const [endDate, setEndDate] = React.useState("");
 
@@ -32,25 +35,39 @@ export default function GlobalBookingsPage() {
 
     const filteredBookings = React.useMemo(() => {
         if (!bookings) return [];
+        const customerQ = customerNameFilter.trim().toLowerCase();
+        const barberQ = barberNameFilter.trim().toLowerCase();
+
         return bookings.filter((booking: any) => {
             const matchesStatus = statusFilter === "All Status" || (booking.status || booking.booking_status) === statusFilter;
 
             const branchName = booking.branch?.name || 'Main Branch';
             const matchesBranch = branchFilter === "All Branches" || branchName === branchFilter;
 
+            const customerName = (booking.customer?.name || booking.customer?.full_name || booking.customerName || "Guest").toLowerCase();
+            const matchesCustomer = !customerQ || customerName.includes(customerQ);
+
+            const barberName = (booking.barber?.name || booking.barber_id?.name || "").toLowerCase();
+            const matchesBarber = !barberQ || barberName.includes(barberQ);
+
             const bookingDateStr = booking.bookingDate || booking.booking_date || booking.date;
-            if (!bookingDateStr) return true;
+            let matchesDates = true;
+            if (bookingDateStr) {
+                const bookingDate = new Date(bookingDateStr);
+                const matchesStartDate = !startDate || bookingDate >= new Date(startDate);
+                const matchesEndDate = !endDate || bookingDate <= new Date(endDate);
+                matchesDates = matchesStartDate && matchesEndDate;
+            }
 
-            const bookingDate = new Date(bookingDateStr);
-            const matchesStartDate = !startDate || bookingDate >= new Date(startDate);
-            const matchesEndDate = !endDate || bookingDate <= new Date(endDate);
-
-            return matchesStatus && matchesBranch && matchesStartDate && matchesEndDate;
+            return matchesStatus && matchesBranch && matchesCustomer && matchesBarber && matchesDates;
         });
-    }, [bookings, statusFilter, branchFilter, startDate, endDate]);
+    }, [bookings, statusFilter, branchFilter, customerNameFilter, barberNameFilter, startDate, endDate]);
 
     const resetFilters = () => {
         setStatusFilter("All Status");
+        setBranchFilter("All Branches");
+        setCustomerNameFilter("");
+        setBarberNameFilter("");
         setStartDate("");
         setEndDate("");
     };
@@ -113,22 +130,22 @@ export default function GlobalBookingsPage() {
                     {/* From Date */}
                     <div>
                         <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">From Date</label>
-                        <input
-                            type="date"
+                        <FilterDatePicker
                             value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 transition-all"
+                            onChange={setStartDate}
+                            maxDate={endDate || undefined}
+                            placeholder="From date"
                         />
                     </div>
 
                     {/* To Date */}
                     <div>
                         <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">To Date</label>
-                        <input
-                            type="date"
+                        <FilterDatePicker
                             value={endDate}
-                            onChange={(e) => setEndDate(e.target.value)}
-                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 transition-all"
+                            onChange={setEndDate}
+                            minDate={startDate || undefined}
+                            placeholder="To date"
                         />
                     </div>
 
@@ -144,6 +161,32 @@ export default function GlobalBookingsPage() {
                                 <option key={branch} value={branch}>{branch}</option>
                             ))}
                         </select>
+                    </div>
+
+                    {/* Customer name */}
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Customer name</label>
+                        <input
+                            type="search"
+                            value={customerNameFilter}
+                            onChange={(e) => setCustomerNameFilter(e.target.value)}
+                            placeholder="Search by customer…"
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 placeholder:text-gray-400 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
+                            autoComplete="off"
+                        />
+                    </div>
+
+                    {/* Barber name */}
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Barber name</label>
+                        <input
+                            type="search"
+                            value={barberNameFilter}
+                            onChange={(e) => setBarberNameFilter(e.target.value)}
+                            placeholder="Search by barber…"
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 placeholder:text-gray-400 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
+                            autoComplete="off"
+                        />
                     </div>
                 </div>
             </div>
@@ -249,7 +292,7 @@ export default function GlobalBookingsPage() {
                             })}
                             {filteredBookings.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="py-16 text-center">
+                                    <TableCell colSpan={8} className="py-16 text-center">
                                         <div className="flex flex-col items-center gap-2">
                                             <div className="w-12 h-12 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center text-gray-400">
                                                 <span className="text-xl">!</span>

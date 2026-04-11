@@ -1,4 +1,5 @@
-import { Controller, Get, Patch, Body, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, UseGuards, HttpCode, HttpStatus, UseInterceptors, UploadedFile, BadRequestException } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { BranchesService } from '../../branches/branches.service';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { UserTypeGuard } from '../../../common/guards/user-type.guard';
@@ -15,6 +16,16 @@ export class BranchAdminBranchController {
     @HttpCode(HttpStatus.OK)
     async getMyBranch(@ReqUser() user: any) {
         return this.branchesService.findById(user.branchId);
+    }
+
+    @Post('cover-image')
+    @HttpCode(HttpStatus.OK)
+    @UseInterceptors(FileInterceptor('file'))
+    async uploadCoverImage(@ReqUser() user: any, @UploadedFile() file: Express.Multer.File) {
+        if (!file) {
+            throw new BadRequestException('File is required');
+        }
+        return this.branchesService.uploadCoverImage(user.branchId, file);
     }
 
     @Patch()

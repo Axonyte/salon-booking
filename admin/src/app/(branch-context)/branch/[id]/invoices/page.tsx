@@ -12,13 +12,58 @@ import {
 import { DownloadIcon, EyeIcon, SearchIcon } from "@/icons";
 import { useInvoices } from "@/hooks/api/useInvoiceQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
+import FilterDatePicker from "@/components/common/FilterDatePicker";
 
 export default function InvoiceList() {
     const { data: invoices, isLoading, isError } = useInvoices();
 
+    const [statusFilter, setStatusFilter] = React.useState("All Status");
+    const [methodFilter, setMethodFilter] = React.useState("All Methods");
+    const [startDate, setStartDate] = React.useState("");
+    const [endDate, setEndDate] = React.useState("");
+    const [searchQuery, setSearchQuery] = React.useState("");
+
+    const filteredInvoices = React.useMemo(() => {
+        if (!invoices) return [];
+        const q = searchQuery.trim().toLowerCase();
+        return invoices.filter((invoice: { id: string; customer?: string; date?: string; status?: string; method?: string }) => {
+            const matchesStatus =
+                statusFilter === "All Status" || (invoice.status || "") === statusFilter;
+
+            const matchesMethod =
+                methodFilter === "All Methods" || (invoice.method || "") === methodFilter;
+
+            const invoiceDateStr = invoice.date;
+            const matchesSearch =
+                !q ||
+                String(invoice.id).toLowerCase().includes(q) ||
+                String(invoice.customer || "").toLowerCase().includes(q) ||
+                String(invoiceDateStr || "").includes(q);
+
+            if (!invoiceDateStr) {
+                const matchesDates = !startDate && !endDate;
+                return matchesStatus && matchesMethod && matchesDates && matchesSearch;
+            }
+
+            const invoiceDate = new Date(invoiceDateStr);
+            const matchesStartDate = !startDate || invoiceDate >= new Date(startDate);
+            const matchesEndDate = !endDate || invoiceDate <= new Date(endDate);
+
+            return matchesStatus && matchesMethod && matchesStartDate && matchesEndDate && matchesSearch;
+        });
+    }, [invoices, statusFilter, methodFilter, startDate, endDate, searchQuery]);
+
+    const resetFilters = () => {
+        setStatusFilter("All Status");
+        setMethodFilter("All Methods");
+        setStartDate("");
+        setEndDate("");
+        setSearchQuery("");
+    };
+
     if (isLoading) {
         return (
-            <div className="space-y-6">
+            <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">
                 <div className="flex items-center justify-between">
                     <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
                 </div>
@@ -32,92 +77,167 @@ export default function InvoiceList() {
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                     <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Invoices</h2>
                     <p className="text-sm text-gray-500 dark:text-gray-400">View and manage branch payments and receipts</p>
                 </div>
-                <button className="inline-flex items-center gap-2 rounded-lg bg-white border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors dark:bg-white/5 dark:border-gray-800 dark:text-gray-300">
-                    <DownloadIcon />
-                    Export All (CSV)
-                </button>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+                    <button
+                        type="button"
+                        onClick={resetFilters}
+                        className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2.5 bg-brand-50 rounded-xl dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
+                    >
+                        Clear All Filters
+                    </button>
+                    <button
+                        type="button"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors dark:bg-white/5 dark:border-gray-800 dark:text-gray-300"
+                    >
+                        <DownloadIcon />
+                        Export All (CSV)
+                    </button>
+                </div>
             </div>
 
-            <div className="relative mb-6">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                    <SearchIcon className="w-5 h-5" />
-                </span>
-                <input
-                    type="text"
-                    placeholder="Search invoices by ID, customer or date..."
-                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 outline-none dark:bg-white/5 dark:border-gray-800"
-                />
+            <div className="p-6 border border-gray-200 rounded-2xl bg-white dark:bg-white/5 dark:border-gray-800 shadow-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Status</label>
+                        <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
+                        >
+                            <option>All Status</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">From Date</label>
+                        <FilterDatePicker
+                            value={startDate}
+                            onChange={setStartDate}
+                            maxDate={endDate || undefined}
+                            placeholder="From date"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">To Date</label>
+                        <FilterDatePicker
+                            value={endDate}
+                            onChange={setEndDate}
+                            minDate={startDate || undefined}
+                            placeholder="To date"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Method</label>
+                        <select
+                            value={methodFilter}
+                            onChange={(e) => setMethodFilter(e.target.value)}
+                            className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
+                        >
+                            <option>All Methods</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Card">Card</option>
+                        </select>
+                    </div>
+
+                    <div className="sm:col-span-2 lg:col-span-4">
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Search</label>
+                        <div className="relative">
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                                <SearchIcon className="w-5 h-5" />
+                            </span>
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Invoice ID, customer, or date…"
+                                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all"
+                            />
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] shadow-sm">
                 <div className="max-w-full overflow-x-auto">
                     <Table>
-                        <TableHeader className="border-gray-100 dark:border-gray-800 border-y">
+                        <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
                             <TableRow>
-                                <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400 min-w-[120px]">
+                                <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
                                     Invoice ID
                                 </TableCell>
-                                <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400 min-w-[150px]">
+                                <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
                                     Customer
                                 </TableCell>
-                                <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400 min-w-[120px]">
+                                <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
                                     Date
                                 </TableCell>
-                                <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400 min-w-[100px]">
+                                <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
                                     Amount
                                 </TableCell>
-                                <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400 min-w-[100px]">
+                                <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
                                     Method
                                 </TableCell>
-                                <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400 min-w-[100px]">
+                                <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
                                     Status
                                 </TableCell>
-                                <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-end text-sm dark:text-gray-400 min-w-[100px]">
+                                <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-end text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
                                     Actions
                                 </TableCell>
                             </TableRow>
                         </TableHeader>
                         <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-                            {invoices?.map((invoice) => (
-                                <TableRow key={invoice.id} className="hover:bg-gray-50 dark:hover:bg-white/5">
-                                    <TableCell className="py-4 px-4 font-bold text-gray-800 dark:text-white">
-                                        {invoice.id}
-                                    </TableCell>
-                                    <TableCell className="py-4 px-4 text-sm text-gray-700 dark:text-gray-300">
-                                        {invoice.customer}
-                                    </TableCell>
-                                    <TableCell className="py-4 px-4 text-sm text-gray-500 dark:text-gray-400">
-                                        {invoice.date}
-                                    </TableCell>
-                                    <TableCell className="py-4 px-4 text-sm font-bold text-gray-800 dark:text-white">
-                                        {invoice.amount}
-                                    </TableCell>
-                                    <TableCell className="py-4 px-4 text-sm text-gray-500 dark:text-gray-400">
-                                        {invoice.method}
-                                    </TableCell>
-                                    <TableCell className="py-4 px-4">
-                                        <Badge color={invoice.status === "Paid" ? "success" : "warning"}>
-                                            {invoice.status}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell className="py-4 px-4 text-end">
-                                        <div className="flex justify-end gap-2">
-                                            <button title="View" className="p-2 text-gray-400 hover:text-brand-500">
-                                                <EyeIcon className="w-5 h-5" />
-                                            </button>
-                                            <button title="Download PDF" className="p-2 text-gray-400 hover:text-gray-600">
-                                                <DownloadIcon className="w-5 h-5" />
-                                            </button>
-                                        </div>
+                            {filteredInvoices.length > 0 ? (
+                                filteredInvoices.map((invoice) => (
+                                    <TableRow key={invoice.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                                        <TableCell className="py-4 px-4 font-bold text-gray-800 dark:text-white">
+                                            {invoice.id}
+                                        </TableCell>
+                                        <TableCell className="py-4 px-4 text-sm text-gray-700 dark:text-gray-300">
+                                            {invoice.customer}
+                                        </TableCell>
+                                        <TableCell className="py-4 px-4 text-sm text-gray-500 dark:text-gray-400">
+                                            {invoice.date}
+                                        </TableCell>
+                                        <TableCell className="py-4 px-4 text-sm font-bold text-gray-800 dark:text-white">
+                                            {invoice.amount}
+                                        </TableCell>
+                                        <TableCell className="py-4 px-4 text-sm text-gray-500 dark:text-gray-400">
+                                            {invoice.method}
+                                        </TableCell>
+                                        <TableCell className="py-4 px-4">
+                                            <Badge color={invoice.status === "Paid" ? "success" : "warning"}>
+                                                {invoice.status}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell className="py-4 px-4 text-end">
+                                            <div className="flex justify-end gap-2">
+                                                <button title="View" className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg transition-all dark:hover:bg-brand-500/10">
+                                                    <EyeIcon className="w-5 h-5" />
+                                                </button>
+                                                <button title="Download PDF" className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all dark:hover:bg-white/10">
+                                                    <DownloadIcon className="w-5 h-5" />
+                                                </button>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={7} className="py-12 text-center text-gray-500 dark:text-gray-400">
+                                        No invoices matching your criteria were found.
                                     </TableCell>
                                 </TableRow>
-                            ))}
+                            )}
                         </TableBody>
                     </Table>
                 </div>

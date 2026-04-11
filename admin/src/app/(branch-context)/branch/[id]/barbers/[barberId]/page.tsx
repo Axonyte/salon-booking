@@ -3,7 +3,7 @@
 import React from "react";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
-import { UserCircleIcon, TimeIcon, ListIcon, PhotoIcon, LockIcon, PencilIcon, TrashBinIcon } from "@/icons";
+import { TimeIcon, ListIcon, PhotoIcon, LockIcon } from "@/icons";
 import { useBarber, useResetBarberPassword, useUpdateBarber } from "@/hooks/api/useBarberQueries";
 import { useServices } from "@/hooks/api/useServiceQueries";
 import { useParams } from "next/navigation";
@@ -32,38 +32,12 @@ export default function BarberProfile() {
     const { data: profile } = useProfile();
     const isSuperAdmin = profile?.role === "SUPER_ADMIN";
 
-    const [editModal, setEditModal] = React.useState<{
-        isOpen: boolean;
-        field: 'email' | 'experience' | null;
-        value: string;
-    }>({ isOpen: false, field: null, value: "" });
-
     const [deleteModal, setDeleteModal] = React.useState<{
         isOpen: boolean;
         serviceId: string | null;
     }>({ isOpen: false, serviceId: null });
 
     const [isAddServiceModalOpen, setIsAddServiceModalOpen] = React.useState(false);
-
-    const handleEditField = (field: 'email' | 'experience', initialValue: any) => {
-        setEditModal({
-            isOpen: true,
-            field,
-            value: initialValue?.toString() || ''
-        });
-    };
-
-    const handleSaveEdit = async () => {
-        if (!barber || !editModal.field) return;
-        updateBarber({
-            id: barberId,
-            data: { [editModal.field]: editModal.value }
-        }, {
-            onSuccess: () => {
-                setEditModal({ isOpen: false, field: null, value: "" });
-            }
-        });
-    };
 
     const generatePassword = () => {
         const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
@@ -155,31 +129,11 @@ export default function BarberProfile() {
                             <div className="w-full mt-6 pt-6 border-t border-gray-100 dark:border-gray-800 space-y-4">
                                 <div className="flex justify-between items-center px-4 group/item">
                                     <span className="text-xs text-gray-400 uppercase font-bold">Email</span>
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">{barber.email}</span>
-                                        {isSuperAdmin && (
-                                            <button 
-                                                onClick={() => handleEditField('email', barber.email)}
-                                                className="p-1 text-gray-400 hover:text-brand-500 rounded-lg hover:bg-brand-50 transition-colors"
-                                            >
-                                                <Pencil size={14} />
-                                            </button>
-                                        )}
-                                    </div>
+                                    <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">{barber.email}</span>
                                 </div>
                                 <div className="flex justify-between items-center px-4 group/item">
                                     <span className="text-xs text-gray-400 uppercase font-bold">Experience</span>
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">{barber.experience || "Not set"}</span>
-                                        {isSuperAdmin && (
-                                            <button 
-                                                onClick={() => handleEditField('experience', barber.experience)}
-                                                className="p-1 text-gray-400 hover:text-brand-500 rounded-lg hover:bg-brand-50 transition-colors"
-                                            >
-                                                <Pencil size={14} />
-                                            </button>
-                                        )}
-                                    </div>
+                                    <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">{barber.experience || "Not set"}</span>
                                 </div>
                             </div>
                         </div>
@@ -353,43 +307,6 @@ export default function BarberProfile() {
                     </ComponentCard>
                 </div>
             </div>
-
-            {/* Edit Modal */}
-            <Modal isOpen={editModal.isOpen} onClose={() => setEditModal(prev => ({ ...prev, isOpen: false }))}>
-                <div className="p-6 relative text-center sm:text-left h-full flex flex-col justify-between">
-                    <div>
-                        <h4 className="text-xl font-bold text-gray-900 dark:text-white capitalize tracking-widest">
-                            Edit {editModal.field}
-                        </h4>
-                        <div className="mt-8">
-                            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 capitalize">
-                                {editModal.field}
-                            </label>
-                            <input
-                                type={editModal.field === 'email' ? 'email' : 'text'}
-                                value={editModal.value}
-                                onChange={(e) => setEditModal(prev => ({ ...prev, value: e.target.value }))}
-                                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-gray-50/50 dark:bg-gray-800/50 outline-none text-gray-800 dark:text-white font-medium transition-all"
-                                placeholder={`Enter ${editModal.field}`}
-                            />
-                        </div>
-                    </div>
-                    <div className="flex justify-end gap-3 mt-8">
-                        <Button
-                            variant="outline"
-                            onClick={() => setEditModal(prev => ({ ...prev, isOpen: false }))}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            onClick={handleSaveEdit}
-                            loading={isUpdating}
-                        >
-                            Save Changes
-                        </Button>
-                    </div>
-                </div>
-            </Modal>
 
             {/* Delete Confirmation Modal */}
             <Modal

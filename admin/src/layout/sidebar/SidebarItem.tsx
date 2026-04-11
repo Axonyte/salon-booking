@@ -15,7 +15,7 @@ interface SidebarItemProps {
 const SidebarItem: React.FC<SidebarItemProps> = ({ nav, isActive, isOpen, onToggle }) => {
     const { isExpanded, isMobileOpen, isHovered } = useSidebar();
 
-    if (nav.subItems) {
+    if (nav.subItems && nav.subItems.length > 0) {
         return (
             <button
                 onClick={onToggle}

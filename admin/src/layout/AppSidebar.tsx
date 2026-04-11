@@ -1,13 +1,15 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useSidebar } from "../context/SidebarContext";
 import { useBranch } from "@/context/BranchContext";
 import SidebarHeader from "./sidebar/SidebarHeader";
 import SidebarNavigation from "./sidebar/SidebarNavigation";
 import SidebarFooter from "./sidebar/SidebarFooter";
 import { useProfile } from "@/hooks/useProfile";
+import { useBranches } from "@/hooks/useBranches";
 import { mainNavItems, getBranchNavItems } from "./sidebar/constants";
 import { usePathname } from "next/navigation";
+import { NavItem } from "./sidebar/types";
 
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered, setIsMobileOpen } = useSidebar();
@@ -20,6 +22,26 @@ const AppSidebar: React.FC = () => {
   const { selectedBranch } = useBranch();
 
   const { data: profile } = useProfile();
+  const { data: branches } = useBranches();
+
+  const mainNavItemsResolved: NavItem[] = useMemo(() => {
+    return mainNavItems.map((item) => {
+      if (item.name !== "Branches") return item;
+      if (!branches?.length) {
+        return item;
+      }
+      return {
+        ...item,
+        path: undefined,
+        subItems: branches.map((b) => ({
+          name: b.name,
+          path: `/branches/${b.id}`,
+          exact: true,
+          permission: "branches",
+        })),
+      };
+    });
+  }, [branches]);
 
   let branchNavItems = selectedBranch
     ? getBranchNavItems(selectedBranch.id, selectedBranch.name)
@@ -48,7 +70,7 @@ const AppSidebar: React.FC = () => {
     >
       <SidebarHeader />
       <SidebarNavigation
-        navItems={mainNavItems}
+        navItems={mainNavItemsResolved}
         branchNavItems={branchNavItems}
       />
       <SidebarFooter />

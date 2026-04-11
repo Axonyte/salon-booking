@@ -1,16 +1,22 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, UseInterceptors, UploadedFile, BadRequestException } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { BarbersService } from '../../barbers/barbers.service';
+import { UsersService } from '../../users/users.service';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { UserTypeGuard } from '../../../common/guards/user-type.guard';
 import { SuperAdminAccessGuard } from '../../../common/guards/super-admin-access.guard';
 import { SuperAdminAccess } from '../../../common/decorators/super-admin-access.decorator';
 import { AdminRole, Auth } from '../../../common/decorators/user-type.decorator';
+import { getTranslation } from '../../../common/utils/translation.util';
 
 @Controller('super-admin/barbers')
 @UseGuards(JwtAuthGuard, UserTypeGuard, SuperAdminAccessGuard)
 @Auth([AdminRole.SUPER_ADMIN])
 export class SuperAdminBarbersController {
-    constructor(private readonly barbersService: BarbersService) { }
+    constructor(
+        private readonly barbersService: BarbersService,
+        private readonly usersService: UsersService,
+    ) { }
 
     @Post()
     @SuperAdminAccess({ permission: 'branch_management' })
@@ -28,6 +34,26 @@ export class SuperAdminBarbersController {
     @SuperAdminAccess({ permission: 'branch_management' })
     async findOne(@Param('id') id: string) {
         return this.barbersService.findById(id);
+    }
+
+    @Patch(':id/avatar')
+    @SuperAdminAccess({ permission: 'branch_management' })
+    @UseInterceptors(FileInterceptor('file'))
+    async uploadAvatar(
+        @Param('id') id: string,
+        @UploadedFile() file: Express.Multer.File,
+    ) {
+        if (!file) {
+            throw new BadRequestException(getTranslation('ERROR.GENERIC.FILE_REQUIRED'));
+        }
+
+        const subPath = `barbers/${id}`;
+        const { imageKey } = await this.usersService.uploadFile(file, subPath, {
+            fileName: 'profile',
+            compress: true,
+        });
+
+        return this.barbersService.update(id, { avatar: imageKey });
     }
 
     @Patch(':id')

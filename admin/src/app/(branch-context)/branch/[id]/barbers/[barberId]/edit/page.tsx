@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import { useBarber, useUpdateBarber } from "@/hooks/api/useBarberQueries";
@@ -8,6 +9,9 @@ import { useParams, useRouter } from "next/navigation";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
+import BarberAvatar from "@/components/barbers/BarberAvatar";
+import { PhotoIcon } from "@/icons";
+import { barberService } from "@/services/barber.service";
 
 export default function EditBarber() {
     const params = useParams();
@@ -15,7 +19,10 @@ export default function EditBarber() {
     const barberId = params?.barberId as string;
     const router = useRouter();
     const { data: barber, isLoading } = useBarber(barberId);
-    const { mutate: updateBarber, isPending } = useUpdateBarber();
+    const { mutateAsync: updateBarberAsync, isPending } = useUpdateBarber();
+
+    const [selectedAvatarFile, setSelectedAvatarFile] = React.useState<File | null>(null);
+    const [avatarPreview, setAvatarPreview] = React.useState<string | null>(null);
 
     const [formData, setFormData] = React.useState({
         name: "",
@@ -40,36 +47,47 @@ export default function EditBarber() {
         }
     }, [barber]);
 
+    const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setSelectedAvatarFile(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setAvatarPreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        // Prepare data - convert experience to number if provided
         const updateData: any = {
             name: formData.name,
             email: formData.email,
             specialization: formData.specialization,
             bio: formData.bio,
             status: formData.status,
-            branchId: branchId, // Ensure branchId is maintained
+            branchId: branchId,
         };
 
-        // Only add experience if it's a valid number
-        if (formData.experience) {
-            const expNum = parseInt(formData.experience, 10);
-            if (!isNaN(expNum)) {
-                updateData.experience = expNum;
-            }
+        if (formData.experience.trim()) {
+            updateData.experience = formData.experience.trim();
         }
 
-        updateBarber({ id: barberId, data: updateData }, {
-            onSuccess: () => {
-                router.push(`/branch/${branchId}/barbers/${barberId}`);
+        try {
+            if (selectedAvatarFile) {
+                await barberService.uploadAvatar(barberId, selectedAvatarFile);
             }
-        });
+            await updateBarberAsync({ id: barberId, data: updateData });
+            router.push(`/branch/${branchId}/barbers/${barberId}`);
+        } catch {
+            // Toasts handled by axios / useUpdateBarber
+        }
     };
 
     if (isLoading) {
@@ -85,6 +103,40 @@ export default function EditBarber() {
             <form onSubmit={handleSubmit}>
                 <ComponentCard title="Barber Information">
                     <div className="space-y-5">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-6 pb-2 border-b border-gray-100 dark:border-gray-800">
+                            <div className="relative w-32 h-32 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm dark:border-gray-800 flex-shrink-0">
+                                {avatarPreview ? (
+                                    <Image
+                                        src={avatarPreview}
+                                        alt={formData.name ? `Photo preview for ${formData.name}` : "Photo preview"}
+                                        fill
+                                        className="object-cover object-center"
+                                        unoptimized
+                                    />
+                                ) : barber ? (
+                                    <BarberAvatar
+                                        avatar={barber.avatar}
+                                        name={barber.name}
+                                        size="lg"
+                                        status={barber.status}
+                                    />
+                                ) : null}
+                                <label className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer rounded-full">
+                                    <PhotoIcon className="w-6 h-6 text-white" />
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        accept="image/*"
+                                        onChange={handleAvatarChange}
+                                    />
+                                </label>
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-bold text-gray-800 dark:text-white">Profile picture</h3>
+                                <p className="text-xs text-gray-500 mt-1">PNG, JPG or WebP. Shown on the barber profile.</p>
+                            </div>
+                        </div>
+
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                             <div>
                                 <Label>Full Name</Label>

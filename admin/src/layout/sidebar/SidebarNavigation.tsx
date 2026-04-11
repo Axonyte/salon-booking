@@ -47,7 +47,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
         ["main", "branch"].forEach((menuType) => {
             const items = menuType === "main" ? navItems : branchNavItems;
             items.forEach((nav, index) => {
-                if (nav.subItems) {
+                if (nav.subItems?.length) {
                     nav.subItems.forEach((subItem) => {
                         if (isActive(subItem.path, subItem.exact)) {
                             setOpenSubmenu({ type: menuType as any, index });
@@ -75,7 +75,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
                 }
             }, 50);
         }
-    }, [openSubmenu]);
+    }, [openSubmenu, navItems, branchNavItems]);
 
     const handleToggle = (index: number, type: "main" | "branch") => {
         setOpenSubmenu((prev) =>
@@ -101,15 +101,21 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
                     {isExpanded || isHovered || isMobileOpen ? title : <HorizontaLDots />}
                 </h2>
                 <ul className="flex flex-col gap-2">
-                    {filtered.map((nav, index) => (
+                    {filtered.map((nav, index) => {
+                        const itemIsActive = nav.subItems?.length
+                            ? nav.subItems.some((sub) => isActive(sub.path, sub.exact))
+                            : nav.path
+                              ? isActive(nav.path, nav.exact)
+                              : false;
+                        return (
                         <li key={nav.name}>
                             <SidebarItem
                                 nav={nav}
-                                isActive={nav.path ? isActive(nav.path, nav.exact) : false}
+                                isActive={itemIsActive}
                                 isOpen={openSubmenu?.type === type && openSubmenu?.index === index}
                                 onToggle={() => handleToggle(index, type)}
                             />
-                            {nav.subItems && (isExpanded || isHovered || isMobileOpen) && (
+                            {nav.subItems && nav.subItems.length > 0 && (isExpanded || isHovered || isMobileOpen) && (
                                 <SidebarSubMenu
                                     subItems={nav.subItems}
                                     isOpen={openSubmenu?.type === type && openSubmenu?.index === index}
@@ -119,7 +125,8 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
                                 />
                             )}
                         </li>
-                    ))}
+                        );
+                    })}
                 </ul>
             </div>
         );
@@ -152,7 +159,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
                             {renderSection(branchNavItems, "branch", selectedBranch.name)}
                         </>
                     ) : (
-                        renderSection(navItems, "main", "Main Menu")
+                        renderSection(navItems, "main", "Global Menu")
                     )}
                 </div>
             </nav>
