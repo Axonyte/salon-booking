@@ -13,7 +13,8 @@ import {
     History,
     Users,
     ShieldCheck,
-    UserCircle
+    UserCircle,
+    Coins,
 } from "lucide-react";
 
 export const mainNavItems: NavItem[] = [
@@ -85,6 +86,11 @@ export const mainNavItems: NavItem[] = [
         permission: "reports",
     },
     {
+        icon: <Coins size={24} />,
+        name: "Amount display",
+        path: "/amount-display",
+    },
+    {
         icon: <UserCircle size={24} />,
         name: "My Profile",
         path: "/profile",
@@ -109,6 +115,7 @@ export const getBranchNavItems = (branchId: string, branchName: string): NavItem
     { name: "Gallery", path: `/branch/${branchId}/gallery`, icon: <Image size={20} />, permission: "branch_management" },
     { name: "Invoices", path: `/branch/${branchId}/invoices`, icon: <FileText size={20} />, permission: "branch_management" },
     { name: "Reports", path: `/branch/${branchId}/reports`, icon: <BarChart3 size={20} />, permission: "branch_management" },
+    { name: "Amount display", path: "/amount-display", icon: <Coins size={20} />, permission: "branch_management" },
     { name: "Settings", path: `/branch/${branchId}/settings`, icon: <Settings size={20} />, permission: "branch_management" },
     { name: "Notifications", path: `/branch/${branchId}/notifications`, icon: <Bell size={20} /> },
 ];

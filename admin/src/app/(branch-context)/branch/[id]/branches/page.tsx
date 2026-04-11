@@ -1,6 +1,8 @@
 "use client";
 import React, { useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useParams } from "next/navigation";
+import { useBranch } from "@/hooks/useBranches";
 import { useBranches, useUpdateBranch, useDeleteBranch } from "@/hooks/api/useBranchQueries";
 import { Branch } from "@/services/branch.service";
 import ComponentCard from "@/components/common/ComponentCard";
@@ -11,6 +13,11 @@ import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
 
 const BranchesPage = () => {
+    const params = useParams();
+    const branchId = params?.id as string;
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
+
     const { data: branches, isLoading } = useBranches();
     const updateBranchMutation = useUpdateBranch();
     const deleteBranchMutation = useDeleteBranch();
@@ -28,7 +35,11 @@ const BranchesPage = () => {
 
     return (
         <div className="p-4 md:p-6">
-            <PageBreadcrumb pageTitle="Branches Management" />
+            <PageBreadcrumb
+                pageTitle="Branches Management"
+                subtitle="Create and manage salon locations across the network."
+                items={[branchHomeSegment(branchId, branchName)]}
+            />
 
             <div className="flex justify-end mb-6">
                 <Button variant="primary" onClick={() => { setSelectedBranch(null); openModal(); }}>

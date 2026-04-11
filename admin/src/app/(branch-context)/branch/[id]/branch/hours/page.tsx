@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import Link from "next/link";
 import { usePathname, useParams } from "next/navigation";
 import { useWorkingHours, useUpdateWorkingHours } from "@/hooks/api/useBranchQueries";
+import { useBranch } from "@/hooks/useBranches";
 import TimePicker from "@/components/common/TimePicker";
 import { toast } from "react-hot-toast";
 
@@ -15,6 +16,8 @@ export default function BranchHours() {
     const branchId = params?.id as string;
 
     const { data: initialHours, isLoading } = useWorkingHours(branchId);
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
     const { mutate: updateHours, isPending } = useUpdateWorkingHours();
 
     const [hours, setHours] = useState<any[]>([]);
@@ -97,7 +100,14 @@ export default function BranchHours() {
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            <PageBreadcrumb pageTitle="Working Hours" />
+            <PageBreadcrumb
+                pageTitle="Working Hours"
+                subtitle="Set open hours for each day of the week."
+                items={[
+                    branchHomeSegment(branchId, branchName),
+                    { label: "Branch profile", href: `/branch/${branchId}/branch/info` },
+                ]}
+            />
 
             {/* Tabs */}
             <div className="flex border-b border-gray-200 dark:border-gray-800">

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useBranch } from "@/hooks/useBranches";
 import ComponentCard from "@/components/common/ComponentCard";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
@@ -14,6 +15,8 @@ export default function AddBarber() {
     const router = useRouter();
     const params = useParams();
     const branchId = params?.id as string;
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
     const { mutate: addBarber, isPending } = useAddBarber();
 
     const [formData, setFormData] = useState({
@@ -53,7 +56,14 @@ export default function AddBarber() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <PageBreadcrumb pageTitle="Add New Barber" />
+            <PageBreadcrumb
+                pageTitle="Add New Barber"
+                subtitle="Create login credentials for a new stylist at this branch."
+                items={[
+                    branchHomeSegment(branchId, branchName),
+                    { label: "Barbers", href: `/branch/${branchId}/barbers` },
+                ]}
+            />
 
             {/* Content */}
             <div className="xl:col-span-3 space-y-6">

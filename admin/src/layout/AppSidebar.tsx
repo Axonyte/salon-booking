@@ -69,10 +69,12 @@ const AppSidebar: React.FC = () => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <SidebarHeader />
-      <SidebarNavigation
-        navItems={mainNavItemsResolved}
-        branchNavItems={branchNavItems}
-      />
+      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+        <SidebarNavigation
+          navItems={mainNavItemsResolved}
+          branchNavItems={branchNavItems}
+        />
+      </div>
       <SidebarFooter />
     </aside>
   );

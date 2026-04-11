@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useBranch } from "@/hooks/useBranches";
 import { BellIcon, CalenderIcon, InfoIcon, AlertIcon } from "@/icons";
 import { useNotifications, useMarkAllRead, useDismissNotification } from "@/hooks/api/useNotificationQueries";
 import { useParams } from "next/navigation";
@@ -16,6 +17,8 @@ const ICON_MAP: Record<string, any> = {
 export default function Notifications() {
     const params = useParams();
     const branchId = params?.id as string;
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
     const { data: notifications, isLoading, isError } = useNotifications(branchId);
     const { mutate: markAllRead } = useMarkAllRead();
     const { mutate: dismissNotif } = useDismissNotification();
@@ -41,15 +44,20 @@ export default function Notifications() {
 
     return (
         <div className="space-y-4 sm:space-y-6">
-            <div className="flex items-center justify-between gap-4">
-                <PageBreadcrumb pageTitle="Notifications" />
-                <button
-                    onClick={() => markAllRead()}
-                    className="text-xs sm:text-sm font-medium text-brand-500 hover:underline whitespace-nowrap"
-                >
-                    Mark all read
-                </button>
-            </div>
+            <PageBreadcrumb
+                pageTitle="Notifications"
+                subtitle="Alerts and updates for this branch"
+                items={[branchHomeSegment(branchId, branchName)]}
+                actions={
+                    <button
+                        type="button"
+                        onClick={() => markAllRead()}
+                        className="text-xs sm:text-sm font-medium text-brand-500 hover:underline whitespace-nowrap"
+                    >
+                        Mark all read
+                    </button>
+                }
+            />
 
             <div className="space-y-4">
                 {notifications?.map((notif: any) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Badge from "@/components/ui/badge/Badge";
 import {
     Table,
@@ -74,6 +75,7 @@ export default function GlobalInvoicesPage() {
     if (isLoading) {
         return (
             <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+                <PageBreadcrumb pageTitle="Global Invoices" />
                 <div className="flex items-center justify-between">
                     <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
                 </div>
@@ -83,15 +85,22 @@ export default function GlobalInvoicesPage() {
     }
 
     if (isError) {
-        return <div className="p-10 text-center text-red-500">Error loading invoices. Please try again.</div>;
+        return (
+            <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+                <PageBreadcrumb pageTitle="Global Invoices" />
+                <div className="p-10 text-center text-red-500">Error loading invoices. Please try again.</div>
+            </div>
+        );
     }
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Global Invoices</h2>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">View and manage payments across all branches</p>
+                    <PageBreadcrumb pageTitle="Global Invoices" />
+                    <p className="text-sm text-gray-500 dark:text-gray-400 -mt-4 font-medium">
+                        View and manage payments across all branches
+                    </p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                     <button

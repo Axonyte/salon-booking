@@ -1,5 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
 import { branchDashboardService } from "@/services/branch-dashboard.service";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export const useDashboardStats = (branchId?: string) => {
     return useQuery({
@@ -12,12 +15,13 @@ export const useDashboardStats = (branchId?: string) => {
 
 export const useDashboardMetrics = (branchId?: string) => {
     const { data, ...rest } = useDashboardStats(branchId);
+    const { formatAmount, isCurrency } = useAmountDisplay();
 
     // Transform API data into UI metric format
     const metrics = data?.stats ? [
         {
-            title: "Today's Revenue",
-            value: `$${data.stats.todayRevenue ?? 0}`,
+            title: isCurrency ? "Today's Revenue" : "Today's Units",
+            value: formatAmount(data.stats.todayRevenue ?? 0),
             icon: "DollarLineIcon",
             color: "success",
             change: "+12.5%", // These could be calculated if we had historical data

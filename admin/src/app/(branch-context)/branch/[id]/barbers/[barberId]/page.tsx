@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useBranch } from "@/hooks/useBranches";
 import ComponentCard from "@/components/common/ComponentCard";
 import { TimeIcon, ListIcon, PhotoIcon, LockIcon } from "@/icons";
 import { useBarber, useResetBarberPassword, useUpdateBarber } from "@/hooks/api/useBarberQueries";
@@ -18,12 +19,16 @@ import { Modal } from "@/components/ui/modal";
 import { useProfile } from "@/hooks/useProfile";
 import Button from "@/components/ui/button/Button";
 import { Pencil, Trash2, Plus } from "lucide-react";
+import { formatBarberWorkingHoursSummary } from "@/utils/barberWorkingHours";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export default function BarberProfile() {
     const params = useParams();
     const branchId = params?.id as string;
     const barberId = params?.barberId as string;
     const { data: barber, isLoading, isError } = useBarber(barberId);
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
     const { data: services } = useServices(branchId);
     const { mutate: resetPassword, isPending: isResetting } = useResetBarberPassword();
     const { mutate: updateBarber, isPending: isUpdating } = useUpdateBarber();
@@ -38,6 +43,7 @@ export default function BarberProfile() {
     }>({ isOpen: false, serviceId: null });
 
     const [isAddServiceModalOpen, setIsAddServiceModalOpen] = React.useState(false);
+    const { formatAmount } = useAmountDisplay();
 
     const generatePassword = () => {
         const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
@@ -97,16 +103,23 @@ export default function BarberProfile() {
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <PageBreadcrumb pageTitle={`${barber.name}'s Profile`} />
-                <Link
-                    href={`/branch/${branchId}/barbers/${barberId}/edit`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-300 dark:hover:bg-white/5 transition-colors shadow-sm"
-                >
-                    <Pencil size={16} />
-                    Edit Profile
-                </Link>
-            </div>
+            <PageBreadcrumb
+                pageTitle={`${barber.name}'s profile`}
+                subtitle="Barber details, services, and schedule"
+                items={[
+                    branchHomeSegment(branchId, branchName),
+                    { label: "Barbers", href: `/branch/${branchId}/barbers` },
+                ]}
+                actions={
+                    <Link
+                        href={`/branch/${branchId}/barbers/${barberId}/edit`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-300 dark:hover:bg-white/5 transition-colors shadow-sm"
+                    >
+                        <Pencil size={16} />
+                        Edit Profile
+                    </Link>
+                }
+            />
 
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
                 {/* Left - Profile Header & Bio */}
@@ -201,7 +214,7 @@ export default function BarberProfile() {
                                 </div>
                                 <div>
                                     <p className="text-sm font-bold text-gray-800 dark:text-white">Daily Schedule</p>
-                                    <p className="text-xs text-gray-500">{barber.workingHours?.start || "09:00 AM"} - {barber.workingHours?.end || "09:00 PM"}</p>
+                                    <p className="text-xs text-gray-500">{formatBarberWorkingHoursSummary(barber.workingHours)}</p>
                                 </div>
                             </div>
                         </ComponentCard>
@@ -254,8 +267,7 @@ export default function BarberProfile() {
                                                     )}
                                                     <div className="flex items-center gap-4 text-xs">
                                                         <span className="flex items-center gap-1 text-green-600 font-bold">
-                                                            
-                                                            {service.price}
+                                                            {formatAmount(Number(service.price))}
                                                         </span>
                                                         <span className="flex items-center gap-1 text-gray-500">
                                                             <TimeIcon className="w-3.5 h-3.5" />
@@ -369,7 +381,7 @@ export default function BarberProfile() {
                                         >
                                             <div>
                                                 <h5 className="text-sm font-bold text-gray-800 dark:text-white group-hover:text-brand-600 transition-colors">{service.name}</h5>
-                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{service.price} • {service.duration} mins</p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{formatAmount(Number(service.price))} • {service.duration} mins</p>
                                             </div>
                                             <div className="w-8 h-8 rounded-full bg-white dark:bg-gray-800 flex items-center justify-center text-gray-400 group-hover:bg-brand-500 group-hover:text-white transition-all shadow-sm">
                                                 <Plus size={16} />

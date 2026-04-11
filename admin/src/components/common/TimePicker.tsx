@@ -16,13 +16,20 @@ export default function TimePicker({ value, onChange, disabled, placeholder, lab
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // Parse value: "09:00 AM" -> { hh: "09", mm: "00", period: "AM" }
+    // Parse value: "09:00 AM" / "9:00 AM" -> { hh, mm, period } (12h, padded)
     const parseTime = (timeStr: string) => {
-        const match = timeStr.match(/^(\d{2}):(\d{2})\s(AM|PM)$/);
+        const t = timeStr.trim();
+        const match = t.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
         if (match) {
-            return { hh: match[1], mm: match[2], period: match[3] };
+            let h = parseInt(match[1], 10);
+            const mm = match[2].padStart(2, "0");
+            const period = match[3].toUpperCase() as "AM" | "PM";
+            if (h < 1 || h > 12) {
+                return { hh: "09", mm: "00", period: "AM" as const };
+            }
+            return { hh: h.toString().padStart(2, "0"), mm, period };
         }
-        return { hh: "09", mm: "00", period: "AM" };
+        return { hh: "09", mm: "00", period: "AM" as const };
     };
 
     const { hh, mm, period } = parseTime(value || "09:00 AM");
@@ -45,12 +52,12 @@ export default function TimePicker({ value, onChange, disabled, placeholder, lab
     }, []);
 
     return (
-        <div className="relative flex-1" ref={containerRef}>
+        <div className="relative w-full min-w-0" ref={containerRef}>
             {label && <label className="block text-[10px] uppercase font-bold text-gray-400 mb-1 ml-1">{label}</label>}
 
             <div
                 onClick={() => !disabled && setIsOpen(!isOpen)}
-                className={`group relative flex items-center h-11 px-4 bg-gray-50 dark:bg-gray-900/50 border rounded-xl cursor-pointer transition-all duration-300 ${disabled ? "opacity-30 cursor-not-allowed border-gray-100 dark:border-gray-800" :
+                className={`group relative flex w-full items-center h-11 px-4 bg-gray-50 dark:bg-gray-900/50 border rounded-xl cursor-pointer transition-all duration-300 ${disabled ? "opacity-30 cursor-not-allowed border-gray-100 dark:border-gray-800" :
                     error ? "border-red-500 ring-4 ring-red-500/10" :
                         isOpen ? "border-brand-500 ring-4 ring-brand-500/10" : "border-gray-100 dark:border-gray-800 hover:border-brand-300"
                     }`}

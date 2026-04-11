@@ -1,17 +1,20 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
-import { Scissors, Plus, Trash2, Edit3, Clock, DollarSign, AlertTriangle, Globe, Package as PackageIcon, ChevronRight, Check, Power, CheckCircle, XCircle, MapPin } from "lucide-react";
+import { Scissors, Plus, Edit3, Clock, Package as PackageIcon, Check, Power, CheckCircle, XCircle, MapPin, Camera, Loader2, ImageIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import { packageService, Package } from "@/services/package.service";
+import { galleryService } from "@/services/gallery.service";
 import { serviceService, Service } from "@/services/service.service";
 import { useForm, SubmitHandler, Controller } from "react-hook-form";
 import { useBranches } from "@/hooks/useBranches";
 import Select from "@/components/form/Select";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export interface PackageFormData {
     name: string;
@@ -22,6 +25,7 @@ export interface PackageFormData {
 }
 
 export default function PackagesPage() {
+    const { formatAmount } = useAmountDisplay();
     const { data: branches = [] } = useBranches();
     const [packages, setPackages] = useState<Package[]>([]);
     const [services, setServices] = useState<Service[]>([]);
@@ -33,6 +37,11 @@ export default function PackagesPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [servicesLoading, setServicesLoading] = useState(false);
     const [serviceSearchQuery, setServiceSearchQuery] = useState("");
+    const [packageImageKey, setPackageImageKey] = useState<string | null>(null);
+    const [packageImagePreviewUrl, setPackageImagePreviewUrl] = useState<string | null>(null);
+    const [isUploadingPackageImage, setIsUploadingPackageImage] = useState(false);
+    const packageImageInputCreateRef = useRef<HTMLInputElement>(null);
+    const packageImageInputEditRef = useRef<HTMLInputElement>(null);
 
     // Filtering state
     const [searchQuery, setSearchQuery] = useState("");
@@ -85,6 +94,8 @@ export default function PackagesPage() {
             services: [],
             branchId: "",
         });
+        setPackageImageKey(null);
+        setPackageImagePreviewUrl(null);
     };
 
     const openCreateModal = () => {
@@ -97,6 +108,38 @@ export default function PackagesPage() {
         resetForm();
     };
 
+    useEffect(() => {
+        let cancelled = false;
+        if (!packageImageKey) {
+            setPackageImagePreviewUrl(null);
+            return;
+        }
+        galleryService
+            .getStorageSignedUrl(packageImageKey)
+            .then((url) => {
+                if (!cancelled) setPackageImagePreviewUrl(url);
+            })
+            .catch(() => {
+                if (!cancelled) setPackageImagePreviewUrl(null);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [packageImageKey]);
+
+    const handlePackageImagePick = async (file: File) => {
+        setIsUploadingPackageImage(true);
+        try {
+            const { imageKey } = await galleryService.uploadStorageFile(file, "packages");
+            setPackageImageKey(imageKey);
+        } catch (error: any) {
+            const message = error.response?.data?.message;
+            toast.error(Array.isArray(message) ? message[0] : message || "Failed to upload image");
+        } finally {
+            setIsUploadingPackageImage(false);
+        }
+    };
+
     const handleCreate: SubmitHandler<PackageFormData> = async (data) => {
         if (data.services.length === 0) {
             toast.error("Please select at least one service");
@@ -104,7 +147,10 @@ export default function PackagesPage() {
         }
         setIsSubmitting(true);
         try {
-            await packageService.create(data);
+            await packageService.create({
+                ...data,
+                ...(packageImageKey ? { imageKey: packageImageKey } : {}),
+            });
             toast.success("Package created successfully");
             closeCreateModal();
             loadData();
@@ -124,7 +170,10 @@ export default function PackagesPage() {
         }
         setIsSubmitting(true);
         try {
-            await packageService.update(selectedPackage.id, data);
+            await packageService.update(selectedPackage.id, {
+                ...data,
+                imageKey: packageImageKey ?? "",
+            });
             toast.success("Package updated successfully");
             setEditModalOpen(false);
             resetForm();
@@ -159,6 +208,7 @@ export default function PackagesPage() {
         setValue("price", pkg.price);
         setValue("services", pkg.services.map((s: any) => s.id || s._id || s));
         setValue("branchId", pkg.branchId || "");
+        setPackageImageKey(pkg.imageKey?.trim() ? pkg.imageKey : null);
         setEditModalOpen(true);
         
         // Fetch services for this branch if we don't have them
@@ -191,14 +241,16 @@ export default function PackagesPage() {
         }
     };
 
-    const formatPrice = (price: number) => {
-        return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price);
-    };
+    const formatPrice = (price: number) =>
+        formatAmount(price, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     if (isLoading) {
         return (
-            <div className="p-4 md:p-6 2xl:p-10 flex items-center justify-center min-h-[500px]">
-                <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
+            <div className="p-4 md:p-6 2xl:p-10 space-y-6">
+                <PageBreadcrumb pageTitle="Packages Management" />
+                <div className="flex items-center justify-center min-h-[400px]">
+                    <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
+                </div>
             </div>
         );
     }
@@ -218,14 +270,14 @@ export default function PackagesPage() {
 
     return (
         <div className="p-4 md:p-6 2xl:p-10">
-            <div className="mb-8">
+            <PageBreadcrumb pageTitle="Packages Management" />
+            <div className="mb-8 mt-2">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                         <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
                             <PackageIcon size={28} className="text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Packages Management</h1>
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium flex items-center gap-2">
                                 <PackageIcon size={14} />
                                 {filteredPackages.length} of {packages.length} package{packages.length !== 1 ? 's' : ''}
@@ -300,7 +352,9 @@ export default function PackagesPage() {
                                     return (
                                         <tr key={pkgId} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
                                             <td className="py-4 px-4">
-                                                <div className="flex flex-col">
+                                                <div className="flex items-start gap-3">
+                                                    <PackageListThumb imageKey={pkg.imageKey} />
+                                                    <div className="flex flex-col min-w-0">
                                                     <span className="font-bold text-gray-900 dark:text-white">{pkg.name}</span>
                                                     <div className="flex items-center gap-2 mt-0.5">
                                                         <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${pkg.isActive ? 'text-green-500' : 'text-red-500'}`}>
@@ -315,6 +369,7 @@ export default function PackagesPage() {
                                                                 • {pkg.description}
                                                             </span>
                                                         )}
+                                                    </div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -435,6 +490,59 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
+                            <Label>Package image or icon</Label>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 mb-3">Optional. Square images work best for listings.</p>
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                                <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                                    {packageImagePreviewUrl ? (
+                                        <img src={packageImagePreviewUrl} alt="" className="h-full w-full object-cover" />
+                                    ) : (
+                                        <ImageIcon className="h-8 w-8 text-gray-400" />
+                                    )}
+                                    {isUploadingPackageImage && (
+                                        <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                                            <Loader2 className="h-6 w-6 animate-spin text-white" />
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    <input
+                                        ref={packageImageInputCreateRef}
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) void handlePackageImagePick(file);
+                                            e.target.value = "";
+                                        }}
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        startIcon={<Camera size={16} />}
+                                        onClick={() => packageImageInputCreateRef.current?.click()}
+                                        disabled={isUploadingPackageImage}
+                                    >
+                                        {packageImagePreviewUrl ? "Change image" : "Upload image"}
+                                    </Button>
+                                    {packageImageKey && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => setPackageImageKey(null)}
+                                            disabled={isUploadingPackageImage}
+                                        >
+                                            Remove
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
                             <Label>Total Package Price</Label>
                             <Input
                                 type="number"
@@ -532,7 +640,15 @@ export default function PackagesPage() {
             </Modal>
 
             {/* Edit Modal */}
-            <Modal isOpen={editModalOpen} onClose={() => setEditModalOpen(false)} className="max-w-[550px] m-4 !p-0 overflow-hidden">
+            <Modal
+                isOpen={editModalOpen}
+                onClose={() => {
+                    setEditModalOpen(false);
+                    setPackageImageKey(null);
+                    setPackageImagePreviewUrl(null);
+                }}
+                className="max-w-[550px] m-4 !p-0 overflow-hidden"
+            >
                 <div className="bg-gradient-to-r from-purple-500 to-purple-600 px-6 py-5">
                     <h4 className="text-xl font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-white/20 rounded-lg">
@@ -594,6 +710,59 @@ export default function PackagesPage() {
                             {errors.description && (
                                 <p className="mt-1 text-xs text-error-500 font-medium">{errors.description.message}</p>
                             )}
+                        </div>
+
+                        <div>
+                            <Label>Package image or icon</Label>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 mb-3">Optional. Square images work best for listings.</p>
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                                <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                                    {packageImagePreviewUrl ? (
+                                        <img src={packageImagePreviewUrl} alt="" className="h-full w-full object-cover" />
+                                    ) : (
+                                        <ImageIcon className="h-8 w-8 text-gray-400" />
+                                    )}
+                                    {isUploadingPackageImage && (
+                                        <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                                            <Loader2 className="h-6 w-6 animate-spin text-white" />
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    <input
+                                        ref={packageImageInputEditRef}
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (file) void handlePackageImagePick(file);
+                                            e.target.value = "";
+                                        }}
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        startIcon={<Camera size={16} />}
+                                        onClick={() => packageImageInputEditRef.current?.click()}
+                                        disabled={isUploadingPackageImage}
+                                    >
+                                        {packageImagePreviewUrl ? "Change image" : "Upload image"}
+                                    </Button>
+                                    {packageImageKey && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => setPackageImageKey(null)}
+                                            disabled={isUploadingPackageImage}
+                                        >
+                                            Remove
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
                         </div>
 
                         <div>
@@ -679,7 +848,17 @@ export default function PackagesPage() {
                     </div>
 
                     <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800 sticky bottom-0 bg-white dark:bg-gray-900">
-                        <Button type="button" variant="outline" className="w-full" onClick={() => setEditModalOpen(false)} disabled={isSubmitting}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full"
+                            onClick={() => {
+                                setEditModalOpen(false);
+                                setPackageImageKey(null);
+                                setPackageImagePreviewUrl(null);
+                            }}
+                            disabled={isSubmitting}
+                        >
                             Cancel
                         </Button>
                         <Button type="submit" className="w-full shadow-lg shadow-purple-500/20 !bg-purple-500 hover:!bg-purple-600" loading={isSubmitting}>
@@ -689,6 +868,38 @@ export default function PackagesPage() {
                 </form>
             </Modal>
 
+        </div>
+    );
+}
+
+function PackageListThumb({ imageKey }: { imageKey?: string }) {
+    const [url, setUrl] = useState<string | null>(null);
+    useEffect(() => {
+        const key = imageKey?.trim();
+        if (!key) {
+            setUrl(null);
+            return;
+        }
+        let cancelled = false;
+        galleryService
+            .getStorageSignedUrl(key)
+            .then((u) => {
+                if (!cancelled) setUrl(u);
+            })
+            .catch(() => {
+                if (!cancelled) setUrl(null);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [imageKey]);
+    return (
+        <div className="h-10 w-10 shrink-0 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-center">
+            {url ? (
+                <img src={url} alt="" className="h-full w-full object-cover" />
+            ) : (
+                <PackageIcon size={18} className="text-gray-400" />
+            )}
         </div>
     );
 }

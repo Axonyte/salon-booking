@@ -15,14 +15,17 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { reportService, GlobalReportData } from "@/services/report.service";
 import { useRouter } from "next/navigation";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 // Dynamically import ApexCharts to avoid SSR issues
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 export default function GlobalReportsPage() {
     const router = useRouter();
+    const { formatAmount, revenueLabel, isCurrency } = useAmountDisplay();
     const { data, isLoading, error } = useQuery({
         queryKey: ["global-reports"],
         queryFn: reportService.getGlobalReports,
@@ -35,31 +38,38 @@ export default function GlobalReportsPage() {
 
     if (isLoading) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[600px] gap-4">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500"></div>
-                <p className="text-gray-500 animate-pulse font-medium">Analyzing system data...</p>
+            <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
+                <PageBreadcrumb pageTitle="System Performance" />
+                <div className="flex flex-col items-center justify-center min-h-[500px] gap-4">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500"></div>
+                    <p className="text-gray-500 animate-pulse font-medium">Analyzing system data...</p>
+                </div>
             </div>
         );
     }
 
     if (error || !data) {
         return (
-            <div className="p-8 text-center bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-2xl border border-rose-100 dark:border-rose-500/20 max-w-2xl mx-auto my-12">
-                <LayoutDashboard className="mx-auto mb-4 opacity-50" size={48} />
-                <h3 className="text-xl font-bold mb-2">Failed to load reports</h3>
-                <p className="text-sm opacity-80">There was an error connecting to the analytics engine. Please try again later.</p>
+            <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
+                <PageBreadcrumb pageTitle="System Performance" />
+                <div className="p-8 text-center bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-2xl border border-rose-100 dark:border-rose-500/20 max-w-2xl mx-auto">
+                    <LayoutDashboard className="mx-auto mb-4 opacity-50" size={48} />
+                    <h3 className="text-xl font-bold mb-2">Failed to load reports</h3>
+                    <p className="text-sm opacity-80">There was an error connecting to the analytics engine. Please try again later.</p>
+                </div>
             </div>
         );
     }
 
     return (
         <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
-            {/* Page Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">System Performance</h1>
-                    <p className="text-gray-500 dark:text-gray-400 mt-1 font-medium">Comprehensive business analytics and growth insights</p>
-                </div>
+            <div>
+                <PageBreadcrumb pageTitle="System Performance" />
+                <p className="text-sm text-gray-500 dark:text-gray-400 -mt-4 font-medium">
+                    Comprehensive business analytics and growth insights
+                </p>
+            </div>
+            <div className="flex flex-col md:flex-row md:items-center justify-end gap-6">
                 <div className="flex items-center gap-3">
                     <div className="bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-2 text-sm font-semibold text-gray-600 dark:text-gray-300 shadow-sm flex items-center gap-2">
                         <Calendar size={16} />
@@ -75,8 +85,8 @@ export default function GlobalReportsPage() {
             {/* Core Metrics Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
                 <StatsWidget
-                    title="Total Revenue"
-                    value={`${formatNumber(data.summary.totalRevenue)} Units`}
+                    title={isCurrency ? "Total Revenue" : "Total Units"}
+                    value={formatAmount(data.summary.totalRevenue)}
                     icon={<TrendingUp className="text-emerald-500" />}
                     color="emerald"
                 />
@@ -156,7 +166,9 @@ export default function GlobalReportsPage() {
                                     <tr>
                                         <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Branch Name</th>
                                         <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Bookings</th>
-                                        <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Revenue (Units)</th>
+                                        <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">
+                                            {isCurrency ? `Revenue (${revenueLabel})` : "Revenue (Units)"}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50 dark:divide-gray-800/50">
@@ -176,7 +188,7 @@ export default function GlobalReportsPage() {
                                             </td>
                                             <td className="px-8 py-5 text-right">
                                                 <span className="inline-flex items-center px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
-                                                    {formatNumber(branch.revenue)}
+                                                    {formatAmount(branch.revenue)}
                                                 </span>
                                             </td>
                                         </tr>
@@ -205,7 +217,9 @@ export default function GlobalReportsPage() {
                                     <tr>
                                         <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Barber</th>
                                         <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Branch</th>
-                                        <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Units Generated</th>
+                                        <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">
+                                            {isCurrency ? `Revenue (${revenueLabel})` : "Units generated"}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50 dark:divide-gray-800/50">
@@ -219,7 +233,7 @@ export default function GlobalReportsPage() {
                                             </td>
                                             <td className="px-8 py-5 text-right">
                                                 <div className="flex items-center justify-end gap-2">
-                                                    <span className="font-bold text-gray-900 dark:text-white">{formatNumber(barber.revenue)}</span>
+                                                    <span className="font-bold text-gray-900 dark:text-white">{formatAmount(barber.revenue)}</span>
                                                     <ArrowUpRight size={14} className="text-emerald-500" />
                                                 </div>
                                             </td>
@@ -262,9 +276,10 @@ function StatsWidget({ title, value, icon, color }: any) {
 }
 
 function TrendChart({ trends }: { trends: GlobalReportData['trends'] }) {
+    const { formatAmount, revenueLabel } = useAmountDisplay();
     const isDark = typeof window !== 'undefined' && document.documentElement.classList.contains('dark');
 
-    const options: ApexCharts.ApexOptions = {
+    const options: ApexCharts.ApexOptions = useMemo(() => ({
         chart: {
             id: 'growth-trends',
             toolbar: { show: false },
@@ -296,7 +311,7 @@ function TrendChart({ trends }: { trends: GlobalReportData['trends'] }) {
         },
         yaxis: [
             {
-                title: { text: 'Units', style: { color: '#F97316', fontWeight: 700 } },
+                title: { text: revenueLabel, style: { color: '#F97316', fontWeight: 700 } },
                 labels: { style: { colors: '#94A3B8' } }
             },
             {
@@ -315,16 +330,20 @@ function TrendChart({ trends }: { trends: GlobalReportData['trends'] }) {
             shared: true,
             intersect: false,
             y: {
-                formatter: (val) => `${val}`
+                formatter: (val, opts) => {
+                    const idx = opts?.seriesIndex ?? 0;
+                    if (idx === 0) return formatAmount(Number(val));
+                    return String(val);
+                }
             }
         },
         legend: { show: false }
-    };
+    }), [trends, formatAmount, revenueLabel, isDark]);
 
-    const series = [
+    const series = useMemo(() => [
         { name: 'Revenue', data: trends.revenue },
         { name: 'Bookings', data: trends.bookings }
-    ];
+    ], [trends.revenue, trends.bookings]);
 
     return <Chart options={options} series={series} type="area" height="100%" />;
 }

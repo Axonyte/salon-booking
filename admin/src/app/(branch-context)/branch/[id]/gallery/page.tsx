@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import { PlusIcon, TrashBinIcon } from "@/icons";
 import { useGallery, useDeleteGalleryItem, useAddGalleryItem, useGalleryImage } from "@/hooks/api/useGalleryQueries";
 import CardSkeleton from "@/components/ui/skeleton/CardSkeleton";
 import { useParams } from "next/navigation";
+import { useBranch } from "@/hooks/useBranches";
 import Button from "@/components/ui/button/Button";
 
 function GalleryItemCard({ item }: { item: any }) {
@@ -43,6 +44,8 @@ function GalleryItemCard({ item }: { item: any }) {
 export default function Gallery() {
     const params = useParams();
     const branchId = params.id as string;
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
     const { data: items, isLoading, isError } = useGallery(branchId);
     const { mutate: uploadPhoto, isPending: isUploading } = useAddGalleryItem();
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -76,28 +79,29 @@ export default function Gallery() {
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Gallery</h2>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Showcase your branch's best work</p>
-                </div>
-                <div>
-                    <input
-                        type="file"
-                        ref={fileInputRef}
-                        className="hidden"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                    />
-                    <Button
-                        onClick={() => fileInputRef.current?.click()}
-                        loading={isUploading}
-                    >
-                        <PlusIcon className="mr-2" />
-                        Upload New Photo
-                    </Button>
-                </div>
-            </div>
+            <PageBreadcrumb
+                pageTitle="Gallery"
+                subtitle="Showcase your branch's best work"
+                items={[branchHomeSegment(branchId, branchName)]}
+                actions={
+                    <>
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            className="hidden"
+                            accept="image/*"
+                            onChange={handleFileChange}
+                        />
+                        <Button
+                            onClick={() => fileInputRef.current?.click()}
+                            loading={isUploading}
+                        >
+                            <PlusIcon className="mr-2" />
+                            Upload New Photo
+                        </Button>
+                    </>
+                }
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {items?.map((item: any) => (

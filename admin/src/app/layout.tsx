@@ -4,6 +4,7 @@ import './globals.css';
 import { SidebarProvider } from '@/context/SidebarContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { BranchProvider } from '@/context/BranchContext';
+import { AmountDisplayProvider } from '@/context/AmountDisplayContext';
 import QueryProvider from '@/providers/QueryProvider';
 import { Toaster } from 'react-hot-toast';
 
@@ -35,10 +36,12 @@ export default function RootLayout({
         <QueryProvider>
           <ThemeProvider>
             <SidebarProvider>
-              <BranchProvider>
-                {children}
-                <Toaster position="bottom-right" />
-              </BranchProvider>
+              <AmountDisplayProvider>
+                <BranchProvider>
+                  {children}
+                  <Toaster position="bottom-right" />
+                </BranchProvider>
+              </AmountDisplayProvider>
             </SidebarProvider>
           </ThemeProvider>
         </QueryProvider>

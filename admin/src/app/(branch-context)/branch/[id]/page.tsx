@@ -2,6 +2,7 @@ import React, { use } from "react";
 import { SalonMetrics } from "@/components/dashboard/SalonMetrics";
 import { UpcomingBookings } from "@/components/dashboard/UpcomingBookings";
 import { SalonCharts } from "@/components/dashboard/SalonCharts";
+import { BranchDashboardHeader } from "@/components/common/BranchDashboardHeader";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -24,6 +25,8 @@ export default function SalonDashboard({ params }: PageProps) {
 
   return (
     <div className="space-y-6">
+      <BranchDashboardHeader branchId={id} />
+
       {/* Metrics Row */}
       <SalonMetrics branchId={id} />
 

@@ -34,6 +34,10 @@ export class Package extends Document {
 
     @Prop({ type: String, required: true })
     branchId: string;
+
+    /** R2/storage key for package image or icon */
+    @Prop({ type: String, default: '' })
+    imageKey: string;
 }
 
 export const PackageSchema = SchemaFactory.createForClass(Package);

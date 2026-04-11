@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { Branch } from "@/services/branch.service";
 import { useBranches } from "@/hooks/useBranches";
 import { useAdmins, useCreateAdmin, useUpdateAdmin, useDeleteAdmin } from "@/hooks/useAdmins";
@@ -157,14 +158,14 @@ export default function BranchAdminsPage() {
 
     return (
         <div className="p-4 md:p-6 2xl:p-10">
-            <div className="mb-8">
+            <PageBreadcrumb pageTitle="System Administrators" />
+            <div className="mb-8 mt-2">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                         <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
                             <ShieldCheck size={28} className="text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">System Administrators</h1>
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium flex items-center gap-2">
                                 <UserIcon size={14} />
                                 {searchTerm ? (

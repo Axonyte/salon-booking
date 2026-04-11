@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { useService, useUpdateService } from "@/hooks/api/useServiceQueries";
 import { useRouter, useParams } from "next/navigation";
-import { useBranches } from "@/hooks/useBranches";
+import { useBranches, useBranch } from "@/hooks/useBranches";
 import Select from "@/components/form/Select";
 
 export default function EditService() {
@@ -17,6 +17,8 @@ export default function EditService() {
     const branchIdFromParams = params?.id as string;
     const serviceId = params?.serviceId as string;
     const { data: branches = [] } = useBranches();
+    const { data: branch } = useBranch(branchIdFromParams);
+    const branchName = branch?.name ?? branches.find((b) => b.id === branchIdFromParams)?.name ?? "Branch";
     const { data: service, isLoading, isError } = useService(serviceId);
     const { mutate: updateService, isPending } = useUpdateService();
 
@@ -43,7 +45,14 @@ export default function EditService() {
     if (isLoading) {
         return (
             <div className="space-y-6">
-                <PageBreadcrumb pageTitle="Edit Service" />
+                <PageBreadcrumb
+                    pageTitle="Edit Service"
+                    subtitle="Adjust pricing, duration, and availability."
+                    items={[
+                        branchHomeSegment(branchIdFromParams, branchName),
+                        { label: "Services", href: `/branch/${branchIdFromParams}/services` },
+                    ]}
+                />
                 <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
                 <div className="grid grid-cols-1 gap-6">
                     <div className="shadow-sm rounded-2xl bg-white dark:bg-white/[0.03] p-6 h-64 animate-pulse"></div>
@@ -80,7 +89,14 @@ export default function EditService() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <PageBreadcrumb pageTitle="Edit Service" />
+            <PageBreadcrumb
+                pageTitle="Edit Service"
+                subtitle="Adjust pricing, duration, and availability."
+                items={[
+                    branchHomeSegment(branchIdFromParams, branchName),
+                    { label: "Services", href: `/branch/${branchIdFromParams}/services` },
+                ]}
+            />
 
             <div className="grid grid-cols-1 gap-6">
                 <ComponentCard title="Service Information">

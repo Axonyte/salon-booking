@@ -53,10 +53,10 @@ export const useRescheduleBooking = () => {
             bookingService.reschedule(id, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["bookings"] });
-            toast.success("Booking rescheduled successfully");
+            toast.success("Booking updated successfully");
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.message || "Failed to reschedule booking");
+            toast.error(error.response?.data?.message || "Failed to update booking");
         }
     });
 };

@@ -16,7 +16,7 @@ const BookingOptionsModal: React.FC<BookingOptionsModalProps> = ({ isOpen, booki
 
     const actions = [
         { id: "view", label: "View Details", icon: "👁️", color: "text-gray-600", disabled: false },
-        { id: "reschedule", label: "Reschedule", icon: "📅", color: "text-blue-600", disabled: isRestricted },
+        { id: "edit", label: "Edit Booking", icon: "📅", color: "text-blue-600", disabled: isRestricted },
         { id: "complete", label: "Mark Complete", icon: "✅", color: "text-green-600", disabled: isRestricted },
         { id: "cancel", label: "Cancel Booking", icon: "❌", color: "text-red-600", disabled: isRestricted },
         { id: "customer", label: "Customer Profile", icon: "👤", color: "text-purple-600", disabled: false },

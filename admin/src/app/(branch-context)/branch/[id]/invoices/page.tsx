@@ -1,6 +1,9 @@
 "use client";
 
 import React from "react";
+import { useParams } from "next/navigation";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useBranch } from "@/hooks/useBranches";
 import Badge from "@/components/ui/badge/Badge";
 import {
     Table,
@@ -15,6 +18,10 @@ import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import FilterDatePicker from "@/components/common/FilterDatePicker";
 
 export default function InvoiceList() {
+    const params = useParams();
+    const branchId = params?.id as string;
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
     const { data: invoices, isLoading, isError } = useInvoices();
 
     const [statusFilter, setStatusFilter] = React.useState("All Status");
@@ -78,28 +85,29 @@ export default function InvoiceList() {
 
     return (
         <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Invoices</h2>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">View and manage branch payments and receipts</p>
-                </div>
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
-                    <button
-                        type="button"
-                        onClick={resetFilters}
-                        className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2.5 bg-brand-50 rounded-xl dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
-                    >
-                        Clear All Filters
-                    </button>
-                    <button
-                        type="button"
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors dark:bg-white/5 dark:border-gray-800 dark:text-gray-300"
-                    >
-                        <DownloadIcon />
-                        Export All (CSV)
-                    </button>
-                </div>
-            </div>
+            <PageBreadcrumb
+                pageTitle="Invoices"
+                subtitle="View and manage branch payments and receipts"
+                items={[branchHomeSegment(branchId, branchName)]}
+                actions={
+                    <>
+                        <button
+                            type="button"
+                            onClick={resetFilters}
+                            className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2.5 bg-brand-50 rounded-xl dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
+                        >
+                            Clear All Filters
+                        </button>
+                        <button
+                            type="button"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors dark:bg-white/5 dark:border-gray-800 dark:text-gray-300"
+                        >
+                            <DownloadIcon />
+                            Export All (CSV)
+                        </button>
+                    </>
+                }
+            />
 
             <div className="p-6 border border-gray-200 rounded-2xl bg-white dark:bg-white/5 dark:border-gray-800 shadow-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

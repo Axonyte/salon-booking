@@ -1,18 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import { useParams, useSearchParams, useRouter } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useBranch } from "@/hooks/useBranches";
 import ComponentCard from "@/components/common/ComponentCard";
-import { useBooking, useBookings, useUpdateBookingStatus, useReassignBooking, useRescheduleBooking } from "@/hooks/api/useBookingQueries";
+import { useBooking, useUpdateBookingStatus, useRescheduleBooking } from "@/hooks/api/useBookingQueries";
 import { useBarbers } from "@/hooks/api/useBarberQueries";
 import Badge from "@/components/ui/badge/Badge";
-import { TimeIcon, UserCircleIcon, CalenderIcon, ListIcon, HorizontaLDots, ArrowRightIcon, AlertIcon } from "@/icons";
-import ReassignNoteModal from "@/components/bookings/ReassignNoteModal";
+import { TimeIcon, UserCircleIcon, CalenderIcon, ListIcon, ArrowRightIcon } from "@/icons";
 import RescheduleModal from "@/components/bookings/RescheduleModal";
-import { hasTimeConflict } from "@/utils/time";
-import toast from "react-hot-toast";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export default function BookingDetails() {
     const params = useParams();
@@ -22,15 +21,16 @@ export default function BookingDetails() {
     const actionParam = searchParams.get("action");
 
     const { data: booking, isLoading: bookingLoading } = useBooking(bookingId);
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
     const { data: barbers } = useBarbers(branchId);
-    const { data: bookings } = useBookings(branchId);
     const { mutate: updateStatus } = useUpdateBookingStatus();
-    const { mutate: reassign } = useReassignBooking();
     const { mutate: reschedule } = useRescheduleBooking();
 
-    const [isReassignModalOpen, setIsReassignModalOpen] = useState(false);
-    const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(actionParam === "reschedule");
-    const [selectedBarber, setSelectedBarber] = useState<any>(null);
+    const [isEditBookingModalOpen, setIsEditBookingModalOpen] = useState(
+        actionParam === "edit" || actionParam === "reschedule"
+    );
+    const { formatAmount } = useAmountDisplay();
 
     if (bookingLoading) {
         return <div className="p-20 text-center animate-pulse text-gray-400">Loading booking details...</div>;
@@ -40,9 +40,9 @@ export default function BookingDetails() {
         return <div className="p-20 text-center text-red-500 font-bold">Booking not found.</div>;
     }
 
-    const handleReschedule = (data: any) => {
+    const handleEditBooking = (data: any) => {
         reschedule({ id: bookingId, data }, {
-            onSuccess: () => setIsRescheduleModalOpen(false)
+            onSuccess: () => setIsEditBookingModalOpen(false)
         });
     };
 
@@ -60,7 +60,14 @@ export default function BookingDetails() {
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            <PageBreadcrumb pageTitle="Booking Details" />
+            <PageBreadcrumb
+                pageTitle="Booking Details"
+                subtitle="Services, time, status, and customer information."
+                items={[
+                    branchHomeSegment(branchId, branchName),
+                    { label: "Bookings", href: `/branch/${branchId}/bookings` },
+                ]}
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Left Column - Main Details */}
@@ -78,7 +85,7 @@ export default function BookingDetails() {
                                             <p className="text-xs text-gray-500">{service.duration_minutes} mins</p>
                                         </div>
                                     </div>
-                                    <p className="text-lg font-bold text-brand-500">AED {service.price}</p>
+                                    <p className="text-lg font-bold text-brand-500">{formatAmount(Number(service.price))}</p>
                                 </div>
                             ))}
 
@@ -86,7 +93,7 @@ export default function BookingDetails() {
                                 <div>
                                     <p className="text-xs text-gray-400 uppercase font-bold tracking-widest mb-1">Total Amount</p>
                                     <h2 className="text-3xl font-black text-gray-900 dark:text-white">
-                                        <span className="text-lg font-medium text-gray-400 mr-1">AED</span> {booking.services?.reduce((acc: number, s: any) => acc + s.price, 0)}
+                                        {formatAmount(booking.services?.reduce((acc: number, s: any) => acc + Number(s.price), 0) ?? 0)}
                                     </h2>
                                 </div>
                                 <Badge color={statusColor(booking.booking_status)} size="md">
@@ -95,57 +102,6 @@ export default function BookingDetails() {
                             </div>
                         </div>
                     </ComponentCard>
-
-                    {/* History Sections */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <ComponentCard title="Reassignment History">
-                            {booking.reassign_history?.length > 0 ? (
-                                <div className="space-y-4">
-                                    {booking.reassign_history.map((h: any, i: number) => (
-                                        <div key={i} className="text-xs p-3 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700">
-                                            <p className="font-bold text-gray-400 mb-2">{h.timestamp ? new Date(h.timestamp).toLocaleString() : 'N/A'}</p>
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <span className="text-gray-400">From</span>
-                                                <span className="font-bold">{h.old_barber_id?.name || 'Barber'}</span>
-                                                <ArrowRightIcon className="w-3 h-3 text-brand-500" />
-                                                <span className="font-bold text-brand-500">{h.new_barber_id?.name || 'Barber'}</span>
-                                            </div>
-                                            {h.note && <p className="italic text-gray-500 bg-white dark:bg-gray-900 p-2 rounded-lg border border-gray-50 dark:border-gray-800 mt-2">" {h.note} "</p>}
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <p className="text-xs text-center text-gray-400 py-6 italic">No reassignments yet.</p>
-                            )}
-                        </ComponentCard>
-
-                        <ComponentCard title="Reschedule History">
-                            {booking.reschedule_history?.length > 0 ? (
-                                <div className="space-y-4">
-                                    {booking.reschedule_history.map((h: any, i: number) => (
-                                        <div key={i} className="text-xs p-3 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700">
-                                            <p className="font-bold text-gray-400 mb-2">{h.timestamp ? new Date(h.timestamp).toLocaleString() : 'N/A'}</p>
-                                            <div className="grid grid-cols-2 gap-2 text-[10px]">
-                                                <div className="p-2 bg-red-50 dark:bg-red-500/5 rounded-lg">
-                                                    <p className="text-gray-400 mb-1">OLD</p>
-                                                    <p className="font-bold">{h.old_date ? new Date(h.old_date).toLocaleDateString() : 'N/A'}</p>
-                                                    <p className="font-bold">{h.old_start_time} - {h.old_end_time}</p>
-                                                </div>
-                                                <div className="p-2 bg-green-50 dark:bg-green-500/5 rounded-lg border border-green-100 dark:border-green-500/20">
-                                                    <p className="text-green-500 mb-1 uppercase font-bold">NEW</p>
-                                                    <p className="font-black text-gray-800 dark:text-white">{h.new_date ? new Date(h.new_date).toLocaleDateString() : 'N/A'}</p>
-                                                    <p className="font-black text-gray-800 dark:text-white">{h.new_start_time} - {h.new_end_time}</p>
-                                                </div>
-                                            </div>
-                                            {h.note && <p className="italic text-gray-500 bg-white dark:bg-gray-900 p-2 rounded-lg border border-gray-50 dark:border-gray-800 mt-2">" {h.note} "</p>}
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <p className="text-xs text-center text-gray-400 py-6 italic">No reschedules yet.</p>
-                            )}
-                        </ComponentCard>
-                    </div>
                 </div>
 
                 {/* Right Column - Sidebar & Actions */}
@@ -218,18 +174,11 @@ export default function BookingDetails() {
 
                     <div className="grid grid-cols-1 gap-3">
                         <button
-                            onClick={() => setIsRescheduleModalOpen(true)}
+                            onClick={() => setIsEditBookingModalOpen(true)}
                             className="w-full py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm font-bold text-gray-800 dark:text-white hover:bg-gray-50 transition-all shadow-sm flex items-center justify-center gap-3"
                         >
                             <CalenderIcon className="w-4 h-4" />
-                            Reschedule Booking
-                        </button>
-                        <button
-                            onClick={() => setIsReassignModalOpen(true)}
-                            className="w-full py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm font-bold text-gray-800 dark:text-white hover:bg-gray-50 transition-all shadow-sm flex items-center justify-center gap-3"
-                        >
-                            <UserCircleIcon className="w-4 h-4" />
-                            Reassign Barber
+                            Edit Booking
                         </button>
 
                         <div className="h-px bg-gray-100 dark:bg-gray-800 my-2"></div>
@@ -254,99 +203,12 @@ export default function BookingDetails() {
                 </div>
             </div>
 
-            {/* Reassign Modal */}
-            <div className={`fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-all ${isReassignModalOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-                <div className="w-full max-w-md bg-white dark:bg-gray-900 rounded-3xl p-6">
-                    <h3 className="text-xl font-bold mb-4">Reassign Barber</h3>
-                    <div className="space-y-3 mb-6">
-                        {barbers?.map((b: any) => {
-                            const bId = b.id || b._id;
-                            const isCurrentBarber = bId === (booking.barber_id?.id || booking.barber_id);
-
-                            // Check for conflicts for this barber
-                            const barberBookings = bookings?.filter((bk: any) => {
-                                const bkBarberId = bk.barberId?.id || bk.barberId || bk.barber_id?.id || bk.barber_id;
-
-                                const bkRawDate = bk.bookingDate || bk.booking_date;
-                                const bookingRawDate = booking.booking_date;
-
-                                if (!bkRawDate || !bookingRawDate) return false;
-
-                                try {
-                                    const bkDate = new Date(bkRawDate).toISOString().split("T")[0];
-                                    const bookingDate = new Date(bookingRawDate).toISOString().split("T")[0];
-                                    const bkStatus = (bk.status || bk.booking_status || '').toLowerCase();
-
-                                    return bkBarberId === bId && bkDate === bookingDate && bk.id !== bookingId && bkStatus !== 'cancelled';
-                                } catch (e) {
-                                    return false;
-                                }
-                            }) || [];
-
-                            const conflict = barberBookings.find((bk: any) => {
-                                const bStart = booking.startTime || booking.start_time;
-                                const bEnd = booking.endTime || booking.end_time;
-                                const bkStart = bk.startTime || bk.start_time;
-                                const bkEnd = bk.endTime || bk.end_time;
-                                return hasTimeConflict(bStart, bEnd, bkStart, bkEnd);
-                            });
-
-                            return (
-                                <button
-                                    key={bId}
-                                    disabled={!!conflict || isCurrentBarber}
-                                    onClick={() => {
-                                        reassign({ id: bookingId, newBarberId: bId });
-                                        setIsReassignModalOpen(false);
-                                    }}
-                                    className={`w-full p-4 flex items-center gap-4 rounded-2xl transition-all border text-left ${conflict
-                                        ? "bg-red-50 dark:bg-red-500/5 border-red-200 dark:border-red-500/20 opacity-60 cursor-not-allowed"
-                                        : isCurrentBarber
-                                            ? "bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700 opacity-50 cursor-default"
-                                            : "bg-gray-50 dark:bg-gray-800 hover:bg-brand-50 border-gray-100 dark:border-gray-700"
-                                        }`}
-                                >
-                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold uppercase ${conflict ? "bg-red-400" : "bg-brand-500"}`}>
-                                        {b.name[0]}
-                                    </div>
-                                    <div className="flex-1">
-                                        <div className="flex items-center justify-between">
-                                            <p className="text-sm font-bold">{b.name}</p>
-                                            {conflict && <AlertIcon className="w-4 h-4 text-red-500" />}
-                                        </div>
-                                        <p className="text-xs text-gray-400">
-                                            {conflict ? `Conflict: ${conflict.startTime || conflict.start_time}` : b.specialization}
-                                        </p>
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </div>
-                    <button onClick={() => setIsReassignModalOpen(false)} className="w-full py-3 text-gray-500 font-bold">Cancel</button>
-                </div>
-            </div>
-
-            {/* Reschedule Modal */}
             <RescheduleModal
-                isOpen={isRescheduleModalOpen}
-                onClose={() => setIsRescheduleModalOpen(false)}
-                onConfirm={handleReschedule}
+                isOpen={isEditBookingModalOpen}
+                onClose={() => setIsEditBookingModalOpen(false)}
+                onConfirm={handleEditBooking}
                 booking={booking}
                 barbers={barbers || []}
-            />
-
-            {/* Reassign with Note Modal (Optional - reused from board) */}
-            <ReassignNoteModal
-                isOpen={isReassignModalOpen}
-                onClose={() => {
-                    setIsReassignModalOpen(false);
-                }}
-                onConfirm={(note) => {
-                    reassign({ id: bookingId, newBarberId: selectedBarber?.id || booking.barber_id?.id || booking.barber_id, note });
-                    setIsReassignModalOpen(false);
-                }}
-                booking={booking}
-                targetBarber={null}
             />
         </div>
     );

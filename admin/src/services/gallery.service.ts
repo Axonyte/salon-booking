@@ -26,6 +26,17 @@ class GalleryService {
         return response.data.url;
     }
 
+    /** Upload to shared storage (does not create a gallery row). Use subPath e.g. `packages`. */
+    async uploadStorageFile(file: File, subPath: string): Promise<{ imageKey: string; url: string }> {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("subPath", subPath);
+        const response = await axiosInstance.post<{ imageKey: string; url: string }>("/super-admin/storage/upload", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+        return response.data;
+    }
+
     async upload(formData: FormData): Promise<GalleryItem> {
         const response = await axiosInstance.post<GalleryItem>("/super-admin/gallery", formData, {
             headers: { 'Content-Type': 'multipart/form-data' }

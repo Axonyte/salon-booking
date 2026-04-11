@@ -1,6 +1,9 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useBranch } from "@/hooks/useBranches";
 
 import Badge from "@/components/ui/badge/Badge";
 import {
@@ -15,9 +18,21 @@ import { useBarbers } from "@/hooks/api/useBarberQueries";
 import { useServices } from "@/hooks/api/useServiceQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import FilterDatePicker from "@/components/common/FilterDatePicker";
+import { downloadBookingsCsv } from "@/utils/exportBookingsCsv";
+
+function branchIdFromParams(id: string | string[] | undefined): string {
+    if (typeof id === "string") return id;
+    if (Array.isArray(id) && id[0]) return id[0];
+    return "";
+}
 
 export default function BookingsHistory() {
-    const { data: bookings, isLoading, isError } = useBookings();
+    const params = useParams();
+    const branchId = branchIdFromParams(params?.id);
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
+
+    const { data: bookings, isLoading, isError } = useBookings(branchId || undefined);
     const { data: barbers } = useBarbers();
     const { data: services } = useServices();
 
@@ -68,18 +83,33 @@ export default function BookingsHistory() {
 
     return (
         <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Booking History</h2>
-                    <p className="text-sm text-gray-500 mt-1">View and filter past appointments</p>
-                </div>
-                <button
-                    onClick={resetFilters}
-                    className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
-                >
-                    Clear All Filters
-                </button>
-            </div>
+            <PageBreadcrumb
+                pageTitle="Booking History"
+                subtitle="View and filter past appointments"
+                items={[branchHomeSegment(branchId, branchName)]}
+                actions={
+                    <>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                downloadBookingsCsv(filteredBookings as Record<string, unknown>[], {
+                                    includeBranch: false,
+                                })
+                            }
+                            className="text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-brand-600 px-4 py-2 bg-white dark:bg-white/5 rounded-lg border border-gray-200 dark:border-gray-700 transition-all"
+                        >
+                            Export CSV
+                        </button>
+                        <button
+                            type="button"
+                            onClick={resetFilters}
+                            className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
+                        >
+                            Clear All Filters
+                        </button>
+                    </>
+                }
+            />
 
             {/* Filters Section */}
             <div className="p-6 border border-gray-200 rounded-2xl bg-white dark:bg-white/5 dark:border-gray-800 shadow-sm">
@@ -187,7 +217,7 @@ export default function BookingsHistory() {
                             {filteredBookings.map((booking: any) => (
                                 <TableRow key={booking.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
                                     <TableCell className="py-4 px-6">
-                                        <Link href={`/branch/${booking.branchId || booking.branch_id}/bookings/${booking.id}`} className="text-sm font-bold text-gray-800 dark:text-white hover:text-brand-500 transition-colors uppercase">
+                                        <Link href={`/branch/${branchId}/bookings/${booking.id}`} className="text-sm font-bold text-gray-800 dark:text-white hover:text-brand-500 transition-colors uppercase">
                                             {booking.id}
                                         </Link>
                                     </TableCell>
@@ -231,7 +261,7 @@ export default function BookingsHistory() {
                                     </TableCell>
                                     <TableCell className="py-4 px-6 text-end">
                                         <Link
-                                            href={`/branch/${booking.branchId || booking.branch_id}/bookings/${booking.id}`}
+                                            href={`/branch/${branchId}/bookings/${booking.id}`}
                                             className="inline-flex items-center justify-center px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-lg transition-all shadow-sm hover:shadow-brand-500/20"
                                         >
                                             View

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 import {
     Users,
     Calendar,
@@ -14,6 +15,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { reportService, BranchReportData } from "@/services/report.service";
 
 // Dynamically import ApexCharts to avoid SSR issues
@@ -23,6 +25,7 @@ export default function BranchReportsPage() {
     const params = useParams();
     const router = useRouter();
     const branchId = params.id as string;
+    const { formatAmount, revenueLabel, isCurrency } = useAmountDisplay();
 
     const { data, isLoading, error } = useQuery({
         queryKey: ["branch-reports", branchId],
@@ -37,48 +40,58 @@ export default function BranchReportsPage() {
 
     if (isLoading) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[600px] gap-4">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500"></div>
-                <p className="text-gray-500 animate-pulse font-medium">Loading branch analytics...</p>
+            <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
+                <PageBreadcrumb
+                pageTitle="Branch analytics"
+                items={[{ label: "Reports", href: "/reports" }]}
+            />
+                <div className="flex flex-col items-center justify-center min-h-[500px] gap-4">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500"></div>
+                    <p className="text-gray-500 animate-pulse font-medium">Loading branch analytics...</p>
+                </div>
             </div>
         );
     }
 
     if (error || !data) {
         return (
-            <div className="p-8 text-center bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-2xl border border-rose-100 dark:border-rose-500/20 max-w-2xl mx-auto my-12">
-                <h3 className="text-xl font-bold mb-2">Failed to load branch reports</h3>
-                <p className="text-sm opacity-80">There was an error fetching data for this branch.</p>
-                <button 
-                    onClick={() => router.back()}
-                    className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-rose-700 hover:underline"
-                >
-                    <ArrowLeft size={16} /> Go Back
-                </button>
+            <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
+                <PageBreadcrumb
+                pageTitle="Branch analytics"
+                items={[{ label: "Reports", href: "/reports" }]}
+            />
+                <div className="p-8 text-center bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-2xl border border-rose-100 dark:border-rose-500/20 max-w-2xl mx-auto">
+                    <h3 className="text-xl font-bold mb-2">Failed to load branch reports</h3>
+                    <p className="text-sm opacity-80">There was an error fetching data for this branch.</p>
+                    <button 
+                        onClick={() => router.back()}
+                        className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-rose-700 hover:underline"
+                    >
+                        <ArrowLeft size={16} /> Go Back
+                    </button>
+                </div>
             </div>
         );
     }
 
     return (
         <div className="space-y-8 max-w-[1600px] mx-auto pb-20 px-4 sm:px-6 lg:px-8">
-            {/* Page Header */}
+            <PageBreadcrumb
+                pageTitle={`${data.branch.name} · Analytics`}
+                subtitle="Performance metrics for this specific location"
+                items={[{ label: "Reports", href: "/reports" }]}
+            />
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div className="flex items-center gap-4">
-                    <button 
-                        onClick={() => router.back()}
-                        className="p-2.5 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors shadow-sm"
-                    >
-                        <ArrowLeft size={20} />
-                    </button>
-                    <div>
-                        <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-                            {data.branch.name} <span className="text-gray-400 font-medium ml-2">Analytics</span>
-                        </h1>
-                        <p className="text-gray-500 dark:text-gray-400 mt-1 font-medium">Performance metrics for this specific location</p>
-                    </div>
-                </div>
-                <div className="flex items-center gap-3">
-                    <button className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-600 transition-all shadow-lg shadow-brand-500/25 active:scale-95">
+                <button 
+                    type="button"
+                    onClick={() => router.back()}
+                    className="inline-flex items-center justify-center gap-2 self-start p-2.5 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors shadow-sm"
+                >
+                    <ArrowLeft size={20} />
+                    <span className="text-sm font-semibold">Back</span>
+                </button>
+                <div className="flex items-center gap-3 md:ml-auto">
+                    <button type="button" className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-600 transition-all shadow-lg shadow-brand-500/25 active:scale-95">
                         <Download size={18} />
                         Export Branch Data
                     </button>
@@ -88,8 +101,8 @@ export default function BranchReportsPage() {
             {/* Core Metrics Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 <StatsWidget
-                    title="Branch Revenue"
-                    value={`${formatNumber(data.summary.totalRevenue)} Units`}
+                    title={isCurrency ? "Branch revenue" : "Branch units"}
+                    value={formatAmount(data.summary.totalRevenue)}
                     icon={<TrendingUp className="text-emerald-500" />}
                     color="emerald"
                 />
@@ -153,7 +166,9 @@ export default function BranchReportsPage() {
                                 <tr>
                                     <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Barber Name</th>
                                     <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-center">Bookings</th>
-                                    <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Revenue Generated</th>
+                                    <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">
+                                        {isCurrency ? `Revenue (${revenueLabel})` : "Revenue (units)"}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50 dark:divide-gray-800/50">
@@ -174,7 +189,7 @@ export default function BranchReportsPage() {
                                         </td>
                                         <td className="px-8 py-5 text-right">
                                             <div className="flex items-center justify-end gap-2">
-                                                <span className="font-bold text-gray-900 dark:text-white">{formatNumber(barber.revenue)} Units</span>
+                                                <span className="font-bold text-gray-900 dark:text-white">{formatAmount(barber.revenue)}</span>
                                                 <ArrowUpRight size={14} className="text-emerald-500" />
                                             </div>
                                         </td>
@@ -215,9 +230,10 @@ function StatsWidget({ title, value, icon, color }: any) {
 }
 
 function TrendChart({ trends }: { trends: BranchReportData['trends'] }) {
+    const { formatAmount, revenueLabel } = useAmountDisplay();
     const isDark = typeof window !== 'undefined' && document.documentElement.classList.contains('dark');
 
-    const options: ApexCharts.ApexOptions = {
+    const options: ApexCharts.ApexOptions = useMemo(() => ({
         chart: {
             id: 'branch-growth-trends',
             toolbar: { show: false },
@@ -227,7 +243,7 @@ function TrendChart({ trends }: { trends: BranchReportData['trends'] }) {
         },
         dataLabels: { enabled: false },
         stroke: { curve: 'smooth', width: 3 },
-        colors: ['#F97316', '#818CF8'], 
+        colors: ['#F97316', '#818CF8'],
         fill: {
             type: 'gradient',
             gradient: {
@@ -249,7 +265,7 @@ function TrendChart({ trends }: { trends: BranchReportData['trends'] }) {
         },
         yaxis: [
             {
-                title: { text: 'Units', style: { color: '#F97316', fontWeight: 700 } },
+                title: { text: revenueLabel, style: { color: '#F97316', fontWeight: 700 } },
                 labels: { style: { colors: '#94A3B8' } }
             },
             {
@@ -268,16 +284,20 @@ function TrendChart({ trends }: { trends: BranchReportData['trends'] }) {
             shared: true,
             intersect: false,
             y: {
-                formatter: (val) => `${val}`
+                formatter: (val, opts) => {
+                    const idx = opts?.seriesIndex ?? 0;
+                    if (idx === 0) return formatAmount(Number(val));
+                    return String(val);
+                }
             }
         },
         legend: { show: false }
-    };
+    }), [trends, formatAmount, revenueLabel, isDark]);
 
-    const series = [
+    const series = useMemo(() => [
         { name: 'Revenue', data: trends.revenue },
         { name: 'Bookings', data: trends.bookings }
-    ];
+    ], [trends.revenue, trends.bookings]);
 
     return <Chart options={options} series={series} type="area" height="100%" />;
 }

@@ -94,3 +94,36 @@ export const useBarberAvailability = (id: string, params: { date?: string; start
         enabled: !!id && (!!params.date || !!params.startDate),
     });
 };
+
+export const useUploadBarberGalleryImage = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ id, file }: { id: string; file: File }) => barberService.uploadGalleryImage(id, file),
+        onSuccess: (_data, { id }) => {
+            queryClient.invalidateQueries({ queryKey: ["barber", id] });
+            queryClient.invalidateQueries({ queryKey: ["barbers"] });
+            toast.success("Gallery image added");
+        },
+        onError: (error: any) => {
+            const message = error.response?.data?.message || "Failed to upload image";
+            toast.error(message);
+        },
+    });
+};
+
+export const useRemoveBarberGalleryImage = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ id, imageKey }: { id: string; imageKey: string }) =>
+            barberService.removeGalleryImage(id, imageKey),
+        onSuccess: (_data, { id }) => {
+            queryClient.invalidateQueries({ queryKey: ["barber", id] });
+            queryClient.invalidateQueries({ queryKey: ["barbers"] });
+            toast.success("Image removed from gallery");
+        },
+        onError: (error: any) => {
+            const message = error.response?.data?.message || "Failed to remove image";
+            toast.error(message);
+        },
+    });
+};

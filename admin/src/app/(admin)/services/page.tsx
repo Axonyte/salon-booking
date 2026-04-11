@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
@@ -12,6 +13,7 @@ import { useForm, SubmitHandler, Controller } from "react-hook-form";
 import { useBranches } from "@/hooks/useBranches";
 import Select from "@/components/form/Select";
 import { X } from "lucide-react";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export interface ServiceFormData {
     name?: string;
@@ -23,6 +25,7 @@ export interface ServiceFormData {
 }
 
 export default function ServicesPage() {
+    const { formatAmount } = useAmountDisplay();
     const { data: branches = [] } = useBranches();
     const [services, setServices] = useState<Service[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -207,9 +210,8 @@ export default function ServicesPage() {
     };
 
 
-    const formatPrice = (price: number) => {
-        return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price);
-    };
+    const formatPrice = (price: number) =>
+        formatAmount(price, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     const filteredServices = services.filter(service => {
         const matchesSearch = service.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -220,8 +222,11 @@ export default function ServicesPage() {
 
     if (isLoading) {
         return (
-            <div className="p-4 md:p-6 2xl:p-10 flex items-center justify-center min-h-[500px]">
-                <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
+            <div className="p-4 md:p-6 2xl:p-10 space-y-6">
+                <PageBreadcrumb pageTitle="Services Management" />
+                <div className="flex items-center justify-center min-h-[400px]">
+                    <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
+                </div>
             </div>
         );
     }
@@ -234,14 +239,14 @@ export default function ServicesPage() {
 
     return (
         <div className="p-4 md:p-6 2xl:p-10">
-            <div className="mb-8">
+            <PageBreadcrumb pageTitle="Services Management" />
+            <div className="mb-8 mt-2">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                         <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
                             <Scissors size={28} className="text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Services Management</h1>
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium flex items-center gap-2">
                                 <Scissors size={14} />
                                 {filteredServices.length} of {services.length} service{services.length !== 1 ? 's' : ''}

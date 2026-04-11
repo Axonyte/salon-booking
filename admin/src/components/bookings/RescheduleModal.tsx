@@ -91,7 +91,7 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                     {/* Header */}
                     <div className="flex items-center justify-between">
                         <div>
-                            <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-1">Reschedule Appointment</h3>
+                            <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-1">Edit Booking</h3>
                             <p className="text-sm text-gray-500 italic">Changing booking for <span className="font-bold text-gray-800 dark:text-gray-200">{booking?.customer_id?.name}</span></p>
                         </div>
                         <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-all">
@@ -154,7 +154,7 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                             <div className={`p-6 rounded-3xl border-2 transition-all ${conflict ? 'bg-red-50 dark:bg-red-500/5 border-red-500/50' : 'bg-brand-50/50 dark:bg-brand-500/5 border-brand-500/30'}`}>
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
-                                        <p className="text-[10px] font-black text-gray-400 uppercase">Reschedule Summary</p>
+                                        <p className="text-[10px] font-black text-gray-400 uppercase">Summary</p>
                                         <Badge color={conflict ? "error" : "success"} size="sm">
                                             {conflict ? "Conflict" : "Available"}
                                         </Badge>
@@ -188,7 +188,7 @@ export default function RescheduleModal({ isOpen, onClose, onConfirm, booking, b
                                 disabled={!startTime || !!conflict}
                                 className="w-full h-14 bg-brand-500 text-white rounded-2xl text-sm font-black hover:bg-brand-600 shadow-xl shadow-brand-500/25 transition-all disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed transform active:scale-95"
                             >
-                                Confirm Reschedule
+                                Save changes
                             </button>
                         </div>
                     </div>

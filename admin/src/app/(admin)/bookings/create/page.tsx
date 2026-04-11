@@ -200,7 +200,10 @@ function CreateBookingContent() {
 
     return (
         <div className="p-4 md:p-6 2xl:p-10 max-w-5xl mx-auto">
-            <PageBreadcrumb pageTitle="Create New Booking" />
+            <PageBreadcrumb
+            pageTitle="Create New Booking"
+            items={[{ label: "Bookings", href: "/bookings" }]}
+        />
 
             <div className="mt-8">
                 {renderStepIndicators()}

@@ -9,6 +9,8 @@ export interface Package {
     services: Service[];
     isActive: boolean;
     branchId: string;
+    /** Storage key for image/icon; resolved to URL via signed URL when displaying */
+    imageKey?: string;
     createdAt?: string;
 }
 
@@ -19,6 +21,7 @@ export interface CreatePackageDto {
     services: string[]; // Service IDs
     branchId: string;
     isActive?: boolean;
+    imageKey?: string;
 }
 
 export interface UpdatePackageDto {
@@ -27,6 +30,7 @@ export interface UpdatePackageDto {
     price?: number;
     services?: string[]; // Service IDs
     isActive?: boolean;
+    imageKey?: string;
 }
 
 class PackageService {

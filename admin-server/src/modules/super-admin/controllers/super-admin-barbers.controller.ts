@@ -56,6 +56,40 @@ export class SuperAdminBarbersController {
         return this.barbersService.update(id, { avatar: imageKey });
     }
 
+    @Post(':id/gallery')
+    @SuperAdminAccess({ permission: 'branch_management' })
+    @UseInterceptors(FileInterceptor('file'))
+    async uploadGalleryImage(
+        @Param('id') id: string,
+        @UploadedFile() file: Express.Multer.File,
+    ) {
+        if (!file) {
+            throw new BadRequestException(getTranslation('ERROR.GENERIC.FILE_REQUIRED'));
+        }
+
+        const subPath = `barbers/${id}/gallery`;
+        const { imageKey } = await this.usersService.uploadFile(file, subPath, {
+            fileName: `photo-${Date.now()}`,
+            compress: true,
+        });
+
+        const barber = await this.barbersService.findById(id);
+        const gallery = [...(barber.gallery || []), imageKey];
+        return this.barbersService.update(id, { gallery });
+    }
+
+    @Delete(':id/gallery')
+    @SuperAdminAccess({ permission: 'branch_management' })
+    async removeGalleryImage(@Param('id') id: string, @Body('imageKey') imageKey: string) {
+        if (!imageKey) {
+            throw new BadRequestException('imageKey is required');
+        }
+
+        const barber = await this.barbersService.findById(id);
+        const gallery = (barber.gallery || []).filter((k: string) => k !== imageKey);
+        return this.barbersService.update(id, { gallery });
+    }
+
     @Patch(':id')
     @SuperAdminAccess({ permission: 'branch_management' })
     async update(@Param('id') id: string, @Body() updateBarberDto: any) {

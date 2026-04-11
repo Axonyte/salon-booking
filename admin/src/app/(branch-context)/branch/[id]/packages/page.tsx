@@ -18,10 +18,14 @@ import { Modal } from "@/components/ui/modal";
 import Button from "@/components/ui/button/Button";
 import { TrashBinIcon, PencilIcon } from "@/icons";
 import { Package as PackageIcon, Globe, CheckCircle, XCircle, Power } from "lucide-react";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useBranch } from "@/hooks/useBranches";
 
 export default function PackagesPage() {
     const params = useParams();
     const branchId = params?.id as string;
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
     const { data: packages, isLoading, isError } = usePackages(branchId);
     const { mutate: updatePackage } = useUpdatePackage();
     const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -63,20 +67,20 @@ export default function PackagesPage() {
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            {/* Header */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Service Packages</h2>
-                    <p className="text-sm text-gray-500 mt-1">Manage bundled services and custom pricing.</p>
-                </div>
-                <Link
-                    href={`/branch/${branchId}/packages/add`}
-                    className="flex items-center justify-center gap-2 px-5 py-2.5 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition-all shadow-lg shadow-purple-500/20 w-full sm:w-auto"
-                >
-                    <PlusIcon className="w-5 h-5" />
-                    New Package
-                </Link>
-            </div>
+            <PageBreadcrumb
+                pageTitle="Service Packages"
+                subtitle="Manage bundled services and custom pricing."
+                items={[branchHomeSegment(branchId, branchName)]}
+                actions={
+                    <Link
+                        href={`/branch/${branchId}/packages/add`}
+                        className="flex items-center justify-center gap-2 px-5 py-2.5 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition-all shadow-lg shadow-purple-500/20 w-full sm:w-auto"
+                    >
+                        <PlusIcon className="w-5 h-5" />
+                        New Package
+                    </Link>
+                }
+            />
 
             {/* Packages Table */}
             <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] shadow-sm">

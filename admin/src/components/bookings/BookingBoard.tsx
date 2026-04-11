@@ -10,6 +10,7 @@ import { ChevronLeftIcon } from "@/icons";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { hasTimeConflict, getStrId } from "@/utils/time";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 interface BookingBoardProps {
     selectedDate: string;
@@ -32,6 +33,7 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
     const [reassignTarget, setReassignTarget] = React.useState<{ booking: any, targetBarber: any } | null>(null);
 
     const { mutate: updateStatus } = useUpdateBookingStatus();
+    const { formatAmount } = useAmountDisplay();
 
     const handleOpenOptions = (booking: any) => {
         setSelectedBooking(booking);
@@ -55,8 +57,8 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
             case "view":
                 router.push(`/branch/${branchId}/bookings/${bId}`);
                 break;
-            case "reschedule":
-                router.push(`/branch/${branchId}/bookings/${bId}?action=reschedule`);
+            case "edit":
+                router.push(`/branch/${branchId}/bookings/${bId}?action=edit`);
                 break;
             case "customer":
                 const customerId = booking.customerId?._id || booking.customerId?.id || (typeof booking.customerId === 'string' ? booking.customerId : null) || booking.customer_id?._id || booking.customer_id?.id || (typeof booking.customer_id === 'string' ? booking.customer_id : null);
@@ -304,7 +306,7 @@ const BookingBoard: React.FC<BookingBoardProps> = ({ selectedDate, onDateChange,
                                                                 startTime: booking.startTime || booking.start_time,
                                                                 endTime: booking.endTime || booking.end_time,
                                                                 status: booking.status || booking.booking_status,
-                                                                price: `AED ${booking.services?.[0]?.price || 0}`,
+                                                                price: formatAmount(Number(booking.services?.[0]?.price) || 0),
                                                                 customerId: booking.customerId?._id || booking.customerId || booking.customer_id?._id || booking.customer_id
                                                             }}
                                                             index={index}

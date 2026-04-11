@@ -18,10 +18,14 @@ import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import { Modal } from "@/components/ui/modal";
 import Button from "@/components/ui/button/Button";
 import { useParams } from "next/navigation";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useBranch } from "@/hooks/useBranches";
 
 export default function ServiceList() {
     const params = useParams();
     const branchId = params?.id as string;
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
     const { data: services, isLoading, isError } = useServices(branchId);
     const { mutate: updateService } = useUpdateService();
     const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -57,12 +61,11 @@ export default function ServiceList() {
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Services</h2>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Manage your branch services, pricing and durations</p>
-                </div>
-                <div className="flex gap-3">
+            <PageBreadcrumb
+                pageTitle="Services"
+                subtitle="Manage your branch services, pricing and durations"
+                items={[branchHomeSegment(branchId, branchName)]}
+                actions={
                     <Link
                         href={`/branch/${branchId}/services/add`}
                         className="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-purple-700 transition-all w-full sm:w-auto shadow-lg shadow-purple-500/20"
@@ -70,8 +73,8 @@ export default function ServiceList() {
                         <PlusIcon />
                         Add New Service
                     </Link>
-                </div>
-            </div>
+                }
+            />
 
             <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03]">
                 <div className="max-w-full overflow-x-auto">

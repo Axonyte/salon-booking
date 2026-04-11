@@ -19,26 +19,24 @@ export default function CustomersPage() {
 
     return (
         <div className="p-4 md:p-6 2xl:p-10">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 gap-4">
-                <div>
-                    <PageBreadcrumb pageTitle="Customers" />
-                    <p className="text-sm text-gray-500 dark:text-gray-400 -mt-4 font-medium italic">
-                        Manage your salon's client base and view their activity.
-                    </p>
-                </div>
-                <div className="relative w-full sm:w-64">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                        <Search size={18} />
-                    </span>
-                    <Input
-                        type="text"
-                        placeholder="Search customers..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10"
-                    />
-                </div>
-            </div>
+            <PageBreadcrumb
+                pageTitle="Customers"
+                subtitle="Manage your salon's client base and view their activity."
+                actions={
+                    <div className="relative w-full sm:w-64">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                            <Search size={18} />
+                        </span>
+                        <Input
+                            type="text"
+                            placeholder="Search customers..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="pl-10"
+                        />
+                    </div>
+                }
+            />
 
             {isLoading ? (
                 <div className="flex items-center justify-center min-h-[400px]">

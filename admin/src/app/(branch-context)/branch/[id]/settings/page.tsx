@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useParams } from "next/navigation";
+import { useBranch } from "@/hooks/useBranches";
 import ComponentCard from "@/components/common/ComponentCard";
 import toast from "react-hot-toast";
 import Label from "@/components/form/Label";
@@ -12,6 +14,11 @@ import { galleryService } from "@/services/gallery.service";
 import { useProfile, useUpdateProfile, useUpdateAvatar, useChangePassword } from "@/hooks/useProfile";
 
 export default function Settings() {
+    const params = useParams();
+    const branchId = params?.id as string;
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
+
     const [activeTab, setActiveTab] = useState("personal");
     const { data: profile, isLoading } = useProfile();
     const { mutateAsync: updateProfile, isPending: isUpdatingProfile } = useUpdateProfile();
@@ -94,7 +101,11 @@ export default function Settings() {
 
     return (
         <div className="space-y-6">
-            <PageBreadcrumb pageTitle="Settings" />
+            <PageBreadcrumb
+                pageTitle="Settings"
+                subtitle="Personal profile, password, and notification preferences."
+                items={[branchHomeSegment(branchId, branchName)]}
+            />
 
             <div className="flex flex-col lg:flex-row gap-6">
                 {/* Sidebar Tabs */}

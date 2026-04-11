@@ -88,7 +88,10 @@ export default function CustomerDetailPage({ params }: PageProps) {
                 <Link href="/customers" className="flex items-center gap-2 text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
                     <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" /> Back to Customers
                 </Link>
-                <PageBreadcrumb pageTitle={customer.name} />
+                <PageBreadcrumb
+                pageTitle={customer.name}
+                items={[{ label: "Customers", href: "/customers" }]}
+            />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

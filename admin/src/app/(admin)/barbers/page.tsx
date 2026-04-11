@@ -3,6 +3,7 @@ import React from "react";
 import Link from "next/link";
 import { Scissors, UserCircle, MapPin, Mail, Phone, ExternalLink, Users, Search, XCircle } from "lucide-react";
 
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Badge from "@/components/ui/badge/Badge";
 import {
     Table,
@@ -55,6 +56,10 @@ export default function GlobalBarbersPage() {
     if (isLoading) {
         return (
             <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+                <PageBreadcrumb
+                    pageTitle="All Barbers"
+                    subtitle="Manage and view professional barbers across all branches."
+                />
                 <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
                 <TableSkeleton rows={5} cols={6} />
             </div>
@@ -62,31 +67,46 @@ export default function GlobalBarbersPage() {
     }
 
     if (isError) {
-        return <div className="p-10 text-center text-red-500 font-bold">Error loading barbers. Please try again.</div>;
+        return (
+            <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
+                <PageBreadcrumb
+                    pageTitle="All Barbers"
+                    subtitle="Manage and view professional barbers across all branches."
+                />
+                <div className="p-10 text-center text-red-500 font-bold">Error loading barbers. Please try again.</div>
+            </div>
+        );
     }
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">All Barbers</h2>
-                    <p className="text-sm text-gray-500 mt-1">
-                        {searchTerm ? (
-                            <span>Found <strong className="text-brand-500">{filteredBarbers.length}</strong> barber{filteredBarbers.length !== 1 ? 's' : ''} matching &quot;{searchTerm}&quot;</span>
-                        ) : (
-                            <span>Manage and view professional barbers across all branches</span>
-                        )}
-                    </p>
-                </div>
-                <div className="flex items-center gap-3">
+            <PageBreadcrumb
+                pageTitle="All Barbers"
+                subtitle={
+                    searchTerm ? (
+                        <span>
+                            Found{" "}
+                            <strong className="text-brand-500 not-italic">{filteredBarbers.length}</strong>{" "}
+                            barber{filteredBarbers.length !== 1 ? "s" : ""} matching &quot;{searchTerm}&quot;
+                        </span>
+                    ) : (
+                        "Manage and view professional barbers across all branches."
+                    )
+                }
+                actions={
                     <button
-                        onClick={() => { setBranchFilter("All Branches"); setStatusFilter("All Status"); setSearchTerm(""); }}
+                        type="button"
+                        onClick={() => {
+                            setBranchFilter("All Branches");
+                            setStatusFilter("All Status");
+                            setSearchTerm("");
+                        }}
                         className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
                     >
                         Reset Filters
                     </button>
-                </div>
-            </div>
+                }
+            />
 
             {/* Filters Section */}
             <div className="p-6 border border-gray-200 rounded-2xl bg-white dark:bg-white/5 dark:border-gray-800 shadow-sm">

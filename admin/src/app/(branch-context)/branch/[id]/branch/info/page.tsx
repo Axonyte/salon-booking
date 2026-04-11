@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import Link from "next/link";
 import { usePathname, useParams } from "next/navigation";
@@ -87,7 +87,11 @@ export default function BranchInfo() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6 max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
-            <PageBreadcrumb pageTitle="Branch Profile" />
+            <PageBreadcrumb
+                pageTitle="Branch Profile"
+                subtitle="Name, contact, address, and map location for this salon."
+                items={[branchHomeSegment(branchId, branch?.name ?? "Branch")]}
+            />
 
             {/* Tabs */}
             <div className="flex border-b border-gray-200 dark:border-gray-800">

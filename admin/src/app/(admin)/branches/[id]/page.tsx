@@ -105,7 +105,11 @@ export default function BranchDetailPage({ params }: PageProps) {
                 <Link href="/branches" className="flex items-center gap-2 text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
                     <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" /> Back to Network
                 </Link>
-                <PageBreadcrumb pageTitle={branch.name} />
+                <PageBreadcrumb
+                    pageTitle={branch.name}
+                    subtitle="Branch profile, team, and performance"
+                    items={[{ label: "Branches", href: "/branches" }]}
+                />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

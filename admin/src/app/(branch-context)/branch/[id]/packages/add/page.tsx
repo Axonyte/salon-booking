@@ -3,7 +3,8 @@ import React from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useServices } from "@/hooks/api/useServiceQueries";
 import { useAddPackage } from "@/hooks/api/usePackageQueries";
-import { useBranches } from "@/hooks/useBranches";
+import { useBranches, useBranch } from "@/hooks/useBranches";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import Select from "@/components/form/Select";
 import { ChevronLeftIcon, CheckLineIcon } from "@/icons";
 import Link from "next/link";
@@ -13,6 +14,8 @@ export default function AddPackagePage() {
     const params = useParams();
     const branchIdFromParams = params?.id as string;
     const { data: branches = [] } = useBranches();
+    const { data: branch } = useBranch(branchIdFromParams);
+    const branchName = branch?.name ?? "Branch";
 
     const [form, setForm] = React.useState({
         name: "",
@@ -57,19 +60,26 @@ export default function AddPackagePage() {
 
     return (
         <div className="max-w-[1600px] mx-auto space-y-8 pb-10 px-4 sm:px-0">
-            {/* Header */}
-            <div className="flex items-center gap-4">
-                <Link
-                    href={`/branch/${form.branchId || branchIdFromParams}/packages`}
-                    className="p-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 rounded-lg text-gray-500 hover:text-purple-500 transition-colors"
-                >
-                    <ChevronLeftIcon className="w-5 h-5" />
-                </Link>
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Create New Package</h2>
-                    <p className="text-sm text-gray-500">Bundle services and set a competitive price.</p>
-                </div>
-            </div>
+            <PageBreadcrumb
+                pageTitle="Create New Package"
+                subtitle="Bundle services and set a competitive price."
+                items={[
+                    branchHomeSegment(branchIdFromParams, branchName),
+                    {
+                        label: "Service Packages",
+                        href: `/branch/${form.branchId || branchIdFromParams}/packages`,
+                    },
+                ]}
+                actions={
+                    <Link
+                        href={`/branch/${form.branchId || branchIdFromParams}/packages`}
+                        className="p-2 bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 rounded-lg text-gray-500 hover:text-purple-500 transition-colors"
+                        aria-label="Back to packages"
+                    >
+                        <ChevronLeftIcon className="w-5 h-5" />
+                    </Link>
+                }
+            />
 
             <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Left Side: General Info */}

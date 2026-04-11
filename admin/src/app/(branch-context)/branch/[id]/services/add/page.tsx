@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import ComponentCard from "@/components/common/ComponentCard";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import { useAddService } from "@/hooks/api/useServiceQueries";
 import { useRouter, useParams } from "next/navigation";
-import { useBranches } from "@/hooks/useBranches";
+import { useBranches, useBranch } from "@/hooks/useBranches";
 import Select from "@/components/form/Select";
 
 export default function AddService() {
@@ -16,6 +16,8 @@ export default function AddService() {
     const params = useParams();
     const branchIdFromParams = params?.id as string;
     const { data: branches = [] } = useBranches();
+    const { data: branch } = useBranch(branchIdFromParams);
+    const branchName = branch?.name ?? branches.find((b) => b.id === branchIdFromParams)?.name ?? "Branch";
     const { mutate: createService, isPending } = useAddService();
 
     const [formData, setFormData] = useState({
@@ -43,7 +45,14 @@ export default function AddService() {
     return (
         <div className="max-w-[1600px] mx-auto pb-10 px-4 sm:px-6">
             <form onSubmit={handleSubmit} className="space-y-6">
-                <PageBreadcrumb pageTitle="Add New Service" />
+                <PageBreadcrumb
+                    pageTitle="Add New Service"
+                    subtitle="Name, price, duration, and branch for this offering."
+                    items={[
+                        branchHomeSegment(branchIdFromParams, branchName),
+                        { label: "Services", href: `/branch/${branchIdFromParams}/services` },
+                    ]}
+                />
 
                 <div className="grid grid-cols-1 gap-6">
                     <ComponentCard title="Service Information">

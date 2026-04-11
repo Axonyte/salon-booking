@@ -1,11 +1,14 @@
 "use client";
 import React from "react";
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { Building2, Users, Calendar, TrendingUp, Clock } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { dashboardService } from "@/services/dashboard.service";
 import { formatDistanceToNow } from "date-fns";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export default function Dashboard() {
+  const { formatAmount, isCurrency } = useAmountDisplay();
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard-stats"],
     queryFn: dashboardService.getStats,
@@ -14,17 +17,23 @@ export default function Dashboard() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
+      <div className="space-y-6">
+        <PageBreadcrumb pageTitle="Dashboard" subtitle="Network-wide overview and live activity." />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-6 text-center bg-error/10 text-error rounded-xl">
-        <p className="font-bold">Failed to load dashboard data</p>
-        <p className="text-sm">Please check your connection and try again.</p>
+      <div className="space-y-6">
+        <PageBreadcrumb pageTitle="Dashboard" subtitle="Network-wide overview and live activity." />
+        <div className="p-6 text-center bg-error/10 text-error rounded-xl">
+          <p className="font-bold">Failed to load dashboard data</p>
+          <p className="text-sm">Please check your connection and try again.</p>
+        </div>
       </div>
     );
   }
@@ -33,6 +42,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <PageBreadcrumb pageTitle="Dashboard" subtitle="Network-wide overview and live activity." />
       {/* Stats Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -77,8 +87,8 @@ export default function Dashboard() {
               <TrendingUp size={24} />
             </div>
             <div>
-              <p className="text-2xl font-black text-gray-900 dark:text-white">{stats.todayRevenue.toLocaleString()}</p>
-              <p className="text-sm text-gray-500">Today&apos;s Revenue</p>
+              <p className="text-2xl font-black text-gray-900 dark:text-white">{formatAmount(stats.todayRevenue)}</p>
+              <p className="text-sm text-gray-500">{isCurrency ? "Today&apos;s Revenue" : "Today&apos;s Units"}</p>
             </div>
           </div>
         </div>

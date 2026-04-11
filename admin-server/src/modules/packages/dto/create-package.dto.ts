@@ -34,4 +34,10 @@ export class CreatePackageDto {
     @IsString()
     @IsNotEmpty()
     branchId: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(500)
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    imageKey?: string;
 }

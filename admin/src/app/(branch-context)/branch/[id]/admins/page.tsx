@@ -1,6 +1,8 @@
 "use client";
 import React, { useState } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useParams } from "next/navigation";
+import { useBranch } from "@/hooks/useBranches";
 import { useBranchAdmins, useCreateBranchAdmin, useUpdateBranchAdmin } from "@/hooks/api/useUserQueries";
 import { useBranches } from "@/hooks/api/useBranchQueries";
 import ComponentCard from "@/components/common/ComponentCard";
@@ -12,6 +14,11 @@ import Button from "@/components/ui/button/Button";
 import { User } from "@/services/auth.service";
 
 const AdminsPage = () => {
+    const params = useParams();
+    const branchId = params?.id as string;
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
+
     const { data: admins, isLoading: adminsLoading } = useBranchAdmins();
     const { data: branches, isLoading: branchesLoading } = useBranches();
     const createAdminMutation = useCreateBranchAdmin();
@@ -33,7 +40,11 @@ const AdminsPage = () => {
 
     return (
         <div className="p-4 md:p-6">
-            <PageBreadcrumb pageTitle="Administrators Management" />
+            <PageBreadcrumb
+                pageTitle="Administrators Management"
+                subtitle="Create branch admins and assign them to locations."
+                items={[branchHomeSegment(branchId, branchName)]}
+            />
 
             <div className="flex justify-end mb-6">
                 <Button variant="primary" onClick={() => { setSelectedAdmin(null); openModal(); }}>

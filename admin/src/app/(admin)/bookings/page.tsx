@@ -2,6 +2,7 @@
 import React from "react";
 import Link from "next/link";
 
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Badge from "@/components/ui/badge/Badge";
 import {
     Table,
@@ -14,6 +15,7 @@ import { useBookings } from "@/hooks/api/useBookingQueries";
 import { useBranches } from "@/hooks/api/useBranchQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import FilterDatePicker from "@/components/common/FilterDatePicker";
+import { downloadBookingsCsv } from "@/utils/exportBookingsCsv";
 
 export default function GlobalBookingsPage() {
     const { data: bookings, isLoading: isBookingsLoading, isError } = useBookings();
@@ -75,6 +77,7 @@ export default function GlobalBookingsPage() {
     if (isLoading) {
         return (
             <div className="space-y-6">
+                <PageBreadcrumb pageTitle="All Bookings" />
                 <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
                 <TableSkeleton rows={5} cols={7} />
             </div>
@@ -82,17 +85,35 @@ export default function GlobalBookingsPage() {
     }
 
     if (isError) {
-        return <div className="p-10 text-center text-red-500">Error loading bookings. Please try again.</div>;
+        return (
+            <div className="space-y-6">
+                <PageBreadcrumb pageTitle="All Bookings" />
+                <div className="p-10 text-center text-red-500">Error loading bookings. Please try again.</div>
+            </div>
+        );
     }
 
     return (
         <div className="space-y-6 max-w-full mx-auto pb-10 px-4 sm:px-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-white">All Bookings</h2>
-                    <p className="text-sm text-gray-500 mt-1">View all appointments across all branches</p>
+                    <PageBreadcrumb pageTitle="All Bookings" />
+                    <p className="text-sm text-gray-500 dark:text-gray-400 -mt-4 font-medium">
+                        View all appointments across all branches
+                    </p>
                 </div>
-                <div className="flex items-center gap-3 w-full sm:w-auto">
+                <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap">
+                    <button
+                        type="button"
+                        onClick={() =>
+                            downloadBookingsCsv(filteredBookings as Record<string, unknown>[], {
+                                includeBranch: true,
+                            })
+                        }
+                        className="flex-1 sm:flex-none text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-brand-600 px-4 py-2 bg-white dark:bg-white/5 rounded-lg border border-gray-200 dark:border-gray-700 transition-all"
+                    >
+                        Export CSV
+                    </button>
                     <button
                         onClick={resetFilters}
                         className="flex-1 sm:flex-none text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"

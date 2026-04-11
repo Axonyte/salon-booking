@@ -16,10 +16,8 @@ export interface Barber {
     isActive: boolean;
     services?: string[];
     gallery?: string[];
-    workingHours: {
-        start: string;
-        end: string;
-    };
+    /** Weekly schedule (barber app) or legacy `{ start, end }` */
+    workingHours?: Record<string, unknown>;
     branchId: string;
     status: 'active' | 'inactive';
     createdAt: string;
@@ -34,6 +32,8 @@ export interface CreateBarberDto {
     specialization?: string;
     avatar?: string;
     branchId: string;
+    services?: string[];
+    workingHours?: Record<string, unknown>;
 }
 
 class BarberService {
@@ -63,6 +63,22 @@ class BarberService {
         formData.append("file", file);
         const response = await axiosInstance.patch<Barber>(`/super-admin/barbers/${id}/avatar`, formData, {
             headers: { "Content-Type": "multipart/form-data" },
+        });
+        return response.data;
+    }
+
+    async uploadGalleryImage(id: string, file: File): Promise<Barber> {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await axiosInstance.post<Barber>(`/super-admin/barbers/${id}/gallery`, formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+        return response.data;
+    }
+
+    async removeGalleryImage(id: string, imageKey: string): Promise<Barber> {
+        const response = await axiosInstance.delete<Barber>(`/super-admin/barbers/${id}/gallery`, {
+            data: { imageKey },
         });
         return response.data;
     }

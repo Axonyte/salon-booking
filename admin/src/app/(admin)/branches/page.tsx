@@ -40,17 +40,16 @@ export default function BranchesPage() {
 
     return (
         <div className="p-4 md:p-6 2xl:p-10">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 gap-4">
-                <div>
-                    <PageBreadcrumb pageTitle="Branches" />
-                    <p className="text-sm text-gray-500 dark:text-gray-400 -mt-4 font-medium italic">
-                        Manage your salon empire from a single dashboard.
-                    </p>
-                </div>
-                <Button onClick={openModal} startIcon={<Plus size={18} />} className="shadow-lg shadow-brand-500/20">
-                    New Branch
-                </Button>
-            </div>
+            <PageBreadcrumb
+                className="mb-10"
+                pageTitle="Branches"
+                subtitle="Manage your salon empire from a single dashboard."
+                actions={
+                    <Button onClick={openModal} startIcon={<Plus size={18} />} className="shadow-lg shadow-brand-500/20">
+                        New Branch
+                    </Button>
+                }
+            />
 
             {isLoading ? (
                 <div className="flex items-center justify-center min-h-[400px]">

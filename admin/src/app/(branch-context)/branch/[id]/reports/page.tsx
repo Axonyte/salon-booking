@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useMemo } from "react";
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
+import { useParams } from "next/navigation";
+import { useBranch } from "@/hooks/useBranches";
 import ComponentCard from "@/components/common/ComponentCard";
 import dynamic from "next/dynamic";
 import { ApexOptions } from "apexcharts";
 import { CalenderIcon, DollarLineIcon, GroupIcon, BoxIcon } from "@/icons";
 import { useReports } from "@/hooks/api/useReportQueries";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -25,7 +28,19 @@ const COLOR_MAP: Record<string, string> = {
 };
 
 export default function Reports() {
+    const params = useParams();
+    const branchId = params?.id as string;
+    const { data: branch } = useBranch(branchId);
+    const branchName = branch?.name ?? "Branch";
+
     const { data, isLoading } = useReports();
+    const { formatAmount } = useAmountDisplay();
+
+    const parseMockNumber = (v: string | number) => {
+        if (typeof v === "number") return v;
+        const n = Number(String(v).replace(/,/g, ""));
+        return Number.isNaN(n) ? 0 : n;
+    };
 
     const revenueOptions: ApexOptions = useMemo(() => ({
         colors: ["#235AFF"],
@@ -60,7 +75,11 @@ export default function Reports() {
 
     return (
         <div className="space-y-6">
-            <PageBreadcrumb pageTitle="Reports & Analytics" />
+            <PageBreadcrumb
+                pageTitle="Reports & Analytics"
+                subtitle="Revenue, bookings, and trends for this branch."
+                items={[branchHomeSegment(branchId, branchName)]}
+            />
 
             {/* Stats Overview */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
@@ -74,7 +93,11 @@ export default function Reports() {
                                 </div>
                                 <div>
                                     <p className="text-sm text-gray-500">{stat.title}</p>
-                                    <p className="text-xl font-bold text-gray-800 dark:text-white">{stat.value}</p>
+                                    <p className="text-xl font-bold text-gray-800 dark:text-white">
+                                        {stat.icon === "DollarLineIcon"
+                                            ? formatAmount(parseMockNumber(stat.value))
+                                            : stat.value}
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -107,7 +130,7 @@ export default function Reports() {
                                 </div>
                             </div>
                             <div className="text-right">
-                                <p className="text-sm font-bold text-brand-500">{barber.revenue}</p>
+                                <p className="text-sm font-bold text-brand-500">{formatAmount(parseMockNumber(barber.revenue))}</p>
                                 <p className="text-xs text-gray-500">Rating: {barber.rating}★</p>
                             </div>
                         </div>
