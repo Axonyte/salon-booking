@@ -8,6 +8,7 @@ import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBread
 import Select from "@/components/form/Select";
 import { ChevronLeftIcon, CheckLineIcon } from "@/icons";
 import Link from "next/link";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export default function AddPackagePage() {
     const router = useRouter();
@@ -16,6 +17,7 @@ export default function AddPackagePage() {
     const { data: branches = [] } = useBranches();
     const { data: branch } = useBranch(branchIdFromParams);
     const branchName = branch?.name ?? "Branch";
+    const { formatAmount } = useAmountDisplay();
 
     const [form, setForm] = React.useState({
         name: "",
@@ -201,7 +203,7 @@ export default function AddPackagePage() {
                                 </li>
                                 <li className="flex justify-between text-base font-bold text-gray-800 dark:text-white">
                                     <span>Package Total:</span>
-                                    <span className="text-purple-500">{form.price || "0"}</span>
+                                    <span className="text-purple-500">{form.price ? formatAmount(Number(form.price)) : formatAmount(0)}</span>
                                 </li>
                             </ul>
                         </div>

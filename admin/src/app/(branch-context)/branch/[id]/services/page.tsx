@@ -20,12 +20,14 @@ import Button from "@/components/ui/button/Button";
 import { useParams } from "next/navigation";
 import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import { useBranch } from "@/hooks/useBranches";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export default function ServiceList() {
     const params = useParams();
     const branchId = params?.id as string;
     const { data: branch } = useBranch(branchId);
     const branchName = branch?.name ?? "Branch";
+    const { formatAmount } = useAmountDisplay();
     const { data: services, isLoading, isError } = useServices(branchId);
     const { mutate: updateService } = useUpdateService();
     const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -116,7 +118,7 @@ export default function ServiceList() {
                                         {service.duration}
                                     </TableCell>
                                     <TableCell className="py-4 px-4 text-gray-800 font-medium text-sm dark:text-white">
-                                        ${service.price}
+                                        {formatAmount(Number(service.price))}
                                     </TableCell>
                                     <TableCell className="py-4 px-4 text-end">
                                         <div className="flex justify-end gap-2">

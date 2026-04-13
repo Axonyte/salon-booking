@@ -13,10 +13,12 @@ import {
 import { DownloadIcon, EyeIcon, SearchIcon } from "@/icons";
 import { useInvoices } from "@/hooks/api/useInvoiceQueries";
 import { useBranches } from "@/hooks/api/useBranchQueries";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import FilterDatePicker from "@/components/common/FilterDatePicker";
 
 export default function GlobalInvoicesPage() {
+    const { formatAmount } = useAmountDisplay();
     const { data: invoices, isLoading: isInvoicesLoading, isError } = useInvoices();
     const { data: allBranches, isLoading: isBranchesLoading } = useBranches();
 
@@ -233,7 +235,7 @@ export default function GlobalInvoicesPage() {
                                             {invoice.date || "N/A"}
                                         </TableCell>
                                         <TableCell className="py-4 px-6 text-sm font-bold text-gray-900 dark:text-white">
-                                            {invoice.amount}
+                                            {formatAmount(Number(invoice.amount))}
                                         </TableCell>
                                         <TableCell className="py-4 px-6">
                                             <Badge color={invoice.status === "Paid" || invoice.status === "completed" ? "success" : "warning"}>

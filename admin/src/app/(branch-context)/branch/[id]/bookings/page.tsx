@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import { useBranch } from "@/hooks/useBranches";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 import Badge from "@/components/ui/badge/Badge";
 import {
@@ -35,6 +36,7 @@ export default function BookingsHistory() {
     const { data: bookings, isLoading, isError } = useBookings(branchId || undefined);
     const { data: barbers } = useBarbers();
     const { data: services } = useServices();
+    const { formatAmount } = useAmountDisplay();
 
     const [statusFilter, setStatusFilter] = React.useState("All Status");
     const [barberFilter, setBarberFilter] = React.useState("All Barbers");
@@ -248,7 +250,12 @@ export default function BookingsHistory() {
                                         </div>
                                     </TableCell>
                                     <TableCell className="py-4 px-6">
-                                        <span className="text-sm font-bold text-gray-900 dark:text-white">{booking.price}</span>
+                                        <span className="text-sm font-bold text-gray-900 dark:text-white">
+                                            {(() => {
+                                                const totalAmount = booking.price ?? booking.services?.reduce((acc: number, s: any) => acc + Number(s.price), 0) ?? 0;
+                                                return formatAmount(Number(totalAmount));
+                                            })()}
+                                        </span>
                                     </TableCell>
                                     <TableCell className="py-4 px-6">
                                         <Badge color={

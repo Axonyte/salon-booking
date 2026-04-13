@@ -33,10 +33,10 @@ export default function Reports() {
     const { data: branch } = useBranch(branchId);
     const branchName = branch?.name ?? "Branch";
 
-    const { data, isLoading } = useReports();
+    const { data, isLoading } = useReports(branchId);
     const { formatAmount } = useAmountDisplay();
 
-    const parseMockNumber = (v: string | number) => {
+    const getRawNumber = (v: any) => {
         if (typeof v === "number") return v;
         const n = Number(String(v).replace(/,/g, ""));
         return Number.isNaN(n) ? 0 : n;
@@ -95,7 +95,7 @@ export default function Reports() {
                                     <p className="text-sm text-gray-500">{stat.title}</p>
                                     <p className="text-xl font-bold text-gray-800 dark:text-white">
                                         {stat.icon === "DollarLineIcon"
-                                            ? formatAmount(parseMockNumber(stat.value))
+                                            ? formatAmount(getRawNumber(stat.value))
                                             : stat.value}
                                     </p>
                                 </div>
@@ -130,7 +130,7 @@ export default function Reports() {
                                 </div>
                             </div>
                             <div className="text-right">
-                                <p className="text-sm font-bold text-brand-500">{formatAmount(parseMockNumber(barber.revenue))}</p>
+                                <p className="text-sm font-bold text-brand-500">{formatAmount(getRawNumber(barber.revenue))}</p>
                                 <p className="text-xs text-gray-500">Rating: {barber.rating}★</p>
                             </div>
                         </div>

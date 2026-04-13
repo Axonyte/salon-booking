@@ -13,11 +13,13 @@ import {
 } from "@/components/ui/table";
 import { useBookings } from "@/hooks/api/useBookingQueries";
 import { useBranches } from "@/hooks/api/useBranchQueries";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import FilterDatePicker from "@/components/common/FilterDatePicker";
 import { downloadBookingsCsv } from "@/utils/exportBookingsCsv";
 
 export default function GlobalBookingsPage() {
+    const { formatAmount } = useAmountDisplay();
     const { data: bookings, isLoading: isBookingsLoading, isError } = useBookings();
     const { data: allBranches, isLoading: isBranchesLoading } = useBranches();
 
@@ -289,7 +291,7 @@ export default function GlobalBookingsPage() {
                                             </div>
                                         </TableCell>
                                         <TableCell className="py-4 px-6">
-                                            <span className="text-sm font-bold text-gray-900 dark:text-white">{booking.price || (booking.services?.[0]?.price || 0)}</span>
+                                            <span className="text-sm font-bold text-gray-900 dark:text-white">{formatAmount(Number(booking.price || (booking.services?.[0]?.price || 0)))}</span>
                                         </TableCell>
                                         <TableCell className="py-4 px-6">
                                             <Badge color={

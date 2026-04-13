@@ -4,6 +4,7 @@ import React from "react";
 import { useParams } from "next/navigation";
 import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import { useBranch } from "@/hooks/useBranches";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 import Badge from "@/components/ui/badge/Badge";
 import {
     Table,
@@ -22,6 +23,7 @@ export default function InvoiceList() {
     const branchId = params?.id as string;
     const { data: branch } = useBranch(branchId);
     const branchName = branch?.name ?? "Branch";
+    const { formatAmount } = useAmountDisplay();
     const { data: invoices, isLoading, isError } = useInvoices();
 
     const [statusFilter, setStatusFilter] = React.useState("All Status");
@@ -217,7 +219,7 @@ export default function InvoiceList() {
                                             {invoice.date}
                                         </TableCell>
                                         <TableCell className="py-4 px-4 text-sm font-bold text-gray-800 dark:text-white">
-                                            {invoice.amount}
+                                            {formatAmount(Number(invoice.amount))}
                                         </TableCell>
                                         <TableCell className="py-4 px-4 text-sm text-gray-500 dark:text-gray-400">
                                             {invoice.method}

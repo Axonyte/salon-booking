@@ -20,12 +20,14 @@ import { TrashBinIcon, PencilIcon } from "@/icons";
 import { Package as PackageIcon, Globe, CheckCircle, XCircle, Power } from "lucide-react";
 import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import { useBranch } from "@/hooks/useBranches";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export default function PackagesPage() {
     const params = useParams();
     const branchId = params?.id as string;
     const { data: branch } = useBranch(branchId);
     const branchName = branch?.name ?? "Branch";
+    const { formatAmount } = useAmountDisplay();
     const { data: packages, isLoading, isError } = usePackages(branchId);
     const { mutate: updatePackage } = useUpdatePackage();
     const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -59,10 +61,6 @@ export default function PackagesPage() {
                 setIsSubmitting(false);
             }
         });
-    };
-
-    const formatPrice = (price: number) => {
-        return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price);
     };
 
     return (
@@ -135,7 +133,7 @@ export default function PackagesPage() {
                                         </div>
                                     </TableCell>
                                     <TableCell className="py-5 px-6">
-                                        <span className="text-sm font-bold text-purple-500">{formatPrice(pkg.price)}</span>
+                                        <span className="text-sm font-bold text-purple-500">{formatAmount(Number(pkg.price))}</span>
                                     </TableCell>
                                     <TableCell className="py-5 px-6 text-end">
                                         <div className="flex justify-end gap-2">

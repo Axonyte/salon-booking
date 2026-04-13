@@ -8,6 +8,7 @@ import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBread
 import Select from "@/components/form/Select";
 import { ChevronLeftIcon, CheckLineIcon } from "@/icons";
 import Link from "next/link";
+import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export default function EditPackagePage() {
     const router = useRouter();
@@ -17,6 +18,7 @@ export default function EditPackagePage() {
     const { data: branches = [] } = useBranches();
     const { data: branch } = useBranch(branchIdFromParams);
     const branchName = branch?.name ?? "Branch";
+    const { formatAmount } = useAmountDisplay();
 
     const { data: pkg, isLoading: isPkgLoading } = usePackage(packageId);
 
@@ -221,7 +223,7 @@ export default function EditPackagePage() {
                                 </li>
                                 <li className="flex justify-between text-base font-bold text-gray-800 dark:text-white">
                                     <span>Package Total:</span>
-                                    <span className="text-purple-500">{form.price || "0"}</span>
+                                    <span className="text-purple-500">{form.price ? formatAmount(Number(form.price)) : formatAmount(0)}</span>
                                 </li>
                             </ul>
                         </div>

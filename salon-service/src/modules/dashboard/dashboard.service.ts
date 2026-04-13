@@ -142,7 +142,7 @@ export class DashboardService {
                 {
                     $match: {
                         branchId: bid,
-                        status: 'completed'
+                        status: { $in: ['completed', 'paid'] }
                     }
                 },
                 {
@@ -222,7 +222,7 @@ export class DashboardService {
             } as any).sort({ startTime: 1 }).populate('customerId', 'name avatar full_name').exec(),
             this.bookingModel.countDocuments({
                 barberId: bid,
-                status: 'completed'
+                status: { $in: ['completed', 'paid'] }
             } as any),
             this.bookingModel.find({
                 barberId: bid,
@@ -233,7 +233,7 @@ export class DashboardService {
                 {
                     $match: {
                         barberId: bid,
-                        status: 'completed',
+                        status: { $in: ['completed', 'paid'] },
                         bookingDate: { $gte: subDays(todayStart, 30) }
                     }
                 },
@@ -287,11 +287,11 @@ export class DashboardService {
             } as any).sort({ bookingDate: 1, startTime: 1 }).exec(),
             this.bookingModel.findOne({
                 customerId: cid,
-                status: 'completed'
+                status: { $in: ['completed', 'paid'] }
             } as any).sort({ bookingDate: -1 }).populate('branchId', 'name').exec(),
             this.bookingModel.countDocuments({
                 customerId: cid,
-                status: 'completed'
+                status: { $in: ['completed', 'paid'] }
             } as any),
             this.bookingModel.aggregate([
                 { $match: { customerId: cid } },
@@ -326,7 +326,8 @@ export class DashboardService {
 
     // --- Global Reports ---
     async getGlobalReports() {
-        const thirtyDaysAgo = startOfDay(subDays(new Date(), 29));
+        const reportingDays = 89; // 90 days total including today
+        const startDate = startOfDay(subDays(new Date(), reportingDays));
         const todayEnd = endOfDay(new Date());
 
         const [
@@ -338,7 +339,7 @@ export class DashboardService {
             dailyBookings
         ] = await Promise.all([
             // Summary Stats
-            this.getGlobalSummary(thirtyDaysAgo),
+            this.getGlobalSummary(startDate),
 
             // Branch Performance (Simplified for debugging)
             this.branchModel.aggregate([
@@ -352,8 +353,8 @@ export class DashboardService {
                                     $expr: { 
                                         $and: [
                                             { $eq: ['$branchId', '$$bId'] },
-                                            { $gte: ['$bookingDate', thirtyDaysAgo] },
-                                            { $eq: ['$status', 'completed'] }
+                                            { $gte: ['$bookingDate', startDate] },
+                                            { $in: ['$status', ['completed', 'paid']] }
                                         ]
                                     }
                                 } 
@@ -391,16 +392,16 @@ export class DashboardService {
                         from: 'bookings',
                         let: { bId: '$_id' },
                         pipeline: [
-                            { 
+                            {
                                 $match: { 
                                     $expr: { 
                                         $and: [
                                             { $eq: ['$barberId', '$$bId'] },
-                                            { $gte: ['$bookingDate', thirtyDaysAgo] },
-                                            { $eq: ['$status', 'completed'] }
+                                            { $gte: ['$bookingDate', startDate] },
+                                            { $in: ['$status', ['completed', 'paid']] }
                                         ]
                                     }
-                                } 
+                                }
                             }
                         ],
                         as: 'barberBookings'
@@ -440,7 +441,7 @@ export class DashboardService {
 
             // Service Analytics
             this.bookingModel.aggregate([
-                { $match: { status: 'completed', bookingDate: { $gte: thirtyDaysAgo } } },
+                { $match: { status: { $in: ['completed', 'paid'] }, bookingDate: { $gte: startDate } } },
                 { $unwind: '$services' },
                 { $group: { _id: '$services.name', count: { $sum: 1 }, revenue: { $sum: '$services.price' } } },
                 { $project: { name: '$_id', count: 1, revenue: 1 } },
@@ -449,7 +450,7 @@ export class DashboardService {
 
             // Daily Revenue (Trends)
             this.bookingModel.aggregate([
-                { $match: { status: 'completed', bookingDate: { $gte: thirtyDaysAgo } } },
+                { $match: { status: { $in: ['completed', 'paid'] }, bookingDate: { $gte: startDate } } },
                 { $unwind: '$services' },
                 { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$bookingDate" } }, total: { $sum: "$services.price" } } },
                 { $sort: { "_id": 1 } }
@@ -457,7 +458,7 @@ export class DashboardService {
 
             // Daily Bookings (Trends)
             this.bookingModel.aggregate([
-                { $match: { bookingDate: { $gte: thirtyDaysAgo } } },
+                { $match: { bookingDate: { $gte: startDate }, status: { $ne: 'cancelled' } } },
                 { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$bookingDate" } }, count: { $sum: 1 } } },
                 { $sort: { "_id": 1 } }
             ]).exec()
@@ -476,16 +477,18 @@ export class DashboardService {
             barbers: barberAnalytics || [],
             services: serviceAnalytics || [],
             trends: {
-                dates: this.getLast30DaysLabels(),
-                revenue: this.fillMissingDays30(thirtyDaysAgo, dailyRevenue || [], 'total'),
-                bookings: this.fillMissingDays30(thirtyDaysAgo, dailyBookings || [], 'count')
+                dates: this.getLastNDaysLabels(reportingDays + 1),
+                revenue: this.fillMissingDaysN(startDate, dailyRevenue || [], 'total', reportingDays + 1),
+                bookings: this.fillMissingDaysN(startDate, dailyBookings || [], 'count', reportingDays + 1)
             }
         };
     }
 
     private async getGlobalSummary(startDate?: Date) {
-        const filter: any = startDate ? { bookingDate: { $gte: startDate } } : {};
-        const revenueFilter: any = { status: 'completed' };
+        const filter: any = { status: { $in: ['confirmed', 'start', 'completed', 'paid'] } };
+        if (startDate) filter.bookingDate = { $gte: startDate };
+
+        const revenueFilter: any = { status: { $in: ['completed', 'paid'] } };
         if (startDate) revenueFilter.bookingDate = { $gte: startDate };
 
         const [branches, bookings, barbers, customers, revenue] = await Promise.all([
@@ -520,10 +523,19 @@ export class DashboardService {
         return trends;
     }
 
-    private fillMissingDays30(startDate: Date, data: any[], key: string): number[] {
+    private getLastNDaysLabels(n: number): string[] {
+        const labels: string[] = [];
+        for (let i = 0; i < n; i++) {
+            const date = subDays(new Date(), (n - 1) - i);
+            labels.push(format(date, 'MMM dd'));
+        }
+        return labels;
+    }
+
+    private fillMissingDaysN(startDate: Date, data: any[], key: string, n: number): number[] {
         const trends: number[] = [];
-        for (let i = 0; i < 30; i++) {
-            const date = subDays(new Date(), 29 - i);
+        for (let i = 0; i < n; i++) {
+            const date = subDays(new Date(), (n - 1) - i);
             const dateStr = format(date, 'yyyy-MM-dd');
             const found = data.find(d => d._id === dateStr);
             trends.push(found ? found[key] : 0);
@@ -531,18 +543,10 @@ export class DashboardService {
         return trends;
     }
 
-    private getLast30DaysLabels(): string[] {
-        const labels: string[] = [];
-        for (let i = 0; i < 30; i++) {
-            const date = subDays(new Date(), 29 - i);
-            labels.push(format(date, 'MMM dd'));
-        }
-        return labels;
-    }
-
     async getBranchReports(branchId: string) {
         const bid = new Types.ObjectId(branchId);
-        const thirtyDaysAgo = startOfDay(subDays(new Date(), 29));
+        const reportingDays = 89;
+        const startDate = startOfDay(subDays(new Date(), reportingDays));
         const todayEnd = endOfDay(new Date());
 
         const [
@@ -555,7 +559,7 @@ export class DashboardService {
         ] = await Promise.all([
             this.branchModel.findById(bid).select('name'),
             // Branch Summary Stats
-            this.getBranchSummary(branchId, thirtyDaysAgo),
+            this.getBranchSummary(branchId, startDate),
 
             // Barber Analytics for this branch (All barbers in branch)
             this.barberModel.aggregate([
@@ -570,8 +574,8 @@ export class DashboardService {
                                     $expr: { 
                                         $and: [
                                             { $eq: ['$barberId', '$$bId'] },
-                                            { $gte: ['$bookingDate', thirtyDaysAgo] },
-                                            { $eq: ['$status', 'completed'] }
+                                            { $gte: ['$bookingDate', startDate] },
+                                            { $in: ['$status', ['completed', 'paid']] }
                                         ]
                                     }
                                 } 
@@ -610,7 +614,7 @@ export class DashboardService {
 
             // Service Analytics for this branch
             this.bookingModel.aggregate([
-                { $match: { branchId: bid, status: 'completed', bookingDate: { $gte: thirtyDaysAgo } } },
+                { $match: { branchId: bid, status: { $in: ['completed', 'paid'] }, bookingDate: { $gte: startDate } } },
                 { $unwind: '$services' },
                 { $group: { _id: '$services.name', count: { $sum: 1 }, revenue: { $sum: '$services.price' } } },
                 { $project: { name: '$_id', count: 1, revenue: 1 } },
@@ -619,7 +623,7 @@ export class DashboardService {
 
             // Daily Revenue (Trends) for this branch
             this.bookingModel.aggregate([
-                { $match: { branchId: bid, status: 'completed', bookingDate: { $gte: thirtyDaysAgo } } },
+                { $match: { branchId: bid, status: { $in: ['completed', 'paid'] }, bookingDate: { $gte: startDate } } },
                 { $unwind: '$services' },
                 { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$bookingDate" } }, total: { $sum: "$services.price" } } },
                 { $sort: { "_id": 1 } }
@@ -627,7 +631,7 @@ export class DashboardService {
 
             // Daily Bookings (Trends) for this branch
             this.bookingModel.aggregate([
-                { $match: { branchId: bid, bookingDate: { $gte: thirtyDaysAgo } } },
+                { $match: { branchId: bid, bookingDate: { $gte: startDate }, status: { $ne: 'cancelled' } } },
                 { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$bookingDate" } }, count: { $sum: 1 } } },
                 { $sort: { "_id": 1 } }
             ]).exec()
@@ -639,23 +643,24 @@ export class DashboardService {
             barbers: barberAnalytics,
             services: serviceAnalytics,
             trends: {
-                dates: this.getLast30DaysLabels(),
-                revenue: this.fillMissingDays30(thirtyDaysAgo, dailyRevenue, 'total'),
-                bookings: this.fillMissingDays30(thirtyDaysAgo, dailyBookings, 'count')
+                dates: this.getLastNDaysLabels(reportingDays + 1),
+                revenue: this.fillMissingDaysN(startDate, dailyRevenue, 'total', reportingDays + 1),
+                bookings: this.fillMissingDaysN(startDate, dailyBookings, 'count', reportingDays + 1)
             }
         };
     }
 
     private async getBranchSummary(branchId: string, startDate?: Date) {
-        const filter: any = { branchId: branchId as any };
+        const bid = new Types.ObjectId(branchId);
+        const filter: any = { branchId: bid, status: { $in: ['confirmed', 'start', 'completed', 'paid'] } };
         if (startDate) filter.bookingDate = { $gte: startDate };
 
-        const revenueFilter: any = { branchId: new Types.ObjectId(branchId), status: 'completed' };
+        const revenueFilter: any = { branchId: bid, status: { $in: ['completed', 'paid'] } };
         if (startDate) revenueFilter.bookingDate = { $gte: startDate };
 
         const [bookings, barbers, customers, revenue] = await Promise.all([
             this.bookingModel.countDocuments(filter),
-            this.barberModel.countDocuments({ branchId: branchId as any, status: 'active' }),
+            this.barberModel.countDocuments({ branchId: bid, status: 'active' } as any),
             this.bookingModel.distinct('customerId', filter),
             this.bookingModel.aggregate([
                 { $match: revenueFilter },
