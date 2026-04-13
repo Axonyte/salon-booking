@@ -15,12 +15,12 @@ export const useDashboardStats = (branchId?: string) => {
 
 export const useDashboardMetrics = (branchId?: string) => {
     const { data, ...rest } = useDashboardStats(branchId);
-    const { formatAmount, isCurrency } = useAmountDisplay();
+    const { formatAmount } = useAmountDisplay();
 
     // Transform API data into UI metric format
     const metrics = data?.stats ? [
         {
-            title: isCurrency ? "Today's Revenue" : "Today's Units",
+            title: "Today's revenue",
             value: formatAmount(data.stats.todayRevenue ?? 0),
             icon: "DollarLineIcon",
             color: "success",

@@ -74,30 +74,40 @@ export function readStoredAmountDisplayMode(): AmountDisplayMode {
     }
 }
 
-/** Abstract units (default) — no currency symbol. */
-export function formatWithUnit(
-    value: number,
+/** Digits only — no currency symbol and no unit suffix. */
+export function formatPlainNumber(
+    value: any,
     options?: { minFractionDigits?: number; maxFractionDigits?: number }
 ): string {
-    const n = Number(value);
-    if (Number.isNaN(n)) return "—";
+    const rawVal = typeof value === "string" ? value.replace(/[^0-9.-]/g, "") : value;
+    const n = Number(rawVal);
+    if (Number.isNaN(n) || value === null || value === undefined) return "—";
+
     const min = options?.minFractionDigits ?? 0;
     const max = options?.maxFractionDigits ?? 2;
-    const formatted = new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat("en-US", {
         minimumFractionDigits: min,
         maximumFractionDigits: max,
     }).format(n);
-    const label = n === 1 ? "unit" : "units";
-    return `${formatted} ${label}`;
+}
+
+/** Abstract unit mode — digits only, no "unit(s)" suffix and no currency symbol. */
+export function formatWithUnit(
+    value: any,
+    options?: { minFractionDigits?: number; maxFractionDigits?: number }
+): string {
+    return formatPlainNumber(value, options);
 }
 
 export function formatAsCurrency(
     currency: CurrencyCode,
-    value: number,
+    value: any,
     options?: { minFractionDigits?: number; maxFractionDigits?: number }
 ): string {
-    const n = Number(value);
-    if (Number.isNaN(n)) return "—";
+    const rawVal = typeof value === 'string' ? value.replace(/[^0-9.-]/g, '') : value;
+    const n = Number(rawVal);
+    if (Number.isNaN(n) || value === null || value === undefined) return "—";
+
     const min = options?.minFractionDigits ?? 0;
     const max = options?.maxFractionDigits ?? 2;
     return new Intl.NumberFormat("en-US", {
@@ -111,10 +121,10 @@ export function formatAsCurrency(
 /** Pure formatter for use outside React or inside context. */
 export function formatAmountForMode(
     mode: AmountDisplayMode,
-    value: number,
+    value: any,
     options?: { minFractionDigits?: number; maxFractionDigits?: number }
 ): string {
-    if (mode === "unit") return formatWithUnit(value, options);
+    if (mode === "unit") return formatPlainNumber(value, options);
     return formatAsCurrency(mode, value, options);
 }
 

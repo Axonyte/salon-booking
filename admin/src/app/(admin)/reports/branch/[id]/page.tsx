@@ -101,7 +101,7 @@ export default function BranchReportsPage() {
             {/* Core Metrics Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 <StatsWidget
-                    title={isCurrency ? "Branch revenue" : "Branch units"}
+                    title="Branch revenue"
                     value={formatAmount(data.summary.totalRevenue)}
                     icon={<TrendingUp className="text-emerald-500" />}
                     color="emerald"
@@ -167,7 +167,7 @@ export default function BranchReportsPage() {
                                     <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Barber Name</th>
                                     <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-center">Bookings</th>
                                     <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">
-                                        {isCurrency ? `Revenue (${revenueLabel})` : "Revenue (units)"}
+                                        {isCurrency ? `Revenue (${revenueLabel})` : "Revenue"}
                                     </th>
                                 </tr>
                             </thead>
@@ -265,7 +265,7 @@ function TrendChart({ trends }: { trends: BranchReportData['trends'] }) {
         },
         yaxis: [
             {
-                title: { text: revenueLabel, style: { color: '#F97316', fontWeight: 700 } },
+                title: { text: revenueLabel || "Revenue", style: { color: '#F97316', fontWeight: 700 } },
                 labels: { style: { colors: '#94A3B8' } }
             },
             {

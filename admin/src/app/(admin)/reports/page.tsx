@@ -2,47 +2,148 @@
 
 import React, { useMemo } from "react";
 import {
-    Users,
     Calendar,
-    TrendingUp,
     Building2,
     Scissors,
-    ArrowUpRight,
+    Download,
+    TrendingUp,
     BarChart3,
-    PieChart,
-    LayoutDashboard,
-    Download
+    ArrowUpRight,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import dynamic from "next/dynamic";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { reportService, GlobalReportData } from "@/services/report.service";
-import { useRouter } from "next/navigation";
+
+type BarberRow = GlobalReportData["barbers"][number];
+
+type BranchReportGroup = {
+    id: string;
+    name: string;
+    barbers: BarberRow[];
+    totals: {
+        completed: number;
+        cancelled: number;
+        repeated: number;
+        new: number;
+        revenue: number;
+    };
+};
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
+import { format } from "date-fns";
 
-// Dynamically import ApexCharts to avoid SSR issues
-const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
-
-export default function GlobalReportsPage() {
-    const router = useRouter();
-    const { formatAmount, revenueLabel, isCurrency } = useAmountDisplay();
+export default function BookingsAndSalesReport() {
+    const { formatAmount } = useAmountDisplay();
+    
     const { data, isLoading, error } = useQuery({
         queryKey: ["global-reports"],
         queryFn: reportService.getGlobalReports,
-        refetchInterval: 60000, // Refresh every minute
+        refetchInterval: 120000, 
     });
 
-    const formatNumber = (num: number) => {
-        return new Intl.NumberFormat('en-US').format(num);
-    };
+    const groupedByBranch = useMemo((): BranchReportGroup[] => {
+        if (!data) return [];
+
+        const barbers = data.barbers ?? [];
+        const branches = data.branches ?? [];
+
+        const barbersByBranchId = new Map<string, BarberRow[]>();
+        const barbersByBranchName = new Map<string, BarberRow[]>();
+
+        const addToMap = (map: Map<string, BarberRow[]>, key: string | undefined, barber: BarberRow) => {
+            if (!key) return;
+            const list = map.get(key) ?? [];
+            list.push(barber);
+            map.set(key, list);
+        };
+
+        barbers.forEach((barber) => {
+            addToMap(barbersByBranchId, barber.branchId, barber);
+            addToMap(barbersByBranchName, barber.branch, barber);
+        });
+
+        const totalsFromBarbers = (list: BarberRow[]) =>
+            list.reduce(
+                (acc, barber) => ({
+                    completed: acc.completed + (barber.completed ?? 0),
+                    cancelled: acc.cancelled + (barber.cancelled ?? 0),
+                    repeated: acc.repeated + (barber.repeated ?? 0),
+                    new: acc.new + (barber.new ?? 0),
+                    revenue: acc.revenue + (barber.revenue ?? 0),
+                }),
+                { completed: 0, cancelled: 0, repeated: 0, new: 0, revenue: 0 },
+            );
+
+        if (branches.length > 0) {
+            return [...branches]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((br): BranchReportGroup => {
+                    const byId = barbersByBranchId.get(br._id) ?? [];
+                    const byName =
+                        byId.length > 0 ? [] : (barbersByBranchName.get(br.name) ?? []);
+                    const list = byId.length > 0 ? byId : byName;
+
+                    if (list.length > 0) {
+                        return {
+                            id: br._id,
+                            name: br.name,
+                            barbers: list,
+                            totals: totalsFromBarbers(list),
+                        };
+                    }
+
+                    return {
+                        id: br._id,
+                        name: br.name,
+                        barbers: [],
+                        totals: {
+                            completed: br.bookings ?? 0,
+                            cancelled: 0,
+                            repeated: 0,
+                            new: 0,
+                            revenue: br.revenue ?? 0,
+                        },
+                    };
+                });
+        }
+
+        const fallback: Record<string, BranchReportGroup> = {};
+        barbers.forEach((barber) => {
+            const branchName = barber.branch || "Other";
+            if (!fallback[branchName]) {
+                fallback[branchName] = {
+                    id: branchName,
+                    name: branchName,
+                    barbers: [],
+                    totals: { completed: 0, cancelled: 0, repeated: 0, new: 0, revenue: 0 },
+                };
+            }
+            fallback[branchName].barbers.push(barber);
+        });
+        Object.values(fallback).forEach((g) => {
+            g.totals = totalsFromBarbers(g.barbers);
+        });
+        return Object.values(fallback).sort((a, b) => a.name.localeCompare(b.name));
+    }, [data]);
+
+    const grandTotals = useMemo(() => {
+        return groupedByBranch.reduce((acc, group) => ({
+            completed: acc.completed + group.totals.completed,
+            cancelled: acc.cancelled + group.totals.cancelled,
+            repeated: acc.repeated + group.totals.repeated,
+            new: acc.new + group.totals.new,
+            revenue: acc.revenue + group.totals.revenue,
+        }), { completed: 0, cancelled: 0, repeated: 0, new: 0, revenue: 0 });
+    }, [groupedByBranch]);
+
+    const formatNumber = (num: number) => new Intl.NumberFormat('en-US').format(num);
 
     if (isLoading) {
         return (
             <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
-                <PageBreadcrumb pageTitle="System Performance" />
+                <PageBreadcrumb pageTitle="Bookings and Sales Report" />
                 <div className="flex flex-col items-center justify-center min-h-[500px] gap-4">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500"></div>
-                    <p className="text-gray-500 animate-pulse font-medium">Analyzing system data...</p>
+                    <p className="text-gray-500 animate-pulse font-bold tracking-wider">PREPARING FINANCIAL DATA...</p>
                 </div>
             </div>
         );
@@ -50,337 +151,260 @@ export default function GlobalReportsPage() {
 
     if (error || !data) {
         return (
-            <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
-                <PageBreadcrumb pageTitle="System Performance" />
-                <div className="p-8 text-center bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-2xl border border-rose-100 dark:border-rose-500/20 max-w-2xl mx-auto">
-                    <LayoutDashboard className="mx-auto mb-4 opacity-50" size={48} />
-                    <h3 className="text-xl font-bold mb-2">Failed to load reports</h3>
-                    <p className="text-sm opacity-80">There was an error connecting to the analytics engine. Please try again later.</p>
-                </div>
+            <div className="p-8 text-center bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-3xl border border-rose-100 max-w-2xl mx-auto mt-20">
+                <BarChart3 className="mx-auto mb-4 opacity-50" size={48} />
+                <h3 className="text-xl font-bold mb-2">Aggregation Failed</h3>
+                <p className="opacity-80">Could not compile the reports. Please check your connection.</p>
             </div>
         );
     }
 
     return (
         <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
-            <div>
-                <PageBreadcrumb pageTitle="System Performance" />
-                <p className="text-sm text-gray-500 dark:text-gray-400 -mt-4 font-medium">
-                    Comprehensive business analytics and growth insights
-                </p>
-            </div>
-            <div className="flex flex-col md:flex-row md:items-center justify-end gap-6">
-                <div className="flex items-center gap-3">
-                    <div className="bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-2 text-sm font-semibold text-gray-600 dark:text-gray-300 shadow-sm flex items-center gap-2">
-                        <Calendar size={16} />
-                        Last 30 Days
-                    </div>
-                    <button className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-600 transition-all shadow-lg shadow-brand-500/25 active:scale-95">
-                        <Download size={18} />
-                        Export
-                    </button>
-                </div>
-            </div>
-
-            {/* Core Metrics Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
-                <StatsWidget
-                    title={isCurrency ? "Total Revenue" : "Total Units"}
-                    value={formatAmount(data.summary.totalRevenue)}
-                    icon={<TrendingUp className="text-emerald-500" />}
-                    color="emerald"
-                />
-                <StatsWidget
-                    title="Total Bookings"
-                    value={formatNumber(data.summary.totalBookings)}
-                    icon={<Calendar className="text-blue-500" />}
-                    color="blue"
-                />
-                <StatsWidget
-                    title="Active Customers"
-                    value={formatNumber(data.summary.totalCustomers)}
-                    icon={<Users className="text-indigo-500" />}
-                    color="indigo"
-                />
-                <StatsWidget
-                    title="Total Branches"
-                    value={formatNumber(data.summary.totalBranches)}
-                    icon={<Building2 className="text-orange-500" />}
-                    color="orange"
-                />
-                <StatsWidget
-                    title="Total Barbers"
-                    value={formatNumber(data.summary.totalBarbers)}
-                    icon={<Scissors className="text-rose-500" />}
-                    color="rose"
-                />
-            </div>
-
-            {/* Main Charts Area */}
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-                {/* Revenue & Booking Trends */}
-                <div className="xl:col-span-2 bg-white dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-3xl p-8 shadow-sm">
-                    <div className="flex items-center justify-between mb-8">
-                        <div>
-                            <h3 className="text-xl font-bold text-gray-900 dark:text-white">Growth Trends</h3>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">Daily revenue and booking volume</p>
+            <PageBreadcrumb 
+                pageTitle="Bookings and Sales Report" 
+                subtitle={
+                    <p className="text-sm text-gray-400 font-semibold tracking-wide uppercase not-italic">
+                        Consolidated Branch & Barber Performance
+                    </p>
+                }
+                actions={
+                    <div className="flex items-center gap-3">
+                        <div className="bg-white dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-2xl px-5 py-2.5 text-sm font-bold text-gray-500 dark:text-gray-300 shadow-sm flex items-center gap-2">
+                            <Calendar size={18} className="text-brand-500" />
+                            Last 90 Days
                         </div>
-                        <div className="flex gap-4">
-                            <div className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
-                                <span className="w-3 h-3 rounded-full bg-brand-500"></span> Revenue
-                            </div>
-                            <div className="flex items-center gap-2 text-xs font-bold text-gray-500 uppercase tracking-wider">
-                                <span className="w-3 h-3 rounded-full bg-indigo-400"></span> Bookings
-                            </div>
-                        </div>
+                        <button className="flex items-center gap-2 rounded-2xl bg-gray-900 dark:bg-white px-6 py-2.5 text-sm font-black text-white dark:text-gray-900 hover:scale-[1.02] transition-all active:scale-95 shadow-xl">
+                            <Download size={18} />
+                            EXPORT CSV
+                        </button>
                     </div>
-                    <div className="h-[350px] w-full">
-                        <TrendChart trends={data.trends} />
-                    </div>
-                </div>
+                }
+            />
 
-                {/* Service Popularity */}
-                <div className="bg-white dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-3xl p-8 shadow-sm">
-                    <div className="mb-8">
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-white">Popular Services</h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">Service distribution analytics</p>
-                    </div>
-                    <div className="h-[350px] w-full flex items-center justify-center">
-                        <ServiceDonutChart services={data.services} />
-                    </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-brand-500/5 border border-brand-500/10 rounded-3xl p-8">
+                    <TrendingUp className="text-brand-500 mb-4" size={32} />
+                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-2">Completion Rate</h4>
+                    <p className="text-4xl font-black text-gray-900 dark:text-white">
+                        {grandTotals.completed > 0 
+                            ? ((grandTotals.completed / (grandTotals.completed + grandTotals.cancelled)) * 100).toFixed(1)
+                            : 0}%
+                    </p>
+                </div>
+                <div className="bg-indigo-500/5 border border-indigo-500/10 rounded-3xl p-8">
+                    <Users className="text-indigo-500 mb-4" size={32} />
+                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-2">Customer Retention</h4>
+                    <p className="text-4xl font-black text-gray-900 dark:text-white">
+                        {grandTotals.completed > 0 
+                            ? ((grandTotals.repeated / grandTotals.completed) * 100).toFixed(1)
+                            : 0}%
+                    </p>
+                </div>
+                <div className="bg-emerald-500/5 border border-emerald-500/10 rounded-3xl p-8">
+                    <TrendingUp className="text-emerald-500 mb-4" size={32} />
+                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-2">New Growth</h4>
+                    <p className="text-4xl font-black text-gray-900 dark:text-white">
+                        {grandTotals.completed > 0 
+                            ? ((grandTotals.new / grandTotals.completed) * 100).toFixed(1)
+                            : 0}%
+                    </p>
                 </div>
             </div>
 
-            {/* Bottom Performance Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Branch Leaderboard */}
-                <div className="bg-white dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-sm">
-                    <div className="p-8 border-b border-gray-50 dark:border-gray-800/50 flex items-center justify-between">
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-white">Branch Performance</h3>
-                        <BarChart3 className="text-gray-400" size={20} />
-                    </div>
-                    <div className="p-0">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
-                                <thead className="bg-gray-50/50 dark:bg-white/[0.02]">
-                                    <tr>
-                                        <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Branch Name</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Bookings</th>
-                                        <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">
-                                            {isCurrency ? `Revenue (${revenueLabel})` : "Revenue (Units)"}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-50 dark:divide-gray-800/50">
-                                    {data.branches.slice(0, 5).map((branch) => (
-                                        <tr
-                                            key={branch._id}
-                                            className="hover:bg-gray-50/50 dark:hover:bg-white/[0.01] transition-colors group cursor-pointer"
-                                            onClick={() => router.push(`/reports/branch/${branch._id}`)}
-                                        >
-                                            <td className="px-8 py-5">
-                                                <div className="font-bold text-gray-900 dark:text-white group-hover:text-brand-500 transition-colors">
-                                                    {branch.name}
+            <div className="bg-white dark:bg-gray-950/50 border border-gray-100 dark:border-gray-900 rounded-[2rem] overflow-hidden shadow-2xl shadow-gray-200/50 dark:shadow-none">
+                <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left min-w-[1000px]">
+                        <thead>
+                            <tr className="bg-gray-50 dark:bg-white/[0.02]">
+                                <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800">Branch</th>
+                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800">Barber Name</th>
+                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">Completed</th>
+                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">Cancelled</th>
+                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">Repeated</th>
+                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">New</th>
+                                <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-right">Sales Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-50 dark:divide-gray-900/50">
+                            {groupedByBranch.map((group) => {
+                                const branchRowSpan =
+                                    group.barbers.length === 0 ? 2 : group.barbers.length + 1;
+                                return (
+                                <React.Fragment key={group.id}>
+                                    {group.barbers.length === 0 ? (
+                                        <tr className="hover:bg-gray-50/50 dark:hover:bg-white/[0.01] transition-colors">
+                                            <td
+                                                className="px-8 py-5 border-r border-gray-50 dark:border-gray-900 align-top"
+                                                rowSpan={branchRowSpan}
+                                            >
+                                                <div className="sticky top-8">
+                                                    <div className="flex items-center gap-2 mb-1">
+                                                        <Building2 size={16} className="text-brand-500" />
+                                                        <span className="font-black text-gray-900 dark:text-white text-lg">
+                                                            {group.name}
+                                                        </span>
+                                                    </div>
+                                                    <div className="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-6">
+                                                        No barbers
+                                                    </div>
                                                 </div>
-                                            </td>
-                                            <td className="px-6 py-5 text-right font-medium text-gray-600 dark:text-gray-300">
-                                                {branch.bookings}
-                                            </td>
-                                            <td className="px-8 py-5 text-right">
-                                                <span className="inline-flex items-center px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
-                                                    {formatAmount(branch.revenue)}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {data.branches.length === 0 && (
-                                        <tr>
-                                            <td colSpan={3} className="px-8 py-10 text-center text-gray-500 italic">No branch data available for this period</td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Barber Performance */}
-                <div className="bg-white dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-3xl overflow-hidden shadow-sm">
-                    <div className="p-8 border-b border-gray-50 dark:border-gray-800/50 flex items-center justify-between">
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-white">Top Performing Barbers</h3>
-                        <Scissors className="text-gray-400" size={20} />
-                    </div>
-                    <div className="p-0">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
-                                <thead className="bg-gray-50/50 dark:bg-white/[0.02]">
-                                    <tr>
-                                        <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Barber</th>
-                                        <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Branch</th>
-                                        <th className="px-8 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">
-                                            {isCurrency ? `Revenue (${revenueLabel})` : "Units generated"}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-50 dark:divide-gray-800/50">
-                                    {data.barbers.slice(0, 5).map((barber) => (
-                                        <tr key={barber._id} className="hover:bg-gray-50/50 dark:hover:bg-white/[0.01] transition-colors group">
-                                            <td className="px-8 py-5">
-                                                <div className="font-bold text-gray-900 dark:text-white">{barber.name}</div>
                                             </td>
                                             <td className="px-6 py-5">
-                                                <div className="text-sm font-medium text-gray-500 dark:text-gray-400">{barber.branch || 'Global'}</div>
-                                            </td>
-                                            <td className="px-8 py-5 text-right">
-                                                <div className="flex items-center justify-end gap-2">
-                                                    <span className="font-bold text-gray-900 dark:text-white">{formatAmount(barber.revenue)}</span>
-                                                    <ArrowUpRight size={14} className="text-emerald-500" />
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center text-gray-400 dark:text-gray-500">
+                                                        <Scissors size={16} strokeWidth={2} />
+                                                    </div>
+                                                    <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
+                                                        No barbers
+                                                    </span>
                                                 </div>
                                             </td>
+                                            <td className="px-6 py-5 text-center font-bold text-gray-600 dark:text-gray-400">
+                                                {formatNumber(0)}
+                                            </td>
+                                            <td className="px-6 py-5 text-center font-bold text-rose-500/80">
+                                                {formatNumber(0)}
+                                            </td>
+                                            <td className="px-6 py-5 text-center font-bold text-indigo-500/80">
+                                                {formatNumber(0)}
+                                            </td>
+                                            <td className="px-6 py-5 text-center font-bold text-emerald-500/80">
+                                                {formatNumber(0)}
+                                            </td>
+                                            <td className="px-8 py-5 text-right font-bold text-gray-500 dark:text-gray-400">
+                                                {formatAmount(0)}
+                                            </td>
                                         </tr>
-                                    ))}
-                                    {data.barbers.length === 0 && (
-                                        <tr>
-                                            <td colSpan={3} className="px-8 py-10 text-center text-gray-500 italic">No barber data available for this period</td>
-                                        </tr>
+                                    ) : (
+                                        group.barbers.map((barber, index) => (
+                                            <tr key={barber._id} className="hover:bg-gray-50/50 dark:hover:bg-white/[0.01] transition-colors group">
+                                                {index === 0 ? (
+                                                    <td
+                                                        className="px-8 py-5 border-r border-gray-50 dark:border-gray-900 align-top"
+                                                        rowSpan={branchRowSpan}
+                                                    >
+                                                        <div className="sticky top-8">
+                                                            <div className="flex items-center gap-2 mb-1">
+                                                                <Building2 size={16} className="text-brand-500" />
+                                                                <span className="font-black text-gray-900 dark:text-white text-lg">
+                                                                    {group.name}
+                                                                </span>
+                                                            </div>
+                                                            <div className="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-6">
+                                                                {group.barbers.length}{" "}
+                                                                {group.barbers.length === 1 ? "Barber" : "Barbers"}
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                ) : null}
+                                                <td className="px-6 py-5">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-8 h-8 rounded-full bg-brand-500/10 flex items-center justify-center text-brand-600 font-black text-xs">
+                                                            {barber.name.charAt(0)}
+                                                        </div>
+                                                        <span className="font-bold text-gray-700 dark:text-gray-300 group-hover:text-brand-500 transition-colors">
+                                                            {barber.name}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-5 text-center font-bold text-gray-600 dark:text-gray-400">
+                                                    {formatNumber(barber.completed || 0)}
+                                                </td>
+                                                <td className="px-6 py-5 text-center font-bold text-rose-500/80">
+                                                    {formatNumber(barber.cancelled || 0)}
+                                                </td>
+                                                <td className="px-6 py-5 text-center font-bold text-indigo-500/80">
+                                                    {formatNumber(barber.repeated || 0)}
+                                                </td>
+                                                <td className="px-6 py-5 text-center font-bold text-emerald-500/80">
+                                                    {formatNumber(barber.new || 0)}
+                                                </td>
+                                                <td className="px-8 py-5 text-right font-black text-gray-900 dark:text-white">
+                                                    <div className="flex items-center justify-end gap-1">
+                                                        {formatAmount(barber.revenue)}
+                                                        <ArrowUpRight size={14} className="text-emerald-500 opacity-50" />
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))
                                     )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                                    {/* Branch Total Row */}
+                                    <tr className="bg-brand-50/30 dark:bg-brand-500/5">
+                                        <td className="px-6 py-5 font-black text-brand-600 uppercase text-[11px] tracking-wider pl-6">
+                                            Total {group.name}
+                                        </td>
+                                        <td className="px-6 py-5 text-center font-black text-gray-900 dark:text-white">
+                                            {formatNumber(group.totals.completed)}
+                                        </td>
+                                        <td className="px-6 py-5 text-center font-black text-rose-600">
+                                            {formatNumber(group.totals.cancelled)}
+                                        </td>
+                                        <td className="px-6 py-5 text-center font-black text-indigo-600">
+                                            {formatNumber(group.totals.repeated)}
+                                        </td>
+                                        <td className="px-6 py-5 text-center font-black text-emerald-600">
+                                            {formatNumber(group.totals.new)}
+                                        </td>
+                                        <td className="px-8 py-5 text-right font-black text-brand-600 text-lg">
+                                            {formatAmount(group.totals.revenue)}
+                                        </td>
+                                    </tr>
+                                </React.Fragment>
+                            );
+                            })}
+                        </tbody>
+                        {/* Grand Total Footer */}
+                        <tfoot>
+                            <tr className="bg-gray-900 dark:bg-white text-white dark:text-gray-900">
+                                <td className="px-8 py-8 font-black uppercase text-xs tracking-[0.3em]">All Branches</td>
+                                <td className="px-6 py-8 font-black uppercase text-xs tracking-wider">Total Combined</td>
+                                <td className="px-6 py-8 text-center font-black text-lg">
+                                    {formatNumber(grandTotals.completed)}
+                                </td>
+                                <td className="px-6 py-8 text-center font-black text-lg opacity-70">
+                                    {formatNumber(grandTotals.cancelled)}
+                                </td>
+                                <td className="px-6 py-8 text-center font-black text-lg opacity-80">
+                                    {formatNumber(grandTotals.repeated)}
+                                </td>
+                                <td className="px-6 py-8 text-center font-black text-lg opacity-80">
+                                    {formatNumber(grandTotals.new)}
+                                </td>
+                                <td className="px-8 py-8 text-right font-black text-2xl">
+                                    <div className="flex flex-col items-end">
+                                        <span className="text-[10px] opacity-40 mb-1 tracking-widest">GROSS REVENUE</span>
+                                        {formatAmount(grandTotals.revenue)}
+                                    </div>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
             </div>
+            
         </div>
     );
 }
 
-function StatsWidget({ title, value, icon, color }: any) {
-    const colorMap: Record<string, string> = {
-        emerald: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600",
-        blue: "bg-blue-50 dark:bg-blue-500/10 text-blue-600",
-        indigo: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600",
-        orange: "bg-orange-50 dark:bg-orange-500/10 text-orange-600",
-        rose: "bg-rose-50 dark:bg-rose-500/10 text-rose-600",
-    };
-    const colorClasses = colorMap[color] || "bg-gray-50 text-gray-600";
-
+function Users({ className, size }: { className?: string, size?: number }) {
     return (
-        <div className="bg-white dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all group">
-            <div className={`w-12 h-12 rounded-xl ${colorClasses} flex items-center justify-center mb-4 transition-transform group-hover:scale-110 duration-300`}>
-                {icon}
-            </div>
-            <p className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">{title}</p>
-            <h3 className="text-2xl font-black text-gray-900 dark:text-white mt-1.5">{value}</h3>
-        </div>
+        <svg 
+            xmlns="http://www.w3.org/2000/svg" 
+            width={size || 24} 
+            height={size || 24} 
+            viewBox="0 0 24 24" 
+            fill="none" 
+            stroke="currentColor" 
+            strokeWidth="2" 
+            strokeLinecap="round" 
+            strokeLinejoin="round" 
+            className={className}
+        >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
     );
-}
-
-function TrendChart({ trends }: { trends: GlobalReportData['trends'] }) {
-    const { formatAmount, revenueLabel } = useAmountDisplay();
-    const isDark = typeof window !== 'undefined' && document.documentElement.classList.contains('dark');
-
-    const options: ApexCharts.ApexOptions = useMemo(() => ({
-        chart: {
-            id: 'growth-trends',
-            toolbar: { show: false },
-            zoom: { enabled: false },
-            fontFamily: 'inherit',
-            background: 'transparent'
-        },
-        dataLabels: { enabled: false },
-        stroke: { curve: 'smooth', width: 3 },
-        colors: ['#F97316', '#818CF8'], // Brand Orange and Indigo
-        fill: {
-            type: 'gradient',
-            gradient: {
-                shadeIntensity: 1,
-                opacityFrom: 0.45,
-                opacityTo: 0.05,
-                stops: [20, 100]
-            }
-        },
-        xaxis: {
-            categories: trends.dates,
-            axisBorder: { show: false },
-            axisTicks: { show: false },
-            labels: {
-                style: { colors: '#94A3B8', fontWeight: 600, fontSize: '11px' },
-                rotate: 0,
-                hideOverlappingLabels: true
-            }
-        },
-        yaxis: [
-            {
-                title: { text: revenueLabel, style: { color: '#F97316', fontWeight: 700 } },
-                labels: { style: { colors: '#94A3B8' } }
-            },
-            {
-                opposite: true,
-                title: { text: 'Bookings', style: { color: '#818CF8', fontWeight: 700 } },
-                labels: { style: { colors: '#94A3B8' } }
-            }
-        ],
-        grid: {
-            borderColor: '#F1F5F9',
-            strokeDashArray: 4,
-            padding: { left: 20, right: 20 }
-        },
-        tooltip: {
-            theme: isDark ? 'dark' : 'light',
-            shared: true,
-            intersect: false,
-            y: {
-                formatter: (val, opts) => {
-                    const idx = opts?.seriesIndex ?? 0;
-                    if (idx === 0) return formatAmount(Number(val));
-                    return String(val);
-                }
-            }
-        },
-        legend: { show: false }
-    }), [trends, formatAmount, revenueLabel, isDark]);
-
-    const series = useMemo(() => [
-        { name: 'Revenue', data: trends.revenue },
-        { name: 'Bookings', data: trends.bookings }
-    ], [trends.revenue, trends.bookings]);
-
-    return <Chart options={options} series={series} type="area" height="100%" />;
-}
-
-function ServiceDonutChart({ services }: { services: GlobalReportData['services'] }) {
-    const isDark = typeof window !== 'undefined' && document.documentElement.classList.contains('dark');
-
-    const options: ApexCharts.ApexOptions = {
-        chart: { type: 'donut', background: 'transparent' },
-        labels: services.map(s => s.name),
-        colors: ['#F97316', '#818CF8', '#10B981', '#3B82F6', '#EC4899', '#F59E0B'],
-        stroke: { show: false },
-        dataLabels: { enabled: false },
-        plotOptions: {
-            pie: {
-                donut: {
-                    size: '75%',
-                    labels: {
-                        show: true,
-                        name: { show: true, fontSize: '14px', fontWeight: 700, color: '#94A3B8' },
-                        value: { show: true, fontSize: '24px', fontWeight: 800, color: isDark ? '#FFF' : '#111' },
-                        total: { show: true, label: 'Total Volume', color: '#94A3B8' }
-                    }
-                }
-            }
-        },
-        legend: {
-            position: 'bottom',
-            fontSize: '13px',
-            fontWeight: 700,
-            itemMargin: { horizontal: 10, vertical: 5 },
-            labels: { colors: isDark ? '#FFF' : '#444' }
-        },
-        tooltip: { theme: isDark ? 'dark' : 'light' }
-    };
-
-    const series = services.map(s => s.count);
-
-    return <Chart options={options} series={series} type="donut" height="100%" />;
 }

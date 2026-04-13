@@ -18,8 +18,13 @@ export interface GlobalReportData {
         _id: string;
         name: string;
         branch: string;
+        branchId?: string;
         revenue: number;
         bookings: number;
+        completed?: number;
+        cancelled?: number;
+        repeated?: number;
+        new?: number;
     }[];
     services: {
         name: string;

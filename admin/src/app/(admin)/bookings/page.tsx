@@ -291,7 +291,7 @@ export default function GlobalBookingsPage() {
                                             </div>
                                         </TableCell>
                                         <TableCell className="py-4 px-6">
-                                            <span className="text-sm font-bold text-gray-900 dark:text-white">{formatAmount(Number(booking.price || (booking.services?.[0]?.price || 0)))}</span>
+                                            <span className="text-sm font-bold text-gray-900 dark:text-white">{formatAmount(booking.price || (booking.services?.[0]?.price || 0))}</span>
                                         </TableCell>
                                         <TableCell className="py-4 px-6">
                                             <Badge color={

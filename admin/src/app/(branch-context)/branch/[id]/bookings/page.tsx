@@ -252,8 +252,11 @@ export default function BookingsHistory() {
                                     <TableCell className="py-4 px-6">
                                         <span className="text-sm font-bold text-gray-900 dark:text-white">
                                             {(() => {
-                                                const totalAmount = booking.price ?? booking.services?.reduce((acc: number, s: any) => acc + Number(s.price), 0) ?? 0;
-                                                return formatAmount(Number(totalAmount));
+                                                const totalAmount = booking.price ?? booking.services?.reduce((acc: number, s: any) => {
+                                                    const p = typeof s.price === 'string' ? s.price.replace(/[^0-9.-]/g, '') : s.price;
+                                                    return acc + Number(p);
+                                                }, 0) ?? 0;
+                                                return formatAmount(totalAmount);
                                             })()}
                                         </span>
                                     </TableCell>

@@ -11,8 +11,8 @@ import {
 type AmountDisplayContextValue = {
     mode: AmountDisplayMode;
     setMode: (mode: AmountDisplayMode) => void;
-    formatAmount: (value: number, options?: { minFractionDigits?: number; maxFractionDigits?: number }) => string;
-    /** Short label for charts / table headers (revenue axis). */
+    formatAmount: (value: any, options?: { minFractionDigits?: number; maxFractionDigits?: number }) => string;
+    /** ISO code for charts / table suffix when a currency is selected; empty in unit mode. */
     revenueLabel: string;
     /** True when a currency is selected (not abstract units). */
     isCurrency: boolean;
@@ -33,13 +33,13 @@ export function AmountDisplayProvider({ children }: { children: React.ReactNode 
     }, []);
 
     const formatAmount = useCallback(
-        (value: number, options?: { minFractionDigits?: number; maxFractionDigits?: number }) =>
+        (value: any, options?: { minFractionDigits?: number; maxFractionDigits?: number }) =>
             formatAmountForMode(mode, value, options),
         [mode]
     );
 
     const isCurrency = mode !== "unit";
-    const revenueLabel = isCurrency ? mode : "Units";
+    const revenueLabel = isCurrency ? mode : "";
 
     const value = useMemo(
         () => ({ mode, setMode, formatAmount, revenueLabel, isCurrency }),

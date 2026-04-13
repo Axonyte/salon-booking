@@ -8,7 +8,7 @@ import { formatDistanceToNow } from "date-fns";
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
 
 export default function Dashboard() {
-  const { formatAmount, isCurrency } = useAmountDisplay();
+  const { formatAmount } = useAmountDisplay();
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard-stats"],
     queryFn: dashboardService.getStats,
@@ -88,7 +88,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-2xl font-black text-gray-900 dark:text-white">{formatAmount(stats.todayRevenue)}</p>
-              <p className="text-sm text-gray-500">{isCurrency ? "Today&apos;s Revenue" : "Today&apos;s Units"}</p>
+              <p className="text-sm text-gray-500">Today&apos;s revenue</p>
             </div>
           </div>
         </div>

@@ -235,7 +235,7 @@ export default function GlobalInvoicesPage() {
                                             {invoice.date || "N/A"}
                                         </TableCell>
                                         <TableCell className="py-4 px-6 text-sm font-bold text-gray-900 dark:text-white">
-                                            {formatAmount(Number(invoice.amount))}
+                                            {formatAmount(invoice.amount)}
                                         </TableCell>
                                         <TableCell className="py-4 px-6">
                                             <Badge color={invoice.status === "Paid" || invoice.status === "completed" ? "success" : "warning"}>

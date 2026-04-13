@@ -219,7 +219,7 @@ export default function InvoiceList() {
                                             {invoice.date}
                                         </TableCell>
                                         <TableCell className="py-4 px-4 text-sm font-bold text-gray-800 dark:text-white">
-                                            {formatAmount(Number(invoice.amount))}
+                                            {formatAmount(invoice.amount)}
                                         </TableCell>
                                         <TableCell className="py-4 px-4 text-sm text-gray-500 dark:text-gray-400">
                                             {invoice.method}

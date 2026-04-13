@@ -385,7 +385,7 @@ export class DashboardService {
                 { $sort: { revenue: -1, name: 1 } }
             ]).exec(),
 
-            // Barber Performance (Simplified for debugging)
+            // Barber Performance (Detailed metrics for the new report)
             this.barberModel.aggregate([
                 {
                     $lookup: {
@@ -397,12 +397,20 @@ export class DashboardService {
                                     $expr: { 
                                         $and: [
                                             { $eq: ['$barberId', '$$bId'] },
-                                            { $gte: ['$bookingDate', startDate] },
-                                            { $in: ['$status', ['completed', 'paid']] }
+                                            { $gte: ['$bookingDate', startDate] }
                                         ]
                                     }
                                 }
-                            }
+                            },
+                            {
+                                $lookup: {
+                                    from: 'customers',
+                                    localField: 'customerId',
+                                    foreignField: '_id',
+                                    as: 'customerDoc'
+                                }
+                            },
+                            { $unwind: { path: '$customerDoc', preserveNullAndEmptyArrays: true } }
                         ],
                         as: 'barberBookings'
                     }
@@ -421,10 +429,62 @@ export class DashboardService {
                         _id: { $toString: '$_id' },
                         name: 1,
                         branch: '$branchDoc.name',
-                        bookings: { $size: '$barberBookings' },
+                        branchId: { $toString: '$branchDoc._id' },
+                        completed: {
+                            $size: {
+                                $filter: {
+                                    input: '$barberBookings',
+                                    as: 'b',
+                                    cond: { $in: ['$$b.status', ['completed', 'paid']] }
+                                }
+                            }
+                        },
+                        cancelled: {
+                            $size: {
+                                $filter: {
+                                    input: '$barberBookings',
+                                    as: 'b',
+                                    cond: { $eq: ['$$b.status', 'cancelled'] }
+                                }
+                            }
+                        },
+                        new: {
+                            $size: {
+                                $filter: {
+                                    input: '$barberBookings',
+                                    as: 'b',
+                                    cond: { 
+                                        $and: [
+                                            { $in: ['$$b.status', ['completed', 'paid']] },
+                                            { $gte: ['$$b.customerDoc.createdAt', startDate] }
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        repeated: {
+                            $size: {
+                                $filter: {
+                                    input: '$barberBookings',
+                                    as: 'b',
+                                    cond: { 
+                                        $and: [
+                                            { $in: ['$$b.status', ['completed', 'paid']] },
+                                            { $lt: ['$$b.customerDoc.createdAt', startDate] }
+                                        ]
+                                    }
+                                }
+                            }
+                        },
                         revenue: {
                             $reduce: {
-                                input: '$barberBookings',
+                                input: {
+                                    $filter: {
+                                        input: '$barberBookings',
+                                        as: 'b',
+                                        cond: { $in: ['$$b.status', ['completed', 'paid']] }
+                                    }
+                                },
                                 initialValue: 0,
                                 in: { 
                                     $add: [
@@ -436,7 +496,7 @@ export class DashboardService {
                         }
                     }
                 },
-                { $sort: { revenue: -1, name: 1 } }
+                { $sort: { branch: 1, name: 1 } }
             ]).exec(),
 
             // Service Analytics

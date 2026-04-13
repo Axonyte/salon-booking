@@ -9,7 +9,6 @@ import {
     GridIcon,
     HorizontaLDots,
     ListIcon,
-    PieChartIcon,
     PlugInIcon,
     UserCircleIcon,
     GroupIcon,
@@ -84,11 +83,6 @@ const BranchContextSidebar: React.FC = () => {
                 icon: <DollarLineIcon />,
                 name: "Invoices",
                 path: `/branch/${branchId}/invoices`,
-            },
-            {
-                icon: <PieChartIcon />,
-                name: "Reports",
-                path: `/branch/${branchId}/reports`,
             },
             {
                 icon: <GroupIcon />,
