@@ -21,12 +21,12 @@ const SidebarHeader: React.FC = () => {
                             {selectedBranch ? (
                                 <Building2 size={24} className="text-white" />
                             ) : (
-                                <span className="text-white font-black text-lg">S</span>
+                                <span className="text-white font-black text-lg">W</span>
                             )}
                         </div>
                         <div>
                             <h1 className="text-xl font-black text-gray-900 dark:text-white tracking-tight leading-none mb-1">
-                                {selectedBranch ? selectedBranch.name : "Salon"}
+                                {selectedBranch ? selectedBranch.name : "Whitewall"}
                             </h1>
                             {selectedBranch ? (
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-brand-500 leading-none">
@@ -40,7 +40,7 @@ const SidebarHeader: React.FC = () => {
                         {selectedBranch ? (
                             <Building2 size={24} className="text-white" />
                         ) : (
-                            <span className="text-white font-black text-lg">S</span>
+                            <span className="text-white font-black text-lg">W</span>
                         )}
                     </div>
                 )}

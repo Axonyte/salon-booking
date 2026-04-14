@@ -15,7 +15,10 @@ export const branchKeys = {
 export function useBranches() {
     return useQuery({
         queryKey: branchKeys.list(),
-        queryFn: () => branchService.getAll(),
+        queryFn: async () => {
+            const branches = await branchService.getAll();
+            return branches.filter((branch) => branch.isActive !== false);
+        },
     });
 }
 
@@ -23,7 +26,10 @@ export function useBranches() {
 export function useBranch(id: string) {
     return useQuery({
         queryKey: branchKeys.detail(id),
-        queryFn: () => branchService.getById(id),
+        queryFn: async () => {
+            const branch = await branchService.getById(id);
+            return branch.isActive === false ? null : branch;
+        },
         enabled: !!id,
     });
 }
@@ -67,7 +73,7 @@ export function useDeleteBranch() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (id: string) => branchService.delete(id),
+        mutationFn: (id: string) => branchService.update(id, { isActive: false }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: branchKeys.lists() });
             toast.success("Branch deleted successfully!");

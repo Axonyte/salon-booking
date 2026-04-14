@@ -7,7 +7,7 @@ export interface PageBreadcrumbProps {
   pageTitle: string;
   /** Short line under the title (italic, muted). */
   subtitle?: React.ReactNode;
-  /** Segments between “Global Home” and the current page (each may link). */
+  /** Segments between “Home” and the current page (each may link). */
   items?: BreadcrumbSegment[];
   /** Right-aligned under or beside breadcrumbs: primary buttons, links, etc. */
   actions?: React.ReactNode;
@@ -42,28 +42,17 @@ const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
 }) => {
   return (
     <header className={`mb-8 ${className}`.trim()}>
-      {/* Below xl: stack so the title never shares a row with crumbs (avoids broken wraps in narrow columns). xl+: title left, crumbs right. */}
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between xl:gap-8">
-        <div className="min-w-0 w-full xl:flex-1 xl:pr-4">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            {pageTitle}
-          </h1>
-          {subtitle ? (
-            <div className="mt-1.5 text-sm italic text-slate-500 dark:text-slate-400">
-              {subtitle}
-            </div>
-          ) : null}
-        </div>
-
-        <div className="flex w-full min-w-0 shrink-0 flex-col gap-3 xl:max-w-[min(100%,40rem)] xl:items-end">
-          <nav aria-label="Breadcrumb" className="w-full xl:w-auto">
-            <ol className="flex flex-wrap items-center justify-start text-sm xl:justify-end">
+      {/* Keep title and breadcrumbs left-aligned across breakpoints. */}
+      <div className="flex flex-col gap-4">
+        <div className="flex w-full min-w-0 shrink-0 flex-col gap-3 items-start">
+          <nav aria-label="Breadcrumb" className="w-full">
+            <ol className="flex flex-wrap items-center justify-start text-sm">
               <li className="inline-flex items-center">
                 <Link
                   className="text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                   href="/"
                 >
-                  Global Home
+                  Home
                 </Link>
               </li>
               {items.map((item, index) => (
@@ -97,9 +86,22 @@ const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
               </li>
             </ol>
           </nav>
-          {actions ? (
-            <div className="flex flex-wrap items-center justify-start gap-2 xl:justify-end">
-              {actions}
+        </div>
+
+        <div className="min-w-0 w-full">
+          <div className="flex w-full items-start justify-between gap-3">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              {pageTitle}
+            </h1>
+            {actions ? (
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                {actions}
+              </div>
+            ) : null}
+          </div>
+          {subtitle ? (
+            <div className="mt-1.5 text-sm italic text-slate-500 dark:text-slate-400">
+              {subtitle}
             </div>
           ) : null}
         </div>

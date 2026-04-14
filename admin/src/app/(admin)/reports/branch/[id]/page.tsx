@@ -67,11 +67,12 @@ export default function BranchReportsPage() {
                 <div className="p-8 text-center bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-2xl border border-rose-100 dark:border-rose-500/20 max-w-2xl mx-auto">
                     <h3 className="text-xl font-bold mb-2">Failed to load branch reports</h3>
                     <p className="text-sm opacity-80">There was an error fetching data for this branch.</p>
-                    <button 
+                    <button
                         onClick={() => router.back()}
-                        className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-rose-700 hover:underline"
+                        aria-label="Go back"
+                        className="mt-4 inline-flex items-center text-sm font-bold text-rose-700 hover:underline"
                     >
-                        <ArrowLeft size={16} /> Go Back
+                        <ArrowLeft size={16} />
                     </button>
                 </div>
             </div>
@@ -89,10 +90,10 @@ export default function BranchReportsPage() {
                 <button 
                     type="button"
                     onClick={() => router.back()}
-                    className="inline-flex items-center justify-center gap-2 self-start p-2.5 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors shadow-sm"
+                    aria-label="Go back"
+                    className="inline-flex items-center justify-center self-start p-2.5 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors shadow-sm"
                 >
                     <ArrowLeft size={20} />
-                    <span className="text-sm font-semibold">Back</span>
                 </button>
                 <div className="flex flex-wrap items-center gap-3 md:ml-auto">
                     <label className="flex items-center gap-2 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-200 shadow-sm cursor-pointer">

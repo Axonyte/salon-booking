@@ -8,14 +8,23 @@ import { branchKeys } from "@/hooks/useBranches";
 export const useBranches = () => {
     return useQuery({
         queryKey: ["branches"],
-        queryFn: () => branchService.getAll(),
+        queryFn: async () => {
+            const branches = await branchService.getAll();
+            return branches.filter((branch) => branch.isActive !== false);
+        },
     });
 };
 
 export const useBranchInfo = (id?: string) => {
     return useQuery({
         queryKey: ["branch", id],
-        queryFn: () => id ? branchService.getById(id) : Promise.reject("No ID provided"),
+        queryFn: async () => {
+            if (!id) {
+                throw new Error("No ID provided");
+            }
+            const branch = await branchService.getById(id);
+            return branch.isActive === false ? null : branch;
+        },
         enabled: !!id,
     });
 };
@@ -53,7 +62,7 @@ export const useUpdateBranch = () => {
 export const useDeleteBranch = () => {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (id: string) => branchService.delete(id),
+        mutationFn: (id: string) => branchService.update(id, { isActive: false }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["branches"] });
             toast.success("Branch deleted successfully!");

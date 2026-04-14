@@ -73,10 +73,10 @@ const AppHeader: React.FC = () => {
 
           <Link href="/" className="lg:hidden flex items-center gap-2">
             <div className="h-8 w-8 rounded-lg bg-brand-500 flex items-center justify-center">
-              <span className="text-white font-black text-sm">S</span>
+              <span className="text-white font-black text-sm">W</span>
             </div>
             <span className="text-xl font-black text-gray-900 dark:text-white tracking-tight">
-              Salon
+              Whitewall
             </span>
           </Link>
 

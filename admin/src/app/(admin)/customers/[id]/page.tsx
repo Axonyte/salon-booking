@@ -72,8 +72,8 @@ export default function CustomerDetailPage({ params }: PageProps) {
     if (!customer) {
         return (
             <div className="w-full">
-                <Link href="/customers" className="flex items-center gap-2 text-brand-500 mb-6 font-bold">
-                    <ArrowLeft size={20} /> Back to Customers
+                <Link href="/customers" aria-label="Back to customers" className="inline-flex items-center text-brand-500 mb-6 font-bold">
+                    <ArrowLeft size={20} />
                 </Link>
                 <div className="text-center py-32 bg-white/50 rounded-2xl border border-dashed border-gray-100 font-medium text-gray-400">
                     Customer not found.
@@ -85,8 +85,8 @@ export default function CustomerDetailPage({ params }: PageProps) {
     return (
         <div className="w-full">
             <div className="mb-10">
-                <Link href="/customers" className="flex items-center gap-2 text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
-                    <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" /> Back to Customers
+                <Link href="/customers" aria-label="Back to customers" className="inline-flex items-center text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
+                    <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
                 </Link>
                 <PageBreadcrumb
                 pageTitle={customer.name}

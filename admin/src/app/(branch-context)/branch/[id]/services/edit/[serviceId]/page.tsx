@@ -10,6 +10,7 @@ import { useService, useUpdateService } from "@/hooks/api/useServiceQueries";
 import { useRouter, useParams } from "next/navigation";
 import { useBranches, useBranch } from "@/hooks/useBranches";
 import Select from "@/components/form/Select";
+import { ArrowLeft } from "lucide-react";
 
 export default function EditService() {
     const router = useRouter();
@@ -66,7 +67,13 @@ export default function EditService() {
         return (
             <div className="p-10 text-center">
                 <p className="text-red-500 mb-4">Error loading service.</p>
-                <Link href={`/branch/${branchIdFromParams}/services`} className="text-purple-600 hover:underline">Back to Services</Link>
+                <Link
+                    href={`/branch/${branchIdFromParams}/services`}
+                    aria-label="Back to services"
+                    className="inline-flex items-center text-purple-600 hover:underline"
+                >
+                    <ArrowLeft size={18} />
+                </Link>
             </div>
         );
     }

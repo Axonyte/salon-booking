@@ -16,7 +16,10 @@ export default function BranchSelector() {
 
     const { data: branches = [], isLoading } = useQuery({
         queryKey: ["branches"],
-        queryFn: () => branchService.getAll(),
+        queryFn: async () => {
+            const allBranches = await branchService.getAll();
+            return allBranches.filter((branch) => branch.isActive !== false);
+        },
     });
 
     const filteredBranches = branches.filter((branch) =>

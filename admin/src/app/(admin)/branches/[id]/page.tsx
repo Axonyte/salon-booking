@@ -8,9 +8,11 @@ import Button from "@/components/ui/button/Button";
 import { MapPin, Phone, BarChart3, ArrowLeft, ShieldCheck, UserPlus, Trash2, Users, AlertTriangle, Pencil } from "lucide-react";
 
 import Link from "next/link";
-import { useBranch } from "@/hooks/useBranches";
+import { useBranch, useDeleteBranch } from "@/hooks/useBranches";
 import { useAdmins, useAssignAdmin } from "@/hooks/useAdmins";
 import BranchCoverImageField from "@/components/branch/BranchCoverImageField";
+import { useProfile } from "@/hooks/useProfile";
+import { useRouter } from "next/navigation";
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -18,11 +20,15 @@ interface PageProps {
 
 export default function BranchDetailPage({ params }: PageProps) {
     const { id } = use(params);
+    const router = useRouter();
 
     // React Query hooks
     const { data: branch, isLoading } = useBranch(id);
+    const { data: profile } = useProfile();
     const { data: allAdmins = [] } = useAdmins();
     const assignAdminMutation = useAssignAdmin();
+    const deleteBranchMutation = useDeleteBranch();
+    const isSuperAdmin = profile?.role === "SUPER_ADMIN";
 
     // Assign modal
     const { isOpen, openModal, closeModal } = useModal();
@@ -31,6 +37,7 @@ export default function BranchDetailPage({ params }: PageProps) {
     // Unassign confirmation modal
     const [unassignModalOpen, setUnassignModalOpen] = useState(false);
     const [adminToUnassign, setAdminToUnassign] = useState<any>(null);
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
 
     const branchId = branch?.id;
@@ -77,6 +84,13 @@ export default function BranchDetailPage({ params }: PageProps) {
         closeUnassignModal();
     };
 
+    const handleDeleteBranch = async () => {
+        if (!branch) return;
+
+        await deleteBranchMutation.mutateAsync(branch.id);
+        setDeleteModalOpen(false);
+        router.push("/branches");
+    };
 
     if (isLoading) {
         return (
@@ -89,8 +103,8 @@ export default function BranchDetailPage({ params }: PageProps) {
     if (!branch) {
         return (
             <div className="w-full">
-                <Link href="/branches" className="flex items-center gap-2 text-brand-500 mb-6 font-bold">
-                    <ArrowLeft size={20} /> Back to Network
+                <Link href="/branches" aria-label="Back to network" className="inline-flex items-center text-brand-500 mb-6 font-bold">
+                    <ArrowLeft size={20} />
                 </Link>
                 <div className="text-center py-32 bg-white/50 rounded-2xl border border-dashed border-gray-100 font-medium text-gray-400">
                     Branch location not registered in the system.
@@ -102,13 +116,24 @@ export default function BranchDetailPage({ params }: PageProps) {
     return (
         <div className="w-full">
             <div className="mb-10">
-                <Link href="/branches" className="flex items-center gap-2 text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
-                    <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" /> Back to Network
+                <Link href="/branches" aria-label="Back to network" className="inline-flex items-center text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
+                    <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
                 </Link>
                 <PageBreadcrumb
                     pageTitle={branch.name}
                     subtitle="Branch profile, team, and performance"
                     items={[{ label: "Branches", href: "/branches" }]}
+                    actions={
+                        isSuperAdmin ? (
+                            <Button
+                                onClick={() => setDeleteModalOpen(true)}
+                                className="!bg-red-600 !text-white hover:!bg-red-700 shrink-0"
+                                startIcon={<Trash2 size={16} />}
+                            >
+                                Delete Branch
+                            </Button>
+                        ) : undefined
+                    }
                 />
             </div>
 
@@ -366,6 +391,34 @@ export default function BranchDetailPage({ params }: PageProps) {
                             loading={assignAdminMutation.isPending}
                         >
                             Remove Admin
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
+
+            {/* Delete Branch Confirmation Modal */}
+            <Modal isOpen={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} className="max-w-[420px] p-8 !rounded-xl" >
+                <div className="text-center">
+                    <div className="h-16 w-16 bg-error/10 text-error rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <AlertTriangle size={32} />
+                    </div>
+                    <h3 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight mb-2">
+                        Delete Branch
+                    </h3>
+                    <p className="text-sm text-gray-500 mb-8">
+                        Are you sure you want to delete this branch? This action is irreversible.
+                    </p>
+
+                    <div className="flex gap-4">
+                        <Button variant="outline" className="w-full" onClick={() => setDeleteModalOpen(false)}>
+                            No
+                        </Button>
+                        <Button
+                            className="w-full !bg-error hover:!bg-error/90"
+                            onClick={handleDeleteBranch}
+                            loading={deleteBranchMutation.isPending}
+                        >
+                            Yes
                         </Button>
                     </div>
                 </div>

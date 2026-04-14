@@ -309,10 +309,10 @@ const BranchContextSidebar: React.FC = () => {
                 <Link href="/">
                     {isExpanded || isHovered || isMobileOpen ? (
                         <span className="text-2xl font-bold tracking-tight bg-gradient-to-r from-brand-500 to-brand-600 bg-clip-text text-transparent">
-                            Salon (Branch)
+                            Whitewall (Branch)
                         </span>
                     ) : (
-                        <span className="text-xl font-bold text-brand-500">SB</span>
+                        <span className="text-xl font-bold text-brand-500">WB</span>
                     )}
                 </Link>
             </div>

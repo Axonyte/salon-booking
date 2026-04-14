@@ -159,7 +159,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
                             {renderSection(branchNavItems, "branch", selectedBranch.name)}
                         </>
                     ) : (
-                        renderSection(navItems, "main", "Global Menu")
+                        renderSection(navItems, "main", "Main Menu")
                     )}
                 </div>
             </nav>
