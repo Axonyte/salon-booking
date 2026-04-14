@@ -6,6 +6,7 @@ import { useBranch } from "@/hooks/useBranches";
 import { BellIcon, CalenderIcon, InfoIcon, AlertIcon } from "@/icons";
 import { useNotifications, useMarkAllRead, useDismissNotification } from "@/hooks/api/useNotificationQueries";
 import { useParams } from "next/navigation";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const ICON_MAP: Record<string, any> = {
     booking: { icon: CalenderIcon, color: "text-brand-500", bg: "bg-brand-50" },
@@ -22,6 +23,7 @@ export default function Notifications() {
     const { data: notifications, isLoading, isError } = useNotifications(branchId);
     const { mutate: markAllRead } = useMarkAllRead();
     const { mutate: dismissNotif } = useDismissNotification();
+    const { t } = useI18n();
 
     if (isLoading) {
         return (
@@ -39,14 +41,14 @@ export default function Notifications() {
     }
 
     if (isError) {
-        return <div className="p-10 text-center text-red-500">Error loading notifications. Please try again.</div>;
+        return <div className="p-10 text-center text-red-500">{t("branchNotifications.loadError")}</div>;
     }
 
     return (
         <div className="space-y-4 sm:space-y-6">
             <PageBreadcrumb
-                pageTitle="Notifications"
-                subtitle="Alerts and updates for this branch"
+                pageTitle={t("branchNotifications.title")}
+                subtitle={t("branchNotifications.subtitle")}
                 items={[branchHomeSegment(branchId, branchName)]}
                 actions={
                     <button
@@ -54,7 +56,7 @@ export default function Notifications() {
                         onClick={() => markAllRead()}
                         className="text-xs sm:text-sm font-medium text-brand-500 hover:underline whitespace-nowrap"
                     >
-                        Mark all read
+                        {t("branchNotifications.markAllRead")}
                     </button>
                 }
             />
@@ -81,7 +83,7 @@ export default function Notifications() {
                                         onClick={() => dismissNotif(notif.id)}
                                         className="text-xs font-medium text-gray-400 hover:text-gray-600"
                                     >
-                                        Dismiss
+                                        {t("branchNotifications.dismiss")}
                                     </button>
                                 </div>
                             </div>
@@ -93,7 +95,7 @@ export default function Notifications() {
             {notifications && notifications.length > 0 && (
                 <div className="text-center py-10">
                     <button className="px-6 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 dark:bg-white/5 dark:border-gray-800 dark:text-gray-400">
-                        Load More Notifications
+                        {t("branchNotifications.loadMore")}
                     </button>
                 </div>
             )}

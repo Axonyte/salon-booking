@@ -21,6 +21,7 @@ import { useParams } from "next/navigation";
 import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import { useBranch } from "@/hooks/useBranches";
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function ServiceList() {
     const params = useParams();
@@ -28,6 +29,7 @@ export default function ServiceList() {
     const { data: branch } = useBranch(branchId);
     const branchName = branch?.name ?? "Branch";
     const { formatAmount } = useAmountDisplay();
+    const { t } = useI18n();
     const { data: services, isLoading, isError } = useServices(branchId);
     const { mutate: updateService } = useUpdateService();
     const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -42,7 +44,7 @@ export default function ServiceList() {
     }
 
     if (isError) {
-        return <div className="p-10 text-center text-red-500">Error loading services. Please try again.</div>;
+        return <div className="p-10 text-center text-red-500">{t("branchServices.loadError")}</div>;
     }
 
     const handleToggleStatus = (service: any) => {
@@ -64,8 +66,8 @@ export default function ServiceList() {
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto">
             <PageBreadcrumb
-                pageTitle="Services"
-                subtitle="Manage your branch services, pricing and durations"
+                pageTitle={t("branchServices.title")}
+                subtitle={t("branchServices.subtitle")}
                 items={[branchHomeSegment(branchId, branchName)]}
                 actions={
                     <Link
@@ -73,7 +75,7 @@ export default function ServiceList() {
                         className="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-purple-700 transition-all w-full sm:w-auto shadow-lg shadow-purple-500/20"
                     >
                         <PlusIcon />
-                        Add New Service
+                        {t("branchServices.addNewService")}
                     </Link>
                 }
             />
@@ -84,16 +86,16 @@ export default function ServiceList() {
                         <TableHeader className="border-gray-100 dark:border-gray-800 border-y">
                             <TableRow>
                                 <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400 min-w-[200px]">
-                                    Service Name
+                                    {t("branchServices.colServiceName")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400 min-w-[120px]">
-                                    Duration
+                                    {t("branchServices.colDuration")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-start text-sm dark:text-gray-400 min-w-[100px]">
-                                    Price
+                                    {t("branchServices.colPrice")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-4 font-medium text-gray-500 text-end text-sm dark:text-gray-400 min-w-[100px]">
-                                    Actions
+                                    {t("branchServices.colActions")}
                                 </TableCell>
                             </TableRow>
                         </TableHeader>
@@ -106,9 +108,9 @@ export default function ServiceList() {
                                             <div className="flex items-center gap-2 mt-0.5">
                                                 <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${service.isActive ? 'text-green-500' : 'text-red-500'}`}>
                                                     {service.isActive ? (
-                                                        <><CheckCircle size={10} /> Active</>
+                                                        <><CheckCircle size={10} /> {t("branchServices.active")}</>
                                                     ) : (
-                                                        <><XCircle size={10} /> Inactive</>
+                                                        <><XCircle size={10} /> {t("branchServices.inactive")}</>
                                                     )}
                                                 </span>
                                             </div>
@@ -135,7 +137,7 @@ export default function ServiceList() {
                                                     }`}
                                                 disabled={isSubmitting}
                                                 onClick={() => handleToggleStatus(service)}
-                                                title={service.isActive ? "Deactivate" : "Activate"}
+                                                title={service.isActive ? t("branchServices.deactivate") : t("branchServices.activate")}
                                             >
                                                 <Power className="w-5 h-5" />
                                             </button>

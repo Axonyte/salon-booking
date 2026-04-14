@@ -20,6 +20,7 @@ import { useServices } from "@/hooks/api/useServiceQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import FilterDatePicker from "@/components/common/FilterDatePicker";
 import { downloadBookingsCsv } from "@/utils/exportBookingsCsv";
+import { useI18n } from "@/i18n/I18nProvider";
 
 function branchIdFromParams(id: string | string[] | undefined): string {
     if (typeof id === "string") return id;
@@ -37,6 +38,7 @@ export default function BookingsHistory() {
     const { data: barbers } = useBarbers();
     const { data: services } = useServices();
     const { formatAmount } = useAmountDisplay();
+    const { t } = useI18n();
 
     const [statusFilter, setStatusFilter] = React.useState("All Status");
     const [barberFilter, setBarberFilter] = React.useState("All Barbers");
@@ -80,14 +82,14 @@ export default function BookingsHistory() {
     }
 
     if (isError) {
-        return <div className="p-10 text-center text-red-500">Error loading bookings. Please try again.</div>;
+        return <div className="p-10 text-center text-red-500">{t("branchBookings.loadError")}</div>;
     }
 
     return (
         <div className="space-y-6 max-w-full mx-auto">
             <PageBreadcrumb
-                pageTitle="Booking History"
-                subtitle="View and filter past appointments"
+                pageTitle={t("branchBookings.title")}
+                subtitle={t("branchBookings.subtitle")}
                 items={[branchHomeSegment(branchId, branchName)]}
                 actions={
                     <>
@@ -100,14 +102,14 @@ export default function BookingsHistory() {
                             }
                             className="text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-brand-600 px-4 py-2 bg-white dark:bg-white/5 rounded-lg border border-gray-200 dark:border-gray-700 transition-all"
                         >
-                            Export CSV
+                            {t("branchBookings.exportCsv")}
                         </button>
                         <button
                             type="button"
                             onClick={resetFilters}
                             className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
                         >
-                            Clear All Filters
+                            {t("branchBookings.clearFilters")}
                         </button>
                     </>
                 }
@@ -118,13 +120,13 @@ export default function BookingsHistory() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                     {/* Status */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Status</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("branchBookings.status")}</label>
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                         >
-                            <option>All Status</option>
+                            <option>{t("branchBookings.allStatus")}</option>
                             <option>Soon</option>
                             <option>Ongoing</option>
                             <option>Completed</option>
@@ -134,13 +136,13 @@ export default function BookingsHistory() {
 
                     {/* Barber */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Barber</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("branchBookings.barber")}</label>
                         <select
                             value={barberFilter}
                             onChange={(e) => setBarberFilter(e.target.value)}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                         >
-                            <option>All Barbers</option>
+                            <option>{t("branchBookings.allBarbers")}</option>
                             {barbers?.map((b: any) => (
                                 <option key={b.id} value={b.name}>{b.name}</option>
                             ))}
@@ -149,13 +151,13 @@ export default function BookingsHistory() {
 
                     {/* Service */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Service Type</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("branchBookings.serviceType")}</label>
                         <select
                             value={serviceFilter}
                             onChange={(e) => setServiceFilter(e.target.value)}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                         >
-                            <option>All Services</option>
+                            <option>{t("branchBookings.allServices")}</option>
                             {services?.map((s: any) => (
                                 <option key={s.id} value={s.name}>{s.name}</option>
                             ))}
@@ -164,23 +166,23 @@ export default function BookingsHistory() {
 
                     {/* From Date */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">From Date</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("branchBookings.fromDate")}</label>
                         <FilterDatePicker
                             value={startDate}
                             onChange={setStartDate}
                             maxDate={endDate || undefined}
-                            placeholder="From date"
+                            placeholder={t("branchBookings.fromDatePlaceholder")}
                         />
                     </div>
 
                     {/* To Date */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">To Date</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("branchBookings.toDate")}</label>
                         <FilterDatePicker
                             value={endDate}
                             onChange={setEndDate}
                             minDate={startDate || undefined}
-                            placeholder="To date"
+                            placeholder={t("branchBookings.toDatePlaceholder")}
                         />
                     </div>
                 </div>
@@ -193,25 +195,25 @@ export default function BookingsHistory() {
                         <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
                             <TableRow>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
-                                    Booking ID
+                                    {t("branchBookings.colBookingId")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
-                                    Customer
+                                    {t("branchBookings.colCustomer")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[200px]">
-                                    Service & Barber
+                                    {t("branchBookings.colServiceBarber")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[180px]">
-                                    Date & Time
+                                    {t("branchBookings.colDateTime")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Amount
+                                    {t("branchBookings.colAmount")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
-                                    Status
+                                    {t("branchBookings.colStatus")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-end text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Actions
+                                    {t("branchBookings.colActions")}
                                 </TableCell>
                             </TableRow>
                         </TableHeader>
@@ -240,7 +242,7 @@ export default function BookingsHistory() {
                                     <TableCell className="py-4 px-6">
                                         <div className="flex flex-col">
                                             <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.services?.[0]?.name || booking.service || 'Service'}</span>
-                                            <span className="text-xs text-brand-500 font-medium">with {booking.barber?.name || booking.barber || 'Barber'}</span>
+                                            <span className="text-xs text-brand-500 font-medium">{t("branchBookings.with")} {booking.barber?.name || booking.barber || 'Barber'}</span>
                                         </div>
                                     </TableCell>
                                     <TableCell className="py-4 px-6">
@@ -274,7 +276,7 @@ export default function BookingsHistory() {
                                             href={`/branch/${branchId}/bookings/${booking.id}`}
                                             className="inline-flex items-center justify-center px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-lg transition-all shadow-sm hover:shadow-brand-500/20"
                                         >
-                                            View
+                                            {t("branchBookings.view")}
                                         </Link>
                                     </TableCell>
                                 </TableRow>
@@ -286,8 +288,8 @@ export default function BookingsHistory() {
                                             <div className="w-12 h-12 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center text-gray-400">
                                                 <span className="text-xl">!</span>
                                             </div>
-                                            <p className="text-gray-500 font-medium">No bookings found</p>
-                                            <p className="text-gray-400 text-xs">Try adjusting your filters or clearing them all.</p>
+                                            <p className="text-gray-500 font-medium">{t("branchBookings.noBookings")}</p>
+                                            <p className="text-gray-400 text-xs">{t("branchBookings.noBookingsDesc")}</p>
                                         </div>
                                     </TableCell>
                                 </TableRow>

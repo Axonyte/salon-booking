@@ -7,12 +7,14 @@ import React, { useState } from "react";
 import BranchSelector from "@/components/header/BranchSelector";
 import { useProfile } from "@/hooks/useProfile";
 import LanguageSwitcher from "@/components/common/LanguageSwitcher";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
 
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
   const { data: user } = useProfile();
+  const { t } = useI18n();
 
   const hasBranchManagement = user?.permissions?.includes("branch_management");
 
@@ -35,7 +37,7 @@ const AppHeader: React.FC = () => {
           <button
             className="items-center justify-center w-10 h-10 text-gray-500 border-gray-200 rounded-lg z-999 dark:border-gray-800 lg:flex dark:text-gray-400 lg:h-11 lg:w-11 lg:border"
             onClick={handleToggle}
-            aria-label="Toggle Sidebar"
+            aria-label={t("header.toggleSidebar")}
           >
             {isMobileOpen ? (
               <svg
@@ -76,7 +78,7 @@ const AppHeader: React.FC = () => {
               <span className="text-white font-black text-sm">W</span>
             </div>
             <span className="text-xl font-black text-gray-900 dark:text-white tracking-tight">
-              Whitewall
+              {t("header.brand")}
             </span>
           </Link>
 

@@ -8,6 +8,7 @@ import CardSkeleton from "@/components/ui/skeleton/CardSkeleton";
 import { useParams } from "next/navigation";
 import { useBranch } from "@/hooks/useBranches";
 import Button from "@/components/ui/button/Button";
+import { useI18n } from "@/i18n/I18nProvider";
 
 function GalleryItemCard({ item }: { item: any }) {
     const { data: signedUrl, isLoading } = useGalleryImage(item.imageKey);
@@ -49,6 +50,7 @@ export default function Gallery() {
     const { data: items, isLoading, isError } = useGallery(branchId);
     const { mutate: uploadPhoto, isPending: isUploading } = useAddGalleryItem();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const { t } = useI18n();
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -74,14 +76,14 @@ export default function Gallery() {
     }
 
     if (isError) {
-        return <div className="p-10 text-center text-red-500">Error loading gallery. Please try again.</div>;
+        return <div className="p-10 text-center text-red-500">{t("branchGallery.loadError")}</div>;
     }
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto">
             <PageBreadcrumb
-                pageTitle="Gallery"
-                subtitle="Showcase your branch's best work"
+                pageTitle={t("branchGallery.title")}
+                subtitle={t("branchGallery.subtitle")}
                 items={[branchHomeSegment(branchId, branchName)]}
                 actions={
                     <>
@@ -97,7 +99,7 @@ export default function Gallery() {
                             loading={isUploading}
                         >
                             <PlusIcon className="mr-2" />
-                            Upload New Photo
+                            {t("branchGallery.uploadNewPhoto")}
                         </Button>
                     </>
                 }
@@ -121,7 +123,7 @@ export default function Gallery() {
                         )}
                     </div>
                     <p className="text-sm font-medium text-gray-500">
-                        {isUploading ? "Uploading..." : "Add More Photos"}
+                        {isUploading ? t("branchGallery.uploading") : t("branchGallery.addMorePhotos")}
                     </p>
                 </div>
             </div>

@@ -9,9 +9,11 @@ import {
     type AmountDisplayMode,
 } from "@/utils/formatUnits";
 import { Check, Coins } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function AmountDisplayPage() {
     const { mode, setMode } = useAmountDisplay();
+    const { t } = useI18n();
 
     return (
         <div className="mx-auto max-w-4xl space-y-8">
@@ -26,9 +28,9 @@ export default function AmountDisplayPage() {
                         <Coins className="h-6 w-6" />
                     </div>
                     <div>
-                        <h2 className="text-lg font-bold text-gray-900 dark:text-white">Display format</h2>
+                        <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("amountDisplayPage.displayFormat")}</h2>
                         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                            Unit mode shows abstract units. Currency modes use standard symbols for that country or region.
+                            {t("amountDisplayPage.displayFormatDesc")}
                         </p>
                     </div>
                 </div>
@@ -60,7 +62,7 @@ export default function AmountDisplayPage() {
                                         <span className="block font-bold text-gray-900 dark:text-white">{opt.label}</span>
                                         <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">{opt.region}</span>
                                         <span className="mt-2 block font-mono text-sm font-semibold text-brand-600 dark:text-brand-400">
-                                            Preview:{" "}
+                                            {t("amountDisplayPage.preview")}{" "}
                                             {formatAmountForMode(opt.value as AmountDisplayMode, 1234.5, {
                                                 minFractionDigits: 2,
                                                 maxFractionDigits: 2,

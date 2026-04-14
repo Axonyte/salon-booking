@@ -8,12 +8,14 @@ import { useProfile } from "@/hooks/useProfile";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
 import SignedAvatar from "../common/SignedAvatar";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [isRtl, setIsRtl] = useState(false);
   const { data: user, isLoading } = useProfile();
   const router = useRouter();
+  const { t } = useI18n();
 
   React.useEffect(() => {
     setIsRtl(document.documentElement.dir === "rtl");
@@ -50,7 +52,7 @@ export default function UserDropdown() {
           useNextImage
         />
 
-        <span className="block mr-1 font-medium text-theme-sm ml-3">{user?.name?.split(" ")[0] || "User"}</span>
+        <span className="block mr-1 font-medium text-theme-sm ml-3">{user?.name?.split(" ")[0] || t("common.user")}</span>
 
         <svg
           className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
@@ -78,7 +80,7 @@ export default function UserDropdown() {
       >
         <div>
           <span className="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
-            {user?.name || "User"}
+            {user?.name || t("common.user")}
           </span>
           <span className="mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400">
             {user?.email}
@@ -108,7 +110,7 @@ export default function UserDropdown() {
                   fill=""
                 />
               </svg>
-              Settings
+              {t("header.settings")}
             </DropdownItem>
           </li>
           <li>
@@ -133,7 +135,7 @@ export default function UserDropdown() {
                   fill=""
                 />
               </svg>
-              Notifications
+              {t("header.notifications")}
             </DropdownItem>
           </li>
         </ul>
@@ -156,7 +158,7 @@ export default function UserDropdown() {
               fill=""
             />
           </svg>
-          Sign out
+          {t("header.signOut")}
         </button>
       </Dropdown>
     </div>

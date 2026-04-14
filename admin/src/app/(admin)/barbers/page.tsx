@@ -16,34 +16,36 @@ import { useBarbers } from "@/hooks/api/useBarberQueries";
 import { useBranches } from "@/hooks/api/useBranchQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import BarberAvatar from "@/components/barbers/BarberAvatar";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function GlobalBarbersPage() {
+    const { t } = useI18n();
     const { data: barbers, isLoading: isBarbersLoading, isError } = useBarbers();
     const { data: allBranches, isLoading: isBranchesLoading } = useBranches();
 
-    const [branchFilter, setBranchFilter] = React.useState("All Branches");
-    const [statusFilter, setStatusFilter] = React.useState("All Status");
+    const [branchFilter, setBranchFilter] = React.useState(() => t("barbersPage.allBranches"));
+    const [statusFilter, setStatusFilter] = React.useState(() => t("barbersPage.allStatus"));
     const [searchTerm, setSearchTerm] = React.useState("");
 
     const isLoading = isBarbersLoading || isBranchesLoading;
 
     const branches = React.useMemo(() => {
-        if (!allBranches) return ["All Branches"];
-        return ["All Branches", ...allBranches.map((b: any) => b.name)];
-    }, [allBranches]);
+        if (!allBranches) return [t("barbersPage.allBranches")];
+        return [t("barbersPage.allBranches"), ...allBranches.map((b: any) => b.name)];
+    }, [allBranches, t]);
 
     const filteredBarbers = React.useMemo(() => {
         if (!barbers) return [];
         return barbers.filter((barber: any) => {
-            const branchName = barber.branch?.name || 'Main Branch';
-            const matchesBranch = branchFilter === "All Branches" || branchName === branchFilter;
+            const branchName = barber.branch?.name || t("barbersPage.mainBranch");
+            const matchesBranch = branchFilter === t("barbersPage.allBranches") || branchName === branchFilter;
 
             const rawStatus = (barber.status || '').toLowerCase();
-            const barberStatusLabel = rawStatus === 'active' ? 'Active' :
-                rawStatus === 'inactive' ? 'Inactive' :
-                    rawStatus === 'on_leave' ? 'On Leave' : 'Active';
+            const barberStatusLabel = rawStatus === 'active' ? t("barbersPage.active") :
+                rawStatus === 'inactive' ? t("barbersPage.inactive") :
+                    rawStatus === 'on_leave' ? t("barbersPage.onLeave") : t("barbersPage.active");
 
-            const matchesStatus = statusFilter === "All Status" || barberStatusLabel === statusFilter;
+            const matchesStatus = statusFilter === t("barbersPage.allStatus") || barberStatusLabel === statusFilter;
 
             const matchesSearch = !searchTerm ||
                 barber.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -51,14 +53,14 @@ export default function GlobalBarbersPage() {
 
             return matchesBranch && matchesStatus && matchesSearch;
         });
-    }, [barbers, branchFilter, statusFilter, searchTerm]);
+    }, [barbers, branchFilter, statusFilter, searchTerm, t]);
 
     if (isLoading) {
         return (
             <div className="space-y-6 max-w-[1600px] mx-auto">
                 <PageBreadcrumb
-                    pageTitle="All Barbers"
-                    subtitle="Manage and view professional barbers across all branches."
+                    pageTitle={t("barbersPage.title")}
+                    subtitle={t("barbersPage.subtitle")}
                 />
                 <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
                 <TableSkeleton rows={5} cols={6} />
@@ -70,10 +72,10 @@ export default function GlobalBarbersPage() {
         return (
             <div className="space-y-6 max-w-[1600px] mx-auto">
                 <PageBreadcrumb
-                    pageTitle="All Barbers"
-                    subtitle="Manage and view professional barbers across all branches."
+                    pageTitle={t("barbersPage.title")}
+                    subtitle={t("barbersPage.subtitle")}
                 />
-                <div className="p-10 text-center text-red-500 font-bold">Error loading barbers. Please try again.</div>
+                <div className="p-10 text-center text-red-500 font-bold">{t("barbersPage.loadError")}</div>
             </div>
         );
     }
@@ -81,29 +83,31 @@ export default function GlobalBarbersPage() {
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto">
             <PageBreadcrumb
-                pageTitle="All Barbers"
+                pageTitle={t("barbersPage.title")}
                 subtitle={
                     searchTerm ? (
                         <span>
-                            Found{" "}
-                            <strong className="text-brand-500 not-italic">{filteredBarbers.length}</strong>{" "}
-                            barber{filteredBarbers.length !== 1 ? "s" : ""} matching &quot;{searchTerm}&quot;
+                            {t("barbersPage.foundMatching", {
+                                count: filteredBarbers.length,
+                                suffix: filteredBarbers.length !== 1 ? "s" : "",
+                                term: searchTerm,
+                            })}
                         </span>
                     ) : (
-                        "Manage and view professional barbers across all branches."
+                        t("barbersPage.subtitle")
                     )
                 }
                 actions={
                     <button
                         type="button"
                         onClick={() => {
-                            setBranchFilter("All Branches");
-                            setStatusFilter("All Status");
+                            setBranchFilter(t("barbersPage.allBranches"));
+                            setStatusFilter(t("barbersPage.allStatus"));
                             setSearchTerm("");
                         }}
                         className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
                     >
-                        Reset Filters
+                        {t("barbersPage.resetFilters")}
                     </button>
                 }
             />
@@ -113,7 +117,7 @@ export default function GlobalBarbersPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Branch Filter */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider text-start">Branch</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider text-start">{t("barbersPage.branch")}</label>
                         <select
                             value={branchFilter}
                             onChange={(e) => setBranchFilter(e.target.value)}
@@ -127,27 +131,27 @@ export default function GlobalBarbersPage() {
 
                     {/* Status Filter */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider text-start">Status</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider text-start">{t("barbersPage.status")}</label>
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                         >
-                            <option>All Status</option>
-                            <option>Active</option>
-                            <option>Inactive</option>
-                            <option>On Leave</option>
+                            <option>{t("barbersPage.allStatus")}</option>
+                            <option>{t("barbersPage.active")}</option>
+                            <option>{t("barbersPage.inactive")}</option>
+                            <option>{t("barbersPage.onLeave")}</option>
                         </select>
                     </div>
 
                     {/* Search Filter */}
                     <div className="sm:col-span-2 lg:col-span-1">
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider text-start">Search</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider text-start">{t("barbersPage.search")}</label>
                         <div className="relative group">
                             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-500 transition-colors" size={16} />
                             <input
                                 type="text"
-                                placeholder="Search by name or email..."
+                                placeholder={t("barbersPage.searchPlaceholder")}
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 className="w-full pl-10 pr-10 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
@@ -172,29 +176,29 @@ export default function GlobalBarbersPage() {
                         <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
                             <TableRow>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[200px]">
-                                    Barber Details
+                                    {t("barbersPage.barberDetails")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
-                                    Branch
+                                    {t("barbersPage.branch")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
-                                    Specialization
+                                    {t("barbersPage.specialization")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
-                                    Contact
+                                    {t("barbersPage.contact")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
-                                    Status
+                                    {t("barbersPage.status")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-end text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Actions
+                                    {t("barbersPage.actions")}
                                 </TableCell>
                             </TableRow>
                         </TableHeader>
                         <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
                             {filteredBarbers.map((barber: any) => {
                                 const branchId = barber.branch?.id || barber.branch?._id || barber.branchId || barber.branch_id;
-                                const branchName = barber.branch?.name || 'Main Branch';
+                                const branchName = barber.branch?.name || t("barbersPage.mainBranch");
 
                                 return (
                                     <TableRow key={barber.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
@@ -213,7 +217,7 @@ export default function GlobalBarbersPage() {
                                                     >
                                                         {barber.name}
                                                     </Link>
-                                                    <span className="text-xs text-gray-400">{barber.email || 'No Email'}</span>
+                                                    <span className="text-xs text-gray-400">{barber.email || t("barbersPage.noEmail")}</span>
                                                 </div>
                                             </div>
                                         </TableCell>
@@ -226,7 +230,7 @@ export default function GlobalBarbersPage() {
                                         <TableCell className="py-4 px-6 text-start">
                                             <div className="flex items-center gap-1.5">
                                                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                                    {barber.specialization || (barber.experience ? `${barber.experience} Year(s) Exp` : 'Professional Barber')}
+                                                    {barber.specialization || (barber.experience ? t("barbersPage.yearsExp", { years: barber.experience }) : t("barbersPage.professionalBarber"))}
                                                 </span>
                                             </div>
                                         </TableCell>
@@ -234,19 +238,19 @@ export default function GlobalBarbersPage() {
                                             <div className="flex flex-col gap-1">
                                                 <div className="flex items-center text-xs text-gray-500">
                                                     <Phone className="w-3 h-3 mr-1.5 text-gray-400" />
-                                                    {barber.phone || 'No Phone'}
+                                                    {barber.phone || t("barbersPage.noPhone")}
                                                 </div>
                                                 {(barber.status === 'active' || !barber.status) && (
                                                     <div className="flex items-center text-[10px] text-emerald-500 font-medium">
                                                         <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse" />
-                                                        Available
+                                                        {t("barbersPage.available")}
                                                     </div>
                                                 )}
                                             </div>
                                         </TableCell>
                                         <TableCell className="py-4 px-6 text-start">
                                             <Badge color={(barber.status === 'active' || !barber.status) ? "success" : barber.status === 'inactive' ? "error" : "warning"}>
-                                                {barber.status === 'active' ? "Active" : barber.status === 'inactive' ? "Inactive" : barber.status === 'on_leave' ? "On Leave" : "Active"}
+                                                {barber.status === 'active' ? t("barbersPage.active") : barber.status === 'inactive' ? t("barbersPage.inactive") : barber.status === 'on_leave' ? t("barbersPage.onLeave") : t("barbersPage.active")}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="py-4 px-6 text-end">
@@ -254,7 +258,7 @@ export default function GlobalBarbersPage() {
                                                 href={`/branch/${branchId}/barbers/${barber.id}`}
                                                 className="inline-flex items-center justify-center px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-lg transition-all shadow-sm hover:shadow-brand-500/20"
                                             >
-                                                View Profile
+                                                {t("barbersPage.viewProfile")}
                                             </Link>
                                         </TableCell>
                                     </TableRow>
@@ -267,16 +271,16 @@ export default function GlobalBarbersPage() {
                                             <div className="w-12 h-12 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center text-gray-400">
                                                 <Search size={24} />
                                             </div>
-                                            <p className="text-gray-500 font-medium">No barbers found</p>
+                                            <p className="text-gray-500 font-medium">{t("barbersPage.noBarbersFound")}</p>
                                             <p className="text-gray-400 text-xs">
-                                                {searchTerm ? `We couldn't find any barbers matching "${searchTerm}"` : "Try adjusting your filters."}
+                                                {searchTerm ? t("barbersPage.noBarbersMatching", { term: searchTerm }) : t("barbersPage.tryAdjustingFilters")}
                                             </p>
                                             {searchTerm && (
                                                 <button
                                                     onClick={() => setSearchTerm("")}
                                                     className="mt-2 text-brand-500 text-xs font-bold hover:underline"
                                                 >
-                                                    Clear Search
+                                                    {t("barbersPage.clearSearch")}
                                                 </button>
                                             )}
                                         </div>

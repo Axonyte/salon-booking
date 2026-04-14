@@ -15,6 +15,7 @@ import { useForm, SubmitHandler, Controller } from "react-hook-form";
 import { useBranches } from "@/hooks/useBranches";
 import Select from "@/components/form/Select";
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export interface PackageFormData {
     name: string;
@@ -25,6 +26,7 @@ export interface PackageFormData {
 }
 
 export default function PackagesPage() {
+    const { t } = useI18n();
     const { formatAmount } = useAmountDisplay();
     const { data: branches = [] } = useBranches();
     const [packages, setPackages] = useState<Package[]>([]);
@@ -247,7 +249,7 @@ export default function PackagesPage() {
     if (isLoading) {
         return (
             <div className="w-full space-y-6">
-                <PageBreadcrumb pageTitle="Packages Management" />
+                <PageBreadcrumb pageTitle={t("packagesPage.title")} />
                 <div className="flex items-center justify-center min-h-[400px]">
                     <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
                 </div>
@@ -270,7 +272,7 @@ export default function PackagesPage() {
 
     return (
         <div className="w-full">
-            <PageBreadcrumb pageTitle="Packages Management" />
+            <PageBreadcrumb pageTitle={t("packagesPage.title")} />
             <div className="mb-8 mt-2">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -289,7 +291,7 @@ export default function PackagesPage() {
                         startIcon={<Plus size={18} />}
                         className="shadow-lg shadow-brand-500/20 !py-3 !px-5"
                     >
-                        Add Package
+                        {t("packagesPage.addPackage")}
                     </Button>
                 </div>
 
@@ -299,7 +301,7 @@ export default function PackagesPage() {
                         <PackageIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                         <input
                             type="text"
-                            placeholder="Search by name or description..."
+                            placeholder={t("packagesPage.searchPlaceholder")}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-transparent text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all dark:text-white"
@@ -309,7 +311,7 @@ export default function PackagesPage() {
                         <Select
                             value={branchFilter}
                             options={[
-                                { value: "all", label: "All Branches" },
+                                { value: "all", label: t("packagesPage.allBranches") },
                                 ...branches.map(b => ({ value: b.id, label: b.name }))
                             ]}
                             onChange={(val) => setBranchFilter(val)}
@@ -323,12 +325,12 @@ export default function PackagesPage() {
                     <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl inline-block mb-6 shadow-2xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700">
                         <PackageIcon size={48} className="text-blue-500" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Packages Yet</h3>
+                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">{t("packagesPage.emptyTitle")}</h3>
                     <p className="text-gray-500 dark:text-gray-400 mb-6 font-medium max-w-sm mx-auto">
-                        Create packages by combining multiple services for a specific branch.
+                        {t("packagesPage.emptyDesc")}
                     </p>
                     <Button onClick={openCreateModal} startIcon={<Plus size={18} />}>
-                        Add First Package
+                        {t("packagesPage.addFirstPackage")}
                     </Button>
                 </div>
             ) : (
@@ -337,11 +339,11 @@ export default function PackagesPage() {
                         <table className="min-w-full divide-y divide-gray-100 dark:divide-gray-800">
                             <thead className="border-gray-100 dark:border-gray-800 border-y">
                                 <tr>
-                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[200px]">Package Details</th>
-                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">Branch</th>
-                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[250px]">Included Services</th>
-                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[100px]">Price</th>
-                                    <th className="py-4 px-4 font-bold text-gray-400 text-end text-xs uppercase tracking-wider min-w-[100px]">Actions</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[200px]">{t("packagesPage.colPackageDetails")}</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">{t("packagesPage.colBranch")}</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[250px]">{t("packagesPage.colIncludedServices")}</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[100px]">{t("packagesPage.colPrice")}</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-end text-xs uppercase tracking-wider min-w-[100px]">{t("packagesPage.colActions")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -359,9 +361,9 @@ export default function PackagesPage() {
                                                     <div className="flex items-center gap-2 mt-0.5">
                                                         <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${pkg.isActive ? 'text-green-500' : 'text-red-500'}`}>
                                                             {pkg.isActive ? (
-                                                                <><CheckCircle size={10} /> Active</>
+                                                                <><CheckCircle size={10} /> {t("packagesPage.active")}</>
                                                             ) : (
-                                                                <><XCircle size={10} /> Inactive</>
+                                                                <><XCircle size={10} /> {t("packagesPage.inactive")}</>
                                                             )}
                                                         </span>
                                                         {pkg.description && (
@@ -374,8 +376,8 @@ export default function PackagesPage() {
                                                 </div>
                                             </td>
                                             <td className="py-4 px-4">
-                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold ring-1 ring-blue-500/10">
-                                                    <MapPin size={12} /> {branch?.name || "Unknown"}
+                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold ring-1 ring-blue-500/10">
+                                                    <MapPin size={12} /> {branch?.name || t("packagesPage.unknown")}
                                                 </span>
                                             </td>
                                             <td className="py-4 px-4">
@@ -398,7 +400,7 @@ export default function PackagesPage() {
                                                     <button
                                                         onClick={() => openEditModal(pkg)}
                                                         className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-blue-50 hover:text-blue-500 transition-all"
-                                                        title="Edit Package"
+                                                        title={t("packagesPage.editPackage")}
                                                     >
                                                         <Edit3 size={16} />
                                                     </button>
@@ -408,7 +410,7 @@ export default function PackagesPage() {
                                                             ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-red-50 hover:text-red-500'
                                                             : 'bg-green-100 dark:bg-green-900/30 text-green-600 hover:bg-green-200'
                                                             }`}
-                                                        title={pkg.isActive ? "Deactivate" : "Activate"}
+                                                        title={pkg.isActive ? t("packagesPage.deactivate") : t("packagesPage.activate")}
                                                     >
                                                         <Power size={16} />
                                                     </button>
@@ -430,15 +432,15 @@ export default function PackagesPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Plus size={20} />
                         </div>
-                        Add Package
+                        {t("packagesPage.createModalTitle")}
                     </h4>
-                    <p className="text-purple-100 text-sm mt-1">Combine services for a specific branch</p>
+                    <p className="text-purple-100 text-sm mt-1">{t("packagesPage.createModalDesc")}</p>
                 </div>
 
                 <form onSubmit={handleSubmit(handleCreate)} className="p-6 space-y-5 max-h-[70vh] overflow-y-auto custom-scrollbar">
                     <div className="grid grid-cols-1 gap-5">
                         <div>
-                            <Label>Select Branch</Label>
+                            <Label>{t("packagesPage.selectBranch")}</Label>
                             <Controller
                                 name="branchId"
                                 control={control}
@@ -447,7 +449,7 @@ export default function PackagesPage() {
                                     <Select
                                         {...field}
                                         options={branches.map(b => ({ value: b.id, label: b.name }))}
-                                        placeholder="Select a branch"
+                                        placeholder={t("packagesPage.selectBranchPlaceholder")}
                                         onChange={(value) => {
                                             field.onChange(value);
                                             setValue("services", []); // Reset selected services when branch changes
@@ -462,10 +464,10 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label>Package Name</Label>
+                            <Label>{t("packagesPage.packageName")}</Label>
                             <Input
                                 type="text"
-                                placeholder="e.g., Ultimate Shave & Cut"
+                                placeholder={t("packagesPage.packageNamePlaceholder")}
                                 {...register("name", {
                                     required: "Name is required",
                                     minLength: { value: 2, message: "Name must be at least 2 characters" }
@@ -476,12 +478,12 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label>Description</Label>
+                            <Label>{t("packagesPage.description")}</Label>
                             <textarea
                                 {...register("description", {
                                     maxLength: { value: 500, message: "Description must not exceed 500 characters" }
                                 })}
-                                placeholder="What makes this package special?"
+                                placeholder={t("packagesPage.descriptionPlaceholder")}
                                 className={`w-full h-20 rounded-lg border bg-white dark:bg-gray-800 px-4 py-3 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none resize-none ${errors.description ? 'border-error-500' : 'border-gray-200 dark:border-gray-700'}`}
                             />
                             {errors.description && (
@@ -490,8 +492,8 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label>Package image or icon</Label>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 mb-3">Optional. Square images work best for listings.</p>
+                            <Label>{t("packagesPage.packageImage")}</Label>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 mb-3">{t("packagesPage.packageImageHint")}</p>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                                 <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
                                     {packageImagePreviewUrl ? (
@@ -525,7 +527,7 @@ export default function PackagesPage() {
                                         onClick={() => packageImageInputCreateRef.current?.click()}
                                         disabled={isUploadingPackageImage}
                                     >
-                                        {packageImagePreviewUrl ? "Change image" : "Upload image"}
+                                        {packageImagePreviewUrl ? t("packagesPage.changeImage") : t("packagesPage.uploadImage")}
                                     </Button>
                                     {packageImageKey && (
                                         <Button
@@ -535,7 +537,7 @@ export default function PackagesPage() {
                                             onClick={() => setPackageImageKey(null)}
                                             disabled={isUploadingPackageImage}
                                         >
-                                            Remove
+                                            {t("packagesPage.removeImage")}
                                         </Button>
                                     )}
                                 </div>
@@ -543,7 +545,7 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label>Total Package Price</Label>
+                            <Label>{t("packagesPage.totalPrice")}</Label>
                             <Input
                                 type="number"
                                 step="0.01"
@@ -560,13 +562,13 @@ export default function PackagesPage() {
 
                         <div>
                             <div className="flex items-center justify-between mb-3">
-                                <Label className="!mb-0">Select Services</Label>
+                                <Label className="!mb-0">{t("packagesPage.selectServices")}</Label>
                                 {selectedBranchId && (
                                     <div className="relative w-48">
                                         <Scissors className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
                                         <input
                                             type="text"
-                                            placeholder="Search services..."
+                                            placeholder={t("packagesPage.searchServices")}
                                             value={serviceSearchQuery}
                                             onChange={(e) => setServiceSearchQuery(e.target.value)}
                                             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 outline-none focus:ring-1 focus:ring-purple-500"
@@ -577,18 +579,18 @@ export default function PackagesPage() {
                             
                             {!selectedBranchId ? (
                                 <div className="p-4 bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-900/30 rounded-xl text-center">
-                                    <p className="text-sm text-yellow-700 dark:text-yellow-500">Please select a branch first to see available services.</p>
+                                    <p className="text-sm text-yellow-700 dark:text-yellow-500">{t("packagesPage.selectBranchFirst")}</p>
                                 </div>
                             ) : servicesLoading ? (
                                 <div className="flex flex-col items-center justify-center p-8 space-y-3 bg-gray-50/50 dark:bg-gray-900/30 border border-gray-100 dark:border-gray-800 rounded-xl">
                                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500"></div>
-                                    <p className="text-xs text-gray-500">Loading services...</p>
+                                    <p className="text-xs text-gray-500">{t("packagesPage.loadingServices")}</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30 custom-scrollbar">
                                     {filteredServices.length === 0 ? (
                                         <p className="text-sm text-gray-500 text-center py-4 italic">
-                                            {serviceSearchQuery ? "No matching services found." : "No active services available for this branch."}
+                                            {serviceSearchQuery ? t("packagesPage.noMatchingServices") : t("packagesPage.noActiveServices")}
                                         </p>
                                     ) : (
                                         filteredServices.map((svc) => {
@@ -630,10 +632,10 @@ export default function PackagesPage() {
 
                     <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800 sticky bottom-0 bg-white dark:bg-gray-900">
                         <Button type="button" variant="outline" className="w-full" onClick={closeCreateModal} disabled={isSubmitting}>
-                            Cancel
+                            {t("packagesPage.cancel")}
                         </Button>
                         <Button type="submit" className="w-full shadow-lg shadow-purple-500/20 !bg-purple-500 hover:!bg-purple-600" loading={isSubmitting} disabled={filteredServices.length === 0}>
-                            Create Package
+                            {t("packagesPage.createPackage")}
                         </Button>
                     </div>
                 </form>
@@ -654,7 +656,7 @@ export default function PackagesPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Edit3 size={20} />
                         </div>
-                        Edit Package
+                        {t("packagesPage.editModalTitle")}
                     </h4>
                     <p className="text-purple-100 text-sm mt-1">Update <strong className="text-white">{selectedPackage?.name}</strong></p>
                 </div>
@@ -671,7 +673,7 @@ export default function PackagesPage() {
                                     <Select
                                         {...field}
                                         options={branches.map(b => ({ value: b.id, label: b.name }))}
-                                        placeholder="Select a branch"
+                                        placeholder={t("packagesPage.selectBranchPlaceholder")}
                                         onChange={(value) => {
                                             field.onChange(value);
                                             setValue("services", []); // Reset selected services when branch changes
@@ -685,10 +687,10 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label>Package Name</Label>
+                            <Label>{t("packagesPage.packageName")}</Label>
                             <Input
                                 type="text"
-                                placeholder="Package name"
+                                placeholder={t("packagesPage.packageName")}
                                 {...register("name", {
                                     required: "Name is required",
                                     minLength: { value: 2, message: "Name must be at least 2 characters" }
@@ -699,12 +701,12 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label>Description</Label>
+                            <Label>{t("packagesPage.description")}</Label>
                             <textarea
                                 {...register("description", {
                                     maxLength: { value: 500, message: "Description must not exceed 500 characters" }
                                 })}
-                                placeholder="Update description..."
+                                placeholder={t("packagesPage.descriptionPlaceholder")}
                                 className={`w-full h-20 rounded-lg border bg-white dark:bg-gray-800 px-4 py-3 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none resize-none ${errors.description ? 'border-error-500' : 'border-gray-200 dark:border-gray-700'}`}
                             />
                             {errors.description && (
@@ -713,8 +715,8 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label>Package image or icon</Label>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 mb-3">Optional. Square images work best for listings.</p>
+                            <Label>{t("packagesPage.packageImage")}</Label>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 mb-3">{t("packagesPage.packageImageHint")}</p>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                                 <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
                                     {packageImagePreviewUrl ? (
@@ -748,7 +750,7 @@ export default function PackagesPage() {
                                         onClick={() => packageImageInputEditRef.current?.click()}
                                         disabled={isUploadingPackageImage}
                                     >
-                                        {packageImagePreviewUrl ? "Change image" : "Upload image"}
+                                        {packageImagePreviewUrl ? t("packagesPage.changeImage") : t("packagesPage.uploadImage")}
                                     </Button>
                                     {packageImageKey && (
                                         <Button
@@ -758,7 +760,7 @@ export default function PackagesPage() {
                                             onClick={() => setPackageImageKey(null)}
                                             disabled={isUploadingPackageImage}
                                         >
-                                            Remove
+                                            {t("packagesPage.removeImage")}
                                         </Button>
                                     )}
                                 </div>
@@ -766,7 +768,7 @@ export default function PackagesPage() {
                         </div>
 
                         <div>
-                            <Label>Price</Label>
+                            <Label>{t("packagesPage.colPrice")}</Label>
                             <Input
                                 type="number"
                                 step="0.01"
@@ -782,13 +784,13 @@ export default function PackagesPage() {
 
                         <div>
                             <div className="flex items-center justify-between mb-3">
-                                <Label className="!mb-0 block">Included Services</Label>
+                                <Label className="!mb-0 block">{t("packagesPage.includedServices")}</Label>
                                 {selectedBranchId && (
                                     <div className="relative w-48">
                                         <Scissors className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
                                         <input
                                             type="text"
-                                            placeholder="Search services..."
+                                            placeholder={t("packagesPage.searchServices")}
                                             value={serviceSearchQuery}
                                             onChange={(e) => setServiceSearchQuery(e.target.value)}
                                             className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 outline-none focus:ring-1 focus:ring-purple-500"
@@ -799,18 +801,18 @@ export default function PackagesPage() {
                             
                             {!selectedBranchId ? (
                                 <div className="p-4 bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-900/30 rounded-xl text-center">
-                                    <p className="text-sm text-yellow-700 dark:text-yellow-500">Please select a branch first to see available services.</p>
+                                    <p className="text-sm text-yellow-700 dark:text-yellow-500">{t("packagesPage.selectBranchFirst")}</p>
                                 </div>
                             ) : servicesLoading ? (
                                 <div className="flex flex-col items-center justify-center p-8 space-y-3 bg-gray-50/50 dark:bg-gray-900/30 border border-gray-100 dark:border-gray-800 rounded-xl">
                                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500"></div>
-                                    <p className="text-xs text-gray-500">Loading services...</p>
+                                    <p className="text-xs text-gray-500">{t("packagesPage.loadingServices")}</p>
                                 </div>
                             ) : (
                                 <div className="space-y-2 border border-gray-100 dark:border-gray-800 rounded-xl p-4 max-h-[300px] overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30 custom-scrollbar">
                                     {filteredServices.length === 0 ? (
                                         <p className="text-sm text-gray-500 text-center py-4 italic">
-                                            {serviceSearchQuery ? "No matching services found." : "No active services available for this branch."}
+                                            {serviceSearchQuery ? t("packagesPage.noMatchingServices") : t("packagesPage.noActiveServices")}
                                         </p>
                                     ) : (
                                         filteredServices.map((svc) => {
@@ -859,10 +861,10 @@ export default function PackagesPage() {
                             }}
                             disabled={isSubmitting}
                         >
-                            Cancel
+                            {t("packagesPage.cancel")}
                         </Button>
                         <Button type="submit" className="w-full shadow-lg shadow-purple-500/20 !bg-purple-500 hover:!bg-purple-600" loading={isSubmitting}>
-                            Save Changes
+                            {t("packagesPage.saveChanges")}
                         </Button>
                     </div>
                 </form>

@@ -6,6 +6,7 @@ import { useBranch } from "@/context/BranchContext";
 import { ChevronDown, Check, Building2, Search, X } from "lucide-react";
 import { useSidebar } from "@/context/SidebarContext";
 import Link from "next/link";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function BranchSelector() {
     const [isOpen, setIsOpen] = useState(false);
@@ -13,6 +14,7 @@ export default function BranchSelector() {
     const dropdownRef = useRef<HTMLDivElement>(null);
     const { selectedBranch, setSelectedBranch, selectBranchAndNavigate } = useBranch();
     const { isMobileOpen } = useSidebar();
+    const { t } = useI18n();
 
     const { data: branches = [], isLoading } = useQuery({
         queryKey: ["branches"],
@@ -65,10 +67,10 @@ export default function BranchSelector() {
                     </div>
                     <div className="flex flex-col items-start truncate text-left">
                         <span className="truncate font-semibold text-gray-900 dark:text-white leading-tight">
-                            {selectedBranch ? selectedBranch.name : "Select Branch"}
+                            {selectedBranch ? selectedBranch.name : t("header.selectBranch")}
                         </span>
                         <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">
-                            {selectedBranch ? "Active Branch" : "No Selection"}
+                            {selectedBranch ? t("header.activeBranch") : t("header.noSelection")}
                         </span>
                     </div>
                 </div>
@@ -77,7 +79,7 @@ export default function BranchSelector() {
                         <span
                             onClick={clearSelection}
                             className="p-1 hover:bg-red-50 text-gray-400 hover:text-red-500 dark:hover:bg-red-500/10 transition-colors rounded-md"
-                            title="Clear selection"
+                            title={t("header.clearSelection")}
                         >
                             <X size={14} />
                         </span>
@@ -100,7 +102,7 @@ export default function BranchSelector() {
                             />
                             <input
                                 type="text"
-                                placeholder="Filter branches..."
+                                placeholder={t("header.filterBranches")}
                                 className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:bg-gray-950 dark:border-gray-700 dark:text-white transition-all shadow-sm"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -125,7 +127,7 @@ export default function BranchSelector() {
 
                                 return (
                                     <button
-                                        key={branchId || Math.random()} // Fallback key just in case
+                                        key={String(branchId || branch.name)}
                                         onClick={() => handleSelect(branch)}
                                         className={`w-full flex items-center justify-between px-3 py-3 text-sm rounded-xl transition-all duration-200 group ${isSelected
                                             ? "bg-brand-50 text-brand-900 dark:bg-brand-500/20 dark:text-brand-100 ring-1 ring-brand-200 dark:ring-brand-500/30"
@@ -144,7 +146,7 @@ export default function BranchSelector() {
                                                     {branch.name}
                                                 </span>
                                                 <span className={`text-xs truncate ${isSelected ? 'text-brand-500 dark:text-brand-300' : 'text-gray-400'}`}>
-                                                    {branch.address || "No address"}
+                                                    {branch.address || t("header.noAddress")}
                                                 </span>
                                             </div>
                                         </div>
@@ -159,8 +161,8 @@ export default function BranchSelector() {
                         ) : (
                             <div className="flex flex-col items-center justify-center py-8 text-center">
                                 <Building2 size={32} className="text-gray-200 mb-2 dark:text-gray-700" />
-                                <p className="text-sm font-medium text-gray-900 dark:text-white">No branches found</p>
-                                <p className="text-xs text-gray-500">Try searching for something else</p>
+                                <p className="text-sm font-medium text-gray-900 dark:text-white">{t("header.noBranchesFound")}</p>
+                                <p className="text-xs text-gray-500">{t("header.tryDifferentSearch")}</p>
                             </div>
                         )}
                     </div>
@@ -172,7 +174,7 @@ export default function BranchSelector() {
                             onClick={() => setIsOpen(false)}
                             className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-semibold text-brand-600 bg-brand-50 rounded-xl hover:bg-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20 transition-all active:scale-[0.98]"
                         >
-                            <span>+ Create New Branch</span>
+                            <span>{t("header.createNewBranch")}</span>
                         </Link>
                     </div>
                 </div>

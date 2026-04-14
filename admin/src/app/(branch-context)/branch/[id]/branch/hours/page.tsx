@@ -9,6 +9,7 @@ import { useWorkingHours, useUpdateWorkingHours } from "@/hooks/api/useBranchQue
 import { useBranch } from "@/hooks/useBranches";
 import TimePicker from "@/components/common/TimePicker";
 import { toast } from "react-hot-toast";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function BranchHours() {
     const pathname = usePathname();
@@ -19,6 +20,7 @@ export default function BranchHours() {
     const { data: branch } = useBranch(branchId);
     const branchName = branch?.name ?? "Branch";
     const { mutate: updateHours, isPending } = useUpdateWorkingHours();
+    const { t } = useI18n();
 
     const [hours, setHours] = useState<any[]>([]);
 
@@ -94,18 +96,18 @@ export default function BranchHours() {
     }
 
     const tabs = [
-        { name: "Information", path: `/branch/${branchId}/branch/info` },
-        { name: "Working Hours", path: `/branch/${branchId}/branch/hours` },
+        { name: t("branchHours.tabInfo"), path: `/branch/${branchId}/branch/info` },
+        { name: t("branchHours.tabHours"), path: `/branch/${branchId}/branch/hours` },
     ];
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto">
             <PageBreadcrumb
-                pageTitle="Working Hours"
-                subtitle="Set open hours for each day of the week."
+                pageTitle={t("branchHours.title")}
+                subtitle={t("branchHours.subtitle")}
                 items={[
                     branchHomeSegment(branchId, branchName),
-                    { label: "Branch profile", href: `/branch/${branchId}/branch/info` },
+                    { label: t("branchHours.branchProfile"), href: `/branch/${branchId}/branch/info` },
                 ]}
             />
 
@@ -130,7 +132,7 @@ export default function BranchHours() {
 
             <div className="grid grid-cols-1 min-[1200px]:grid-cols-3 gap-8">
                 <div className="min-[1200px]:col-span-2 space-y-4">
-                    <ComponentCard title="Weekly Availability" desc="Set your branch opening and closing times for each day.">
+                    <ComponentCard title={t("branchHours.cardTitle")} desc={t("branchHours.cardDesc")}>
                         <div className="divide-y divide-gray-50 dark:divide-gray-800/50">
                             {hours.map((item, index) => (
                                 <div
@@ -161,7 +163,7 @@ export default function BranchHours() {
                                                     onChange={(val) => handleTimeChange(index, "open", val)}
                                                     disabled={item.closed}
                                                     placeholder="09:00 AM"
-                                                    label="Open Time"
+                                                    label={t("branchHours.openTime")}
                                                     error={!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open)}
                                                 />
                                             </div>
@@ -176,7 +178,7 @@ export default function BranchHours() {
                                                     onChange={(val) => handleTimeChange(index, "close", val)}
                                                     disabled={item.closed}
                                                     placeholder="10:00 PM"
-                                                    label="Close Time"
+                                                    label={t("branchHours.closeTime")}
                                                     error={!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open)}
                                                 />
                                             </div>
@@ -184,7 +186,7 @@ export default function BranchHours() {
 
                                         {!item.closed && timeToMinutes(item.close) <= timeToMinutes(item.open) && (
                                             <p className="text-[10px] font-bold text-red-500 mt-2 animate-in fade-in slide-in-from-left-2 duration-300">
-                                                * Closing time must be after opening time.
+                                                * {t("branchHours.closingTimeError")}
                                             </p>
                                         )}
                                     </div>
@@ -195,20 +197,20 @@ export default function BranchHours() {
                 </div>
 
                 <div className="space-y-6">
-                    <ComponentCard title="Summary" desc="Quick overview of your schedule.">
+                    <ComponentCard title={t("branchHours.summaryTitle")} desc={t("branchHours.summaryDesc")}>
                         <div className="space-y-4">
                             <div className="p-5 bg-brand-50/50 dark:bg-brand-500/5 rounded-2xl border border-brand-100 dark:border-brand-500/20">
-                                <p className="text-[10px] font-black text-brand-600 dark:text-brand-400 uppercase tracking-[0.2em] mb-2">Total Open Days</p>
+                                <p className="text-[10px] font-black text-brand-600 dark:text-brand-400 uppercase tracking-[0.2em] mb-2">{t("branchHours.totalOpenDays")}</p>
                                 <p className="text-3xl font-black text-brand-900 dark:text-brand-100">
                                     {hours.filter(h => !h.closed).length} <span className="text-lg text-brand-400 dark:text-brand-600">/ 7</span>
                                 </p>
                             </div>
 
                             <div className="space-y-3 pt-2">
-                                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 ml-1">Business Tips</h4>
+                                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 ml-1">{t("branchHours.businessTips")}</h4>
                                 <div className="p-4 rounded-2xl bg-gray-50/50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800">
                                     <p className="text-xs text-gray-500 leading-relaxed font-medium italic">
-                                        "Consistent hours build customer trust. Try to keep your weekend hours prominently displayed."
+                                        "{t("branchHours.businessTipsQuote")}"
                                     </p>
                                 </div>
                             </div>
@@ -226,7 +228,7 @@ export default function BranchHours() {
                                     <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                                     Saving...
                                 </>
-                            ) : "Save Timeline"}
+                            ) : t("branchHours.saveTimeline")}
                         </button>
                         <button
                             type="button"
@@ -244,7 +246,7 @@ export default function BranchHours() {
                             }}
                             className="w-full py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-2xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all font-bold active:scale-[0.98]"
                         >
-                            Reset to Default
+                            {t("branchHours.resetToDefault")}
                         </button>
                     </div>
                 </div>

@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface SidebarSubMenuProps {
     subItems: {
@@ -24,6 +25,7 @@ const SidebarSubMenu: React.FC<SidebarSubMenuProps> = ({
     isActive,
     onRef,
 }) => {
+    const { t } = useI18n();
     return (
         <div
             ref={onRef}
@@ -47,7 +49,7 @@ const SidebarSubMenu: React.FC<SidebarSubMenuProps> = ({
                                     {subItem.icon}
                                 </span>
                             )}
-                            {subItem.name}
+                            {t(subItem.name)}
                             <span className="flex items-center gap-1 ml-auto">
                                 {subItem.new && (
                                     <span
@@ -56,7 +58,7 @@ const SidebarSubMenu: React.FC<SidebarSubMenuProps> = ({
                                             : "menu-dropdown-badge-inactive"
                                             } menu-dropdown-badge `}
                                     >
-                                        new
+                                        {t("reports.new")}
                                     </span>
                                 )}
                                 {subItem.pro && (

@@ -4,12 +4,14 @@ import React, { useState } from "react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { useNotifications, useDismissNotification } from "@/hooks/api/useNotificationQueries";
 import { CalenderIcon } from "../../icons/index";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function NotificationDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [notifying, setNotifying] = useState(true);
   const { data: notifications } = useNotifications();
   const { mutate: dismissNotif } = useDismissNotification();
+  const { t } = useI18n();
 
   function toggleDropdown() {
     setIsOpen(!isOpen);
@@ -61,7 +63,7 @@ export default function NotificationDropdown() {
       >
         <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-gray-700">
           <h5 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
-            Notifications
+            {t("header.notifications")}
           </h5>
           <button
             onClick={toggleDropdown}
@@ -102,7 +104,7 @@ export default function NotificationDropdown() {
                     onClick={() => dismissNotif(notif.id)}
                     className="text-xs font-medium text-gray-400 hover:text-gray-600 mt-2"
                   >
-                    Dismiss
+                    {t("header.dismiss")}
                   </button>
                 </div>
               </div>
@@ -114,7 +116,7 @@ export default function NotificationDropdown() {
           className="block px-4 py-2 mt-3 text-sm font-medium text-center text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700"
           onClick={closeDropdown}
         >
-          View All Notifications
+          {t("header.viewAllNotifications")}
         </Link>
       </Dropdown>
     </div>

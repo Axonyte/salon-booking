@@ -17,13 +17,15 @@ import { useAmountDisplay } from "@/context/AmountDisplayContext";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import FilterDatePicker from "@/components/common/FilterDatePicker";
 import { downloadBookingsCsv } from "@/utils/exportBookingsCsv";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function GlobalBookingsPage() {
+    const { t } = useI18n();
     const { formatAmount } = useAmountDisplay();
     const { data: bookings, isLoading: isBookingsLoading, isError } = useBookings();
     const { data: allBranches, isLoading: isBranchesLoading } = useBranches();
 
-    const [branchFilter, setBranchFilter] = React.useState("All Branches");
+    const [branchFilter, setBranchFilter] = React.useState(() => t("globalBookings.allBranches"));
     const [statusFilter, setStatusFilter] = React.useState("All Status");
     const [customerNameFilter, setCustomerNameFilter] = React.useState("");
     const [barberNameFilter, setBarberNameFilter] = React.useState("");
@@ -33,9 +35,9 @@ export default function GlobalBookingsPage() {
     const isLoading = isBookingsLoading || isBranchesLoading;
 
     const branches = React.useMemo(() => {
-        if (!allBranches) return ["All Branches"];
-        return ["All Branches", ...allBranches.map((b: any) => b.name)];
-    }, [allBranches]);
+        if (!allBranches) return [t("globalBookings.allBranches")];
+        return [t("globalBookings.allBranches"), ...allBranches.map((b: any) => b.name)];
+    }, [allBranches, t]);
 
     const filteredBookings = React.useMemo(() => {
         if (!bookings) return [];
@@ -45,10 +47,10 @@ export default function GlobalBookingsPage() {
         return bookings.filter((booking: any) => {
             const matchesStatus = statusFilter === "All Status" || (booking.status || booking.booking_status) === statusFilter;
 
-            const branchName = booking.branch?.name || 'Main Branch';
-            const matchesBranch = branchFilter === "All Branches" || branchName === branchFilter;
+            const branchName = booking.branch?.name || t("globalBookings.mainBranch");
+            const matchesBranch = branchFilter === t("globalBookings.allBranches") || branchName === branchFilter;
 
-            const customerName = (booking.customer?.name || booking.customer?.full_name || booking.customerName || "Guest").toLowerCase();
+            const customerName = (booking.customer?.name || booking.customer?.full_name || booking.customerName || t("globalBookings.guest")).toLowerCase();
             const matchesCustomer = !customerQ || customerName.includes(customerQ);
 
             const barberName = (booking.barber?.name || booking.barber_id?.name || "").toLowerCase();
@@ -69,7 +71,7 @@ export default function GlobalBookingsPage() {
 
     const resetFilters = () => {
         setStatusFilter("All Status");
-        setBranchFilter("All Branches");
+        setBranchFilter(t("globalBookings.allBranches"));
         setCustomerNameFilter("");
         setBarberNameFilter("");
         setStartDate("");
@@ -79,7 +81,7 @@ export default function GlobalBookingsPage() {
     if (isLoading) {
         return (
             <div className="space-y-6">
-                <PageBreadcrumb pageTitle="All Bookings" />
+                <PageBreadcrumb pageTitle={t("globalBookings.title")} />
                 <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
                 <TableSkeleton rows={5} cols={7} />
             </div>
@@ -89,8 +91,8 @@ export default function GlobalBookingsPage() {
     if (isError) {
         return (
             <div className="space-y-6">
-                <PageBreadcrumb pageTitle="All Bookings" />
-                <div className="p-10 text-center text-red-500">Error loading bookings. Please try again.</div>
+                <PageBreadcrumb pageTitle={t("globalBookings.title")} />
+                <div className="p-10 text-center text-red-500">{t("globalBookings.loadError")}</div>
             </div>
         );
     }
@@ -99,9 +101,9 @@ export default function GlobalBookingsPage() {
         <div className="space-y-6 max-w-full mx-auto">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <PageBreadcrumb pageTitle="All Bookings" />
+                    <PageBreadcrumb pageTitle={t("globalBookings.title")} />
                     <p className="text-sm text-gray-500 dark:text-gray-400 -mt-4 font-medium">
-                        View all appointments across all branches
+                        {t("globalBookings.subtitle")}
                     </p>
                 </div>
                 <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap">
@@ -114,19 +116,19 @@ export default function GlobalBookingsPage() {
                         }
                         className="flex-1 sm:flex-none text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-brand-600 px-4 py-2 bg-white dark:bg-white/5 rounded-lg border border-gray-200 dark:border-gray-700 transition-all"
                     >
-                        Export CSV
+                        {t("globalBookings.exportCsv")}
                     </button>
                     <button
                         onClick={resetFilters}
                         className="flex-1 sm:flex-none text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2 bg-brand-50 rounded-lg dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
                     >
-                        Clear All Filters
+                        {t("globalBookings.clearFilters")}
                     </button>
                     <Link
                         href="/bookings/create"
                         className="flex-1 sm:flex-none inline-flex items-center justify-center px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-brand-500/20"
                     >
-                        Create New Booking
+                        {t("globalBookings.createBooking")}
                     </Link>
                 </div>
             </div>
@@ -136,13 +138,13 @@ export default function GlobalBookingsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {/* Status */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Status</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("globalBookings.status")}</label>
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                         >
-                            <option>All Status</option>
+                            <option>{t("globalBookings.allStatus")}</option>
                             <option value="confirmed">Soon</option>
                             <option value="ongoing">Ongoing</option>
                             <option value="completed">Completed</option>
@@ -152,29 +154,29 @@ export default function GlobalBookingsPage() {
 
                     {/* From Date */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">From Date</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("globalBookings.fromDate")}</label>
                         <FilterDatePicker
                             value={startDate}
                             onChange={setStartDate}
                             maxDate={endDate || undefined}
-                            placeholder="From date"
+                            placeholder={t("globalBookings.fromDatePlaceholder")}
                         />
                     </div>
 
                     {/* To Date */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">To Date</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("globalBookings.toDate")}</label>
                         <FilterDatePicker
                             value={endDate}
                             onChange={setEndDate}
                             minDate={startDate || undefined}
-                            placeholder="To date"
+                            placeholder={t("globalBookings.toDatePlaceholder")}
                         />
                     </div>
 
                     {/* Branch Filter */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Branch</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("globalBookings.branch")}</label>
                         <select
                             value={branchFilter}
                             onChange={(e) => setBranchFilter(e.target.value)}
@@ -188,12 +190,12 @@ export default function GlobalBookingsPage() {
 
                     {/* Customer name */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Customer name</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("globalBookings.customerName")}</label>
                         <input
                             type="search"
                             value={customerNameFilter}
                             onChange={(e) => setCustomerNameFilter(e.target.value)}
-                            placeholder="Search by customer…"
+                            placeholder={t("globalBookings.searchCustomer")}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 placeholder:text-gray-400 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                             autoComplete="off"
                         />
@@ -201,12 +203,12 @@ export default function GlobalBookingsPage() {
 
                     {/* Barber name */}
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Barber name</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("globalBookings.barberName")}</label>
                         <input
                             type="search"
                             value={barberNameFilter}
                             onChange={(e) => setBarberNameFilter(e.target.value)}
-                            placeholder="Search by barber…"
+                            placeholder={t("globalBookings.searchBarber")}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 placeholder:text-gray-400 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                             autoComplete="off"
                         />
@@ -221,35 +223,35 @@ export default function GlobalBookingsPage() {
                         <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
                             <TableRow>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
-                                    Branch
+                                    {t("globalBookings.branch")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
-                                    Booking ID
+                                    {t("globalBookings.bookingId")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
-                                    Customer
+                                    {t("globalBookings.customer")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[200px]">
-                                    Service & Barber
+                                    {t("globalBookings.serviceBarber")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[180px]">
-                                    Date & Time
+                                    {t("globalBookings.dateTime")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Amount
+                                    {t("globalBookings.amount")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
-                                    Status
+                                    {t("globalBookings.status")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-end text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Actions
+                                    {t("globalBookings.actions")}
                                 </TableCell>
                             </TableRow>
                         </TableHeader>
                         <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
                             {filteredBookings.map((booking: any) => {
                                 const branchId = booking.branch?.id || booking.branch?._id || booking.branchId || booking.branch_id;
-                                const branchName = booking.branch?.name || 'Main Branch';
+                                const branchName = booking.branch?.name || t("globalBookings.mainBranch");
 
                                 return (
                                     <TableRow key={booking.id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group">
@@ -268,7 +270,7 @@ export default function GlobalBookingsPage() {
                                             {(() => {
                                                 const customer = booking.customer;
                                                 const cid = customer?.id || customer?._id;
-                                                const cName = customer?.name || customer?.full_name || booking.customerName || 'Guest';
+                                                const cName = customer?.name || customer?.full_name || booking.customerName || t("globalBookings.guest");
                                                 return cid ? (
                                                     <Link href={`/customers/${cid}`} className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-brand-500 transition-colors">
                                                         {cName}
@@ -280,8 +282,8 @@ export default function GlobalBookingsPage() {
                                         </TableCell>
                                         <TableCell className="py-4 px-6">
                                             <div className="flex flex-col">
-                                                <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.services?.[0]?.name || booking.service || 'Service'}</span>
-                                                <span className="text-xs text-brand-500 font-medium">with {booking.barber?.name || booking.barber_id?.name || 'Barber'}</span>
+                                                <span className="text-sm font-bold text-gray-800 dark:text-white">{booking.services?.[0]?.name || booking.service || t("globalBookings.service")}</span>
+                                                <span className="text-xs text-brand-500 font-medium">{t("globalBookings.withBarber", { name: booking.barber?.name || booking.barber_id?.name || t("globalBookings.barber") })}</span>
                                             </div>
                                         </TableCell>
                                         <TableCell className="py-4 px-6">
@@ -307,7 +309,7 @@ export default function GlobalBookingsPage() {
                                                 href={`/branch/${branchId}/bookings/${booking.id}`}
                                                 className="inline-flex items-center justify-center px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-lg transition-all shadow-sm hover:shadow-brand-500/20"
                                             >
-                                                View
+                                                {t("globalBookings.view")}
                                             </Link>
                                         </TableCell>
                                     </TableRow>
@@ -320,8 +322,8 @@ export default function GlobalBookingsPage() {
                                             <div className="w-12 h-12 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center text-gray-400">
                                                 <span className="text-xl">!</span>
                                             </div>
-                                            <p className="text-gray-500 font-medium">No bookings found</p>
-                                            <p className="text-gray-400 text-xs">Try adjusting your filters or clearing them all.</p>
+                                            <p className="text-gray-500 font-medium">{t("globalBookings.noBookings")}</p>
+                                            <p className="text-gray-400 text-xs">{t("globalBookings.noBookingsHint")}</p>
                                         </div>
                                     </TableCell>
                                 </TableRow>

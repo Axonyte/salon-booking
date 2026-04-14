@@ -13,12 +13,14 @@ import { useAdmins, useAssignAdmin } from "@/hooks/useAdmins";
 import BranchCoverImageField from "@/components/branch/BranchCoverImageField";
 import { useProfile } from "@/hooks/useProfile";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface PageProps {
     params: Promise<{ id: string }>;
 }
 
 export default function BranchDetailPage({ params }: PageProps) {
+    const { t } = useI18n();
     const { id } = use(params);
     const router = useRouter();
 
@@ -103,11 +105,11 @@ export default function BranchDetailPage({ params }: PageProps) {
     if (!branch) {
         return (
             <div className="w-full">
-                <Link href="/branches" aria-label="Back to network" className="inline-flex items-center text-brand-500 mb-6 font-bold">
+                <Link href="/branches" aria-label={t("branchDetail.backToNetwork")} className="inline-flex items-center text-brand-500 mb-6 font-bold">
                     <ArrowLeft size={20} />
                 </Link>
                 <div className="text-center py-32 bg-white/50 rounded-2xl border border-dashed border-gray-100 font-medium text-gray-400">
-                    Branch location not registered in the system.
+                    {t("branchDetail.notFound")}
                 </div>
             </div>
         );
@@ -116,13 +118,13 @@ export default function BranchDetailPage({ params }: PageProps) {
     return (
         <div className="w-full">
             <div className="mb-10">
-                <Link href="/branches" aria-label="Back to network" className="inline-flex items-center text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
+                <Link href="/branches" aria-label={t("branchDetail.backToNetwork")} className="inline-flex items-center text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
                     <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
                 </Link>
                 <PageBreadcrumb
                     pageTitle={branch.name}
-                    subtitle="Branch profile, team, and performance"
-                    items={[{ label: "Branches", href: "/branches" }]}
+                    subtitle={t("branchDetail.subtitle")}
+                    items={[{ label: t("branchesPage.title"), href: "/branches" }]}
                     actions={
                         isSuperAdmin ? (
                             <Button
@@ -130,7 +132,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                                 className="!bg-red-600 !text-white hover:!bg-red-700 shrink-0"
                                 startIcon={<Trash2 size={16} />}
                             >
-                                Delete Branch
+                                {t("branchDetail.deleteBranch")}
                             </Button>
                         ) : undefined
                     }
@@ -141,7 +143,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                 {/* Branch Info Card */}
                 <div className="lg:col-span-1 space-y-8">
                     <ComponentCard
-                        title="Branch Profile"
+                        title={t("branchDetail.branchProfile")}
                         className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20 overflow-hidden"
                         headerAction={
                             <Link
@@ -149,7 +151,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                                 className="inline-flex items-center justify-center font-medium gap-2 rounded-lg transition px-4 py-3 text-sm bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600"
                             >
                                 <Pencil size={16} />
-                                Edit Branch Profile
+                                {t("branchDetail.editBranchProfile")}
                             </Link>
                         }
                     >
@@ -168,7 +170,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                                     <h3 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">{branch.name}</h3>
                                 </div>
                                 <span className={`inline-flex rounded-full py-1.5 px-5 text-[10px] font-black uppercase tracking-[0.2em] ${branch.isActive !== false ? 'bg-success/10 text-success border border-success/20' : 'bg-gray-200 text-gray-500 border border-gray-300'}`}>
-                                    {branch.isActive !== false ? 'Active' : 'Inactive'}
+                                    {branch.isActive !== false ? t("branchDetail.active") : t("branchDetail.inactive")}
                                 </span>
                             </div>
 
@@ -178,7 +180,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                                         <MapPin size={20} />
                                     </div>
                                     <div>
-                                        <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">Official Address</p>
+                                        <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">{t("branchDetail.officialAddress")}</p>
                                         <p className="text-sm text-gray-700 dark:text-gray-300 font-medium leading-relaxed">{branch.address}</p>
                                     </div>
                                 </div>
@@ -187,7 +189,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                                         <Phone size={20} />
                                     </div>
                                     <div>
-                                        <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">Primary Phone</p>
+                                        <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">{t("branchDetail.primaryPhone")}</p>
                                         <p className="text-sm text-gray-700 dark:text-gray-300 font-medium leading-relaxed">{branch.phone || '+1 234 567 890'}</p>
                                     </div>
                                 </div>
@@ -196,11 +198,11 @@ export default function BranchDetailPage({ params }: PageProps) {
                                         <MapPin size={20} />
                                     </div>
                                     <div className="flex-1">
-                                        <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">Google Maps</p>
+                                        <p className="text-[10px] text-gray-400 mb-1 leading-none uppercase tracking-widest font-black">{t("branchDetail.googleMaps")}</p>
                                         {branch.mapsUrl ? (
-                                            <a href={branch.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-brand-500 hover:underline font-medium">View Location</a>
+                                            <a href={branch.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-brand-500 hover:underline font-medium">{t("branchDetail.viewLocation")}</a>
                                         ) : (
-                                            <p className="text-sm text-gray-400 font-medium italic">No location set</p>
+                                            <p className="text-sm text-gray-400 font-medium italic">{t("branchDetail.noLocationSet")}</p>
                                         )}
                                     </div>
                                 </div>
@@ -214,11 +216,11 @@ export default function BranchDetailPage({ params }: PageProps) {
                     <div className="grid grid-cols-2 gap-4">
                         <div className="bg-white/80 backdrop-blur-sm dark:bg-gray-900/80 p-6 rounded-xl border border-gray-100/50 dark:border-gray-800 text-center shadow-lg shadow-gray-200/10">
                             <p className="text-3xl font-black mb-1 tracking-tighter text-brand-500">24</p>
-                            <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest leading-none">Daily Bookings</p>
+                            <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest leading-none">{t("branchDetail.dailyBookings")}</p>
                         </div>
                         <div className="bg-white/80 backdrop-blur-sm dark:bg-gray-900/80 p-6 rounded-xl border border-gray-100/50 dark:border-gray-800 text-center shadow-lg shadow-gray-200/10">
                             <p className="text-3xl font-black mb-1 tracking-tighter text-orange-500">12</p>
-                            <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest leading-none">Barbers</p>
+                            <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest leading-none">{t("branchDetail.barbers")}</p>
                         </div>
                     </div>
                 </div>
@@ -226,12 +228,12 @@ export default function BranchDetailPage({ params }: PageProps) {
                 {/* Branch Content */}
                 <div className="lg:col-span-2 space-y-8">
                     <ComponentCard
-                        title="Branch Administrators"
+                        title={t("branchDetail.branchAdministrators")}
                         className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20"
                     >
                         <div className="flex items-center justify-between mb-6">
                             <p className="text-sm text-gray-500">
-                                {admins.length === 0 ? "No administrators assigned yet." : `${admins.length} admin(s) managing this branch.`}
+                                {admins.length === 0 ? t("branchDetail.noAdminsAssigned") : t("branchDetail.adminsManaging", { count: admins.length })}
                             </p>
                             <Button
                                 onClick={openModal}
@@ -239,7 +241,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                                 disabled={unassignedAdmins.length === 0}
                                 size="sm"
                             >
-                                Assign Admin
+                                {t("branchDetail.assignAdmin")}
                             </Button>
                         </div>
 
@@ -248,11 +250,11 @@ export default function BranchDetailPage({ params }: PageProps) {
                                 <div className="p-4 bg-white rounded-2xl inline-block mb-4 shadow-lg shadow-gray-100">
                                     <Users size={32} className="text-gray-300" />
                                 </div>
-                                <h4 className="font-bold text-gray-700 mb-1">No Administrators</h4>
-                                <p className="text-sm text-gray-400 mb-4">This branch needs a manager to operate.</p>
+                                <h4 className="font-bold text-gray-700 mb-1">{t("branchDetail.noAdministrators")}</h4>
+                                <p className="text-sm text-gray-400 mb-4">{t("branchDetail.branchNeedsManager")}</p>
                                 {unassignedAdmins.length > 0 && (
                                     <Button onClick={openModal} startIcon={<UserPlus size={16} />} size="sm">
-                                        Assign First Admin
+                                        {t("branchDetail.assignFirstAdmin")}
                                     </Button>
                                 )}
                             </div>
@@ -274,12 +276,12 @@ export default function BranchDetailPage({ params }: PageProps) {
                                         </div>
                                         <div className="flex items-center gap-3">
                                             <div className="flex items-center gap-1.5 text-success text-xs font-bold uppercase tracking-tighter">
-                                                <ShieldCheck size={14} /> Full Access
+                                                <ShieldCheck size={14} /> {t("branchDetail.fullAccess")}
                                             </div>
                                             <button
                                                 onClick={() => openUnassignModal(admin)}
                                                 className="p-2 rounded-xl text-gray-400 hover:text-error hover:bg-error/10 transition-all"
-                                                title="Remove admin"
+                                                title={t("branchDetail.removeAdmin")}
                                             >
                                                 <Trash2 size={16} />
                                             </button>
@@ -290,14 +292,14 @@ export default function BranchDetailPage({ params }: PageProps) {
                         )}
                     </ComponentCard>
 
-                    <ComponentCard title="Performance Intelligence" className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20">
+                    <ComponentCard title={t("branchDetail.performanceIntelligence")} className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20">
                         <div className="h-[300px] flex flex-col items-center justify-center text-center space-y-6 border-2 border-dashed border-gray-100/50 dark:border-gray-800 rounded-xl bg-gray-50/20">
                             <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl text-brand-500 shadow-xl shadow-brand-500/10">
                                 <BarChart3 size={40} />
                             </div>
                             <div>
-                                <h4 className="font-black text-xl tracking-tight">Data Integration in Progress</h4>
-                                <p className="text-sm text-gray-400 font-medium px-12 mt-1">Real-time revenue and booking analytics are being synchronized with this branch.</p>
+                                <h4 className="font-black text-xl tracking-tight">{t("branchDetail.dataIntegrationTitle")}</h4>
+                                <p className="text-sm text-gray-400 font-medium px-12 mt-1">{t("branchDetail.dataIntegrationDesc")}</p>
                             </div>
                         </div>
                     </ComponentCard>
@@ -311,16 +313,16 @@ export default function BranchDetailPage({ params }: PageProps) {
                         <UserPlus size={32} />
                     </div>
                     <h3 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
-                        Assign Administrator
+                        {t("branchDetail.assignAdministrator")}
                     </h3>
-                    <p className="text-sm text-gray-500 mt-2">Select an unassigned admin to manage <strong>{branch.name}</strong>.</p>
+                    <p className="text-sm text-gray-500 mt-2">{t("branchDetail.assignAdminPrompt", { branch: branch.name })}</p>
                 </div>
 
                 {
                     unassignedAdmins.length === 0 ? (
                         <div className="text-center py-8 text-gray-400">
-                            <p className="font-medium">No unassigned admins available.</p>
-                            <p className="text-sm mt-1">Create a new admin first.</p>
+                            <p className="font-medium">{t("branchDetail.noUnassignedAdmins")}</p>
+                            <p className="text-sm mt-1">{t("branchDetail.createAdminFirst")}</p>
                         </div>
                     ) : (
                         <>
@@ -350,7 +352,7 @@ export default function BranchDetailPage({ params }: PageProps) {
 
                             <div className="flex gap-4 mt-8">
                                 <Button variant="outline" className="w-full" onClick={closeModal}>
-                                    Cancel
+                                    {t("branchDetail.cancel")}
                                 </Button>
                                 <Button
                                     className="w-full"
@@ -358,7 +360,7 @@ export default function BranchDetailPage({ params }: PageProps) {
                                     loading={assignAdminMutation.isPending}
                                     disabled={!selectedAdminId}
                                 >
-                                    Assign to Branch
+                                    {t("branchDetail.assignToBranch")}
                                 </Button>
                             </div>
                         </>
@@ -373,24 +375,24 @@ export default function BranchDetailPage({ params }: PageProps) {
                         <AlertTriangle size={32} />
                     </div>
                     <h3 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight mb-2">
-                        Remove Administrator
+                        {t("branchDetail.removeAdministrator")}
                     </h3>
                     <p className="text-sm text-gray-500 mb-8">
-                        Are you sure you want to remove <strong className="text-gray-900">{adminToUnassign?.name}</strong> from <strong className="text-gray-900">{branch.name}</strong>?
+                        {t("branchDetail.removeAdminConfirm", { admin: adminToUnassign?.name || "", branch: branch.name })}
                         <br />
-                        <span className="text-gray-400">They will no longer have access to manage this branch.</span>
+                        <span className="text-gray-400">{t("branchDetail.removeAdminHint")}</span>
                     </p>
 
                     <div className="flex gap-4">
                         <Button variant="outline" className="w-full" onClick={closeUnassignModal}>
-                            Cancel
+                            {t("branchDetail.cancel")}
                         </Button>
                         <Button
                             className="w-full !bg-error hover:!bg-error/90"
                             onClick={handleUnassignAdmin}
                             loading={assignAdminMutation.isPending}
                         >
-                            Remove Admin
+                            {t("branchDetail.removeAdminAction")}
                         </Button>
                     </div>
                 </div>
@@ -403,22 +405,22 @@ export default function BranchDetailPage({ params }: PageProps) {
                         <AlertTriangle size={32} />
                     </div>
                     <h3 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight mb-2">
-                        Delete Branch
+                        {t("branchDetail.deleteBranchTitle")}
                     </h3>
                     <p className="text-sm text-gray-500 mb-8">
-                        Are you sure you want to delete this branch? This action is irreversible.
+                        {t("branchDetail.deleteBranchConfirm")}
                     </p>
 
                     <div className="flex gap-4">
                         <Button variant="outline" className="w-full" onClick={() => setDeleteModalOpen(false)}>
-                            No
+                            {t("branchDetail.no")}
                         </Button>
                         <Button
                             className="w-full !bg-error hover:!bg-error/90"
                             onClick={handleDeleteBranch}
                             loading={deleteBranchMutation.isPending}
                         >
-                            Yes
+                            {t("branchDetail.yes")}
                         </Button>
                     </div>
                 </div>

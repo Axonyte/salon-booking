@@ -1,14 +1,17 @@
+"use client";
 import React, { use } from "react";
 import { SalonMetrics } from "@/components/dashboard/SalonMetrics";
 import { UpcomingBookings } from "@/components/dashboard/UpcomingBookings";
 import { SalonCharts } from "@/components/dashboard/SalonCharts";
 import { BranchDashboardHeader } from "@/components/common/BranchDashboardHeader";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
 export default function SalonDashboard({ params }: PageProps) {
+  const { t } = useI18n();
   const { id } = use(params);
 
   // Guard against undefined branchId
@@ -17,7 +20,7 @@ export default function SalonDashboard({ params }: PageProps) {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 mx-auto mb-4"></div>
-          <p className="text-gray-500">Loading branch data...</p>
+          <p className="text-gray-500">{t("branchDashboard.loading")}</p>
         </div>
       </div>
     );

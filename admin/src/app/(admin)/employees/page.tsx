@@ -9,6 +9,7 @@ import Label from "@/components/form/Label";
 import { ShieldCheck, Plus, Trash2, Settings, Shield, UserCog, Calendar, BarChart3, Building2, Scissors, AlertTriangle, MoreVertical, Crown, Mail, Check, X, Edit3, FileText, LayoutDashboard, Package, Search } from "lucide-react";
 import toast from "react-hot-toast";
 import { superAdminService, SuperAdmin, Permission } from "@/services/super-admin.service";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const permissionConfig: Record<string, { icon: any; color: string }> = {
     dashboard: { icon: LayoutDashboard, color: "text-blue-500 bg-blue-500/10" },
@@ -24,6 +25,7 @@ const permissionConfig: Record<string, { icon: any; color: string }> = {
 };
 
 export default function EmployeesPage() {
+    const { t } = useI18n();
     const [admins, setAdmins] = useState<SuperAdmin[]>([]);
     const [permissions, setPermissions] = useState<Permission[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -155,7 +157,7 @@ export default function EmployeesPage() {
     if (isLoading) {
         return (
             <div className="w-full space-y-6">
-                <PageBreadcrumb pageTitle="Employees" />
+                <PageBreadcrumb pageTitle={t("employeesPage.title")} />
                 <div className="flex items-center justify-center min-h-[400px]">
                     <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
                 </div>
@@ -165,7 +167,7 @@ export default function EmployeesPage() {
 
     return (
         <div className="w-full">
-            <PageBreadcrumb pageTitle="Employees" />
+            <PageBreadcrumb pageTitle={t("employeesPage.title")} />
             {/* Discord-style Header */}
             <div className="mb-8 mt-2">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -178,7 +180,7 @@ export default function EmployeesPage() {
                                 {searchTerm ? (
                                     <span>Found <strong className="text-brand-500">{filteredAdmins.length}</strong> result{filteredAdmins.length !== 1 ? 's' : ''} for &quot;{searchTerm}&quot;</span>
                                 ) : (
-                                    <span>{admins.length} employee{admins.length !== 1 ? 's' : ''} with elevated access</span>
+                                    <span>{t("employeesPage.countEmployees", { count: admins.length, suffix: admins.length !== 1 ? 's' : '' })}</span>
                                 )}
                             </p>
                         </div>
@@ -188,7 +190,7 @@ export default function EmployeesPage() {
                         startIcon={<Plus size={18} />}
                         className="shadow-lg shadow-brand-500/20 !py-3 !px-5"
                     >
-                        Add Employee
+                        {t("employeesPage.addEmployee")}
                     </Button>
                 </div>
             </div>
@@ -198,7 +200,7 @@ export default function EmployeesPage() {
                 <div className="relative group">
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-500 transition-colors" size={18} />
                     <Input
-                        placeholder="Search employee by name or email..."
+                        placeholder={t("employeesPage.searchPlaceholder")}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="pl-11 pr-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 focus:ring-brand-500/10"
@@ -219,21 +221,21 @@ export default function EmployeesPage() {
                     <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl inline-block mb-6 shadow-2xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700">
                         <Crown size={48} className="text-brand-500" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Employees Yet</h3>
+                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">{t("employeesPage.emptyTitle")}</h3>
                     <p className="text-gray-500 dark:text-gray-400 mb-6 font-medium max-w-sm mx-auto">
-                        Create your first employee to start managing your salon empire.
+                        {t("employeesPage.emptyDesc")}
                     </p>
                     <Button onClick={() => { resetForm(); openModal(); }} startIcon={<Plus size={18} />}>
-                        Add First Employee
+                        {t("employeesPage.addFirstEmployee")}
                     </Button>
                 </div>
             ) : (
                 <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden shadow-sm">
                     {/* Discord-style Table Header */}
                     <div className="hidden md:grid md:grid-cols-12 gap-4 px-6 py-4 bg-gray-50/80 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-800">
-                        <div className="col-span-4 text-xs font-bold uppercase tracking-widest text-gray-500">Administrator</div>
-                        <div className="col-span-5 text-xs font-bold uppercase tracking-widest text-gray-500">Permissions</div>
-                        <div className="col-span-2 text-xs font-bold uppercase tracking-widest text-gray-500">Status</div>
+                        <div className="col-span-4 text-xs font-bold uppercase tracking-widest text-gray-500">{t("employeesPage.colAdministrator")}</div>
+                        <div className="col-span-5 text-xs font-bold uppercase tracking-widest text-gray-500">{t("employeesPage.colPermissions")}</div>
+                        <div className="col-span-2 text-xs font-bold uppercase tracking-widest text-gray-500">{t("employeesPage.colStatus")}</div>
                         <div className="col-span-1"></div>
                     </div>
 
@@ -262,7 +264,7 @@ export default function EmployeesPage() {
                                                     <p className="font-bold text-gray-900 dark:text-white truncate">{admin.name}</p>
                                                     {(admin.permissions?.length || 0) >= 6 && (
                                                         <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 text-[10px] font-bold uppercase tracking-wider">
-                                                            <Crown size={10} /> Owner
+                                                            <Crown size={10} /> {t("employeesPage.owner")}
                                                         </span>
                                                     )}
                                                 </div>
@@ -291,7 +293,7 @@ export default function EmployeesPage() {
                                                         );
                                                     })
                                                 ) : (
-                                                    <span className="text-xs text-gray-400 italic">No permissions</span>
+                                                    <span className="text-xs text-gray-400 italic">{t("employeesPage.noPermissions")}</span>
                                                 )}
                                             </div>
                                         </div>
@@ -303,7 +305,7 @@ export default function EmployeesPage() {
                                                 : 'bg-gray-100 dark:bg-gray-800 text-gray-500'
                                                 }`}>
                                                 <span className={`h-2 w-2 rounded-full ${admin.isActive !== false ? 'bg-success' : 'bg-gray-400'}`}></span>
-                                                {admin.isActive !== false ? 'Active' : 'Inactive'}
+                                                {admin.isActive !== false ? t("employeesPage.active") : t("employeesPage.inactive")}
                                             </span>
                                         </div>
 
@@ -331,13 +333,13 @@ export default function EmployeesPage() {
                                 <div className="h-16 w-16 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center mx-auto mb-4">
                                     <Search size={32} className="text-gray-300" />
                                 </div>
-                                <h3 className="text-lg font-bold text-gray-700 dark:text-gray-300">No results found</h3>
-                                <p className="text-sm text-gray-500">We couldn't find any employees matching "{searchTerm}"</p>
+                                <h3 className="text-lg font-bold text-gray-700 dark:text-gray-300">{t("employeesPage.noResults")}</h3>
+                                <p className="text-sm text-gray-500">{t("employeesPage.noResultsDesc", { term: searchTerm })}</p>
                                 <button
                                     onClick={() => setSearchTerm("")}
                                     className="mt-4 text-brand-500 font-bold text-sm hover:underline"
                                 >
-                                    Clear search
+                                    {t("employeesPage.clearSearch")}
                                 </button>
                             </div>
                         )}
@@ -352,15 +354,15 @@ export default function EmployeesPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Plus size={20} />
                         </div>
-                        Add Employee
+                        {t("employeesPage.createModalTitle")}
                     </h4>
-                    <p className="text-brand-100 text-sm mt-1">Create a new administrator with system-wide access</p>
+                    <p className="text-brand-100 text-sm mt-1">{t("employeesPage.createModalDesc")}</p>
                 </div>
 
                 <form onSubmit={handleCreate} className="p-6 space-y-5">
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <Label>Full Name</Label>
+                            <Label>{t("employeesPage.fullName")}</Label>
                             <Input
                                 type="text"
                                 value={name}
@@ -370,7 +372,7 @@ export default function EmployeesPage() {
                             />
                         </div>
                         <div>
-                            <Label>Email</Label>
+                            <Label>{t("employeesPage.email")}</Label>
                             <Input
                                 type="email"
                                 value={email}
@@ -382,7 +384,7 @@ export default function EmployeesPage() {
                     </div>
 
                     <div>
-                        <Label>Password</Label>
+                        <Label>{t("employeesPage.password")}</Label>
                         <Input
                             type="password"
                             value={password}
@@ -394,11 +396,11 @@ export default function EmployeesPage() {
 
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <Label className="!mb-0">Permissions</Label>
+                            <Label className="!mb-0">{t("employeesPage.permissions")}</Label>
                             <div className="flex gap-2">
-                                <button type="button" onClick={selectAllPermissions} className="text-xs text-brand-500 hover:text-brand-600 font-semibold">Select All</button>
+                                <button type="button" onClick={selectAllPermissions} className="text-xs text-brand-500 hover:text-brand-600 font-semibold">{t("employeesPage.selectAll")}</button>
                                 <span className="text-gray-300">|</span>
-                                <button type="button" onClick={clearAllPermissions} className="text-xs text-gray-500 hover:text-gray-600 font-semibold">Clear</button>
+                                <button type="button" onClick={clearAllPermissions} className="text-xs text-gray-500 hover:text-gray-600 font-semibold">{t("employeesPage.clear")}</button>
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
@@ -439,10 +441,10 @@ export default function EmployeesPage() {
 
                     <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
                         <Button type="button" variant="outline" className="w-full" onClick={closeModal} disabled={isSubmitting}>
-                            Cancel
+                            {t("employeesPage.cancel")}
                         </Button>
                         <Button type="submit" className="w-full" loading={isSubmitting}>
-                            Create Employee
+                            {t("employeesPage.createEmployee")}
                         </Button>
                     </div>
                 </form>
@@ -455,14 +457,14 @@ export default function EmployeesPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Settings size={20} />
                         </div>
-                        Edit Permissions
+                        {t("employeesPage.editModalTitle")}
                     </h4>
-                    <p className="text-gray-300 text-sm mt-1">Manage access for <strong className="text-white">{selectedAdmin?.name}</strong></p>
+                    <p className="text-gray-300 text-sm mt-1">{t("employeesPage.editModalDesc", { name: selectedAdmin?.name })}</p>
                 </div>
 
                 <form onSubmit={handleUpdate} className="p-6 space-y-5">
                     <div>
-                        <Label>Name</Label>
+                        <Label>{t("employeesPage.fullName")}</Label>
                         <Input
                             type="text"
                             value={name}
@@ -473,11 +475,11 @@ export default function EmployeesPage() {
 
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <Label className="!mb-0">Permissions</Label>
+                            <Label className="!mb-0">{t("employeesPage.permissions")}</Label>
                             <div className="flex gap-2">
-                                <button type="button" onClick={selectAllPermissions} className="text-xs text-brand-500 hover:text-brand-600 font-semibold">Select All</button>
+                                <button type="button" onClick={selectAllPermissions} className="text-xs text-brand-500 hover:text-brand-600 font-semibold">{t("employeesPage.selectAll")}</button>
                                 <span className="text-gray-300">|</span>
-                                <button type="button" onClick={clearAllPermissions} className="text-xs text-gray-500 hover:text-gray-600 font-semibold">Clear</button>
+                                <button type="button" onClick={clearAllPermissions} className="text-xs text-gray-500 hover:text-gray-600 font-semibold">{t("employeesPage.clear")}</button>
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
@@ -518,10 +520,10 @@ export default function EmployeesPage() {
 
                     <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
                         <Button type="button" variant="outline" className="w-full" onClick={() => setEditModalOpen(false)} disabled={isSubmitting}>
-                            Cancel
+                            {t("employeesPage.cancel")}
                         </Button>
                         <Button type="submit" className="w-full" loading={isSubmitting}>
-                            Save Changes
+                            {t("employeesPage.saveChanges")}
                         </Button>
                     </div>
                 </form>
@@ -534,25 +536,24 @@ export default function EmployeesPage() {
                         <div className="pin -2 bg-white/20 rounded-lg">
                             <AlertTriangle size={20} />
                         </div>
-                        Delete Employee
+                        {t("employeesPage.deleteModalTitle")}
                     </h4>
                 </div>
                 <div className="p-6">
                     <p className="text-gray-600 dark:text-gray-400 mb-6">
-                        Are you sure you want to delete <strong className="text-gray-900 dark:text-white">{selectedAdmin?.name}</strong>?
-                        This action cannot be undone.
+                        {t("employeesPage.deleteModalDesc", { name: selectedAdmin?.name })}
                     </p>
 
                     <div className="flex gap-3">
                         <Button variant="outline" className="w-full" onClick={() => setDeleteModalOpen(false)}>
-                            Cancel
+                            {t("employeesPage.cancel")}
                         </Button>
                         <Button
                             className="w-full !bg-error hover:!bg-error/90"
                             onClick={handleDelete}
                             loading={isSubmitting}
                         >
-                            Delete
+                            {t("employeesPage.delete")}
                         </Button>
                     </div>
                 </div>

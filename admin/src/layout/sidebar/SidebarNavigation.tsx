@@ -9,6 +9,7 @@ import { NavItem, OpenSubmenu } from "./types";
 import SidebarItem from "./SidebarItem";
 import SidebarSubMenu from "./SidebarSubMenu";
 import { ChevronLeft, Building2 } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface SidebarNavigationProps {
     navItems: NavItem[];
@@ -21,6 +22,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
     const router = useRouter();
     const { selectedBranch, setSelectedBranch } = useBranch();
     const { data: user } = useProfile();
+    const { t } = useI18n();
 
     const [openSubmenu, setOpenSubmenu] = useState<OpenSubmenu>(null);
     const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>({});
@@ -151,7 +153,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
                                         <ChevronLeft size={20} />
                                     </span>
                                     {(isExpanded || isHovered || isMobileOpen) && (
-                                        <span className="menu-item-text font-bold text-sm">Return to Global</span>
+                                        <span className="menu-item-text font-bold text-sm">{t("sidebar.returnToGlobal")}</span>
                                     )}
                                 </button>
                             </div>
@@ -159,7 +161,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({ navItems, branchN
                             {renderSection(branchNavItems, "branch", selectedBranch.name)}
                         </>
                     ) : (
-                        renderSection(navItems, "main", "Main Menu")
+                        renderSection(navItems, "main", t("sidebar.mainMenu"))
                     )}
                 </div>
             </nav>

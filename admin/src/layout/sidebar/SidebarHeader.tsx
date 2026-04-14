@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useSidebar } from "../../context/SidebarContext";
 import { useBranch } from "@/context/BranchContext";
 import { Building2 } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const SidebarHeader: React.FC = () => {
     const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
     const { selectedBranch } = useBranch();
+    const { t } = useI18n();
 
     return (
         <div
@@ -26,11 +28,11 @@ const SidebarHeader: React.FC = () => {
                         </div>
                         <div>
                             <h1 className="text-xl font-black text-gray-900 dark:text-white tracking-tight leading-none mb-1">
-                                {selectedBranch ? selectedBranch.name : "Whitewall"}
+                                {selectedBranch ? selectedBranch.name : t("header.brand")}
                             </h1>
                             {selectedBranch ? (
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-brand-500 leading-none">
-                                    Branch Admin
+                                    {t("sidebar.branchAdmin")}
                                 </p>
                             ) : null}
                         </div>

@@ -14,6 +14,7 @@ import { useBranches } from "@/hooks/useBranches";
 import Select from "@/components/form/Select";
 import { X } from "lucide-react";
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export interface ServiceFormData {
     name?: string;
@@ -25,6 +26,7 @@ export interface ServiceFormData {
 }
 
 export default function ServicesPage() {
+    const { t } = useI18n();
     const { formatAmount } = useAmountDisplay();
     const { data: branches = [] } = useBranches();
     const [services, setServices] = useState<Service[]>([]);
@@ -223,7 +225,7 @@ export default function ServicesPage() {
     if (isLoading) {
         return (
             <div className="w-full space-y-6">
-                <PageBreadcrumb pageTitle="Services Management" />
+                <PageBreadcrumb pageTitle={t("servicesPage.title")} />
                 <div className="flex items-center justify-center min-h-[400px]">
                     <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
                 </div>
@@ -239,7 +241,7 @@ export default function ServicesPage() {
 
     return (
         <div className="w-full">
-            <PageBreadcrumb pageTitle="Services Management" />
+            <PageBreadcrumb pageTitle={t("servicesPage.title")} />
             <div className="mb-8 mt-2">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -258,7 +260,7 @@ export default function ServicesPage() {
                         startIcon={<Plus size={18} />}
                         className="shadow-lg shadow-brand-500/20 !py-3 !px-5"
                     >
-                        Add Service
+                        {t("servicesPage.addService")}
                     </Button>
                 </div>
 
@@ -268,7 +270,7 @@ export default function ServicesPage() {
                         <Scissors className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                         <input
                             type="text"
-                            placeholder="Search by name or description..."
+                            placeholder={t("servicesPage.searchPlaceholder")}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-transparent text-sm focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all dark:text-white"
@@ -278,7 +280,7 @@ export default function ServicesPage() {
                         <Select
                             value={branchFilter}
                             options={[
-                                { value: "all", label: "All Branches" },
+                                { value: "all", label: t("servicesPage.allBranches") },
                                 ...branches.map(b => ({ value: b.id, label: b.name }))
                             ]}
                             onChange={(val) => setBranchFilter(val)}
@@ -292,12 +294,12 @@ export default function ServicesPage() {
                     <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl inline-block mb-6 shadow-2xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700">
                         <Package size={48} className="text-purple-500" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Services Yet</h3>
+                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">{t("servicesPage.emptyTitle")}</h3>
                     <p className="text-gray-500 dark:text-gray-400 mb-6 font-medium max-w-sm mx-auto">
-                        Create services and assign them to specific branches.
+                        {t("servicesPage.emptyDesc")}
                     </p>
                     <Button onClick={openCreateModal} startIcon={<Plus size={18} />}>
-                        Add First Service
+                        {t("servicesPage.addFirstService")}
                     </Button>
                 </div>
             ) : (
@@ -306,11 +308,11 @@ export default function ServicesPage() {
                         <table className="min-w-full divide-y divide-gray-100 dark:divide-gray-800">
                             <thead className="border-gray-100 dark:border-gray-800 border-y">
                                 <tr>
-                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[200px]">Service Details</th>
-                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">Branch</th>
-                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[120px]">Duration</th>
-                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[100px]">Price</th>
-                                    <th className="py-4 px-4 font-bold text-gray-400 text-end text-xs uppercase tracking-wider min-w-[100px]">Actions</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[200px]">{t("servicesPage.colServiceDetails")}</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">{t("servicesPage.colBranch")}</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[120px]">{t("servicesPage.colDuration")}</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[100px]">{t("servicesPage.colPrice")}</th>
+                                    <th className="py-4 px-4 font-bold text-gray-400 text-end text-xs uppercase tracking-wider min-w-[100px]">{t("servicesPage.colActions")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -326,9 +328,9 @@ export default function ServicesPage() {
                                                     <div className="flex items-center gap-2 mt-0.5">
                                                         <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${service.isActive ? 'text-green-500' : 'text-red-500'}`}>
                                                             {service.isActive ? (
-                                                                <><CheckCircle size={10} /> Active</>
+                                                                <><CheckCircle size={10} /> {t("servicesPage.active")}</>
                                                             ) : (
-                                                                <><XCircle size={10} /> Inactive</>
+                                                                <><XCircle size={10} /> {t("servicesPage.inactive")}</>
                                                             )}
                                                         </span>
                                                         {service.description && (
@@ -340,8 +342,8 @@ export default function ServicesPage() {
                                                 </div>
                                             </td>
                                             <td className="py-4 px-4">
-                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold ring-1 ring-purple-500/10">
-                                                    <MapPin size={12} /> {branch?.name || "Unknown"}
+                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-bold ring-1 ring-purple-500/10">
+                                                    <MapPin size={12} /> {branch?.name || t("servicesPage.unknown")}
                                                 </span>
                                             </td>
                                             <td className="py-4 px-4">
@@ -358,7 +360,7 @@ export default function ServicesPage() {
                                                     <button
                                                         onClick={() => openEditModal(service)}
                                                         className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-purple-50 hover:text-purple-500 transition-all"
-                                                        title="Edit Service"
+                                                        title={t("servicesPage.editService")}
                                                     >
                                                         <Edit3 size={16} />
                                                     </button>
@@ -368,7 +370,7 @@ export default function ServicesPage() {
                                                             ? 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-red-50 hover:text-red-500'
                                                             : 'bg-green-100 dark:bg-green-900/30 text-green-600 hover:bg-green-200'
                                                             }`}
-                                                        title={service.isActive ? "Deactivate" : "Activate"}
+                                                        title={service.isActive ? t("servicesPage.deactivate") : t("servicesPage.activate")}
                                                     >
                                                         <Power size={16} />
                                                     </button>
@@ -390,14 +392,14 @@ export default function ServicesPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Plus size={20} />
                         </div>
-                        Add Service
+                        {t("servicesPage.createModalTitle")}
                     </h4>
-                    <p className="text-purple-100 text-sm mt-1">Create a new service for a specific branch</p>
+                    <p className="text-purple-100 text-sm mt-1">{t("servicesPage.createModalDesc")}</p>
                 </div>
 
                 <form onSubmit={handleSubmit(handleCreate)} className="p-6 space-y-5">
                     <div>
-                        <Label>Select Branch</Label>
+                        <Label>{t("servicesPage.selectBranch")}</Label>
                         <Controller
                             name="branchId"
                             control={control}
@@ -406,7 +408,7 @@ export default function ServicesPage() {
                                 <Select
                                     {...field}
                                     options={branches.map(b => ({ value: b.id, label: b.name }))}
-                                    placeholder="Select a branch"
+                                    placeholder={t("servicesPage.selectBranchPlaceholder")}
                                     onChange={(value) => field.onChange(value)}
                                 />
                             )}
@@ -417,7 +419,7 @@ export default function ServicesPage() {
                     </div>
 
                     <div className="relative">
-                        <Label>Service Name(s)</Label>
+                        <Label>{t("servicesPage.serviceNames")}</Label>
                         <Controller
                             name="names"
                             control={control}
@@ -463,7 +465,7 @@ export default function ServicesPage() {
                                             onBlur={() => {
                                                 setTimeout(() => setIsDropdownOpen(false), 200);
                                             }}
-                                            placeholder={(field.value || []).length === 0 ? "Select or enter a service name" : ""}
+                                            placeholder={(field.value || []).length === 0 ? t("servicesPage.serviceNamesPlaceholder") : ""}
                                             className="flex-1 bg-transparent min-w-[120px] outline-none text-gray-800 dark:text-gray-200 placeholder:text-gray-400"
                                         />
                                     </div>
@@ -480,7 +482,7 @@ export default function ServicesPage() {
                                                         setNameInputValue("");
                                                     }}
                                                 >
-                                                    <Plus size={16} /> Add "{nameInputValue}"
+                                                    <Plus size={16} /> {t("servicesPage.addName", { name: nameInputValue })}
                                                 </div>
                                             )}
                                             {filteredNameOptions.map(name => (
@@ -498,7 +500,7 @@ export default function ServicesPage() {
                                                 </div>
                                             ))}
                                             {filteredNameOptions.length === 0 && !nameInputValue && (
-                                                <div className="px-4 py-3 text-sm text-gray-500 text-center">No existing services found</div>
+                                                <div className="px-4 py-3 text-sm text-gray-500 text-center">{t("servicesPage.noExistingServices")}</div>
                                             )}
                                         </div>
                                     )}
@@ -508,12 +510,12 @@ export default function ServicesPage() {
                     </div>
 
                     <div>
-                        <Label>Description</Label>
+                        <Label>{t("servicesPage.description")}</Label>
                         <textarea
                             {...register("description", {
                                 maxLength: { value: 500, message: "Description must not exceed 500 characters" }
                             })}
-                            placeholder="Brief description of the service..."
+                            placeholder={t("servicesPage.descriptionPlaceholder")}
                             className={`w-full h-24 rounded-lg border bg-white dark:bg-gray-800 px-4 py-3 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none resize-none ${errors.description ? 'border-error-500' : 'border-gray-200 dark:border-gray-700'}`}
                         />
                         {errors.description && (
@@ -523,7 +525,7 @@ export default function ServicesPage() {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <Label>Price</Label>
+                            <Label>{t("servicesPage.price")}</Label>
                             <Input
                                 type="number"
                                 step="0.01"
@@ -539,7 +541,7 @@ export default function ServicesPage() {
                             />
                         </div>
                         <div>
-                            <Label>Duration (mins)</Label>
+                            <Label>{t("servicesPage.durationMins")}</Label>
                             <Input
                                 type="number"
                                 placeholder="30"
@@ -557,10 +559,10 @@ export default function ServicesPage() {
 
                     <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
                         <Button type="button" variant="outline" className="w-full" onClick={closeCreateModal} disabled={isSubmitting}>
-                            Cancel
+                            {t("servicesPage.cancel")}
                         </Button>
                         <Button type="submit" className="w-full" loading={isSubmitting}>
-                            Create Service
+                            {t("servicesPage.createService")}
                         </Button>
                     </div>
                 </form>
@@ -573,14 +575,14 @@ export default function ServicesPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Edit3 size={20} />
                         </div>
-                        Edit Service
+                        {t("servicesPage.editModalTitle")}
                     </h4>
                     <p className="text-gray-300 text-sm mt-1">Update <strong className="text-white">{selectedService?.name}</strong></p>
                 </div>
 
                 <form onSubmit={handleSubmit(handleUpdate)} className="p-6 space-y-5">
                     <div>
-                        <Label>Select Branch</Label>
+                        <Label>{t("servicesPage.selectBranch")}</Label>
                         <Controller
                             name="branchId"
                             control={control}
@@ -589,7 +591,7 @@ export default function ServicesPage() {
                                 <Select
                                     {...field}
                                     options={branches.map(b => ({ value: b.id, label: b.name }))}
-                                    placeholder="Select a branch"
+                                    placeholder={t("servicesPage.selectBranchPlaceholder")}
                                     onChange={(value) => field.onChange(value)}
                                 />
                             )}
@@ -600,7 +602,7 @@ export default function ServicesPage() {
                     </div>
 
                     <div className="relative">
-                        <Label>Service Name(s)</Label>
+                        <Label>{t("servicesPage.serviceNames")}</Label>
                         <Controller
                             name="names"
                             control={control}
@@ -646,7 +648,7 @@ export default function ServicesPage() {
                                             onBlur={() => {
                                                 setTimeout(() => setIsDropdownOpen(false), 200);
                                             }}
-                                            placeholder={(field.value || []).length === 0 ? "Select or enter a service name" : ""}
+                                            placeholder={(field.value || []).length === 0 ? t("servicesPage.serviceNamesPlaceholder") : ""}
                                             className="flex-1 bg-transparent min-w-[120px] outline-none text-gray-800 dark:text-gray-200 placeholder:text-gray-400"
                                         />
                                     </div>
@@ -663,7 +665,7 @@ export default function ServicesPage() {
                                                         setNameInputValue("");
                                                     }}
                                                 >
-                                                    <Plus size={16} /> Add "{nameInputValue}"
+                                                    <Plus size={16} /> {t("servicesPage.addName", { name: nameInputValue })}
                                                 </div>
                                             )}
                                             {filteredNameOptions.map(name => (
@@ -681,7 +683,7 @@ export default function ServicesPage() {
                                                 </div>
                                             ))}
                                             {filteredNameOptions.length === 0 && !nameInputValue && (
-                                                <div className="px-4 py-3 text-sm text-gray-500 text-center">No existing services found</div>
+                                                <div className="px-4 py-3 text-sm text-gray-500 text-center">{t("servicesPage.noExistingServices")}</div>
                                             )}
                                         </div>
                                     )}
@@ -691,12 +693,12 @@ export default function ServicesPage() {
                     </div>
 
                     <div>
-                        <Label>Description</Label>
+                        <Label>{t("servicesPage.description")}</Label>
                         <textarea
                             {...register("description", {
                                 maxLength: { value: 500, message: "Description must not exceed 500 characters" }
                             })}
-                            placeholder="Brief description of the service..."
+                            placeholder={t("servicesPage.descriptionPlaceholder")}
                             className={`w-full h-24 rounded-lg border bg-white dark:bg-gray-800 px-4 py-3 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none resize-none ${errors.description ? 'border-error-500' : 'border-gray-200 dark:border-gray-700'}`}
                         />
                         {errors.description && (
@@ -706,7 +708,7 @@ export default function ServicesPage() {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <Label>Price</Label>
+                            <Label>{t("servicesPage.price")}</Label>
                             <Input
                                 type="number"
                                 step="0.01"
@@ -722,7 +724,7 @@ export default function ServicesPage() {
                             />
                         </div>
                         <div>
-                            <Label>Duration (mins)</Label>
+                            <Label>{t("servicesPage.durationMins")}</Label>
                             <Input
                                 type="number"
                                 placeholder="30"
@@ -740,10 +742,10 @@ export default function ServicesPage() {
 
                     <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
                         <Button type="button" variant="outline" className="w-full" onClick={() => setEditModalOpen(false)} disabled={isSubmitting}>
-                            Cancel
+                            {t("servicesPage.cancel")}
                         </Button>
                         <Button type="submit" className="w-full" loading={isSubmitting}>
-                            Save Changes
+                            {t("servicesPage.saveChanges")}
                         </Button>
                     </div>
                 </form>

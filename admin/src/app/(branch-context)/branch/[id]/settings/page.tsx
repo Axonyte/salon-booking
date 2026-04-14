@@ -12,6 +12,7 @@ import Input from "@/components/form/input/InputField";
 import { UserIcon, LockIcon, BellIcon, PhotoIcon } from "@/icons";
 import { galleryService } from "@/services/gallery.service";
 import { useProfile, useUpdateProfile, useUpdateAvatar, useChangePassword } from "@/hooks/useProfile";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function Settings() {
     const params = useParams();
@@ -24,6 +25,7 @@ export default function Settings() {
     const { mutateAsync: updateProfile, isPending: isUpdatingProfile } = useUpdateProfile();
     const { mutateAsync: updateAvatar, isPending: isUpdatingAvatar } = useUpdateAvatar();
     const { mutate: changePassword, isPending: isChangingPassword } = useChangePassword();
+    const { t } = useI18n();
 
     const [formData, setFormData] = useState({
         name: "",
@@ -80,9 +82,9 @@ export default function Settings() {
     };
 
     const tabs = [
-        { id: "personal", name: "Personal Info", icon: <UserIcon className="w-4 h-4" /> },
-        { id: "security", name: "Security", icon: <LockIcon className="w-4 h-4" /> },
-        { id: "notifications", name: "Notifications", icon: <BellIcon className="w-4 h-4" /> },
+        { id: "personal", name: t("branchSettings.tabPersonal"), icon: <UserIcon className="w-4 h-4" /> },
+        { id: "security", name: t("branchSettings.tabSecurity"), icon: <LockIcon className="w-4 h-4" /> },
+        { id: "notifications", name: t("branchSettings.tabNotifications"), icon: <BellIcon className="w-4 h-4" /> },
     ];
 
     if (isLoading) {
@@ -102,8 +104,8 @@ export default function Settings() {
     return (
         <div className="space-y-6">
             <PageBreadcrumb
-                pageTitle="Settings"
-                subtitle="Personal profile, password, and notification preferences."
+                pageTitle={t("branchSettings.title")}
+                subtitle={t("branchSettings.subtitle")}
                 items={[branchHomeSegment(branchId, branchName)]}
             />
 
@@ -153,14 +155,14 @@ export default function Settings() {
                                         </label>
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-bold text-gray-800 dark:text-white">Profile Photo</h3>
-                                        <p className="text-xs text-gray-500 mt-1">PNG, JPG or GIF. Max 2MB.</p>
+                                        <h3 className="text-sm font-bold text-gray-800 dark:text-white">{t("branchSettings.profilePhoto")}</h3>
+                                        <p className="text-xs text-gray-500 mt-1">{t("branchSettings.profilePhotoHint")}</p>
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <Label>Full Name</Label>
+                                        <Label>{t("branchSettings.fullName")}</Label>
                                         <Input
                                             type="text"
                                             value={formData.name}
@@ -168,7 +170,7 @@ export default function Settings() {
                                         />
                                     </div>
                                     <div>
-                                        <Label>Email Address</Label>
+                                        <Label>{t("branchSettings.emailAddress")}</Label>
                                         <Input
                                             type="email"
                                             value={formData.email}
@@ -176,7 +178,7 @@ export default function Settings() {
                                         />
                                     </div>
                                     <div>
-                                        <Label>Role</Label>
+                                        <Label>{t("branchSettings.role")}</Label>
                                         <Input type="text" value={profile?.role} disabled />
                                     </div>
                                 </div>
@@ -187,7 +189,7 @@ export default function Settings() {
                                         disabled={isUpdatingProfile || isUpdatingAvatar}
                                         className={`px-6 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-all font-medium flex items-center gap-2 ${(isUpdatingProfile || isUpdatingAvatar) ? "opacity-70 cursor-not-allowed" : ""}`}
                                     >
-                                        {(isUpdatingProfile || isUpdatingAvatar) ? "Saving..." : "Save Changes"}
+                                        {(isUpdatingProfile || isUpdatingAvatar) ? t("branchSettings.saving") : t("branchSettings.saveChanges")}
                                     </button>
                                 </div>
                             </form>
@@ -211,7 +213,7 @@ export default function Settings() {
                                 className="space-y-6 max-w-md"
                             >
                                 <div>
-                                    <Label>Current Password</Label>
+                                    <Label>{t("branchSettings.currentPassword")}</Label>
                                     <Input
                                         type="password"
                                         placeholder="••••••••"
@@ -221,7 +223,7 @@ export default function Settings() {
                                     />
                                 </div>
                                 <div>
-                                    <Label>New Password</Label>
+                                    <Label>{t("branchSettings.newPassword")}</Label>
                                     <Input
                                         type="password"
                                         placeholder="••••••••"
@@ -231,7 +233,7 @@ export default function Settings() {
                                     />
                                 </div>
                                 <div>
-                                    <Label>Confirm New Password</Label>
+                                    <Label>{t("branchSettings.confirmPassword")}</Label>
                                     <Input
                                         type="password"
                                         placeholder="••••••••"
@@ -246,7 +248,7 @@ export default function Settings() {
                                         disabled={isChangingPassword}
                                         className={`px-6 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-all font-medium flex items-center gap-2 ${isChangingPassword ? "opacity-70 cursor-not-allowed" : ""}`}
                                     >
-                                        {isChangingPassword ? "Updating..." : "Update Password"}
+                                        {isChangingPassword ? t("branchSettings.updating") : t("branchSettings.updatePassword")}
                                     </button>
                                 </div>
                             </form>
@@ -258,8 +260,8 @@ export default function Settings() {
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 dark:bg-white/5 dark:border-gray-800">
                                     <div>
-                                        <p className="text-sm font-bold text-gray-800 dark:text-white">Email Notifications</p>
-                                        <p className="text-xs text-gray-500">Receive booking updates and alerts via email</p>
+                                        <p className="text-sm font-bold text-gray-800 dark:text-white">{t("branchSettings.emailNotifications")}</p>
+                                        <p className="text-xs text-gray-500">{t("branchSettings.emailNotificationsDesc")}</p>
                                     </div>
                                     <label className="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" className="sr-only peer" defaultChecked={profile?.notifications?.email} />

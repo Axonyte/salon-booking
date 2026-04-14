@@ -25,6 +25,7 @@ import { useCustomers } from "@/hooks/api/useCustomerQueries";
 import { useCreateBooking } from "@/hooks/api/useBookingQueries";
 import { toast } from "react-hot-toast";
 import Badge from "@/components/ui/badge/Badge";
+import { useI18n } from "@/i18n/I18nProvider";
 
 // Utils for time calculation (similar to mobile app)
 const SLOT_INTERVAL = 15;
@@ -51,6 +52,7 @@ const minutesToTimeString = (minutes: number) => {
 };
 
 function CreateBookingContent() {
+    const { t } = useI18n();
     const router = useRouter();
     const searchParams = useSearchParams();
     const prefilledEmail = searchParams.get("email") || "";
@@ -127,19 +129,19 @@ function CreateBookingContent() {
 
     const handleNext = () => {
         if (step === 1 && !selectedCustomer) {
-            toast.error("Please select a customer");
+            toast.error(t("createBooking.selectCustomerError"));
             return;
         }
         if (step === 2 && !selectedBranch) {
-            toast.error("Please select a branch");
+            toast.error(t("createBooking.selectBranchError"));
             return;
         }
         if (step === 3 && !selectedBarber) {
-            toast.error("Please select a barber");
+            toast.error(t("createBooking.selectBarberError"));
             return;
         }
         if (step === 4 && selectedServices.length === 0) {
-            toast.error("Please select at least one service");
+            toast.error(t("createBooking.selectServiceError"));
             return;
         }
         setStep(step + 1);
@@ -149,7 +151,7 @@ function CreateBookingContent() {
 
     const handleSubmit = async () => {
         if (!selectedTimeSlot) {
-            toast.error("Please select a time slot");
+            toast.error(t("createBooking.selectTimeSlotError"));
             return;
         }
 
@@ -201,8 +203,8 @@ function CreateBookingContent() {
     return (
         <div className="w-full max-w-5xl mx-auto space-y-6">
             <PageBreadcrumb
-            pageTitle="Create New Booking"
-            items={[{ label: "Bookings", href: "/bookings" }]}
+            pageTitle={t("createBooking.title")}
+            items={[{ label: t("createBooking.bookingsLabel"), href: "/bookings" }]}
         />
 
             <div className="mt-8">
@@ -213,8 +215,8 @@ function CreateBookingContent() {
                     {step === 1 && (
                         <div className="space-y-6 flex-1 animate-in fade-in slide-in-from-bottom-4 duration-500">
                             <div className="text-center mb-8">
-                                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Select Customer</h3>
-                                <p className="text-gray-500">Search for a customer by email or select from list</p>
+                                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t("createBooking.step1Title")}</h3>
+                                <p className="text-gray-500">{t("createBooking.step1Subtitle")}</p>
                             </div>
 
                             <div className="relative max-w-md mx-auto">
@@ -230,11 +232,11 @@ function CreateBookingContent() {
                             <div className="grid grid-cols-1 gap-4 max-w-2xl mx-auto mt-8">
                                 {!isSearchValid && customerSearch.length > 0 && (
                                     <div className="text-center py-6 text-gray-400 text-sm">
-                                        Please enter a valid email address to search...
+                                        {t("createBooking.enterValidEmail")}
                                     </div>
                                 )}
                                 {isSearchValid && isLoadingCustomers ? (
-                                    <div className="text-center py-10 animate-pulse text-gray-400">Searching customers...</div>
+                                    <div className="text-center py-10 animate-pulse text-gray-400">{t("createBooking.searchingCustomers")}</div>
                                 ) : isSearchValid && customers.length > 0 ? (
                                     customers.map((c: any) => (
                                         <button
@@ -258,12 +260,12 @@ function CreateBookingContent() {
                                 ) : isSearchValid ? (
                                     <div className="text-center py-10 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-dashed border-gray-200 dark:border-gray-700">
                                         <Info className="mx-auto mb-2 text-gray-400" size={32} />
-                                        <p className="text-gray-500">No customer found with this email.</p>
+                                        <p className="text-gray-500">{t("createBooking.noCustomerFound")}</p>
                                     </div>
                                 ) : (
                                     <div className="text-center py-20 bg-gray-50/50 dark:bg-gray-800/20 rounded-3xl border border-dashed border-gray-100 dark:border-gray-800">
                                         <User size={48} className="mx-auto mb-4 text-gray-200 dark:text-gray-700" />
-                                        <p className="text-gray-400 font-medium">Results will appear here once you enter a valid email.</p>
+                                        <p className="text-gray-400 font-medium">{t("createBooking.enterValidEmailHint")}</p>
                                     </div>
                                 )}
                             </div>
@@ -274,8 +276,8 @@ function CreateBookingContent() {
                     {step === 2 && (
                         <div className="space-y-6 flex-1 animate-in fade-in slide-in-from-right-4 duration-500">
                             <div className="text-center mb-8">
-                                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Choose Branch</h3>
-                                <p className="text-gray-500">Select the salon location for this appointment</p>
+                                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t("createBooking.step2Title")}</h3>
+                                <p className="text-gray-500">{t("createBooking.step2Subtitle")}</p>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
@@ -304,8 +306,8 @@ function CreateBookingContent() {
                     {step === 3 && (
                         <div className="space-y-6 flex-1 animate-in fade-in slide-in-from-right-4 duration-500">
                             <div className="text-center mb-8">
-                                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Choose Barber</h3>
-                                <p className="text-gray-500">Select which professional will handle the services</p>
+                                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t("createBooking.step3Title")}</h3>
+                                <p className="text-gray-500">{t("createBooking.step3Subtitle")}</p>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
@@ -322,8 +324,8 @@ function CreateBookingContent() {
                                             {b.name.charAt(0)}
                                         </div>
                                         <div className="font-bold text-xl text-gray-900 dark:text-white capitalize">{b.name}</div>
-                                        <div className="text-sm text-gray-500 mb-4">{b.specialization || "Expert Stylist"}</div>
-                                        {selectedBarber === b.id && <Badge color="primary">Selected</Badge>}
+                                        <div className="text-sm text-gray-500 mb-4">{b.specialization || t("createBooking.expertStylist")}</div>
+                                        {selectedBarber === b.id && <Badge color="primary">{t("createBooking.selected")}</Badge>}
                                     </button>
                                 ))}
                             </div>
@@ -334,8 +336,8 @@ function CreateBookingContent() {
                     {step === 4 && (
                         <div className="space-y-6 flex-1 animate-in fade-in slide-in-from-right-4 duration-500">
                             <div className="text-center mb-8">
-                                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Select Services</h3>
-                                <p className="text-gray-500">Choose one or more services for this booking</p>
+                                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t("createBooking.step4Title")}</h3>
+                                <p className="text-gray-500">{t("createBooking.step4Subtitle")}</p>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto">
@@ -375,7 +377,7 @@ function CreateBookingContent() {
 
                             <div className="mt-auto pt-8 border-t dark:border-gray-800">
                                 <div className="flex items-center justify-between max-w-lg mx-auto bg-gray-50 dark:bg-gray-800/50 p-4 rounded-2xl">
-                                    <div className="text-gray-500 font-medium">Total: {selectedServices.length} services</div>
+                                    <div className="text-gray-500 font-medium">{t("createBooking.totalServices", { count: selectedServices.length })}</div>
                                     <div className="text-right">
                                         <div className="text-lg font-black text-brand-600">{totalPrice}</div>
                                         <div className="text-sm text-gray-500 font-medium">{totalDuration} mins</div>
@@ -389,15 +391,15 @@ function CreateBookingContent() {
                     {step === 5 && (
                         <div className="space-y-8 flex-1 animate-in fade-in slide-in-from-right-4 duration-500">
                             <div className="text-center mb-4">
-                                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Select Date & Time</h3>
-                                <p className="text-gray-500">Schedule the appointment at the desired time</p>
+                                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t("createBooking.step5Title")}</h3>
+                                <p className="text-gray-500">{t("createBooking.step5Subtitle")}</p>
                             </div>
 
                             <div className="max-w-4xl mx-auto space-y-10">
                                 {/* Date Selection */}
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between px-2">
-                                        <Label className="text-lg font-bold">Choose Date</Label>
+                                        <Label className="text-lg font-bold">{t("createBooking.chooseDate")}</Label>
                                         <div className="relative">
                                             <input
                                                 ref={dateInputRef}
@@ -425,7 +427,7 @@ function CreateBookingContent() {
                                                 startIcon={<CalendarIcon size={16} />}
                                                 className="rounded-full border-gray-200 hover:bg-brand-50 hover:text-brand-600 hover:border-brand-200 transition-all font-semibold"
                                             >
-                                                Pick a Date
+                                                {t("createBooking.pickADate")}
                                             </Button>
                                         </div>
                                     </div>
@@ -474,7 +476,7 @@ function CreateBookingContent() {
                                     <div className="space-y-6">
                                         <div className="flex items-center gap-2 px-2">
                                             <div className="h-2 w-2 rounded-full bg-brand-500 animate-pulse" />
-                                            <Label className="text-lg font-bold">Available Slots for {new Date(selectedDate).toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}</Label>
+                                            <Label className="text-lg font-bold">{t("createBooking.availableSlots", { date: new Date(selectedDate).toLocaleDateString('en-US', { day: 'numeric', month: 'long' }) })}</Label>
                                         </div>
 
                                         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
@@ -504,11 +506,11 @@ function CreateBookingContent() {
                                                 <span className="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-800">
                                                     <Info size={14} className="text-gray-500" />
                                                 </span>
-                                                Additional Notes
+                                                {t("createBooking.additionalNotes")}
                                             </Label>
                                             <textarea
                                                 className="w-full rounded-3xl border-2 border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 text-sm focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all outline-none min-h-[120px]"
-                                                placeholder="Any special requests or notes for the professional..."
+                                                placeholder={t("createBooking.notesPlaceholder")}
                                                 value={notes}
                                                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)}
                                             />
@@ -519,8 +521,8 @@ function CreateBookingContent() {
                                         <div className="h-20 w-20 bg-white dark:bg-gray-900 rounded-3xl shadow-soft flex items-center justify-center mx-auto mb-6">
                                             <CalendarIcon size={32} className="text-brand-500" />
                                         </div>
-                                        <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No Date Selected</h4>
-                                        <p className="text-gray-500 font-medium max-w-[240px] mx-auto text-sm">Please select a date from above to view the available time slots.</p>
+                                        <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{t("createBooking.noDateSelected")}</h4>
+                                        <p className="text-gray-500 font-medium max-w-[240px] mx-auto text-sm">{t("createBooking.noDateSelectedDesc")}</p>
                                     </div>
                                 )}
                             </div>
@@ -535,7 +537,7 @@ function CreateBookingContent() {
                             startIcon={<ChevronLeft size={18} />}
                             className="px-8"
                         >
-                            {step === 1 ? "Cancel" : "Back"}
+                            {step === 1 ? t("createBooking.cancel") : t("createBooking.back")}
                         </Button>
 
                         {step < 5 ? (
@@ -544,7 +546,7 @@ function CreateBookingContent() {
                                 endIcon={<ChevronRight size={18} />}
                                 className="px-8"
                             >
-                                Next Step
+                                {t("createBooking.nextStep")}
                             </Button>
                         ) : (
                             <Button
@@ -553,7 +555,7 @@ function CreateBookingContent() {
                                 startIcon={<CheckCircle2 size={18} />}
                                 className="px-10 bg-brand-500 hover:bg-brand-600 shadow-xl shadow-brand-500/20"
                             >
-                                Confirm Booking
+                                {t("createBooking.confirmBooking")}
                             </Button>
                         )}
                     </div>

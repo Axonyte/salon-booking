@@ -6,8 +6,10 @@ import Link from "next/link";
 import { UserCircle, Search, ArrowRight, Mail, Phone, ShieldCheck, ShieldAlert, Eye } from "lucide-react";
 import { useCustomers } from "@/hooks/useCustomers";
 import SignedAvatar from "@/components/common/SignedAvatar";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function CustomersPage() {
+    const { t } = useI18n();
     const [searchTerm, setSearchTerm] = useState("");
     const { data: customers = [], isLoading } = useCustomers();
 
@@ -20,8 +22,8 @@ export default function CustomersPage() {
     return (
         <div className="w-full space-y-6">
             <PageBreadcrumb
-                pageTitle="Customers"
-                subtitle="Manage your salon's client base and view their activity."
+                pageTitle={t("customers.title")}
+                subtitle={t("customers.subtitle")}
                 actions={
                     <div className="relative w-full sm:w-64">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
@@ -29,7 +31,7 @@ export default function CustomersPage() {
                         </span>
                         <Input
                             type="text"
-                            placeholder="Search customers..."
+                            placeholder={t("customers.searchPlaceholder")}
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="pl-10"
@@ -47,9 +49,9 @@ export default function CustomersPage() {
                     <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl inline-block mb-6 shadow-xl shadow-gray-200/20 dark:shadow-none">
                         <UserCircle size={48} className="text-gray-300 dark:text-gray-600" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Customers Found</h3>
+                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">{t("customers.emptyTitle")}</h3>
                     <p className="text-gray-500 dark:text-gray-400 mb-6 font-medium">
-                        {searchTerm ? "No customers match your search criteria." : "Your salon doesn't have any customers yet."}
+                        {searchTerm ? t("customers.emptySearch") : t("customers.emptyDefault")}
                     </p>
                 </div>
             ) : (
@@ -58,11 +60,11 @@ export default function CustomersPage() {
                         <table className="w-full text-left border-collapse min-w-[800px]">
                             <thead>
                                 <tr className="bg-gray-50/80 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-800">
-                                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-gray-500">Customer</th>
-                                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-gray-500">Email</th>
-                                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-gray-500">Phone</th>
-                                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-gray-500">Status</th>
-                                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-gray-500 text-right">Actions</th>
+                                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-gray-500">{t("dashboard.customer")}</th>
+                                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-gray-500">{t("customers.email")}</th>
+                                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-gray-500">{t("customers.phone")}</th>
+                                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-gray-500">{t("customers.status")}</th>
+                                    <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-gray-500 text-right">{t("customers.actions")}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
@@ -97,14 +99,14 @@ export default function CustomersPage() {
                                                 : 'bg-error/10 text-error'
                                                 }`}>
                                                 <span className={`h-1.5 w-1.5 rounded-full ${customer.isActive !== false ? 'bg-success' : 'bg-error'}`}></span>
-                                                {customer.isActive !== false ? 'Active' : 'Banned'}
+                                                {customer.isActive !== false ? t("customers.active") : t("customers.banned")}
                                             </span>
                                         </td>
                                         <td className="px-6 py-5 text-right">
                                             <Link
                                                 href={`/customers/${customer.id}`}
                                                 className="inline-flex items-center justify-center p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-brand-500 hover:text-white transition-all opacity-0 group-hover:opacity-100 shadow-sm"
-                                                title="View Details"
+                                                title={t("customers.viewDetails")}
                                             >
                                                 <Eye size={18} />
                                             </Link>

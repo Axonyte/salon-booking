@@ -26,7 +26,7 @@ const AppSidebar: React.FC = () => {
 
   const mainNavItemsResolved: NavItem[] = useMemo(() => {
     return mainNavItems.map((item) => {
-      if (item.name !== "Branches") return item;
+      if (item.path !== "/branches") return item;
       if (!branches?.length) {
         return item;
       }
@@ -50,7 +50,9 @@ const AppSidebar: React.FC = () => {
   // If employee, remove Settings and Notifications from branch items
   if (profile?.role === "SUPER_ADMIN") {
     branchNavItems = branchNavItems.filter(
-      (item) => item.name !== "Settings" && item.name !== "Notifications"
+      (item) =>
+        item.name !== "sidebar.settings" &&
+        item.name !== "sidebar.notifications"
     );
   }
 

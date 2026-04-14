@@ -11,6 +11,7 @@ import { useRouter, useParams } from "next/navigation";
 import { useBranches, useBranch } from "@/hooks/useBranches";
 import Select from "@/components/form/Select";
 import { ArrowLeft } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function EditService() {
     const router = useRouter();
@@ -22,6 +23,7 @@ export default function EditService() {
     const branchName = branch?.name ?? branches.find((b) => b.id === branchIdFromParams)?.name ?? "Branch";
     const { data: service, isLoading, isError } = useService(serviceId);
     const { mutate: updateService, isPending } = useUpdateService();
+    const { t } = useI18n();
 
     const [formData, setFormData] = useState({
         name: "",
@@ -47,11 +49,11 @@ export default function EditService() {
         return (
             <div className="space-y-6">
                 <PageBreadcrumb
-                    pageTitle="Edit Service"
-                    subtitle="Adjust pricing, duration, and availability."
+                    pageTitle={t("serviceEdit.title")}
+                    subtitle={t("serviceEdit.subtitle")}
                     items={[
                         branchHomeSegment(branchIdFromParams, branchName),
-                        { label: "Services", href: `/branch/${branchIdFromParams}/services` },
+                        { label: t("serviceEdit.servicesLabel"), href: `/branch/${branchIdFromParams}/services` },
                     ]}
                 />
                 <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
@@ -66,7 +68,7 @@ export default function EditService() {
     if (isError) {
         return (
             <div className="p-10 text-center">
-                <p className="text-red-500 mb-4">Error loading service.</p>
+                <p className="text-red-500 mb-4">{t("serviceEdit.loadError")}</p>
                 <Link
                     href={`/branch/${branchIdFromParams}/services`}
                     aria-label="Back to services"
@@ -97,28 +99,28 @@ export default function EditService() {
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
             <PageBreadcrumb
-                pageTitle="Edit Service"
-                subtitle="Adjust pricing, duration, and availability."
+                pageTitle={t("serviceEdit.title")}
+                subtitle={t("serviceEdit.subtitle")}
                 items={[
                     branchHomeSegment(branchIdFromParams, branchName),
-                    { label: "Services", href: `/branch/${branchIdFromParams}/services` },
+                    { label: t("serviceEdit.servicesLabel"), href: `/branch/${branchIdFromParams}/services` },
                 ]}
             />
 
             <div className="grid grid-cols-1 gap-6">
-                <ComponentCard title="Service Information">
+                <ComponentCard title={t("serviceEdit.cardServiceInfo")}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="md:col-span-2">
-                            <Label>Select Branch</Label>
+                            <Label>{t("serviceEdit.selectBranch")}</Label>
                             <Select
                                 options={branches.map(b => ({ value: b.id, label: b.name }))}
                                 defaultValue={formData.branchId}
                                 onChange={(val) => setFormData({ ...formData, branchId: val })}
-                                placeholder="Choose a branch"
+                                placeholder={t("serviceEdit.chooseBranch")}
                             />
                         </div>
                         <div className="md:col-span-2">
-                            <Label>Service Name</Label>
+                            <Label>{t("serviceEdit.serviceName")}</Label>
                             <Input
                                 type="text"
                                 placeholder="e.g. Master Beard Grooming"
@@ -128,7 +130,7 @@ export default function EditService() {
                             />
                         </div>
                         <div className="md:col-span-2">
-                            <Label>Description</Label>
+                            <Label>{t("serviceEdit.description")}</Label>
                             <textarea
                                 rows={4}
                                 value={formData.description}
@@ -140,10 +142,10 @@ export default function EditService() {
                     </div>
                 </ComponentCard>
 
-                <ComponentCard title="Pricing & Timing">
+                <ComponentCard title={t("serviceEdit.cardPricingTiming")}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <Label>Price</Label>
+                            <Label>{t("serviceEdit.price")}</Label>
                             <Input
                                 type="text"
                                 placeholder="30.00"
@@ -153,7 +155,7 @@ export default function EditService() {
                             />
                         </div>
                         <div>
-                            <Label>Duration</Label>
+                            <Label>{t("serviceEdit.duration")}</Label>
                             <select
                                 value={formData.duration}
                                 onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
@@ -175,7 +177,7 @@ export default function EditService() {
                     href={`/branch/${formData.branchId || branchIdFromParams}/services`}
                     className="px-6 py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 font-medium"
                 >
-                    Cancel
+                    {t("serviceEdit.cancel")}
                 </Link>
                 <button
                     type="submit"
@@ -185,9 +187,9 @@ export default function EditService() {
                     {isPending ? (
                         <>
                             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                            Updating...
+                            {t("serviceEdit.updating")}
                         </>
-                    ) : "Update Service"}
+                    ) : t("serviceEdit.updateService")}
                 </button>
             </div>
         </form>

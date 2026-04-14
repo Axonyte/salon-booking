@@ -10,6 +10,7 @@ import { PlusIcon, TimeIcon, UserCircleIcon } from "@/icons";
 import { useBarbers } from "@/hooks/api/useBarberQueries";
 import CardSkeleton from "@/components/ui/skeleton/CardSkeleton";
 import BarberAvatar from "@/components/barbers/BarberAvatar";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function BarberList() {
     const params = useParams();
@@ -17,6 +18,7 @@ export default function BarberList() {
     const { data: branch } = useBranch(branchId);
     const branchName = branch?.name ?? "Branch";
     const { data: barbers, isLoading, isError } = useBarbers(branchId);
+    const { t } = useI18n();
 
     if (isLoading) {
         return (
@@ -32,14 +34,14 @@ export default function BarberList() {
     }
 
     if (isError) {
-        return <div className="p-10 text-center text-red-500">Error loading barbers. Please try again.</div>;
+        return <div className="p-10 text-center text-red-500">{t("branchBarbers.loadError")}</div>;
     }
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto">
             <PageBreadcrumb
-                pageTitle="Barbers"
-                subtitle="Manage your branch barbers and their schedules"
+                pageTitle={t("branchBarbers.title")}
+                subtitle={t("branchBarbers.subtitle")}
                 items={[branchHomeSegment(branchId, branchName)]}
                 actions={
                     <Link
@@ -47,7 +49,7 @@ export default function BarberList() {
                         className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600 transition-colors w-full sm:w-auto"
                     >
                         <PlusIcon />
-                        Add New Barber
+                        {t("branchBarbers.addNewBarber")}
                     </Link>
                 }
             />
@@ -75,11 +77,11 @@ export default function BarberList() {
 
                             <div className="w-full grid grid-cols-2 gap-2 pt-4 border-t border-gray-100 dark:border-gray-800">
                                 <div className="text-center">
-                                    <span className="block text-xs text-gray-400 uppercase font-semibold">Today</span>
-                                    <span className="text-sm font-bold text-gray-700 dark:text-gray-300">0 Bookings</span>
+                                    <span className="block text-xs text-gray-400 uppercase font-semibold">{t("branchBarbers.today")}</span>
+                                    <span className="text-sm font-bold text-gray-700 dark:text-gray-300">0 {t("branchBarbers.bookings")}</span>
                                 </div>
                                 <div className="text-center border-l border-gray-100 dark:border-gray-800">
-                                    <span className="block text-xs text-gray-400 uppercase font-semibold">Joined</span>
+                                    <span className="block text-xs text-gray-400 uppercase font-semibold">{t("branchBarbers.joined")}</span>
                                     <span className="text-sm font-bold text-gray-700 dark:text-gray-300">{new Date(barber.createdAt).toLocaleDateString()}</span>
                                 </div>
                             </div>
@@ -89,7 +91,7 @@ export default function BarberList() {
                                     href={`/branch/${branchId}/barbers/${barber.id}`}
                                     className="w-full flex justify-center items-center gap-2 rounded-lg border border-gray-200 py-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
                                 >
-                                    View Profile
+                                    {t("branchBarbers.viewProfile")}
                                 </Link>
                             </div>
                         </div>

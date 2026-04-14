@@ -30,11 +30,13 @@ type BranchReportGroup = {
 };
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
 import { downloadGlobalSalesReportCsv } from "@/utils/exportReportCsv";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const REPORT_RANGE_DAYS = [7, 30, 90, 365] as const;
 
 export default function BookingsAndSalesReport() {
     const { formatAmount } = useAmountDisplay();
+    const { t } = useI18n();
     const [reportDays, setReportDays] = useState<number>(90);
 
     const { data, isLoading, error } = useQuery({
@@ -143,10 +145,10 @@ export default function BookingsAndSalesReport() {
     if (isLoading) {
         return (
             <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
-                <PageBreadcrumb pageTitle="Bookings and Sales Report" />
+                <PageBreadcrumb pageTitle={t("reports.globalTitle")} />
                 <div className="flex flex-col items-center justify-center min-h-[500px] gap-4">
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500"></div>
-                    <p className="text-gray-500 animate-pulse font-bold tracking-wider">PREPARING FINANCIAL DATA...</p>
+                    <p className="text-gray-500 animate-pulse font-bold tracking-wider">{t("reports.preparingData")}</p>
                 </div>
             </div>
         );
@@ -156,8 +158,8 @@ export default function BookingsAndSalesReport() {
         return (
             <div className="p-8 text-center bg-rose-50 dark:bg-rose-500/10 text-rose-600 rounded-3xl border border-rose-100 max-w-2xl mx-auto mt-20">
                 <BarChart3 className="mx-auto mb-4 opacity-50" size={48} />
-                <h3 className="text-xl font-bold mb-2">Aggregation Failed</h3>
-                <p className="opacity-80">Could not compile the reports. Please check your connection.</p>
+                <h3 className="text-xl font-bold mb-2">{t("reports.aggregationFailed")}</h3>
+                <p className="opacity-80">{t("reports.aggregationFailedMessage")}</p>
             </div>
         );
     }
@@ -165,26 +167,26 @@ export default function BookingsAndSalesReport() {
     return (
         <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
             <PageBreadcrumb 
-                pageTitle="Bookings and Sales Report" 
+                pageTitle={t("reports.globalTitle")} 
                 subtitle={
                     <p className="text-sm text-gray-400 font-semibold tracking-wide uppercase not-italic">
-                        Consolidated Branch & Barber Performance
+                        {t("reports.globalSubtitle")}
                     </p>
                 }
                 actions={
                     <div className="flex flex-wrap items-center gap-3">
                         <label className="flex items-center gap-2 rounded-2xl bg-white dark:bg-white/5 border border-gray-100 dark:border-gray-800 px-4 py-2.5 text-sm font-bold text-gray-600 dark:text-gray-300 shadow-sm cursor-pointer">
                             <Calendar size={18} className="text-brand-500 shrink-0" />
-                            <span className="sr-only">Report period</span>
+                            <span className="sr-only">{t("common.reportPeriod")}</span>
                             <select
                                 value={reportDays}
                                 onChange={(e) => setReportDays(Number(e.target.value))}
                                 className="bg-transparent font-bold text-gray-700 dark:text-gray-200 cursor-pointer outline-none min-w-[9rem]"
-                                aria-label="Report time range"
+                                aria-label={t("common.reportTimeRange")}
                             >
                                 {REPORT_RANGE_DAYS.map((d) => (
                                     <option key={d} value={d}>
-                                        Last {d} days
+                                        {t("common.lastDays", { d })}
                                     </option>
                                 ))}
                             </select>
@@ -197,7 +199,7 @@ export default function BookingsAndSalesReport() {
                             className="flex items-center gap-2 rounded-2xl bg-gray-900 dark:bg-white px-6 py-2.5 text-sm font-black text-white dark:text-gray-900 hover:scale-[1.02] transition-all active:scale-95 shadow-xl"
                         >
                             <Download size={18} />
-                            Export CSV
+                            {t("common.exportCsv")}
                         </button>
                     </div>
                 }
@@ -206,7 +208,7 @@ export default function BookingsAndSalesReport() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="bg-brand-500/5 border border-brand-500/10 rounded-3xl p-8">
                     <TrendingUp className="text-brand-500 mb-4" size={32} />
-                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-2">Completion Rate</h4>
+                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-2">{t("reports.completionRate")}</h4>
                     <p className="text-4xl font-black text-gray-900 dark:text-white">
                         {grandTotals.completed > 0 
                             ? ((grandTotals.completed / (grandTotals.completed + grandTotals.cancelled)) * 100).toFixed(1)
@@ -215,7 +217,7 @@ export default function BookingsAndSalesReport() {
                 </div>
                 <div className="bg-indigo-500/5 border border-indigo-500/10 rounded-3xl p-8">
                     <Users className="text-indigo-500 mb-4" size={32} />
-                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-2">Customer Retention</h4>
+                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-2">{t("reports.customerRetention")}</h4>
                     <p className="text-4xl font-black text-gray-900 dark:text-white">
                         {grandTotals.completed > 0 
                             ? ((grandTotals.repeated / grandTotals.completed) * 100).toFixed(1)
@@ -224,7 +226,7 @@ export default function BookingsAndSalesReport() {
                 </div>
                 <div className="bg-emerald-500/5 border border-emerald-500/10 rounded-3xl p-8">
                     <TrendingUp className="text-emerald-500 mb-4" size={32} />
-                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-2">New Growth</h4>
+                    <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-2">{t("reports.newGrowth")}</h4>
                     <p className="text-4xl font-black text-gray-900 dark:text-white">
                         {grandTotals.completed > 0 
                             ? ((grandTotals.new / grandTotals.completed) * 100).toFixed(1)
@@ -238,13 +240,13 @@ export default function BookingsAndSalesReport() {
                     <table className="w-full border-collapse text-left min-w-[1000px]">
                         <thead>
                             <tr className="bg-gray-50 dark:bg-white/[0.02]">
-                                <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800">Branch</th>
-                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800">Barber Name</th>
-                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">Completed</th>
-                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">Cancelled</th>
-                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">Repeated</th>
-                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">New</th>
-                                <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-right">Sales Amount</th>
+                                <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800">{t("reports.branch")}</th>
+                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800">{t("reports.barberName")}</th>
+                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">{t("reports.completed")}</th>
+                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">{t("reports.cancelled")}</th>
+                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">{t("reports.repeated")}</th>
+                                <th className="px-6 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-center">{t("reports.new")}</th>
+                                <th className="px-8 py-6 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100 dark:border-gray-800 text-right">{t("reports.salesAmount")}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50 dark:divide-gray-900/50">
@@ -267,7 +269,7 @@ export default function BookingsAndSalesReport() {
                                                         </span>
                                                     </div>
                                                     <div className="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-6">
-                                                        No barbers
+                                                        {t("reports.noBarbers")}
                                                     </div>
                                                 </div>
                                             </td>
@@ -277,7 +279,7 @@ export default function BookingsAndSalesReport() {
                                                         <Scissors size={16} strokeWidth={2} />
                                                     </div>
                                                     <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-                                                        No barbers
+                                                        {t("reports.noBarbers")}
                                                     </span>
                                                 </div>
                                             </td>
@@ -314,7 +316,7 @@ export default function BookingsAndSalesReport() {
                                                             </div>
                                                             <div className="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-6">
                                                                 {group.barbers.length}{" "}
-                                                                {group.barbers.length === 1 ? "Barber" : "Barbers"}
+                                                                {group.barbers.length === 1 ? t("reports.barberSingular") : t("reports.barberPlural")}
                                                             </div>
                                                         </div>
                                                     </td>
@@ -353,7 +355,7 @@ export default function BookingsAndSalesReport() {
                                     {/* Branch Total Row */}
                                     <tr className="bg-brand-50/30 dark:bg-brand-500/5">
                                         <td className="px-6 py-5 font-black text-brand-600 uppercase text-[11px] tracking-wider pl-6">
-                                            Total {group.name}
+                                            {t("reports.totalGroup", { name: group.name })}
                                         </td>
                                         <td className="px-6 py-5 text-center font-black text-gray-900 dark:text-white">
                                             {formatNumber(group.totals.completed)}
@@ -378,8 +380,8 @@ export default function BookingsAndSalesReport() {
                         {/* Grand Total Footer */}
                         <tfoot>
                             <tr className="bg-gray-900 dark:bg-white text-white dark:text-gray-900">
-                                <td className="px-8 py-8 font-black uppercase text-xs tracking-[0.3em]">All Branches</td>
-                                <td className="px-6 py-8 font-black uppercase text-xs tracking-wider">Total Combined</td>
+                                <td className="px-8 py-8 font-black uppercase text-xs tracking-[0.3em]">{t("reports.allBranches")}</td>
+                                <td className="px-6 py-8 font-black uppercase text-xs tracking-wider">{t("reports.totalCombined")}</td>
                                 <td className="px-6 py-8 text-center font-black text-lg">
                                     {formatNumber(grandTotals.completed)}
                                 </td>
@@ -394,7 +396,7 @@ export default function BookingsAndSalesReport() {
                                 </td>
                                 <td className="px-8 py-8 text-right font-black text-2xl">
                                     <div className="flex flex-col items-end">
-                                        <span className="text-[10px] opacity-40 mb-1 tracking-widest">GROSS REVENUE</span>
+                                        <span className="text-[10px] opacity-40 mb-1 tracking-widest">{t("reports.grossRevenue")}</span>
                                         {formatAmount(grandTotals.revenue)}
                                     </div>
                                 </td>

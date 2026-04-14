@@ -1,5 +1,8 @@
+"use client";
 import Link from "next/link";
 import React from "react";
+import { useI18n } from "@/i18n/I18nProvider";
+import { translateLiteral } from "@/i18n/utils";
 
 export type BreadcrumbSegment = { label: string; href?: string };
 
@@ -40,6 +43,11 @@ const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
   actions,
   className = "",
 }) => {
+  const { language } = useI18n();
+  const resolvedTitle = translateLiteral(pageTitle, language);
+  const resolvedSubtitle =
+    typeof subtitle === "string" ? translateLiteral(subtitle, language) : subtitle;
+
   return (
     <header className={`mb-8 ${className}`.trim()}>
       {/* Keep title and breadcrumbs left-aligned across breakpoints. */}
@@ -52,7 +60,7 @@ const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
                   className="text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                   href="/"
                 >
-                  Home
+                  {translateLiteral("Home", language)}
                 </Link>
               </li>
               {items.map((item, index) => (
@@ -66,11 +74,11 @@ const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
                       className="text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                       href={item.href}
                     >
-                      {item.label}
+                      {translateLiteral(item.label, language)}
                     </Link>
                   ) : (
                     <span className="text-slate-500 dark:text-slate-400">
-                      {item.label}
+                      {translateLiteral(item.label, language)}
                     </span>
                   )}
                 </li>
@@ -81,7 +89,7 @@ const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
                   className="truncate font-medium text-slate-900 dark:text-white"
                   aria-current="page"
                 >
-                  {pageTitle}
+                  {resolvedTitle}
                 </span>
               </li>
             </ol>
@@ -91,7 +99,7 @@ const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
         <div className="min-w-0 w-full">
           <div className="flex w-full items-start justify-between gap-3">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {pageTitle}
+              {resolvedTitle}
             </h1>
             {actions ? (
               <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
@@ -101,7 +109,7 @@ const PageBreadcrumb: React.FC<PageBreadcrumbProps> = ({
           </div>
           {subtitle ? (
             <div className="mt-1.5 text-sm italic text-slate-500 dark:text-slate-400">
-              {subtitle}
+              {resolvedSubtitle}
             </div>
           ) : null}
         </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSidebar } from "../../context/SidebarContext";
 import { ChevronDownIcon } from "../../icons/index";
 import { NavItem } from "./types";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface SidebarItemProps {
     nav: NavItem;
@@ -14,6 +15,7 @@ interface SidebarItemProps {
 
 const SidebarItem: React.FC<SidebarItemProps> = ({ nav, isActive, isOpen, onToggle }) => {
     const { isExpanded, isMobileOpen, isHovered } = useSidebar();
+    const { t } = useI18n();
 
     if (nav.subItems && nav.subItems.length > 0) {
         return (
@@ -30,7 +32,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ nav, isActive, isOpen, onTogg
                     {nav.icon}
                 </span>
                 {(isExpanded || isHovered || isMobileOpen) && (
-                    <span className="menu-item-text">{nav.name}</span>
+                    <span className="menu-item-text">{t(nav.name)}</span>
                 )}
                 {(isExpanded || isHovered || isMobileOpen) && (
                     <ChevronDownIcon
@@ -57,7 +59,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ nav, isActive, isOpen, onTogg
                 {nav.icon}
             </span>
             {(isExpanded || isHovered || isMobileOpen) && (
-                <span className="menu-item-text">{nav.name}</span>
+                <span className="menu-item-text">{t(nav.name)}</span>
             )}
         </Link>
     );

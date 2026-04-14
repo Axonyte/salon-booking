@@ -10,6 +10,7 @@ import { ApexOptions } from "apexcharts";
 import { CalenderIcon, DollarLineIcon, GroupIcon, BoxIcon } from "@/icons";
 import { useReports } from "@/hooks/api/useReportQueries";
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -35,6 +36,7 @@ export default function Reports() {
 
     const { data, isLoading } = useReports(branchId);
     const { formatAmount } = useAmountDisplay();
+    const { t } = useI18n();
 
     const getRawNumber = (v: any) => {
         if (typeof v === "number") return v;
@@ -76,8 +78,8 @@ export default function Reports() {
     return (
         <div className="space-y-6">
             <PageBreadcrumb
-                pageTitle="Reports & Analytics"
-                subtitle="Revenue, bookings, and trends for this branch."
+                pageTitle={t("branchReports.title")}
+                subtitle={t("branchReports.subtitle")}
                 items={[branchHomeSegment(branchId, branchName)]}
             />
 
@@ -107,18 +109,18 @@ export default function Reports() {
 
             <div className="grid grid-cols-12 gap-6">
                 <div className="col-span-12 lg:col-span-8">
-                    <ComponentCard title="Revenue Trend (Last 7 Days)">
+                    <ComponentCard title={t("branchReports.revenueTrend")}>
                         <ReactApexChart options={revenueOptions} series={data?.revenueTrend.series} type="bar" height={350} />
                     </ComponentCard>
                 </div>
                 <div className="col-span-12 lg:col-span-4">
-                    <ComponentCard title="Service Distribution">
+                    <ComponentCard title={t("branchReports.serviceDistribution")}>
                         <ReactApexChart options={serviceOptions} series={data?.serviceDistribution.series} type="donut" height={350} />
                     </ComponentCard>
                 </div>
             </div>
 
-            <ComponentCard title="Barber Performance Ranking">
+            <ComponentCard title={t("branchReports.barberPerformance")}>
                 <div className="space-y-4">
                     {data?.barberPerformance.map((barber, i) => (
                         <div key={i} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl dark:bg-white/5">
@@ -126,12 +128,12 @@ export default function Reports() {
                                 <span className="w-6 h-6 flex items-center justify-center bg-brand-500 text-white text-xs font-bold rounded-full">{i + 1}</span>
                                 <div>
                                     <p className="text-sm font-bold text-gray-800 dark:text-white">{barber.name}</p>
-                                    <p className="text-xs text-gray-500">{barber.bookings} Bookings this month</p>
+                                    <p className="text-xs text-gray-500">{barber.bookings} {t("branchReports.bookingsThisMonth")}</p>
                                 </div>
                             </div>
                             <div className="text-right">
                                 <p className="text-sm font-bold text-brand-500">{formatAmount(getRawNumber(barber.revenue))}</p>
-                                <p className="text-xs text-gray-500">Rating: {barber.rating}★</p>
+                                <p className="text-xs text-gray-500">{t("branchReports.rating")}: {barber.rating}★</p>
                             </div>
                         </div>
                     ))}

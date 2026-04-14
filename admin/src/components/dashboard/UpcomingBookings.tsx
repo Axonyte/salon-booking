@@ -12,9 +12,11 @@ import Badge from "../ui/badge/Badge";
 import { useUpcomingBookings } from "@/hooks/api/useDashboardQueries";
 import TableSkeleton from "../ui/skeleton/TableSkeleton";
 import Link from "next/link";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export const UpcomingBookings = ({ branchId }: { branchId: string }) => {
     const { data: bookings, isLoading } = useUpcomingBookings(branchId);
+    const { t } = useI18n();
 
     if (isLoading) return <TableSkeleton rows={4} cols={5} />;
 
@@ -23,11 +25,11 @@ export const UpcomingBookings = ({ branchId }: { branchId: string }) => {
             <div className="flex flex-col gap-2 mb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                        Upcoming Bookings
+                        {t("dashboard.upcomingBookings")}
                     </h3>
                 </div>
                 <Link href={`/branch/${branchId}/bookings`} className="text-sm font-medium text-brand-500 hover:text-brand-600 transition-colors">
-                    See all bookings
+                    {t("dashboard.seeAllBookings")}
                 </Link>
             </div>
             <div className="max-w-full overflow-x-auto">
@@ -35,22 +37,22 @@ export const UpcomingBookings = ({ branchId }: { branchId: string }) => {
                     <TableHeader className="border-gray-100 dark:border-gray-800 border-y">
                         <TableRow>
                             <TableCell isHeader className="py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400 min-w-[150px]">
-                                Customer
+                                {t("dashboard.customer")}
                             </TableCell>
                             <TableCell isHeader className="py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400 min-w-[120px]">
-                                Barber
+                                {t("dashboard.barber")}
                             </TableCell>
                             <TableCell isHeader className="py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400 min-w-[120px]">
-                                Service
+                                {t("dashboard.service")}
                             </TableCell>
                             <TableCell isHeader className="py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400 min-w-[150px]">
-                                Time
+                                {t("dashboard.time")}
                             </TableCell>
                             <TableCell isHeader className="py-3 font-medium text-gray-500 text-start text-theme-xs dark:text-gray-400 min-w-[100px]">
-                                Status
+                                {t("dashboard.status")}
                             </TableCell>
                             <TableCell isHeader className="py-3 font-medium text-gray-500 text-end text-theme-xs dark:text-gray-400 min-w-[80px]">
-                                Action
+                                {t("dashboard.action")}
                             </TableCell>
                         </TableRow>
                     </TableHeader>
@@ -118,7 +120,7 @@ export const UpcomingBookings = ({ branchId }: { branchId: string }) => {
                                         href={`/branch/${branchId}/bookings/${booking.id}`}
                                         className="inline-flex items-center justify-center px-3 py-1.5 bg-brand-500 hover:bg-brand-600 text-white text-[10px] font-bold rounded-lg transition-all shadow-sm"
                                     >
-                                        View
+                                        {t("dashboard.view")}
                                     </Link>
                                 </TableCell>
                             </TableRow>

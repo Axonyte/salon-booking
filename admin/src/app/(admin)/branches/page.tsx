@@ -9,9 +9,11 @@ import Label from "@/components/form/Label";
 import Link from "next/link";
 import { MapPin, Phone, ArrowRight, Plus } from "lucide-react";
 import { useBranches, useCreateBranch } from "@/hooks/useBranches";
+import { useI18n } from "@/i18n/I18nProvider";
 
 
 export default function BranchesPage() {
+    const { t } = useI18n();
     const { data: branches = [], isLoading } = useBranches();
     const createBranchMutation = useCreateBranch();
     const { isOpen, openModal, closeModal } = useModal();
@@ -42,11 +44,11 @@ export default function BranchesPage() {
         <div className="w-full space-y-6">
             <PageBreadcrumb
                 className="mb-10"
-                pageTitle="Branches"
-                subtitle="Manage your salon empire from a single dashboard."
+                pageTitle={t("branchesPage.title")}
+                subtitle={t("branchesPage.subtitle")}
                 actions={
                     <Button onClick={openModal} startIcon={<Plus size={18} />} className="shadow-lg shadow-brand-500/20">
-                        New Branch
+                        {t("branchesPage.newBranch")}
                     </Button>
                 }
             />
@@ -60,12 +62,12 @@ export default function BranchesPage() {
                     <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl inline-block mb-6 shadow-xl shadow-gray-200/20 dark:shadow-none">
                         <MapPin size={48} className="text-gray-300 dark:text-gray-600" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">No Branches Yet</h3>
+                    <h3 className="text-xl font-bold text-gray-700 dark:text-gray-300 mb-2">{t("branchesPage.emptyTitle")}</h3>
                     <p className="text-gray-500 dark:text-gray-400 mb-6 font-medium">
-                        Create your first branch to start managing your salon network.
+                        {t("branchesPage.emptyDesc")}
                     </p>
                     <Button onClick={openModal} startIcon={<Plus size={18} />}>
-                        Create First Branch
+                        {t("branchesPage.createFirst")}
                     </Button>
                 </div>
             ) : (
@@ -92,7 +94,7 @@ export default function BranchesPage() {
                                         ? 'bg-success/10 text-success'
                                         : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
                                         }`}>
-                                        {branch.isActive !== false ? 'Active' : 'Inactive'}
+                                        {branch.isActive !== false ? t("branchesPage.active") : t("branchesPage.inactive")}
                                     </span>
                                 </div>
 
@@ -119,7 +121,7 @@ export default function BranchesPage() {
                                                 className="text-brand-500 hover:underline truncate pointer-events-auto"
                                                 onClick={(e) => e.stopPropagation()}
                                             >
-                                                View on Maps
+                                                {t("branchesPage.viewOnMaps")}
                                             </a>
                                         </div>
                                     )}
@@ -127,7 +129,7 @@ export default function BranchesPage() {
 
                                 <div className="flex items-center justify-end pt-4 border-t border-gray-100 dark:border-gray-800">
                                     <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-400 group-hover:text-brand-500 transition-colors">
-                                        <span className="text-xs font-bold uppercase tracking-widest">View Details</span>
+                                        <span className="text-xs font-bold uppercase tracking-widest">{t("branchesPage.viewDetails")}</span>
                                         <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                                     </div>
                                 </div>
@@ -146,39 +148,39 @@ export default function BranchesPage() {
                             <Plus size={20} />
                         </div>
                         <h4 className="text-xl font-bold text-gray-900 dark:text-white">
-                            Create New Branch
+                            {t("branchesPage.createTitle")}
                         </h4>
                     </div>
                     <p className="mb-6 text-sm text-gray-500">
-                        Add a new branch location to your salon network.
+                        {t("branchesPage.createDesc")}
                     </p>
 
                     <form onSubmit={handleCreateBranch} className="space-y-5">
                         <div>
-                            <Label>Branch Name</Label>
+                            <Label>{t("branchesPage.branchName")}</Label>
                             <Input
                                 type="text"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                placeholder="e.g., Downtown Branch"
+                                placeholder={t("branchesPage.branchNamePlaceholder")}
                                 required
                             />
                         </div>
 
                         <div>
-                            <Label>Address</Label>
+                            <Label>{t("branchesPage.address")}</Label>
                             <Input
                                 type="text"
                                 value={address}
                                 onChange={(e) => setAddress(e.target.value)}
-                                placeholder="Full address"
+                                placeholder={t("branchesPage.addressPlaceholder")}
                                 required
                             />
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <Label>Phone</Label>
+                                <Label>{t("branchesPage.phone")}</Label>
                                 <Input
                                     type="tel"
                                     value={phone}
@@ -189,7 +191,7 @@ export default function BranchesPage() {
                             </div>
 
                             <div>
-                                <Label>Maps URL (optional)</Label>
+                                <Label>{t("branchesPage.mapsUrl")}</Label>
                                 <Input
                                     type="url"
                                     value={mapsUrl}
@@ -201,10 +203,10 @@ export default function BranchesPage() {
 
                         <div className="flex items-center gap-3 mt-8">
                             <Button type="button" variant="outline" className="w-full" onClick={closeModal} disabled={createBranchMutation.isPending}>
-                                Cancel
+                                {t("branchesPage.cancel")}
                             </Button>
                             <Button type="submit" className="w-full" loading={createBranchMutation.isPending}>
-                                Create Branch
+                                {t("branchesPage.createBranch")}
                             </Button>
                         </div>
                     </form>

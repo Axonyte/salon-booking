@@ -12,6 +12,7 @@ import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import Button from "@/components/ui/button/Button";
 import { User } from "@/services/auth.service";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const AdminsPage = () => {
     const params = useParams();
@@ -23,6 +24,7 @@ const AdminsPage = () => {
     const { data: branches, isLoading: branchesLoading } = useBranches();
     const createAdminMutation = useCreateBranchAdmin();
     const updateAdminMutation = useUpdateBranchAdmin();
+    const { t } = useI18n();
 
     const { isOpen, openModal, closeModal } = useModal();
     const [selectedAdmin, setSelectedAdmin] = useState<any | null>(null);
@@ -36,33 +38,33 @@ const AdminsPage = () => {
         return branches?.find((b: any) => b.id === branchId)?.name || "Unknown Branch";
     };
 
-    if (adminsLoading || branchesLoading) return <div className="p-8">Loading administrators and branches...</div>;
+    if (adminsLoading || branchesLoading) return <div className="p-8">{t("branchAdminsManagement.loading")}</div>;
 
     return (
         <div className="w-full space-y-6">
             <PageBreadcrumb
-                pageTitle="Administrators Management"
-                subtitle="Create branch admins and assign them to locations."
+                pageTitle={t("branchAdminsManagement.title")}
+                subtitle={t("branchAdminsManagement.subtitle")}
                 items={[branchHomeSegment(branchId, branchName)]}
             />
 
             <div className="flex justify-end mb-6">
                 <Button variant="primary" onClick={() => { setSelectedAdmin(null); openModal(); }}>
                     <PlusIcon className="w-5 h-5 mr-2" />
-                    Create Branch Admin
+                    {t("branchAdminsManagement.createAdmin")}
                 </Button>
             </div>
 
-            <ComponentCard title="Branch Administrators">
+            <ComponentCard title={t("branchAdminsManagement.cardTitle")}>
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="border-b border-gray-100 dark:border-gray-800">
-                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[200px]">Name</th>
-                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[200px]">Email</th>
-                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[150px]">Assigned Branch</th>
-                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[100px]">Status</th>
-                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 text-right min-w-[100px]">Actions</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[200px]">{t("branchAdminsManagement.colName")}</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[200px]">{t("branchAdminsManagement.colEmail")}</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[150px]">{t("branchAdminsManagement.colAssignedBranch")}</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 min-w-[100px]">{t("branchAdminsManagement.colStatus")}</th>
+                                <th className="px-4 py-4 font-medium text-gray-500 dark:text-gray-400 text-right min-w-[100px]">{t("branchAdminsManagement.colActions")}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -78,7 +80,7 @@ const AdminsPage = () => {
                                         {getBranchName(admin.branchId)}
                                     </td>
                                     <td className="px-4 py-4">
-                                        <Badge color="success">Active</Badge>
+                                        <Badge color="success">{t("branchAdminsManagement.active")}</Badge>
                                     </td>
                                     <td className="px-4 py-4 text-right">
                                         <div className="flex justify-end gap-2">
@@ -104,16 +106,16 @@ const AdminsPage = () => {
                 <Modal isOpen={isOpen} onClose={closeModal} className="max-w-lg">
                     <div className="p-6 space-y-4">
                         <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-                            {selectedAdmin ? "Edit Administrator" : "Add New Administrator"}
+                            {selectedAdmin ? t("branchAdminsManagement.editAdmin") : t("branchAdminsManagement.addAdmin")}
                         </h3>
                         <p className="text-gray-500 dark:text-gray-400">
-                            Professional form to manage branch administrators and assign them to one of our {branches?.length} available branches.
+                            {t("branchAdminsManagement.modalDesc", { count: branches?.length ?? 0 })}
                         </p>
 
                         <div className="space-y-1">
-                            <label className="text-sm font-medium">Assign Branch</label>
+                            <label className="text-sm font-medium">{t("branchAdminsManagement.assignBranch")}</label>
                             <select className="w-full p-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700">
-                                <option value="">Select a branch</option>
+                                <option value="">{t("branchAdminsManagement.selectBranch")}</option>
                                 {branches?.map(branch => (
                                     <option key={branch.id} value={branch.id}>{branch.name}</option>
                                 ))}
@@ -121,8 +123,8 @@ const AdminsPage = () => {
                         </div>
 
                         <div className="flex justify-end gap-3 mt-6">
-                            <Button variant="outline" onClick={closeModal}>Cancel</Button>
-                            <Button variant="primary">Save Admin</Button>
+                            <Button variant="outline" onClick={closeModal}>{t("branchAdminsManagement.cancel")}</Button>
+                            <Button variant="primary">{t("branchAdminsManagement.saveAdmin")}</Button>
                         </div>
                     </div>
                 </Modal>

@@ -17,6 +17,7 @@ import { DownloadIcon, EyeIcon, SearchIcon } from "@/icons";
 import { useInvoices } from "@/hooks/api/useInvoiceQueries";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import FilterDatePicker from "@/components/common/FilterDatePicker";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function InvoiceList() {
     const params = useParams();
@@ -24,6 +25,7 @@ export default function InvoiceList() {
     const { data: branch } = useBranch(branchId);
     const branchName = branch?.name ?? "Branch";
     const { formatAmount } = useAmountDisplay();
+    const { t } = useI18n();
     const { data: invoices, isLoading, isError } = useInvoices();
 
     const [statusFilter, setStatusFilter] = React.useState("All Status");
@@ -82,14 +84,14 @@ export default function InvoiceList() {
     }
 
     if (isError) {
-        return <div className="p-10 text-center text-red-500">Error loading invoices. Please try again.</div>;
+        return <div className="p-10 text-center text-red-500">{t("branchInvoices.loadError")}</div>;
     }
 
     return (
         <div className="space-y-6 max-w-full mx-auto">
             <PageBreadcrumb
-                pageTitle="Invoices"
-                subtitle="View and manage branch payments and receipts"
+                pageTitle={t("branchInvoices.title")}
+                subtitle={t("branchInvoices.subtitle")}
                 items={[branchHomeSegment(branchId, branchName)]}
                 actions={
                     <>
@@ -98,14 +100,14 @@ export default function InvoiceList() {
                             onClick={resetFilters}
                             className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2.5 bg-brand-50 rounded-xl dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
                         >
-                            Clear All Filters
+                            {t("branchInvoices.clearFilters")}
                         </button>
                         <button
                             type="button"
                             className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors dark:bg-white/5 dark:border-gray-800 dark:text-gray-300"
                         >
                             <DownloadIcon />
-                            Export All (CSV)
+                            {t("branchInvoices.exportCsv")}
                         </button>
                     </>
                 }
@@ -114,53 +116,53 @@ export default function InvoiceList() {
             <div className="p-6 border border-gray-200 rounded-2xl bg-white dark:bg-white/5 dark:border-gray-800 shadow-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Status</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("branchInvoices.status")}</label>
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                         >
-                            <option>All Status</option>
-                            <option value="Paid">Paid</option>
-                            <option value="Unpaid">Unpaid</option>
+                            <option>{t("branchInvoices.allStatus")}</option>
+                            <option value="Paid">{t("branchInvoices.paid")}</option>
+                            <option value="Unpaid">{t("branchInvoices.unpaid")}</option>
                         </select>
                     </div>
 
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">From Date</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("branchInvoices.fromDate")}</label>
                         <FilterDatePicker
                             value={startDate}
                             onChange={setStartDate}
                             maxDate={endDate || undefined}
-                            placeholder="From date"
+                            placeholder={t("branchInvoices.fromDatePlaceholder")}
                         />
                     </div>
 
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">To Date</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("branchInvoices.toDate")}</label>
                         <FilterDatePicker
                             value={endDate}
                             onChange={setEndDate}
                             minDate={startDate || undefined}
-                            placeholder="To date"
+                            placeholder={t("branchInvoices.toDatePlaceholder")}
                         />
                     </div>
 
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Method</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("branchInvoices.method")}</label>
                         <select
                             value={methodFilter}
                             onChange={(e) => setMethodFilter(e.target.value)}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                         >
-                            <option>All Methods</option>
-                            <option value="Cash">Cash</option>
-                            <option value="Card">Card</option>
+                            <option>{t("branchInvoices.allMethods")}</option>
+                            <option value="Cash">{t("branchInvoices.cash")}</option>
+                            <option value="Card">{t("branchInvoices.card")}</option>
                         </select>
                     </div>
 
                     <div className="sm:col-span-2 lg:col-span-4">
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Search</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("branchInvoices.search")}</label>
                         <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
                                 <SearchIcon className="w-5 h-5" />
@@ -169,7 +171,7 @@ export default function InvoiceList() {
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Invoice ID, customer, or date…"
+                                placeholder={t("branchInvoices.searchPlaceholder")}
                                 className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all"
                             />
                         </div>
@@ -183,25 +185,25 @@ export default function InvoiceList() {
                         <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
                             <TableRow>
                                 <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
-                                    Invoice ID
+                                    {t("branchInvoices.colInvoiceId")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
-                                    Customer
+                                    {t("branchInvoices.colCustomer")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
-                                    Date
+                                    {t("branchInvoices.colDate")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Amount
+                                    {t("branchInvoices.colAmount")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Method
+                                    {t("branchInvoices.colMethod")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Status
+                                    {t("branchInvoices.colStatus")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-4 font-semibold text-gray-500 text-end text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Actions
+                                    {t("branchInvoices.colActions")}
                                 </TableCell>
                             </TableRow>
                         </TableHeader>
@@ -244,7 +246,7 @@ export default function InvoiceList() {
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={7} className="py-12 text-center text-gray-500 dark:text-gray-400">
-                                        No invoices matching your criteria were found.
+                                        {t("branchInvoices.noInvoicesFound")}
                                     </TableCell>
                                 </TableRow>
                             )}

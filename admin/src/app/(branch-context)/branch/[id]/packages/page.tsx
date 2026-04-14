@@ -21,6 +21,7 @@ import { Package as PackageIcon, Globe, CheckCircle, XCircle, Power } from "luci
 import PageBreadcrumb, { branchHomeSegment } from "@/components/common/PageBreadCrumb";
 import { useBranch } from "@/hooks/useBranches";
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function PackagesPage() {
     const params = useParams();
@@ -28,6 +29,7 @@ export default function PackagesPage() {
     const { data: branch } = useBranch(branchId);
     const branchName = branch?.name ?? "Branch";
     const { formatAmount } = useAmountDisplay();
+    const { t } = useI18n();
     const { data: packages, isLoading, isError } = usePackages(branchId);
     const { mutate: updatePackage } = useUpdatePackage();
     const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -44,7 +46,7 @@ export default function PackagesPage() {
     }
 
     if (isError) {
-        return <div className="p-10 text-center text-red-500">Error loading packages.</div>;
+        return <div className="p-10 text-center text-red-500">{t("branchPackages.loadError")}</div>;
     }
 
     const handleToggleStatus = (pkg: any) => {
@@ -66,8 +68,8 @@ export default function PackagesPage() {
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto">
             <PageBreadcrumb
-                pageTitle="Service Packages"
-                subtitle="Manage bundled services and custom pricing."
+                pageTitle={t("branchPackages.title")}
+                subtitle={t("branchPackages.subtitle")}
                 items={[branchHomeSegment(branchId, branchName)]}
                 actions={
                     <Link
@@ -75,7 +77,7 @@ export default function PackagesPage() {
                         className="flex items-center justify-center gap-2 px-5 py-2.5 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition-all shadow-lg shadow-purple-500/20 w-full sm:w-auto"
                     >
                         <PlusIcon className="w-5 h-5" />
-                        New Package
+                        {t("branchPackages.newPackage")}
                     </Link>
                 }
             />
@@ -87,16 +89,16 @@ export default function PackagesPage() {
                         <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
                             <TableRow>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[250px]">
-                                    Package Details
+                                    {t("branchPackages.colPackageDetails")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[300px]">
-                                    Included Services
+                                    {t("branchPackages.colIncludedServices")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
-                                    Price
+                                    {t("branchPackages.colPrice")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-end text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Actions
+                                    {t("branchPackages.colActions")}
                                 </TableCell>
                             </TableRow>
                         </TableHeader>
@@ -110,9 +112,9 @@ export default function PackagesPage() {
                                                 <div className="flex items-center gap-2 mt-1">
                                                     <span className={`inline-flex items-center gap-0.5 text-[10px] uppercase font-bold ${pkg.isActive ? 'text-green-500' : 'text-red-500'}`}>
                                                         {pkg.isActive ? (
-                                                            <><CheckCircle size={10} /> Active</>
+                                                            <><CheckCircle size={10} /> {t("branchPackages.active")}</>
                                                         ) : (
-                                                            <><XCircle size={10} /> Inactive</>
+                                                            <><XCircle size={10} /> {t("branchPackages.inactive")}</>
                                                         )}
                                                     </span>
                                                 </div>
@@ -150,7 +152,7 @@ export default function PackagesPage() {
                                                     }`}
                                                 disabled={isSubmitting}
                                                 onClick={() => handleToggleStatus(pkg)}
-                                                title={pkg.isActive ? "Deactivate" : "Activate"}
+                                                title={pkg.isActive ? t("branchPackages.deactivate") : t("branchPackages.activate")}
                                             >
                                                 <Power className="w-5 h-5" />
                                             </button>

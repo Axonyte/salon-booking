@@ -12,8 +12,10 @@ import Label from "@/components/form/Label";
 import toast from "react-hot-toast";
 import { Edit, Trash2, User as UserIcon, Mail, MapPin, ShieldCheck, Plus, CheckCircle, XCircle, Search } from "lucide-react";
 import { User, AdminRole } from "@/services/user.service";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function BranchAdminsPage() {
+    const { t } = useI18n();
     const { data: admins = [], isLoading: isAdminLoading } = useAdmins();
     const { data: branches = [], isLoading: isBranchesLoading } = useBranches();
 
@@ -158,7 +160,7 @@ export default function BranchAdminsPage() {
 
     return (
         <div className="w-full space-y-6">
-            <PageBreadcrumb pageTitle="System Administrators" />
+            <PageBreadcrumb pageTitle={t("branchAdminsPage.title")} />
             <div className="mb-8 mt-2">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -169,9 +171,9 @@ export default function BranchAdminsPage() {
                             <p className="text-sm text-gray-500 dark:text-gray-400 font-medium flex items-center gap-2">
                                 <UserIcon size={14} />
                                 {searchTerm ? (
-                                    <span>Found <strong className="text-purple-600 dark:text-purple-400">{filteredAdmins.length}</strong> result{filteredAdmins.length !== 1 ? 's' : ''} for &quot;{searchTerm}&quot;</span>
+                                    <span>{t("branchAdminsPage.countResults", { count: filteredAdmins.length, suffix: filteredAdmins.length !== 1 ? 's' : '', term: searchTerm })}</span>
                                 ) : (
-                                    <span>{admins.length} administrator{admins.length !== 1 ? 's' : ''} with system access</span>
+                                    <span>{t("branchAdminsPage.countAdmins", { count: admins.length, suffix: admins.length !== 1 ? 's' : '' })}</span>
                                 )}
                             </p>
                         </div>
@@ -181,7 +183,7 @@ export default function BranchAdminsPage() {
                         startIcon={<Plus size={18} />}
                         className="shadow-lg shadow-purple-500/20 !py-3 !px-5 transition-all hover:scale-[1.02] active:scale-[0.98]"
                     >
-                        Create Admin
+                        {t("branchAdminsPage.createAdmin")}
                     </Button>
                 </div>
             </div>
@@ -191,7 +193,7 @@ export default function BranchAdminsPage() {
                 <div className="relative group">
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-purple-500 transition-colors" size={18} />
                     <Input
-                        placeholder="Search by name or email address..."
+                        placeholder={t("branchAdminsPage.searchPlaceholder")}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="pl-11 pr-10 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800 focus:ring-purple-500/10"
@@ -212,11 +214,11 @@ export default function BranchAdminsPage() {
                     <table className="min-w-full divide-y divide-gray-100 dark:divide-gray-800">
                         <thead className="border-gray-100 dark:border-gray-800 border-y">
                             <tr>
-                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[220px]">Admin Details</th>
-                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[120px]">Role</th>
-                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">Assigned Branch</th>
-                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">Email Address</th>
-                                <th className="py-4 px-4 font-bold text-gray-400 text-end text-xs uppercase tracking-wider min-w-[100px]">Actions</th>
+                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[220px]">{t("branchAdminsPage.colAdminDetails")}</th>
+                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[120px]">{t("branchAdminsPage.colRole")}</th>
+                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">{t("branchAdminsPage.colAssignedBranch")}</th>
+                                <th className="py-4 px-4 font-bold text-gray-400 text-start text-xs uppercase tracking-wider min-w-[150px]">{t("branchAdminsPage.colEmailAddress")}</th>
+                                <th className="py-4 px-4 font-bold text-gray-400 text-end text-xs uppercase tracking-wider min-w-[100px]">{t("branchAdminsPage.colActions")}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -225,7 +227,7 @@ export default function BranchAdminsPage() {
                                     <td colSpan={5} className="py-20 text-center">
                                         <div className="flex flex-col items-center justify-center gap-3">
                                             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500"></div>
-                                            <p className="text-sm text-gray-500 font-medium">Loading administrators...</p>
+                                            <p className="text-sm text-gray-500 font-medium">{t("branchAdminsPage.loadingAdmins")}</p>
                                         </div>
                                     </td>
                                 </tr>
@@ -237,14 +239,14 @@ export default function BranchAdminsPage() {
                                                 <Search size={32} className="text-gray-300" />
                                             </div>
                                             <h3 className="text-lg font-bold text-gray-700 dark:text-gray-300">
-                                                {searchTerm ? "No Search Results" : "No Branch Admins Found"}
+                                                {searchTerm ? t("branchAdminsPage.noResults") : t("branchAdminsPage.noAdmins")}
                                             </h3>
                                             <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs">
-                                                {searchTerm ? `We couldn't find any admins matching "${searchTerm}"` : "You haven't created any branch administrators yet."}
+                                                {searchTerm ? t("branchAdminsPage.noResultsDesc", { term: searchTerm }) : t("branchAdminsPage.noAdminsDesc")}
                                             </p>
                                             {searchTerm && (
                                                 <Button variant="outline" size="sm" className="mt-4" onClick={() => setSearchTerm("")}>
-                                                    Clear Search
+                                                    {t("branchAdminsPage.clearSearch")}
                                                 </Button>
                                             )}
                                         </div>
@@ -270,12 +272,12 @@ export default function BranchAdminsPage() {
                                                     ? 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400' 
                                                     : 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'
                                             }`}>
-                                                {admin.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Branch Admin'}
+                                                {admin.role === 'SUPER_ADMIN' ? t("branchAdminsPage.superAdmin") : t("branchAdminsPage.branchAdmin")}
                                             </span>
                                         </td>
                                         <td className="py-4 px-4">
                                             {admin.role === 'SUPER_ADMIN' ? (
-                                                <span className="text-gray-400 italic text-xs">All Branches</span>
+                                                <span className="text-gray-400 italic text-xs">{t("branchAdminsPage.allBranches")}</span>
                                             ) : (
                                                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold ring-1 ring-indigo-500/10">
                                                     <MapPin size={12} /> {getBranchName(admin.branchId)}
@@ -321,15 +323,15 @@ export default function BranchAdminsPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Plus size={20} />
                         </div>
-                        Create System Admin
+                        {t("branchAdminsPage.createModalTitle")}
                     </h4>
-                    <p className="text-purple-100 text-sm mt-1">Setup access for a new administrator.</p>
+                    <p className="text-purple-100 text-sm mt-1">{t("branchAdminsPage.createModalDesc")}</p>
                 </div>
 
                 <form onSubmit={handleCreateAdmin} className="p-6 space-y-5">
                     <div className="space-y-4">
                         <div>
-                            <Label>Admin Name</Label>
+                            <Label>{t("branchAdminsPage.adminName")}</Label>
                             <Input
                                 placeholder="e.g. John Doe"
                                 value={name}
@@ -338,7 +340,7 @@ export default function BranchAdminsPage() {
                             />
                         </div>
                         <div>
-                            <Label>Email Address</Label>
+                            <Label>{t("branchAdminsPage.emailAddress")}</Label>
                             <Input
                                 type="email"
                                 placeholder="name@example.com"
@@ -348,36 +350,36 @@ export default function BranchAdminsPage() {
                             />
                         </div>
                         <div>
-                            <Label>Password</Label>
+                            <Label>{t("branchAdminsPage.password")}</Label>
                             <Input
                                 type="password"
-                                placeholder="Create a strong password"
+                                placeholder={t("branchAdminsPage.passwordPlaceholder")}
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
                         </div>
                         <div>
-                            <Label>Admin Role</Label>
+                            <Label>{t("branchAdminsPage.adminRole")}</Label>
                             <select
                                 value={role}
                                 onChange={(e) => setRole(e.target.value as AdminRole)}
                                 className="h-11 w-full rounded-lg border border-gray-200 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all dark:border-gray-700"
                             >
-                                <option value="BRANCH_ADMIN">Branch Admin</option>
-                                <option value="SUPER_ADMIN">Super Admin</option>
+                                <option value="BRANCH_ADMIN">{t("branchAdminsPage.branchAdmin")}</option>
+                                <option value="SUPER_ADMIN">{t("branchAdminsPage.superAdmin")}</option>
                             </select>
                         </div>
                         {role === "BRANCH_ADMIN" && (
                             <div>
-                                <Label>Assign to Branch (Mandatory)</Label>
+                                <Label>{t("branchAdminsPage.assignBranch")}</Label>
                                 <select
                                     value={branchId}
                                     onChange={(e) => setBranchId(e.target.value)}
                                     className="h-11 w-full rounded-lg border border-gray-200 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all dark:border-gray-700"
                                     required
                                 >
-                                    <option value="">Select a branch</option>
+                                    <option value="">{t("branchAdminsPage.selectBranchOption")}</option>
                                     {availableBranches.map((branch: Branch) => (
                                         <option key={branch.id} value={branch.id}>
                                             {branch.name}
@@ -394,10 +396,10 @@ export default function BranchAdminsPage() {
                                 type="button"
                                 disabled={createAdminMutation.isPending}
                             >
-                                Cancel
+                                {t("branchAdminsPage.cancel")}
                             </Button>
                             <Button className="w-full !bg-purple-600 hover:!bg-purple-700" type="submit" loading={createAdminMutation.isPending}>
-                                Create Admin
+                                {t("branchAdminsPage.createAdminAction")}
                             </Button>
                         </div>
                     </div>
@@ -411,15 +413,15 @@ export default function BranchAdminsPage() {
                         <div className="p-2 bg-white/20 rounded-lg">
                             <Edit size={20} />
                         </div>
-                        Edit System Admin
+                        {t("branchAdminsPage.editModalTitle")}
                     </h4>
-                    <p className="text-purple-100 text-sm mt-1">Updating <strong className="text-white font-bold">{selectedAdmin?.name}</strong></p>
+                    <p className="text-purple-100 text-sm mt-1">{t("branchAdminsPage.editModalDescUpdate", { name: selectedAdmin?.name })}</p>
                 </div>
 
                 <form onSubmit={handleUpdateAdmin} className="p-6 space-y-5">
                     <div className="space-y-4">
                         <div>
-                            <Label>Admin Name</Label>
+                            <Label>{t("branchAdminsPage.adminName")}</Label>
                             <Input
                                 placeholder="Admin Name"
                                 value={name}
@@ -428,7 +430,7 @@ export default function BranchAdminsPage() {
                             />
                         </div>
                         <div>
-                            <Label>Email Address</Label>
+                            <Label>{t("branchAdminsPage.emailAddress")}</Label>
                             <Input
                                 type="email"
                                 placeholder="Email Address"
@@ -438,7 +440,7 @@ export default function BranchAdminsPage() {
                             />
                         </div>
                         <div>
-                            <Label>Password (Leave blank to keep current)</Label>
+                            <Label>{t("branchAdminsPage.passwordEditHint")}</Label>
                             <Input
                                 type="password"
                                 placeholder="••••••••"
@@ -447,26 +449,26 @@ export default function BranchAdminsPage() {
                             />
                         </div>
                         <div>
-                            <Label>Admin Role</Label>
+                            <Label>{t("branchAdminsPage.adminRole")}</Label>
                             <select
                                 value={role}
                                 onChange={(e) => setRole(e.target.value as AdminRole)}
                                 className="h-11 w-full rounded-lg border border-gray-200 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all dark:border-gray-700"
                             >
-                                <option value="BRANCH_ADMIN">Branch Admin</option>
-                                <option value="SUPER_ADMIN">Super Admin</option>
+                                <option value="BRANCH_ADMIN">{t("branchAdminsPage.branchAdmin")}</option>
+                                <option value="SUPER_ADMIN">{t("branchAdminsPage.superAdmin")}</option>
                             </select>
                         </div>
                         {role === "BRANCH_ADMIN" && (
                             <div>
-                                <Label>Assign to Branch (Mandatory)</Label>
+                                <Label>{t("branchAdminsPage.assignBranch")}</Label>
                                 <select
                                     value={branchId}
                                     onChange={(e) => setBranchId(e.target.value)}
                                     className="h-11 w-full rounded-lg border border-gray-200 bg-white dark:bg-gray-800 px-4 py-2 text-sm text-gray-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500 outline-none transition-all dark:border-gray-700"
                                     required
                                 >
-                                    <option value="">Select a branch</option>
+                                    <option value="">{t("branchAdminsPage.selectBranchOption")}</option>
                                     {availableBranchesForEdit.map((branch: Branch) => (
                                         <option key={branch.id} value={branch.id}>
                                             {branch.name}
@@ -483,10 +485,10 @@ export default function BranchAdminsPage() {
                                 type="button"
                                 disabled={updateAdminMutation.isPending}
                             >
-                                Cancel
+                                {t("branchAdminsPage.cancel")}
                             </Button>
                             <Button className="w-full !bg-purple-600 hover:!bg-purple-700" type="submit" loading={updateAdminMutation.isPending}>
-                                Save Changes
+                                {t("branchAdminsPage.saveChanges")}
                             </Button>
                         </div>
                     </div>
@@ -500,10 +502,10 @@ export default function BranchAdminsPage() {
                         <Trash2 className="h-10 w-10 text-red-600" />
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                        Delete Admin Account?
+                        {t("branchAdminsPage.deleteModalTitle")}
                     </h3>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-8 leading-relaxed">
-                        Are you sure you want to delete <strong className="text-gray-900 dark:text-white">{selectedAdmin?.name}</strong>? This will revoke all access for this user immediately.
+                        {t("branchAdminsPage.deleteModalDesc", { name: selectedAdmin?.name })}
                     </p>
                     <div className="flex items-center gap-3">
                         <Button
@@ -512,14 +514,14 @@ export default function BranchAdminsPage() {
                             onClick={closeDeleteModal}
                             disabled={deleteAdminMutation.isPending}
                         >
-                            Cancel
+                            {t("branchAdminsPage.cancel")}
                         </Button>
                         <Button
                             className="w-full !bg-red-600 hover:!bg-red-700 !text-white"
                             onClick={handleDeleteAdmin}
                             loading={deleteAdminMutation.isPending}
                         >
-                            Delete Now
+                            {t("branchAdminsPage.deleteNow")}
                         </Button>
                     </div>
                 </div>

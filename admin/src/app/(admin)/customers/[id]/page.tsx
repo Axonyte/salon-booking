@@ -10,12 +10,14 @@ import { format } from "date-fns";
 import SignedAvatar from "@/components/common/SignedAvatar";
 import { Modal } from "@/components/ui/modal";
 import { useProfile } from "@/hooks/useProfile";
+import { useI18n } from "@/i18n/I18nProvider";
 
 interface PageProps {
     params: Promise<{ id: string }>;
 }
 
 export default function CustomerDetailPage({ params }: PageProps) {
+    const { t } = useI18n();
     const { id } = use(params);
 
     const { data: customer, isLoading: isLoadingCustomer } = useCustomer(id);
@@ -72,11 +74,11 @@ export default function CustomerDetailPage({ params }: PageProps) {
     if (!customer) {
         return (
             <div className="w-full">
-                <Link href="/customers" aria-label="Back to customers" className="inline-flex items-center text-brand-500 mb-6 font-bold">
+                <Link href="/customers" aria-label={t("common.goBack")} className="inline-flex items-center text-brand-500 mb-6 font-bold">
                     <ArrowLeft size={20} />
                 </Link>
                 <div className="text-center py-32 bg-white/50 rounded-2xl border border-dashed border-gray-100 font-medium text-gray-400">
-                    Customer not found.
+                    {t("customers.notFound")}
                 </div>
             </div>
         );
@@ -85,19 +87,19 @@ export default function CustomerDetailPage({ params }: PageProps) {
     return (
         <div className="w-full">
             <div className="mb-10">
-                <Link href="/customers" aria-label="Back to customers" className="inline-flex items-center text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
+                <Link href="/customers" aria-label={t("common.goBack")} className="inline-flex items-center text-brand-500 hover:text-brand-600 transition-colors mb-6 font-bold group">
                     <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
                 </Link>
                 <PageBreadcrumb
                 pageTitle={customer.name}
-                items={[{ label: "Customers", href: "/customers" }]}
+                items={[{ label: t("customers.title"), href: "/customers" }]}
             />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Customer Info Card */}
                 <div className="lg:col-span-1 space-y-8">
-                    <ComponentCard title="Customer Profile" className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20 overflow-hidden">
+                    <ComponentCard title={t("customers.profileCardTitle")} className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20 overflow-hidden">
                         <div className="space-y-6 relative">
                             <div className="text-center pt-4">
                                 <SignedAvatar
@@ -108,7 +110,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                 />
                                 <h3 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight mb-1">{customer.name}</h3>
                                 <span className={`inline-flex rounded-full py-1 px-4 text-[10px] font-black uppercase tracking-widest ${customer.isActive !== false ? 'bg-success/10 text-success border border-success/20' : 'bg-error/10 text-error border border-error/20'}`}>
-                                    {customer.isActive !== false ? 'Active Account' : 'Account Banned'}
+                                    {customer.isActive !== false ? t("customers.activeAccount") : t("customers.bannedAccount")}
                                 </span>
                             </div>
 
@@ -118,7 +120,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                         <Mail size={18} />
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-widest font-bold">Email Address</p>
+                                        <p className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-widest font-bold">{t("customers.emailAddress")}</p>
                                         <div className="flex items-center justify-between gap-2">
                                             <p className="text-sm text-gray-700 dark:text-gray-300 font-medium truncate">{customer.email}</p>
                                             {isSuperAdmin && (
@@ -137,9 +139,9 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                         <Phone size={18} />
                                     </div>
                                     <div className="flex-1">
-                                        <p className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-widest font-bold">Phone Number</p>
+                                        <p className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-widest font-bold">{t("customers.phoneNumber")}</p>
                                         <div className="flex items-center justify-between gap-2">
-                                            <p className="text-sm text-gray-700 dark:text-gray-300 font-medium">{customer.phone || 'Not provided'}</p>
+                                            <p className="text-sm text-gray-700 dark:text-gray-300 font-medium">{customer.phone || t("customers.notProvided")}</p>
                                             {isSuperAdmin && (
                                                 <button 
                                                     onClick={() => handleEditField('phone', customer.phone || '')}
@@ -156,7 +158,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                         <Calendar size={18} />
                                     </div>
                                     <div>
-                                        <p className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-widest font-bold">Member Since</p>
+                                        <p className="text-[10px] text-gray-400 mb-0.5 uppercase tracking-widest font-bold">{t("customers.memberSince")}</p>
                                         <p className="text-sm text-gray-700 dark:text-gray-300 font-medium">
                                             {format(new Date(customer.createdAt), "MMMM dd, yyyy")}
                                         </p>
@@ -172,12 +174,12 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                     startIcon={customer.isActive ? <Ban size={18} /> : <CheckCircle size={18} />}
                                     loading={updateStatusMutation.isPending}
                                 >
-                                    {customer.isActive ? "Ban Customer" : "Unban Customer"}
+                                    {customer.isActive ? t("customers.banCustomer") : t("customers.unbanCustomer")}
                                 </Button>
                                 <p className="text-[10px] text-gray-400 mt-3 text-center px-4">
                                     {customer.isActive
-                                        ? "Banning will prevent this customer from making any new bookings."
-                                        : "Unbanning will restore the customer's ability to book services."}
+                                        ? t("customers.banHint")
+                                        : t("customers.unbanHint")}
                                 </p>
                             </div>
                         </div>
@@ -187,18 +189,18 @@ export default function CustomerDetailPage({ params }: PageProps) {
                     <div className="grid grid-cols-2 gap-4">
                         <div className="bg-white/80 backdrop-blur-sm dark:bg-gray-900/80 p-5 rounded-2xl border border-gray-100/50 dark:border-gray-800 text-center shadow-lg shadow-gray-200/10">
                             <p className="text-2xl font-black mb-0.5 tracking-tighter text-brand-500">{bookings.length}</p>
-                            <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest leading-none">Total Bookings</p>
+                            <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest leading-none">{t("customers.totalBookings")}</p>
                         </div>
                         <div className="bg-white/80 backdrop-blur-sm dark:bg-gray-900/80 p-5 rounded-2xl border border-gray-100/50 dark:border-gray-800 text-center shadow-lg shadow-gray-200/10">
                             <p className="text-2xl font-black mb-0.5 tracking-tighter text-success">{bookings.filter(b => b.status === "COMPLETED").length}</p>
-                            <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest leading-none">Completed</p>
+                            <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest leading-none">{t("customers.completed")}</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Booking History */}
                 <div className="lg:col-span-2">
-                    <ComponentCard title="Booking History" className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20">
+                    <ComponentCard title={t("customers.bookingHistory")} className="!rounded-2xl !bg-white/80 backdrop-blur-xl border-gray-100/30 shadow-2xl shadow-gray-200/20">
                         {isLoadingBookings ? (
                             <div className="py-20 flex justify-center">
                                 <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand-500"></div>
@@ -208,8 +210,8 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                 <div className="p-4 bg-white rounded-2xl inline-block mb-4 shadow-lg shadow-gray-100">
                                     <History size={32} className="text-gray-300" />
                                 </div>
-                                <h4 className="font-bold text-gray-700 mb-1">No Bookings Yet</h4>
-                                <p className="text-sm text-gray-400">This customer hasn't made any bookings in the system.</p>
+                                <h4 className="font-bold text-gray-700 mb-1">{t("customers.noBookingsYet")}</h4>
+                                <p className="text-sm text-gray-400">{t("customers.noBookingsDesc")}</p>
                             </div>
                         ) : (
                             <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
@@ -224,18 +226,18 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                             </div>
                                             <div>
                                                 <p className="font-bold text-gray-900 dark:text-white capitalize">
-                                                    {booking.serviceName || "Salon Service"}
+                                                    {booking.serviceName || t("customers.salonService")}
                                                 </p>
                                                 <div className="flex items-center gap-3 text-xs text-gray-500">
                                                     <span className="flex items-center gap-1"><Clock size={12} /> {booking.time}</span>
                                                     <span>•</span>
-                                                    <span>{booking.bookingDate ? format(new Date(booking.bookingDate), "MMM dd, yyyy") : "N/A"}</span>
+                                                    <span>{booking.bookingDate ? format(new Date(booking.bookingDate), "MMM dd, yyyy") : t("customers.notAvailable")}</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div className="flex items-center justify-between sm:justify-end gap-6">
                                             <div className="text-right hidden sm:block">
-                                                <p className="text-[10px] text-gray-400 uppercase tracking-widest font-black mb-0.5">Price</p>
+                                                <p className="text-[10px] text-gray-400 uppercase tracking-widest font-black mb-0.5">{t("customers.price")}</p>
                                                 <p className="font-bold text-gray-900 dark:text-white">{booking.price || '0.00'}</p>
                                             </div>
                                             <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${booking.status === "COMPLETED" ? 'bg-success/10 text-success' :
@@ -258,7 +260,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
                 <div className="p-6 relative text-center sm:text-left h-full flex flex-col justify-between">
                     <div>
                         <h4 className="text-xl font-bold text-gray-900 dark:text-white capitalize tracking-widest">
-                            Edit {editModal.field}
+                            {t("customers.edit", { field: editModal.field || "" })}
                         </h4>
                         <div className="mt-8">
                             <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2 capitalize">
@@ -269,7 +271,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
                                 value={editModal.value}
                                 onChange={(e) => setEditModal(prev => ({ ...prev, value: e.target.value }))}
                                 className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-gray-50/50 dark:bg-gray-800/50 outline-none text-gray-800 dark:text-white font-medium transition-all"
-                                placeholder={`Enter ${editModal.field}`}
+                                placeholder={t("customers.enterField", { field: editModal.field || "" })}
                             />
                         </div>
                     </div>
@@ -278,13 +280,13 @@ export default function CustomerDetailPage({ params }: PageProps) {
                             variant="outline"
                             onClick={() => setEditModal(prev => ({ ...prev, isOpen: false }))}
                         >
-                            Cancel
+                            {t("customers.cancel")}
                         </Button>
                         <Button
                             onClick={handleSaveEdit}
                             loading={updateCustomerMutation.isPending}
                         >
-                            Save Changes
+                            {t("customers.saveChanges")}
                         </Button>
                     </div>
                 </div>

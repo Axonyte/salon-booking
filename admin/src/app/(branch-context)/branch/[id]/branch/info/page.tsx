@@ -13,6 +13,7 @@ import Button from "@/components/ui/button/Button";
 import MapPicker from "@/components/common/MapPicker";
 import MapViewer from "@/components/common/MapViewer";
 import { MapPin } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function BranchInfo() {
     const pathname = usePathname();
@@ -28,6 +29,7 @@ export default function BranchInfo() {
         profile?.role === "SUPER_ADMIN" || profile?.role === "BRANCH_ADMIN";
 
     const [isMapModalOpen, setIsMapModalOpen] = useState(false);
+    const { t } = useI18n();
 
     const [formData, setFormData] = useState({
         name: "",
@@ -81,15 +83,15 @@ export default function BranchInfo() {
     }
 
     const tabs = [
-        { name: "Information", path: `/branch/${branchId}/branch/info` },
-        { name: "Working Hours", path: `/branch/${branchId}/branch/hours` },
+        { name: t("branchInfo.tabInfo"), path: `/branch/${branchId}/branch/info` },
+        { name: t("branchInfo.tabHours"), path: `/branch/${branchId}/branch/hours` },
     ];
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6 max-w-[1600px] mx-auto">
             <PageBreadcrumb
-                pageTitle="Branch Profile"
-                subtitle="Name, contact, address, and map location for this salon."
+                pageTitle={t("branchInfo.title")}
+                subtitle={t("branchInfo.subtitle")}
                 items={[branchHomeSegment(branchId, branch?.name ?? "Branch")]}
             />
 
@@ -115,7 +117,7 @@ export default function BranchInfo() {
             <div className="grid grid-cols-1">
                 {/* Information Card */}
                 <div className="space-y-6">
-                    <ComponentCard title="Branch Information" desc="Public details that customers see in the booking app.">
+                    <ComponentCard title={t("branchInfo.cardTitle")} desc={t("branchInfo.cardDesc")}>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <BranchCoverImageField
                                 coverImageKey={branch?.coverImageKey}
@@ -125,7 +127,7 @@ export default function BranchInfo() {
                             />
 
                             <div className="md:col-span-2">
-                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">Branch Name</label>
+                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">{t("branchInfo.branchName")}</label>
                                 <input
                                     type="text"
                                     value={formData.name}
@@ -138,14 +140,14 @@ export default function BranchInfo() {
                                     }
                                 />
                                 {!canEditBranchName && (
-                                    <p className="mt-1.5 ml-1 text-[10px] text-gray-400 italic">
-                                        Only Super Admins and Branch Admins can change the branch name.
+                                        <p className="mt-1.5 ml-1 text-[10px] text-gray-400 italic">
+                                        {t("branchInfo.branchNameHint")}
                                     </p>
                                 )}
                             </div>
 
                             <div>
-                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">Contact Number</label>
+                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">{t("branchInfo.contactNumber")}</label>
                                 <input
                                     type="text"
                                     value={formData.phone}
@@ -155,7 +157,7 @@ export default function BranchInfo() {
                             </div>
 
                             <div className="md:col-span-2">
-                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">Full Address</label>
+                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2.5 ml-1">{t("branchInfo.fullAddress")}</label>
                                 <input
                                     type="text"
                                     value={formData.address}
@@ -167,7 +169,7 @@ export default function BranchInfo() {
                             <div className="md:col-span-2 space-y-3">
                                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                     <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">
-                                        Location on map
+                                        {t("branchInfo.locationOnMap")}
                                     </label>
                                     {canEditBranchName && (
                                         <Button
@@ -176,7 +178,7 @@ export default function BranchInfo() {
                                             onClick={() => setIsMapModalOpen(true)}
                                             startIcon={<MapPin size={16} />}
                                         >
-                                            Update location
+                                            {t("branchInfo.updateLocation")}
                                         </Button>
                                     )}
                                 </div>
@@ -196,9 +198,9 @@ export default function BranchInfo() {
                     {isPending ? (
                         <>
                             <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
-                            Saving...
+                            {t("branchInfo.saving")}
                         </>
-                    ) : "Save Changes"}
+                    ) : t("branchInfo.saveChanges")}
                 </button>
             </div>
 
@@ -214,13 +216,13 @@ export default function BranchInfo() {
                         </div>
                         <div>
                             <h4 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
-                                Branch location
+                                {t("branchInfo.modalTitle")}
                             </h4>
                             <p className="text-sm text-gray-500 font-medium">
-                                Set the location using OpenStreetMap.{" "}
+                                {t("branchInfo.modalDesc")}{" "}
                                 {branch?.name && (
                                     <>
-                                        Coordinates apply to <strong>{branch.name}</strong>.
+                                        {t("branchInfo.modalCoords")} <strong>{branch.name}</strong>.
                                     </>
                                 )}
                             </p>

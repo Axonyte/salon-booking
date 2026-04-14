@@ -6,9 +6,12 @@ import { useQuery } from "@tanstack/react-query";
 import { dashboardService } from "@/services/dashboard.service";
 import { formatDistanceToNow } from "date-fns";
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
+import { useI18n } from "@/i18n/I18nProvider";
+import Link from "next/link";
 
 export default function Dashboard() {
   const { formatAmount } = useAmountDisplay();
+  const { t } = useI18n();
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard-stats"],
     queryFn: dashboardService.getStats,
@@ -18,7 +21,7 @@ export default function Dashboard() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <PageBreadcrumb pageTitle="Dashboard" subtitle="Network-wide overview and live activity." />
+        <PageBreadcrumb pageTitle={t("common.dashboard")} subtitle={t("dashboard.subtitle")} />
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-brand-500"></div>
         </div>
@@ -29,10 +32,10 @@ export default function Dashboard() {
   if (error) {
     return (
       <div className="space-y-6">
-        <PageBreadcrumb pageTitle="Dashboard" subtitle="Network-wide overview and live activity." />
+        <PageBreadcrumb pageTitle={t("common.dashboard")} subtitle={t("dashboard.subtitle")} />
         <div className="p-6 text-center bg-error/10 text-error rounded-xl">
-          <p className="font-bold">Failed to load dashboard data</p>
-          <p className="text-sm">Please check your connection and try again.</p>
+          <p className="font-bold">{t("dashboard.failedLoadTitle")}</p>
+          <p className="text-sm">{t("dashboard.failedLoadSubtitle")}</p>
         </div>
       </div>
     );
@@ -42,7 +45,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <PageBreadcrumb pageTitle="Dashboard" subtitle="Network-wide overview and live activity." />
+      <PageBreadcrumb pageTitle={t("common.dashboard")} subtitle={t("dashboard.subtitle")} />
       {/* Stats Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -52,7 +55,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-2xl font-black text-gray-900 dark:text-white">{stats.totalBranches}</p>
-              <p className="text-sm text-gray-500">Total Branches</p>
+              <p className="text-sm text-gray-500">{t("dashboard.totalBranches")}</p>
             </div>
           </div>
         </div>
@@ -64,7 +67,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-2xl font-black text-gray-900 dark:text-white">{stats.totalAdmins}</p>
-              <p className="text-sm text-gray-500">Branch Admins</p>
+              <p className="text-sm text-gray-500">{t("dashboard.branchAdmins")}</p>
             </div>
           </div>
         </div>
@@ -76,7 +79,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-2xl font-black text-gray-900 dark:text-white">{stats.todayBookings}</p>
-              <p className="text-sm text-gray-500">Today&apos;s Bookings</p>
+              <p className="text-sm text-gray-500">{t("dashboard.todaysBookings")}</p>
             </div>
           </div>
         </div>
@@ -88,7 +91,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-2xl font-black text-gray-900 dark:text-white">{formatAmount(stats.todayRevenue)}</p>
-              <p className="text-sm text-gray-500">Today&apos;s revenue</p>
+              <p className="text-sm text-gray-500">{t("dashboard.todaysRevenue")}</p>
             </div>
           </div>
         </div>
@@ -98,7 +101,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Recent Activity */}
         <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">Recent Activity</h2>
+          <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">{t("dashboard.recentActivity")}</h2>
           <div className="space-y-4">
             {activity.length > 0 ? (
               activity.map((item, i) => (
@@ -118,23 +121,23 @@ export default function Dashboard() {
                 </div>
               ))
             ) : (
-              <p className="text-sm text-gray-500 italic py-4">No recent activity found.</p>
+              <p className="text-sm text-gray-500 italic py-4">{t("dashboard.noRecentActivity")}</p>
             )}
           </div>
         </div>
 
         {/* Quick Actions */}
         <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">Quick Actions</h2>
+          <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">{t("dashboard.quickActions")}</h2>
           <div className="grid grid-cols-2 gap-3">
-            <a href="/branches" className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 transition-colors hover:border-brand-200 hover:bg-brand-50/50 dark:border-gray-800 dark:hover:bg-brand-500/10">
+            <Link href="/branches" className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 transition-colors hover:border-brand-200 hover:bg-brand-50/50 dark:border-gray-800 dark:hover:bg-brand-500/10">
               <Building2 size={24} className="text-gray-500" />
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Manage Branches</span>
-            </a>
-            <a href="/branch-admins" className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 transition-colors hover:border-brand-200 hover:bg-brand-50/50 dark:border-gray-800 dark:hover:bg-brand-500/10">
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{t("dashboard.manageBranches")}</span>
+            </Link>
+            <Link href="/branch-admins" className="flex flex-col items-center gap-2 rounded-xl border border-gray-100 p-4 transition-colors hover:border-brand-200 hover:bg-brand-50/50 dark:border-gray-800 dark:hover:bg-brand-500/10">
               <Users size={24} className="text-gray-500" />
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Manage Admins</span>
-            </a>
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{t("dashboard.manageAdmins")}</span>
+            </Link>
           </div>
         </div>
       </div>

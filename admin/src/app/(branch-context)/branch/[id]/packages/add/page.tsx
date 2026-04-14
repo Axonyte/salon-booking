@@ -9,6 +9,7 @@ import Select from "@/components/form/Select";
 import { ChevronLeftIcon, CheckLineIcon } from "@/icons";
 import Link from "next/link";
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function AddPackagePage() {
     const router = useRouter();
@@ -18,6 +19,7 @@ export default function AddPackagePage() {
     const { data: branch } = useBranch(branchIdFromParams);
     const branchName = branch?.name ?? "Branch";
     const { formatAmount } = useAmountDisplay();
+    const { t } = useI18n();
 
     const [form, setForm] = React.useState({
         name: "",
@@ -63,12 +65,12 @@ export default function AddPackagePage() {
     return (
         <div className="max-w-[1600px] mx-auto space-y-8 pb-10">
             <PageBreadcrumb
-                pageTitle="Create New Package"
-                subtitle="Bundle services and set a competitive price."
+                pageTitle={t("branchPackages.createTitle")}
+                subtitle={t("branchPackages.createSubtitle")}
                 items={[
                     branchHomeSegment(branchIdFromParams, branchName),
                     {
-                        label: "Service Packages",
+                        label: t("branchPackages.title"),
                         href: `/branch/${form.branchId || branchIdFromParams}/packages`,
                     },
                 ]}
@@ -87,20 +89,20 @@ export default function AddPackagePage() {
                 {/* Left Side: General Info */}
                 <div className="lg:col-span-2 space-y-6">
                     <div className="p-6 bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm space-y-4">
-                        <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">General Information</h3>
+                        <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">{t("branchPackages.generalInfo")}</h3>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Select Branch</label>
+                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t("branchPackages.selectBranch")}</label>
                             <Select
                                 options={branches.map(b => ({ value: b.id, label: b.name }))}
                                 defaultValue={form.branchId}
                                 onChange={(val) => setForm({ ...form, branchId: val, selectedServices: [] })}
-                                placeholder="Choose a branch"
+                                placeholder={t("branchPackages.chooseBranch")}
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Package Name</label>
+                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t("branchPackages.packageName")}</label>
                             <input
                                 required
                                 type="text"
@@ -112,7 +114,7 @@ export default function AddPackagePage() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Description</label>
+                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t("branchPackages.description")}</label>
                             <textarea
                                 required
                                 rows={4}
@@ -126,11 +128,11 @@ export default function AddPackagePage() {
 
                     <div className="p-6 bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-                            <h3 className="text-lg font-bold text-gray-800 dark:text-white">Included Services</h3>
+                            <h3 className="text-lg font-bold text-gray-800 dark:text-white">{t("branchPackages.colIncludedServices")}</h3>
                             <div className="relative">
                                 <input
                                     type="text"
-                                    placeholder="Search services..."
+                                    placeholder={t("branchPackages.searchServices")}
                                     value={serviceSearch}
                                     onChange={(e) => setServiceSearch(e.target.value)}
                                     className="w-full sm:w-64 px-4 py-2 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl text-sm outline-none focus:ring-2 focus:ring-purple-500/10 focus:border-purple-500 transition-all font-medium"
@@ -141,11 +143,11 @@ export default function AddPackagePage() {
                         {isServicesLoading ? (
                             <div className="py-10 text-center">
                                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500 mx-auto mb-2"></div>
-                                <p className="text-sm text-gray-500">Loading services...</p>
+                                <p className="text-sm text-gray-500">{t("branchPackages.loadingServices")}</p>
                             </div>
                         ) : filteredServices.length === 0 ? (
                             <div className="py-10 text-center border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-2xl">
-                                <p className="text-sm text-gray-500">{serviceSearch ? "No matching services found." : "No active services available for this branch."}</p>
+                                <p className="text-sm text-gray-500">{serviceSearch ? t("branchPackages.noMatchingServices") : t("branchPackages.noActiveServices")}</p>
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
@@ -180,10 +182,10 @@ export default function AddPackagePage() {
                 {/* Right Side: Pricing & Actions */}
                 <div className="space-y-6">
                     <div className="p-6 bg-white dark:bg-white/[0.03] border border-gray-200 dark:border-gray-800 rounded-2xl shadow-sm space-y-6">
-                        <h3 className="text-lg font-bold text-gray-800 dark:text-white">Pricing</h3>
+                        <h3 className="text-lg font-bold text-gray-800 dark:text-white">{t("branchPackages.pricing")}</h3>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Package Special Price</label>
+                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t("branchPackages.packageSpecialPrice")}</label>
                             <input
                                 required
                                 type="number"
@@ -192,17 +194,17 @@ export default function AddPackagePage() {
                                 onChange={e => setForm({ ...form, price: e.target.value })}
                                 className="w-full px-4 py-2.5 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-xl outline-none focus:ring-2 focus:ring-purple-500/10 focus:border-purple-500 transition-all font-bold text-lg"
                             />
-                            <p className="text-[10px] text-gray-400 italic mt-2">* This price will override individual service costs.</p>
+                            <p className="text-[10px] text-gray-400 italic mt-2">{t("branchPackages.priceOverrideHint")}</p>
                         </div>
 
                         <div className="pt-6 border-t border-gray-100 dark:border-gray-800">
                             <ul className="space-y-3">
                                 <li className="flex justify-between text-xs font-semibold text-gray-500">
-                                    <span>Selected Services:</span>
+                                    <span>{t("branchPackages.selectedServices")}:</span>
                                     <span className="text-gray-800 dark:text-white">{form.selectedServices.length}</span>
                                 </li>
                                 <li className="flex justify-between text-base font-bold text-gray-800 dark:text-white">
-                                    <span>Package Total:</span>
+                                    <span>{t("branchPackages.packageTotal")}:</span>
                                     <span className="text-purple-500">{form.price ? formatAmount(Number(form.price)) : formatAmount(0)}</span>
                                 </li>
                             </ul>
@@ -213,12 +215,12 @@ export default function AddPackagePage() {
                             disabled={isPending}
                             className="w-full py-4 bg-purple-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-purple-700 transition-all shadow-lg shadow-purple-500/20 disabled:opacity-70"
                         >
-                            {isPending ? "Creating..." : "Create Package"}
+                            {isPending ? t("branchPackages.creating") : t("branchPackages.createPackage")}
                         </button>
                     </div>
 
                     <p className="text-center text-xs text-gray-400 px-4">
-                        By creating this package, it will be immediately available in the active status for customer booking.
+                        {t("branchPackages.createDisclaimer")}
                     </p>
                 </div>
             </form>

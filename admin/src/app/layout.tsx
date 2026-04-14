@@ -7,6 +7,7 @@ import { BranchProvider } from '@/context/BranchContext';
 import { AmountDisplayProvider } from '@/context/AmountDisplayContext';
 import QueryProvider from '@/providers/QueryProvider';
 import { Toaster } from 'react-hot-toast';
+import { I18nProvider } from "@/i18n/I18nProvider";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -33,18 +34,20 @@ export default function RootLayout({
         />
       </head>
       <body className={`${outfit.className} dark:bg-gray-900`}>
-        <QueryProvider>
-          <ThemeProvider>
-            <SidebarProvider>
-              <AmountDisplayProvider>
-                <BranchProvider>
-                  {children}
-                  <Toaster position="bottom-right" />
-                </BranchProvider>
-              </AmountDisplayProvider>
-            </SidebarProvider>
-          </ThemeProvider>
-        </QueryProvider>
+        <I18nProvider>
+          <QueryProvider>
+            <ThemeProvider>
+              <SidebarProvider>
+                <AmountDisplayProvider>
+                  <BranchProvider>
+                    {children}
+                    <Toaster position="bottom-right" />
+                  </BranchProvider>
+                </AmountDisplayProvider>
+              </SidebarProvider>
+            </ThemeProvider>
+          </QueryProvider>
+        </I18nProvider>
       </body>
     </html>
   );

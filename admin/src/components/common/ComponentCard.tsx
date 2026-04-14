@@ -1,4 +1,7 @@
+"use client";
 import React from "react";
+import { useI18n } from "@/i18n/I18nProvider";
+import { translateLiteral } from "@/i18n/utils";
 
 interface ComponentCardProps {
   title: string;
@@ -15,6 +18,10 @@ const ComponentCard: React.FC<ComponentCardProps> = ({
   desc = "",
   headerAction,
 }) => {
+  const { language } = useI18n();
+  const resolvedTitle = translateLiteral(title, language);
+  const resolvedDesc = desc ? translateLiteral(desc, language) : "";
+
   return (
     <div
       className={`rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] ${className}`}
@@ -23,11 +30,11 @@ const ComponentCard: React.FC<ComponentCardProps> = ({
       <div className="px-6 py-5 flex items-center justify-between">
         <div>
           <h3 className="text-base font-medium text-gray-800 dark:text-white/90">
-            {title}
+            {resolvedTitle}
           </h3>
-          {desc && (
+          {resolvedDesc && (
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              {desc}
+              {resolvedDesc}
             </p>
           )}
         </div>

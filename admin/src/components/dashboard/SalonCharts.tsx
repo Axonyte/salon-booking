@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { useDashboardCharts } from "@/hooks/api/useDashboardQueries";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), {
     ssr: false,
@@ -11,6 +12,7 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), {
 
 export const SalonCharts = ({ branchId }: { branchId: string }) => {
     const { data: charts, isLoading } = useDashboardCharts(branchId);
+    const { t } = useI18n();
 
     if (isLoading) {
         return (
@@ -42,7 +44,15 @@ export const SalonCharts = ({ branchId }: { branchId: string }) => {
             },
         },
         xaxis: {
-            categories: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+            categories: [
+                t("dashboard.days.mon"),
+                t("dashboard.days.tue"),
+                t("dashboard.days.wed"),
+                t("dashboard.days.thu"),
+                t("dashboard.days.fri"),
+                t("dashboard.days.sat"),
+                t("dashboard.days.sun"),
+            ],
             axisBorder: { show: false },
             axisTicks: { show: false },
         },
@@ -55,7 +65,7 @@ export const SalonCharts = ({ branchId }: { branchId: string }) => {
         }
     };
 
-    const trendSeries = [{ name: "Bookings", data: charts?.bookingTrends || [] }];
+    const trendSeries = [{ name: t("dashboard.bookings"), data: charts?.bookingTrends || [] }];
 
     // Barber Distribution (Bar Chart)
     const barberOptions: ApexOptions = {
@@ -73,19 +83,19 @@ export const SalonCharts = ({ branchId }: { branchId: string }) => {
         },
     };
 
-    const barberSeries = [{ name: "Bookings Today", data: charts?.barberActivity || [] }];
+    const barberSeries = [{ name: t("dashboard.bookingsToday"), data: charts?.barberActivity || [] }];
 
     return (
         <div className="grid grid-cols-12 gap-4 md:gap-6">
             {/* Bookings Trend */}
             <div className="col-span-12 xl:col-span-7 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Bookings Trend (Weekly)</h3>
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">{t("dashboard.bookingsTrendWeekly")}</h3>
                 <ReactApexChart options={trendOptions} series={trendSeries} type="area" height={310} />
             </div>
 
             {/* Barber Stats */}
             <div className="col-span-12 xl:col-span-5 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Barber Activity Today</h3>
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">{t("dashboard.barberActivityToday")}</h3>
                 <ReactApexChart options={barberOptions} series={barberSeries} type="bar" height={310} />
             </div>
         </div>

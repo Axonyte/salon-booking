@@ -16,8 +16,10 @@ import { useBranches } from "@/hooks/api/useBranchQueries";
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
 import TableSkeleton from "@/components/ui/skeleton/TableSkeleton";
 import FilterDatePicker from "@/components/common/FilterDatePicker";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export default function GlobalInvoicesPage() {
+    const { t } = useI18n();
     const { formatAmount } = useAmountDisplay();
     const { data: invoices, isLoading: isInvoicesLoading, isError } = useInvoices();
     const { data: allBranches, isLoading: isBranchesLoading } = useBranches();
@@ -77,7 +79,7 @@ export default function GlobalInvoicesPage() {
     if (isLoading) {
         return (
             <div className="space-y-6 max-w-[1600px] mx-auto">
-                <PageBreadcrumb pageTitle="Global Invoices" />
+                <PageBreadcrumb pageTitle={t("invoicesPage.title")} />
                 <div className="flex items-center justify-between">
                     <div className="h-10 w-48 bg-gray-200 rounded animate-pulse dark:bg-gray-700"></div>
                 </div>
@@ -89,8 +91,8 @@ export default function GlobalInvoicesPage() {
     if (isError) {
         return (
             <div className="space-y-6 max-w-[1600px] mx-auto">
-                <PageBreadcrumb pageTitle="Global Invoices" />
-                <div className="p-10 text-center text-red-500">Error loading invoices. Please try again.</div>
+                <PageBreadcrumb pageTitle={t("invoicesPage.title")} />
+                <div className="p-10 text-center text-red-500">{t("invoicesPage.loadError")}</div>
             </div>
         );
     }
@@ -99,9 +101,9 @@ export default function GlobalInvoicesPage() {
         <div className="space-y-6 max-w-[1600px] mx-auto">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <PageBreadcrumb pageTitle="Global Invoices" />
+                    <PageBreadcrumb pageTitle={t("invoicesPage.title")} />
                     <p className="text-sm text-gray-500 dark:text-gray-400 -mt-4 font-medium">
-                        View and manage payments across all branches
+                        {t("invoicesPage.subtitle")}
                     </p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
@@ -110,14 +112,14 @@ export default function GlobalInvoicesPage() {
                         onClick={resetFilters}
                         className="text-sm font-medium text-brand-500 hover:text-brand-600 px-4 py-2.5 bg-brand-50 rounded-xl dark:bg-brand-500/10 transition-all border border-transparent hover:border-brand-200"
                     >
-                        Clear All Filters
+                        {t("invoicesPage.clearFilters")}
                     </button>
                     <button
                         type="button"
                         className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 shadow-sm"
                     >
                         <DownloadIcon />
-                        Export Global (CSV)
+                        {t("invoicesPage.exportCsv")}
                     </button>
                 </div>
             </div>
@@ -125,40 +127,40 @@ export default function GlobalInvoicesPage() {
             <div className="p-6 border border-gray-200 rounded-2xl bg-white dark:bg-white/5 dark:border-gray-800 shadow-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Status</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("invoicesPage.status")}</label>
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
                             className="w-full px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all font-medium"
                         >
-                            <option>All Status</option>
-                            <option value="Paid">Paid</option>
-                            <option value="Unpaid">Unpaid</option>
+                            <option>{t("invoicesPage.allStatus")}</option>
+                            <option value="Paid">{t("invoicesPage.paid")}</option>
+                            <option value="Unpaid">{t("invoicesPage.unpaid")}</option>
                         </select>
                     </div>
 
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">From Date</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("invoicesPage.fromDate")}</label>
                         <FilterDatePicker
                             value={startDate}
                             onChange={setStartDate}
                             maxDate={endDate || undefined}
-                            placeholder="From date"
+                            placeholder={t("invoicesPage.fromDatePlaceholder")}
                         />
                     </div>
 
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">To Date</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("invoicesPage.toDate")}</label>
                         <FilterDatePicker
                             value={endDate}
                             onChange={setEndDate}
                             minDate={startDate || undefined}
-                            placeholder="To date"
+                            placeholder={t("invoicesPage.toDatePlaceholder")}
                         />
                     </div>
 
                     <div>
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Branch</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("invoicesPage.branch")}</label>
                         <select
                             value={branchFilter}
                             onChange={(e) => setBranchFilter(e.target.value)}
@@ -173,7 +175,7 @@ export default function GlobalInvoicesPage() {
                     </div>
 
                     <div className="sm:col-span-2 lg:col-span-3">
-                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">Search</label>
+                        <label className="block text-[10px] uppercase font-bold text-gray-400 mb-2 ml-1 tracking-wider">{t("invoicesPage.search")}</label>
                         <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
                                 <SearchIcon className="w-5 h-5" />
@@ -182,7 +184,7 @@ export default function GlobalInvoicesPage() {
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Invoice ID, customer, branch, or date…"
+                                placeholder={t("invoicesPage.searchPlaceholder")}
                                 className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm text-gray-600 outline-none dark:bg-white/5 dark:border-gray-800 dark:text-gray-300 focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-brand-500/10 focus:border-brand-500 transition-all"
                             />
                         </div>
@@ -196,25 +198,25 @@ export default function GlobalInvoicesPage() {
                         <TableHeader className="border-gray-100 dark:border-gray-800 border-y bg-gray-50/50 dark:bg-white/5">
                             <TableRow>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
-                                    Invoice ID
+                                    {t("invoicesPage.colInvoiceId")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
-                                    Branch
+                                    {t("invoicesPage.colBranch")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[150px]">
-                                    Customer
+                                    {t("invoicesPage.colCustomer")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[120px]">
-                                    Date
+                                    {t("invoicesPage.colDate")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Amount
+                                    {t("invoicesPage.colAmount")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-start text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Status
+                                    {t("invoicesPage.colStatus")}
                                 </TableCell>
                                 <TableCell isHeader className="py-4 px-6 font-semibold text-gray-500 text-end text-xs dark:text-gray-400 uppercase tracking-wider min-w-[100px]">
-                                    Actions
+                                    {t("invoicesPage.colActions")}
                                 </TableCell>
                             </TableRow>
                         </TableHeader>
@@ -257,7 +259,7 @@ export default function GlobalInvoicesPage() {
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={7} className="py-12 text-center text-gray-500 dark:text-gray-400">
-                                        No invoices matching your criteria were found.
+                                        {t("invoicesPage.noInvoicesFound")}
                                     </TableCell>
                                 </TableRow>
                             )}
