@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
     Calendar,
     Building2,
@@ -29,15 +29,18 @@ type BranchReportGroup = {
     };
 };
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
-import { format } from "date-fns";
+import { downloadGlobalSalesReportCsv } from "@/utils/exportReportCsv";
+
+const REPORT_RANGE_DAYS = [7, 30, 90, 365] as const;
 
 export default function BookingsAndSalesReport() {
     const { formatAmount } = useAmountDisplay();
-    
+    const [reportDays, setReportDays] = useState<number>(90);
+
     const { data, isLoading, error } = useQuery({
-        queryKey: ["global-reports"],
-        queryFn: reportService.getGlobalReports,
-        refetchInterval: 120000, 
+        queryKey: ["global-reports", reportDays],
+        queryFn: () => reportService.getGlobalReports(reportDays),
+        refetchInterval: 120000,
     });
 
     const groupedByBranch = useMemo((): BranchReportGroup[] => {
@@ -169,14 +172,32 @@ export default function BookingsAndSalesReport() {
                     </p>
                 }
                 actions={
-                    <div className="flex items-center gap-3">
-                        <div className="bg-white dark:bg-white/5 border border-gray-100 dark:border-gray-800 rounded-2xl px-5 py-2.5 text-sm font-bold text-gray-500 dark:text-gray-300 shadow-sm flex items-center gap-2">
-                            <Calendar size={18} className="text-brand-500" />
-                            Last 90 Days
-                        </div>
-                        <button className="flex items-center gap-2 rounded-2xl bg-gray-900 dark:bg-white px-6 py-2.5 text-sm font-black text-white dark:text-gray-900 hover:scale-[1.02] transition-all active:scale-95 shadow-xl">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <label className="flex items-center gap-2 rounded-2xl bg-white dark:bg-white/5 border border-gray-100 dark:border-gray-800 px-4 py-2.5 text-sm font-bold text-gray-600 dark:text-gray-300 shadow-sm cursor-pointer">
+                            <Calendar size={18} className="text-brand-500 shrink-0" />
+                            <span className="sr-only">Report period</span>
+                            <select
+                                value={reportDays}
+                                onChange={(e) => setReportDays(Number(e.target.value))}
+                                className="bg-transparent font-bold text-gray-700 dark:text-gray-200 cursor-pointer outline-none min-w-[9rem]"
+                                aria-label="Report time range"
+                            >
+                                {REPORT_RANGE_DAYS.map((d) => (
+                                    <option key={d} value={d}>
+                                        Last {d} days
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                downloadGlobalSalesReportCsv(groupedByBranch, grandTotals, reportDays)
+                            }
+                            className="flex items-center gap-2 rounded-2xl bg-gray-900 dark:bg-white px-6 py-2.5 text-sm font-black text-white dark:text-gray-900 hover:scale-[1.02] transition-all active:scale-95 shadow-xl"
+                        >
                             <Download size={18} />
-                            EXPORT CSV
+                            Export CSV
                         </button>
                     </div>
                 }

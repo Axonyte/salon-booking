@@ -28,7 +28,7 @@ export default function ReportsV1Page() {
     const { formatAmount, revenueLabel, isCurrency } = useAmountDisplay();
     const { data, isLoading, error } = useQuery({
         queryKey: ["global-reports"],
-        queryFn: reportService.getGlobalReports,
+        queryFn: () => reportService.getGlobalReports(),
         refetchInterval: 60000, // Refresh every minute
     });
 

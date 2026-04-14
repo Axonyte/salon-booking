@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
 
 @Controller('dashboard')
@@ -11,13 +11,13 @@ export class DashboardController {
     }
 
     @Get('reports')
-    async getGlobalReports() {
-        return this.dashboardService.getGlobalReports();
+    async getGlobalReports(@Query('days') days?: string) {
+        return this.dashboardService.getGlobalReports(days);
     }
 
     @Get('reports/branch/:branchId')
-    async getBranchReports(@Param('branchId') branchId: string) {
-        return this.dashboardService.getBranchReports(branchId);
+    async getBranchReports(@Param('branchId') branchId: string, @Query('days') days?: string) {
+        return this.dashboardService.getBranchReports(branchId, days);
     }
 
     @Get('branch-admin/:branchId')

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useAmountDisplay } from "@/context/AmountDisplayContext";
 import {
     Users,
@@ -17,19 +17,23 @@ import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { reportService, BranchReportData } from "@/services/report.service";
+import { downloadBranchReportCsv } from "@/utils/exportReportCsv";
 
 // Dynamically import ApexCharts to avoid SSR issues
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
+
+const REPORT_RANGE_DAYS = [7, 30, 90, 365] as const;
 
 export default function BranchReportsPage() {
     const params = useParams();
     const router = useRouter();
     const branchId = params.id as string;
     const { formatAmount, revenueLabel, isCurrency } = useAmountDisplay();
+    const [reportDays, setReportDays] = useState<number>(90);
 
     const { data, isLoading, error } = useQuery({
-        queryKey: ["branch-reports", branchId],
-        queryFn: () => reportService.getBranchReports(branchId),
+        queryKey: ["branch-reports", branchId, reportDays],
+        queryFn: () => reportService.getBranchReports(branchId, reportDays),
         refetchInterval: 60000,
         enabled: !!branchId
     });
@@ -90,10 +94,30 @@ export default function BranchReportsPage() {
                     <ArrowLeft size={20} />
                     <span className="text-sm font-semibold">Back</span>
                 </button>
-                <div className="flex items-center gap-3 md:ml-auto">
-                    <button type="button" className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-600 transition-all shadow-lg shadow-brand-500/25 active:scale-95">
+                <div className="flex flex-wrap items-center gap-3 md:ml-auto">
+                    <label className="flex items-center gap-2 rounded-xl bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-800 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-200 shadow-sm cursor-pointer">
+                        <Calendar size={16} className="text-brand-500 shrink-0" />
+                        <span className="sr-only">Report period</span>
+                        <select
+                            value={reportDays}
+                            onChange={(e) => setReportDays(Number(e.target.value))}
+                            className="bg-transparent font-bold cursor-pointer outline-none min-w-[9rem]"
+                            aria-label="Report time range"
+                        >
+                            {REPORT_RANGE_DAYS.map((d) => (
+                                <option key={d} value={d}>
+                                    Last {d} days
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <button
+                        type="button"
+                        onClick={() => downloadBranchReportCsv(data, reportDays)}
+                        className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-600 transition-all shadow-lg shadow-brand-500/25 active:scale-95"
+                    >
                         <Download size={18} />
-                        Export Branch Data
+                        Export CSV
                     </button>
                 </div>
             </div>
@@ -133,7 +157,9 @@ export default function BranchReportsPage() {
                     <div className="flex items-center justify-between mb-8">
                         <div>
                             <h3 className="text-xl font-bold text-gray-900 dark:text-white">Growth Trends</h3>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">Daily performance for the last 30 days</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                Daily performance for the last {reportDays} days
+                            </p>
                         </div>
                     </div>
                     <div className="h-[350px] w-full">

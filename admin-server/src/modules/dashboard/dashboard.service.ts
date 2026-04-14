@@ -16,12 +16,22 @@ export class DashboardService extends BaseProxyService {
         return this.getCustom('dashboard/super-admin');
     }
 
-    async getGlobalReports() {
-        return this.getCustom('dashboard/reports');
+    async getGlobalReports(days?: number) {
+        const d =
+            days != null && Number.isFinite(days)
+                ? Math.min(366, Math.max(1, Math.round(days)))
+                : undefined;
+        const params = d != null ? { days: String(d) } : undefined;
+        return this.getCustom('dashboard/reports', params);
     }
 
-    async getBranchReports(branchId: string) {
-        return this.getCustom(`dashboard/reports/branch/${branchId}`);
+    async getBranchReports(branchId: string, days?: number) {
+        const d =
+            days != null && Number.isFinite(days)
+                ? Math.min(366, Math.max(1, Math.round(days)))
+                : undefined;
+        const params = d != null ? { days: String(d) } : undefined;
+        return this.getCustom(`dashboard/reports/branch/${branchId}`, params);
     }
 
     async getBranchAdminDashboard(branchId: string) {

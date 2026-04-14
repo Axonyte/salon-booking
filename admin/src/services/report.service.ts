@@ -65,13 +65,17 @@ export interface BranchReportData {
 }
 
 export const reportService = {
-    getGlobalReports: async (): Promise<GlobalReportData> => {
-        const response = await axiosInstance.get("/super-admin/dashboard/reports");
+    getGlobalReports: async (days?: number): Promise<GlobalReportData> => {
+        const response = await axiosInstance.get("/super-admin/dashboard/reports", {
+            params: days != null && Number.isFinite(days) ? { days: Math.round(days) } : {},
+        });
         return response.data;
     },
 
-    getBranchReports: async (branchId: string): Promise<BranchReportData> => {
-        const response = await axiosInstance.get(`/super-admin/dashboard/reports/branch/${branchId}`);
+    getBranchReports: async (branchId: string, days?: number): Promise<BranchReportData> => {
+        const response = await axiosInstance.get(`/super-admin/dashboard/reports/branch/${branchId}`, {
+            params: days != null && Number.isFinite(days) ? { days: Math.round(days) } : {},
+        });
         return response.data;
     },
 };

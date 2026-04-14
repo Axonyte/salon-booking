@@ -324,11 +324,17 @@ export class DashboardService {
         };
     }
 
+    private parseReportDaysParam(raw?: string): number {
+        const parsed = raw != null && raw !== '' ? parseInt(raw, 10) : 90;
+        if (!Number.isFinite(parsed) || parsed < 1) return 90;
+        return Math.min(366, parsed);
+    }
+
     // --- Global Reports ---
-    async getGlobalReports() {
-        const reportingDays = 89; // 90 days total including today
-        const startDate = startOfDay(subDays(new Date(), reportingDays));
-        const todayEnd = endOfDay(new Date());
+    async getGlobalReports(daysParam?: string) {
+        const nDays = this.parseReportDaysParam(daysParam);
+        const reportingOffset = nDays - 1;
+        const startDate = startOfDay(subDays(new Date(), reportingOffset));
 
         const [
             summaryStats,
@@ -537,9 +543,9 @@ export class DashboardService {
             barbers: barberAnalytics || [],
             services: serviceAnalytics || [],
             trends: {
-                dates: this.getLastNDaysLabels(reportingDays + 1),
-                revenue: this.fillMissingDaysN(startDate, dailyRevenue || [], 'total', reportingDays + 1),
-                bookings: this.fillMissingDaysN(startDate, dailyBookings || [], 'count', reportingDays + 1)
+                dates: this.getLastNDaysLabels(nDays),
+                revenue: this.fillMissingDaysN(startDate, dailyRevenue || [], 'total', nDays),
+                bookings: this.fillMissingDaysN(startDate, dailyBookings || [], 'count', nDays)
             }
         };
     }
@@ -603,11 +609,11 @@ export class DashboardService {
         return trends;
     }
 
-    async getBranchReports(branchId: string) {
+    async getBranchReports(branchId: string, daysParam?: string) {
         const bid = new Types.ObjectId(branchId);
-        const reportingDays = 89;
-        const startDate = startOfDay(subDays(new Date(), reportingDays));
-        const todayEnd = endOfDay(new Date());
+        const nDays = this.parseReportDaysParam(daysParam);
+        const reportingOffset = nDays - 1;
+        const startDate = startOfDay(subDays(new Date(), reportingOffset));
 
         const [
             branch,
@@ -703,9 +709,9 @@ export class DashboardService {
             barbers: barberAnalytics,
             services: serviceAnalytics,
             trends: {
-                dates: this.getLastNDaysLabels(reportingDays + 1),
-                revenue: this.fillMissingDaysN(startDate, dailyRevenue, 'total', reportingDays + 1),
-                bookings: this.fillMissingDaysN(startDate, dailyBookings, 'count', reportingDays + 1)
+                dates: this.getLastNDaysLabels(nDays),
+                revenue: this.fillMissingDaysN(startDate, dailyRevenue, 'total', nDays),
+                bookings: this.fillMissingDaysN(startDate, dailyBookings, 'count', nDays)
             }
         };
     }

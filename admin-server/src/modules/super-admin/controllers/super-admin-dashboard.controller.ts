@@ -1,4 +1,4 @@
-import { Controller, Get, Param, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
 import { DashboardService } from '../../dashboard/dashboard.service';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { UserTypeGuard } from '../../../common/guards/user-type.guard';
@@ -22,15 +22,19 @@ export class SuperAdminDashboardController {
     @Get('reports')
     @SuperAdminAccess({ permission: 'dashboard' })
     @HttpCode(HttpStatus.OK)
-    async getGlobalReports() {
-        return this.dashboardService.getGlobalReports();
+    async getGlobalReports(@Query('days') days?: string) {
+        const parsed = days != null && days !== '' ? Number(days) : NaN;
+        const n = Number.isFinite(parsed) ? parsed : undefined;
+        return this.dashboardService.getGlobalReports(n);
     }
 
     @Get('reports/branch/:branchId')
     @SuperAdminAccess({ permission: 'dashboard' })
     @HttpCode(HttpStatus.OK)
-    async getBranchReports(@Param('branchId') branchId: string) {
-        return this.dashboardService.getBranchReports(branchId);
+    async getBranchReports(@Param('branchId') branchId: string, @Query('days') days?: string) {
+        const parsed = days != null && days !== '' ? Number(days) : NaN;
+        const n = Number.isFinite(parsed) ? parsed : undefined;
+        return this.dashboardService.getBranchReports(branchId, n);
     }
 
     @Get('branch/:branchId')
