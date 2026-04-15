@@ -415,7 +415,7 @@ export default function BranchAdminsPage() {
                         </div>
                         {t("branchAdminsPage.editModalTitle")}
                     </h4>
-                    <p className="text-purple-100 text-sm mt-1">{t("branchAdminsPage.editModalDescUpdate", { name: selectedAdmin?.name })}</p>
+                    <p className="text-purple-100 text-sm mt-1">{t("branchAdminsPage.editModalDescUpdate", { name: selectedAdmin?.name ?? "" })}</p>
                 </div>
 
                 <form onSubmit={handleUpdateAdmin} className="p-6 space-y-5">
@@ -505,7 +505,7 @@ export default function BranchAdminsPage() {
                         {t("branchAdminsPage.deleteModalTitle")}
                     </h3>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-8 leading-relaxed">
-                        {t("branchAdminsPage.deleteModalDesc", { name: selectedAdmin?.name })}
+                        {t("branchAdminsPage.deleteModalDesc", { name: selectedAdmin?.name ?? "" })}
                     </p>
                     <div className="flex items-center gap-3">
                         <Button
