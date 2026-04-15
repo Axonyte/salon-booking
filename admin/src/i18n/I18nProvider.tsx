@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useMemo } from "react";
 import { useEffect, useState } from "react";
-import { Language } from "./config";
+import { defaultLanguage, Language } from "./config";
 import { getCurrentLanguage, getTranslation } from "./utils";
 
 type TranslateParams = Record<string, string | number>;
@@ -18,7 +18,11 @@ const I18nContext = createContext<I18nContextValue>({
 });
 
 export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
-  const [language] = useState<Language>(() => getCurrentLanguage());
+  const [language, setLanguage] = useState<Language>(defaultLanguage);
+
+  useEffect(() => {
+    setLanguage(getCurrentLanguage());
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
