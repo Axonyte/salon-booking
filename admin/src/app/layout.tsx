@@ -1,4 +1,4 @@
-import { Outfit } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
 import { SidebarProvider } from '@/context/SidebarContext';
@@ -9,8 +9,14 @@ import QueryProvider from '@/providers/QueryProvider';
 import { Toaster } from 'react-hot-toast';
 import { I18nProvider } from "@/i18n/I18nProvider";
 
-const outfit = Outfit({
-  subsets: ["latin"],
+const outfit = localFont({
+  src: [
+    {
+      path: '../../node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2',
+      style: 'normal',
+    },
+  ],
+  display: 'swap',
 });
 
 export default function RootLayout({

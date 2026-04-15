@@ -4,8 +4,10 @@ import en from "./messages/en";
 export const supportedLanguages = ["en", "ar"] as const;
 export type Language = (typeof supportedLanguages)[number];
 
-export type TranslationValue = string | Record<string, TranslationValue>;
-export type TranslationMessages = Record<string, TranslationValue>;
+export interface TranslationMessages {
+  [key: string]: string | TranslationMessages;
+}
+export type TranslationValue = string | TranslationMessages;
 
 export const defaultLanguage: Language = "en";
 

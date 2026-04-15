@@ -459,7 +459,7 @@ export default function EmployeesPage() {
                         </div>
                         {t("employeesPage.editModalTitle")}
                     </h4>
-                    <p className="text-gray-300 text-sm mt-1">{t("employeesPage.editModalDesc", { name: selectedAdmin?.name })}</p>
+                    <p className="text-gray-300 text-sm mt-1">{t("employeesPage.editModalDesc", { name: selectedAdmin?.name ?? "" })}</p>
                 </div>
 
                 <form onSubmit={handleUpdate} className="p-6 space-y-5">
@@ -541,7 +541,7 @@ export default function EmployeesPage() {
                 </div>
                 <div className="p-6">
                     <p className="text-gray-600 dark:text-gray-400 mb-6">
-                        {t("employeesPage.deleteModalDesc", { name: selectedAdmin?.name })}
+                        {t("employeesPage.deleteModalDesc", { name: selectedAdmin?.name ?? "" })}
                     </p>
 
                     <div className="flex gap-3">

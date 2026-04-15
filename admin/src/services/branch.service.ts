@@ -45,7 +45,7 @@ class BranchService {
         return response.data;
     }
 
-    async update(id: string, data: Partial<CreateBranchRequest>): Promise<Branch> {
+    async update(id: string, data: Partial<Branch>): Promise<Branch> {
         const response = await axiosInstance.patch<Branch>(`/super-admin/branches/${id}`, data);
         return response.data;
     }
