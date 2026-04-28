@@ -10,7 +10,12 @@ import {
     TextInput,
     TouchableOpacity,
     View,
+    Animated,
+    Platform,
+    Pressable,
+    Keyboard,
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BarberBottomNav from '../../src/components/barber/BottomNav';
 import { colors } from '../../src/constants/colors';
@@ -39,6 +44,13 @@ const BarberProfile = () => {
     const [startTime, setStartTime] = useState('9:00 AM');
     const [endTime, setEndTime] = useState('5:00 PM');
     const [showExperiencePicker, setShowExperiencePicker] = useState(false);
+
+    // Time selection state
+    const [showPicker, setShowPicker] = useState(false);
+    const [pickerType, setPickerType] = useState('start'); // 'start' or 'end'
+    const [tempTime, setTempTime] = useState(new Date());
+    const [fadeAnim] = useState(new Animated.Value(0));
+    const [slideAnim] = useState(new Animated.Value(300));
 
     // Gallery tab state
     const [galleryImages, setGalleryImages] = useState([]);
@@ -112,6 +124,95 @@ const BarberProfile = () => {
     const selectExperience = (exp) => {
         setExperience(exp);
         setShowExperiencePicker(false);
+    };
+
+    // Helper to format Date to "HH:mm AM/PM"
+    const formatTime = (date) => {
+        let hours = date.getHours();
+        let minutes = date.getMinutes();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12; // the hour '0' should be '12'
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        return `${hours.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+    };
+
+    // Helper to parse "HH:mm AM/PM" to Date
+    const parseTime = (timeStr) => {
+        if (!timeStr) return new Date();
+        const [time, ampm] = timeStr.split(' ');
+        if (!time || !ampm) return new Date();
+        let [hours, minutes] = time.split(':').map(Number);
+        if (ampm === 'PM' && hours < 12) hours += 12;
+        if (ampm === 'AM' && hours === 12) hours = 0;
+        const date = new Date();
+        date.setHours(hours, minutes, 0, 0);
+        return date;
+    };
+
+    const onTimeChange = (event, selectedDate) => {
+        if (Platform.OS === 'android') {
+            closePicker();
+            if (selectedDate) {
+                const formatted = formatTime(selectedDate);
+                if (pickerType === 'start') {
+                    setStartTime(formatted);
+                } else {
+                    setEndTime(formatted);
+                }
+            }
+        } else {
+            // iOS: Update temp time while picker is open
+            if (selectedDate) setTempTime(selectedDate);
+        }
+    };
+
+    const handleDone = () => {
+        const formatted = formatTime(tempTime);
+        if (pickerType === 'start') {
+            setStartTime(formatted);
+        } else {
+            setEndTime(formatted);
+        }
+        closePicker();
+    };
+
+    const openPicker = (type) => {
+        Keyboard.dismiss();
+        setPickerType(type);
+        setTempTime(parseTime(type === 'start' ? startTime : endTime));
+        setShowPicker(true);
+        
+        // Animate in
+        Animated.parallel([
+            Animated.timing(fadeAnim, {
+                toValue: 1,
+                duration: 300,
+                useNativeDriver: true,
+            }),
+            Animated.timing(slideAnim, {
+                toValue: 0,
+                duration: 300,
+                useNativeDriver: true,
+            })
+        ]).start();
+    };
+
+    const closePicker = () => {
+        Animated.parallel([
+            Animated.timing(fadeAnim, {
+                toValue: 0,
+                duration: 250,
+                useNativeDriver: true,
+            }),
+            Animated.timing(slideAnim, {
+                toValue: 300,
+                duration: 250,
+                useNativeDriver: true,
+            })
+        ]).start(() => {
+            setShowPicker(false);
+        });
     };
 
     const handleUpdate = async () => {
@@ -274,27 +375,27 @@ const BarberProfile = () => {
 
                         <Text style={styles.sectionTitle}>Select Your Time</Text>
                         <View style={styles.timeContainer}>
-                            <View style={styles.timeInput}>
+                            <TouchableOpacity 
+                                style={styles.timeInput}
+                                onPress={() => openPicker('start')}
+                            >
                                 <Ionicons name="time-outline" size={20} color="#999" />
-                                <TextInput
-                                    style={styles.timeTextInput}
-                                    placeholder="Start Time"
-                                    value={startTime}
-                                    onChangeText={setStartTime}
-                                    placeholderTextColor="#999"
-                                />
-                            </View>
+                                <View style={styles.timeTextContainer}>
+                                    <Text style={styles.timeInputLabel}>Start Time</Text>
+                                    <Text style={styles.timeText}>{startTime}</Text>
+                                </View>
+                            </TouchableOpacity>
 
-                            <View style={styles.timeInput}>
+                            <TouchableOpacity 
+                                style={styles.timeInput}
+                                onPress={() => openPicker('end')}
+                            >
                                 <Ionicons name="time-outline" size={20} color="#999" />
-                                <TextInput
-                                    style={styles.timeTextInput}
-                                    placeholder="End Time"
-                                    value={endTime}
-                                    onChangeText={setEndTime}
-                                    placeholderTextColor="#999"
-                                />
-                            </View>
+                                <View style={styles.timeTextContainer}>
+                                    <Text style={styles.timeInputLabel}>End Time</Text>
+                                    <Text style={styles.timeText}>{endTime}</Text>
+                                </View>
+                            </TouchableOpacity>
                         </View>
                     </View>
                 )}
@@ -404,6 +505,56 @@ const BarberProfile = () => {
                         </ScrollView>
                     </View>
                 </TouchableOpacity>
+            </Modal>
+
+            {/* Time Picker Modal */}
+            <Modal
+                visible={showPicker}
+                transparent={true}
+                animationType="none"
+            >
+                <View style={{ flex: 1 }}>
+                    <Animated.View 
+                        style={[
+                            styles.pickerBackdrop,
+                            { opacity: fadeAnim }
+                        ]}
+                    >
+                        <Pressable 
+                            style={{ flex: 1 }} 
+                            onPress={closePicker} 
+                        />
+                    </Animated.View>
+                    
+                    <Animated.View 
+                        style={[
+                            styles.timePickerModal,
+                            { transform: [{ translateY: slideAnim }] }
+                        ]}
+                    >
+                        <View style={styles.timePickerHeader}>
+                            <TouchableOpacity onPress={closePicker}>
+                                <Text style={{ color: '#999' }}>Cancel</Text>
+                            </TouchableOpacity>
+                            <Text style={styles.timePickerTitle}>
+                                Select {pickerType === 'start' ? 'Start' : 'End'} Time
+                            </Text>
+                            <TouchableOpacity onPress={handleDone}>
+                                <Text style={styles.timePickerDone}>Done</Text>
+                            </TouchableOpacity>
+                        </View>
+                        <View style={styles.webTimePickerContainer}>
+                            <DateTimePicker
+                                value={tempTime}
+                                mode="time"
+                                is24Hour={false}
+                                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                                onChange={onTimeChange}
+                                style={styles.timePicker}
+                            />
+                        </View>
+                    </Animated.View>
+                </View>
             </Modal>
 
             {/* Bottom Navigation */}
@@ -570,19 +721,58 @@ const styles = StyleSheet.create({
         borderColor: '#E0E0E0',
         borderRadius: 12,
         paddingHorizontal: 15,
-        paddingVertical: 15,
-        gap: 10,
+        paddingVertical: 12,
+        gap: 12,
     },
-    timeTextInput: {
+    timeTextContainer: {
         flex: 1,
-        fontSize: 15,
-        color: colors.black,
+    },
+    timeInputLabel: {
+        fontSize: 10,
+        color: '#999',
         fontFamily: 'Inter_400Regular',
     },
     timeText: {
-        fontSize: 15,
+        fontSize: 14,
         color: colors.black,
-        fontFamily: 'Inter_400Regular',
+        fontFamily: 'Inter_600SemiBold',
+    },
+    timePickerModal: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: colors.white,
+        borderTopLeftRadius: 20,
+        borderTopRightRadius: 20,
+        paddingBottom: 40,
+        zIndex: 1000,
+    },
+    timePickerHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0F0F0',
+    },
+    timePickerTitle: {
+        fontSize: 16,
+        fontWeight: '600',
+        color: colors.black,
+        fontFamily: 'Inter_600SemiBold',
+    },
+    timePickerDone: {
+        fontSize: 16,
+        color: '#235AFF',
+        fontWeight: '600',
+        fontFamily: 'Inter_600SemiBold',
+    },
+    webTimePickerContainer: {
+        padding: 20,
+    },
+    timePicker: {
+        width: '100%',
     },
     galleryUploadArea: {
         borderWidth: 2,
@@ -705,6 +895,10 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: colors.black,
         fontFamily: 'Inter_400Regular',
+    },
+    pickerBackdrop: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
     },
 });
 

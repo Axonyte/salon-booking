@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../../constants/colors';
 import { useCustomerBranch } from '../../hooks/customer/useCustomerBranch';
+import { useGalleryFirstImage } from '../../hooks/customer/useGalleryFirstImage';
 import SignedImage from '../common/SignedImage';
 
 const BookingCardWithBranch = ({ item, onCancel, onViewDetails }) => {
@@ -11,8 +12,10 @@ const BookingCardWithBranch = ({ item, onCancel, onViewDetails }) => {
     // Fetch branch details using the dedicated hook
     const { data: branch, isLoading: branchLoading } = useCustomerBranch(branchId || '');
 
-    // The image key is the first image of the branch
-    const imageKey = branch?.images?.[0];
+    // Get the most robust image: first gallery image, then cover image, then props image
+    const { displayImage } = useGalleryFirstImage(branchId, branch?.coverImageKey || branch?.images?.[0]);
+
+    const imageKey = displayImage;
 
     const salonName = branch?.name || 'Loading...';
     const location = branch?.address || 'Loading...';

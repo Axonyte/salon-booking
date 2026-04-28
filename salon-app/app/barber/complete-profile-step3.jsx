@@ -78,7 +78,7 @@ const CompleteProfileStep3 = () => {
                 onboardingStep: 4
             });
 
-            queryClient.refetchQueries({ queryKey: ['auth-status'] });
+            await queryClient.refetchQueries({ queryKey: ['auth-status'] });
 
             // Redirect to completion screen instead of showing modal
             router.replace('/barber/onboarding-completion');

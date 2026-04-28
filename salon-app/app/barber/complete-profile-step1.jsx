@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import React, { useState, useEffect } from 'react';
@@ -11,7 +12,12 @@ import {
     TouchableOpacity,
     View,
     ActivityIndicator,
-    Alert
+    Alert,
+    Keyboard,
+    Platform,
+    Modal,
+    Pressable,
+    Animated
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
@@ -40,6 +46,11 @@ const CompleteProfileStep1 = () => {
     // Time selection state
     const [startTime, setStartTime] = useState(user?.workingHours?.Monday?.start || '09:00 AM');
     const [endTime, setEndTime] = useState(user?.workingHours?.Monday?.end || '05:00 PM');
+    const [showPicker, setShowPicker] = useState(false);
+    const [pickerType, setPickerType] = useState('start'); // 'start' or 'end'
+    const [tempTime, setTempTime] = useState(new Date());
+    const [fadeAnim] = useState(new Animated.Value(0));
+    const [slideAnim] = useState(new Animated.Value(300));
 
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
@@ -98,16 +109,103 @@ const CompleteProfileStep1 = () => {
         if (!profileImage) newErrors.profileImage = 'Profile picture is required';
         if (!fullName.trim()) newErrors.fullName = 'Full name is required';
         if (!bio.trim()) newErrors.bio = 'Bio is required';
-        if (bio.trim().length < 20) newErrors.bio = 'Bio should be at least 20 characters';
-        if (!experience) newErrors.experience = 'Experience level is required';
+        if (!experience) newErrors.experience = 'Experience is required';
         if (selectedDays.length === 0) newErrors.selectedDays = 'Please select at least one working day';
-
-        // Basic time validation
         if (!startTime) newErrors.startTime = 'Start time is required';
         if (!endTime) newErrors.endTime = 'End time is required';
-
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
+    };
+
+    // Helper to format Date to "HH:mm AM/PM"
+    const formatTime = (date) => {
+        let hours = date.getHours();
+        let minutes = date.getMinutes();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12; // the hour '0' should be '12'
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        return `${hours.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+    };
+
+    // Helper to parse "HH:mm AM/PM" to Date
+    const parseTime = (timeStr) => {
+        const [time, ampm] = timeStr.split(' ');
+        let [hours, minutes] = time.split(':').map(Number);
+        if (ampm === 'PM' && hours < 12) hours += 12;
+        if (ampm === 'AM' && hours === 12) hours = 0;
+        const date = new Date();
+        date.setHours(hours, minutes, 0, 0);
+        return date;
+    };
+
+    const onTimeChange = (event, selectedDate) => {
+        if (Platform.OS === 'android') {
+            closePicker();
+            if (selectedDate) {
+                const formatted = formatTime(selectedDate);
+                if (pickerType === 'start') {
+                    setStartTime(formatted);
+                    if (errors.startTime) setErrors(prev => ({ ...prev, startTime: null }));
+                } else {
+                    setEndTime(formatted);
+                    if (errors.endTime) setErrors(prev => ({ ...prev, endTime: null }));
+                }
+            }
+        } else {
+            // iOS: Update temp time while picker is open
+            if (selectedDate) setTempTime(selectedDate);
+        }
+    };
+
+    const handleDone = () => {
+        const formatted = formatTime(tempTime);
+        if (pickerType === 'start') {
+            setStartTime(formatted);
+            if (errors.startTime) setErrors(prev => ({ ...prev, startTime: null }));
+        } else {
+            setEndTime(formatted);
+            if (errors.endTime) setErrors(prev => ({ ...prev, endTime: null }));
+        }
+        closePicker();
+    };
+
+    const openPicker = (type) => {
+        Keyboard.dismiss();
+        setPickerType(type);
+        setTempTime(parseTime(type === 'start' ? startTime : endTime));
+        setShowPicker(true);
+        
+        // Animate in
+        Animated.parallel([
+            Animated.timing(fadeAnim, {
+                toValue: 1,
+                duration: 300,
+                useNativeDriver: true,
+            }),
+            Animated.timing(slideAnim, {
+                toValue: 0,
+                duration: 300,
+                useNativeDriver: true,
+            })
+        ]).start();
+    };
+
+    const closePicker = () => {
+        Animated.parallel([
+            Animated.timing(fadeAnim, {
+                toValue: 0,
+                duration: 250,
+                useNativeDriver: true,
+            }),
+            Animated.timing(slideAnim, {
+                toValue: 300,
+                duration: 250,
+                useNativeDriver: true,
+            })
+        ]).start(() => {
+            setShowPicker(false);
+        });
     };
 
     const handleNext = async () => {
@@ -141,7 +239,7 @@ const CompleteProfileStep1 = () => {
                 onboardingStep: 2
             });
 
-            await queryClient.invalidateQueries({ queryKey: ['auth-status'] });
+            await queryClient.refetchQueries({ queryKey: ['auth-status'] });
             router.push('/barber/complete-profile-step2');
         } catch (error) {
             console.error('Update Step 1 failed:', error);
@@ -181,7 +279,11 @@ const CompleteProfileStep1 = () => {
                 </TouchableOpacity>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+            <ScrollView 
+                showsVerticalScrollIndicator={false} 
+                contentContainerStyle={styles.scrollContent}
+                keyboardShouldPersistTaps="handled"
+            >
                 <Text style={styles.title}>Complete Your Profile</Text>
 
                 {/* Section 1: Profile Information */}
@@ -306,32 +408,77 @@ const CompleteProfileStep1 = () => {
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Select Your Time</Text>
                     <View style={styles.timePickersRow}>
-                        <View style={[styles.timePickerButton, errors.startTime && styles.inputError]}>
+                        <TouchableOpacity
+                            style={[styles.timePickerButton, errors.startTime && styles.inputError]}
+                            onPress={() => openPicker('start')}
+                        >
                             <Text style={styles.timePickerLabel}>Start Time</Text>
                             <View style={styles.timePickerValue}>
-                                <TextInput
-                                    style={styles.timePickerText}
-                                    value={startTime}
-                                    onChangeText={setStartTime}
-                                    placeholder="09:00 AM"
-                                />
+                                <Text style={styles.timePickerText}>{startTime}</Text>
                                 <Ionicons name="time-outline" size={20} color="#999" />
                             </View>
-                        </View>
+                        </TouchableOpacity>
 
-                        <View style={[styles.timePickerButton, errors.endTime && styles.inputError]}>
+                        <TouchableOpacity
+                            style={[styles.timePickerButton, errors.endTime && styles.inputError]}
+                            onPress={() => openPicker('end')}
+                        >
                             <Text style={styles.timePickerLabel}>End Time</Text>
                             <View style={styles.timePickerValue}>
-                                <TextInput
-                                    style={styles.timePickerText}
-                                    value={endTime}
-                                    onChangeText={setEndTime}
-                                    placeholder="05:00 PM"
-                                />
+                                <Text style={styles.timePickerText}>{endTime}</Text>
                                 <Ionicons name="time-outline" size={20} color="#999" />
                             </View>
-                        </View>
+                        </TouchableOpacity>
                     </View>
+
+                    <Modal
+                        visible={showPicker}
+                        transparent={true}
+                        animationType="none"
+                    >
+                        <View style={{ flex: 1 }}>
+                            <Animated.View 
+                                style={[
+                                    styles.modalOverlay,
+                                    { opacity: fadeAnim }
+                                ]}
+                            >
+                                <Pressable 
+                                    style={{ flex: 1 }} 
+                                    onPress={closePicker} 
+                                />
+                            </Animated.View>
+                            
+                            <Animated.View 
+                                style={[
+                                    styles.timePickerModal,
+                                    { transform: [{ translateY: slideAnim }] }
+                                ]}
+                            >
+                                <View style={styles.timePickerHeader}>
+                                    <TouchableOpacity onPress={closePicker}>
+                                        <Text style={{ color: '#999' }}>Cancel</Text>
+                                    </TouchableOpacity>
+                                    <Text style={styles.timePickerTitle}>
+                                        Select {pickerType === 'start' ? 'Start' : 'End'} Time
+                                    </Text>
+                                    <TouchableOpacity onPress={handleDone}>
+                                        <Text style={styles.timePickerDone}>Done</Text>
+                                    </TouchableOpacity>
+                                </View>
+                                <View style={styles.webTimePickerContainer}>
+                                    <DateTimePicker
+                                        value={tempTime}
+                                        mode="time"
+                                        is24Hour={false}
+                                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                                        onChange={onTimeChange}
+                                        style={styles.timePicker}
+                                    />
+                                </View>
+                            </Animated.View>
+                        </View>
+                    </Modal>
                 </View>
             </ScrollView>
 
@@ -566,14 +713,17 @@ const styles = StyleSheet.create({
         fontFamily: 'Inter_600SemiBold',
     },
     modalOverlay: {
-        flex: 1,
+        ...StyleSheet.absoluteFillObject,
         backgroundColor: 'rgba(0,0,0,0.5)',
-        justifyContent: 'flex-end',
     },
     modalBlur: {
         flex: 1,
     },
     timePickerModal: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
         backgroundColor: colors.white,
         borderTopLeftRadius: 20,
         borderTopRightRadius: 20,

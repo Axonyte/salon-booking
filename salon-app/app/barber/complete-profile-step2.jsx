@@ -14,36 +14,35 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/constants/colors';
 import { useAuth } from '../../src/hooks/useAuth';
 import { updateBarberProfile } from '../../src/services/auth';
-import { useQueryClient } from '@tanstack/react-query';
+import { getBarberServices } from '../../src/services/barbers';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const CompleteProfileStep2 = () => {
     const router = useRouter();
     const { user } = useAuth();
     const queryClient = useQueryClient();
 
-    // Available services with durations
-    const availableServices = useMemo(() => [
-        { id: '1', name: 'Hair Cut', duration: '30 Min' },
-        { id: '2', name: 'Hair Color', duration: '30 Min' },
-        { id: '3', name: 'Hair Extensions', duration: '30 Min' },
-        { id: '4', name: 'Extensions', duration: '30 Min' },
-        { id: '5', name: 'Pedicures', duration: '30 Min' },
-        { id: '6', name: 'Manicures', duration: '30 Min' },
-        { id: '7', name: 'Facial', duration: '45 Min' },
-        { id: '8', name: 'Beard Trim', duration: '20 Min' },
-    ], []);
+    const { data: availableServices = [], isLoading: servicesLoading, error: servicesError } = useQuery({
+        queryKey: ['branch-services', user?.branchId],
+        queryFn: () => getBarberServices(user.branchId),
+        enabled: !!user?.branchId,
+    });
 
     const [selectedServices, setSelectedServices] = useState([]);
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (user) {
-            if (user.services) {
-                const preSelected = availableServices.filter(s => user.services.includes(s.name));
+        if (user && availableServices.length > 0) {
+            if (user.services && user.services.length > 0) {
+                // If user.services contains names (old logic), this might fail
+                // But if it contains IDs (new logic/seeded data), it will work
+                const preSelected = availableServices.filter(s =>
+                    user.services.includes(s.id) || user.services.includes(s.name)
+                );
                 setSelectedServices(preSelected);
             }
         }
-    }, [user, router, availableServices]);
+    }, [user, availableServices]);
 
     const toggleService = (service) => {
         if (selectedServices.find(s => s.id === service.id)) {
@@ -70,11 +69,11 @@ const CompleteProfileStep2 = () => {
         setLoading(true);
         try {
             await updateBarberProfile({
-                services: selectedServices.map(s => s.name),
+                services: selectedServices.map(s => s.id),
                 onboardingStep: 3
             });
 
-            await queryClient.invalidateQueries({ queryKey: ['auth-status'] });
+            await queryClient.refetchQueries({ queryKey: ['auth-status'] });
             router.push('/barber/complete-profile-step3');
         } catch (error) {
             console.error('Update Step 2 failed:', error);
@@ -107,25 +106,50 @@ const CompleteProfileStep2 = () => {
 
                 {/* Services List */}
                 <View style={styles.servicesContainer}>
-                    {availableServices.map((service) => (
-                        <TouchableOpacity
-                            key={service.id}
-                            style={styles.serviceItem}
-                            onPress={() => toggleService(service)}
-                        >
-                            <View style={styles.serviceInfo}>
-                                <Text style={styles.serviceName}>{service.name} ({service.duration})</Text>
-                            </View>
-                            <View style={[
-                                styles.checkbox,
-                                isServiceSelected(service.id) && styles.checkboxChecked
-                            ]}>
-                                {isServiceSelected(service.id) && (
-                                    <Ionicons name="checkmark" size={16} color={colors.white} />
-                                )}
-                            </View>
-                        </TouchableOpacity>
-                    ))}
+                    {servicesLoading ? (
+                        <View style={styles.centerContainer}>
+                            <ActivityIndicator size="large" color={colors.primary || '#235AFF'} />
+                            <Text style={styles.loadingText}>Fetching services...</Text>
+                        </View>
+                    ) : servicesError ? (
+                        <View style={styles.centerContainer}>
+                            <Text style={styles.errorText}>Failed to load services.</Text>
+                            <TouchableOpacity onPress={() => queryClient.invalidateQueries({ queryKey: ['branch-services'] })}>
+                                <Text style={styles.retryText}>Retry</Text>
+                            </TouchableOpacity>
+                        </View>
+                    ) : availableServices.length === 0 ? (
+                        <View style={styles.centerContainer}>
+                            <Text style={styles.emptyText}>No services available for your branch.</Text>
+                        </View>
+                    ) : (
+                        availableServices.map((service) => (
+                            <TouchableOpacity
+                                key={service.id}
+                                style={styles.serviceItem}
+                                onPress={() => toggleService(service)}
+                            >
+                                <View style={styles.serviceInfo}>
+                                    <Text style={styles.serviceName}>
+                                        {service.name} ({typeof service.duration === 'number' ? `${service.duration} Min` : service.duration})
+                                    </Text>
+                                    {service.description && (
+                                        <Text style={styles.serviceDescription} numberOfLines={1}>
+                                            {service.description}
+                                        </Text>
+                                    )}
+                                </View>
+                                <View style={[
+                                    styles.checkbox,
+                                    isServiceSelected(service.id) && styles.checkboxChecked
+                                ]}>
+                                    {isServiceSelected(service.id) && (
+                                        <Ionicons name="checkmark" size={16} color={colors.white} />
+                                    )}
+                                </View>
+                            </TouchableOpacity>
+                        ))
+                    )}
                 </View>
 
                 {/* Selected Services Section */}
@@ -229,6 +253,36 @@ const styles = StyleSheet.create({
     },
     servicesContainer: {
         marginBottom: 30,
+        minHeight: 200,
+    },
+    centerContainer: {
+        padding: 40,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    loadingText: {
+        marginTop: 10,
+        fontSize: 14,
+        color: '#8F8F8F',
+        fontFamily: 'Inter_400Regular',
+    },
+    errorText: {
+        fontSize: 14,
+        color: '#FF3B30',
+        fontFamily: 'Inter_400Regular',
+        marginBottom: 10,
+    },
+    retryText: {
+        fontSize: 14,
+        color: '#235AFF',
+        fontFamily: 'Inter_600SemiBold',
+        textDecorationLine: 'underline',
+    },
+    emptyText: {
+        fontSize: 14,
+        color: '#8F8F8F',
+        fontFamily: 'Inter_400Regular',
+        textAlign: 'center',
     },
     serviceItem: {
         flexDirection: 'row',
@@ -246,8 +300,14 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     serviceName: {
-        fontSize: 14,
+        fontSize: 16,
         color: colors.black,
+        fontFamily: 'Inter_600SemiBold',
+        marginBottom: 4,
+    },
+    serviceDescription: {
+        fontSize: 12,
+        color: '#8F8F8F',
         fontFamily: 'Inter_400Regular',
     },
     checkbox: {

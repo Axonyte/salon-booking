@@ -191,7 +191,7 @@ const BookingDetail = () => {
                 {/* Salon/Branch Card */}
                 <View style={styles.salonCard}>
                     <SignedImage
-                        imageKey={branch?.gallery?.[0]?.imageKey || branch?.gallery?.[0]?.imageUrl}
+                        imageKey={branch?.gallery?.[0]?.imageKey || branch?.gallery?.[0]?.imageUrl || branch?.coverImageKey}
                         style={styles.salonImage}
                         fallback={<Image
                             source={{ uri: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=2574&auto=format&fit=crop' }}

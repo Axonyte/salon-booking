@@ -10,7 +10,7 @@ import CustomAlert from '../../src/components/common/CustomAlert';
 const OTPVerification = () => {
     const router = useRouter();
     const params = useLocalSearchParams();
-    const { checkAuth, user } = useAuth();
+    const { checkAuth, user, logout } = useAuth();
     const role = params.role || 'customer';
     const type = params.type || 'forgot-password';
     const email = params.email || '';
@@ -168,6 +168,17 @@ const OTPVerification = () => {
             setResending(false);
         }
     };
+    
+    const handleChangeEmail = async () => {
+        try {
+            await logout();
+            // Using replace to ensure they can't come back to this screen
+            router.replace({ pathname: '/auth/login', params: { role } });
+        } catch (error) {
+            console.error('Logout failed during email change:', error);
+            router.replace('/auth/login');
+        }
+    };
 
     const getBoxStyle = (index) => {
         let borderColor = '#0000004D';
@@ -196,8 +207,8 @@ const OTPVerification = () => {
                     <Text style={styles.title}>Verify Your Email</Text>
                     <Text style={styles.subtitle}>
                         {otpSent
-                            ? `OTP has been sent to ${email}`
-                            : "Click 'Send OTP' to receive your verification code"}
+                            ? `Enter the 6-digit code sent to your email`
+                            : "Verification code will be sent to your email"}
                     </Text>
 
                     <Animated.View
@@ -223,6 +234,14 @@ const OTPVerification = () => {
                             />
                         ))}
                     </Animated.View>
+
+                    <View style={styles.emailFooterContainer}>
+                        <Text style={styles.footerInstruction}>Sending to:</Text>
+                        <Text style={styles.emailText}>{email}</Text>
+                        <TouchableOpacity onPress={handleChangeEmail} style={styles.changeButton}>
+                            <Text style={styles.changeButtonText}>Change Email</Text>
+                        </TouchableOpacity>
+                    </View>
 
                     <View style={{ flex: 1 }} />
 
@@ -290,22 +309,52 @@ const styles = StyleSheet.create({
         fontFamily: 'SF-Pro-Display-Bold',
     },
     title: {
-        fontSize: 20,
+        fontSize: 28,
         fontWeight: 'bold',
-        marginBottom: 10,
+        marginBottom: 12,
         color: colors.black,
         fontFamily: 'SF-Pro-Display-Bold',
     },
     subtitle: {
-        fontSize: 12,
-        color: colors.black,
-        marginBottom: 20,
+        fontSize: 15,
+        color: '#00000080',
         fontFamily: 'SF-Pro-Display-Regular',
+        lineHeight: 20,
+        marginBottom: 30,
+    },
+    emailFooterContainer: {
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    footerInstruction: {
+        fontSize: 12,
+        color: '#00000060',
+        fontFamily: 'SF-Pro-Display-Regular',
+        marginBottom: 2,
+    },
+    emailText: {
+        fontSize: 16,
+        fontFamily: 'SF-Pro-Display-Bold',
+        fontWeight: 'bold',
+        color: colors.black,
+    },
+    changeButton: {
+        marginTop: 10,
+        backgroundColor: '#235AFF10',
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 20,
+    },
+    changeButtonText: {
+        color: '#235AFF',
+        fontSize: 12,
+        fontWeight: 'bold',
+        fontFamily: 'SF-Pro-Display-Bold',
     },
     otpContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginBottom: 30,
+        marginBottom: 10,
     },
     otpInput: {
         width: 50,

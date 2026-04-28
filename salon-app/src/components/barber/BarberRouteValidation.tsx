@@ -3,12 +3,12 @@ import { useRouter, useSegments } from 'expo-router';
 import { useAuth } from './../../hooks/useAuth';
 
 export const BarberRouteValidation = ({ children }: { children: React.ReactNode }) => {
-    const { user, isLoading } = useAuth();
+    const { user, isLoading, isFetching } = useAuth();
     const router = useRouter();
     const segments = useSegments();
 
     useEffect(() => {
-        if (isLoading || !user) return;
+        if (isLoading || isFetching || !user) return;
 
         if (user.userType?.toUpperCase() === 'BARBER') {
             const onboardingStep = user.onboardingStep || 1;

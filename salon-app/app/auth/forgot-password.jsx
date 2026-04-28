@@ -32,7 +32,7 @@ const ForgotPassword = () => {
             // TODO: Send request to backend
         } else {
             // For customers, proceed to OTP verification
-            router.push({ pathname: '/auth/otp-verification', params: { role, type: 'forgot-password' } });
+            router.push({ pathname: '/auth/otp-verification', params: { role, type: 'forgot-password', email: email.toLowerCase().trim() } });
         }
     };
 
